@@ -47,6 +47,14 @@ public class AssistantResource {
         return assistantService.confirm(currentLogin(), confirmation.proposalId());
     }
 
+    /**
+     * {@code POST  /assistant/decline} : turn down the proposal the assistant last made. Nothing changes.
+     */
+    @PostMapping("/decline")
+    public AssistantService.Reply decline(@RequestBody ConfirmVM proposal) {
+        return assistantService.decline(currentLogin(), proposal.proposalId());
+    }
+
     private static String currentLogin() {
         return SecurityUtils.getCurrentUserLogin().orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED));
     }

@@ -18,8 +18,10 @@ import {
   IonText,
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
-import { closeCircleOutline, openOutline, chatbubbleEllipsesOutline } from 'ionicons/icons';
+import { closeCircleOutline, openOutline, chatbubbleEllipsesOutline, thumbsUpOutline, thumbsDownOutline } from 'ionicons/icons';
 import { Meal } from '../../services/meal-plan';
+import { AiFeedbackService, DOWN_REASONS } from '../../services/ai-feedback.service';
+import { PlanService } from '../../services/plan.service';
 
 @Component({
   selector: 'app-meal-detail',
@@ -50,8 +52,44 @@ export class MealDetailComponent implements OnInit {
   @Input() slot?: string;
   @Input() day?: number;
 
-  constructor(private modalCtrl: ModalController, private router: Router) {
-    addIcons({ closeCircleOutline, openOutline, chatbubbleEllipsesOutline });
+  downReasons = DOWN_REASONS;
+  /** Where rating this meal has got to: not started, choosing a reason for a thumbs down, or sent. */
+  rating: 'idle' | 'choosing' | 'sent' = 'idle';
+
+  constructor(
+    private modalCtrl: ModalController,
+    private router: Router,
+    private feedback: AiFeedbackService,
+    private planService: PlanService
+  ) {
+    addIcons({ closeCircleOutline, openOutline, chatbubbleEllipsesOutline, thumbsUpOutline, thumbsDownOutline });
+  }
+
+  thumbsUp() {
+    this.sendRating('UP', null);
+  }
+
+  thumbsDown() {
+    this.rating = 'choosing';
+  }
+
+  chooseReason(code: string) {
+    this.sendRating('DOWN', code);
+  }
+
+  /** Ratings are best effort: the user is thanked either way and never shown an error for one. */
+  private sendRating(signal: 'UP' | 'DOWN', reason: string | null) {
+    this.rating = 'sent';
+    this.feedback
+      .rate({
+        feature: 'MEAL_PLAN',
+        signal,
+        reason,
+        subject: this.meal?.name ?? null,
+        planId: this.planService.getCurrentPlan()?.id ?? null,
+        ref: `${this.day}:${this.slot}`,
+      })
+      .subscribe({ error: () => {} });
   }
 
   /** A real meal of the plan can be changed; a placeholder for a missing one cannot. */

@@ -1,6 +1,8 @@
 package com.yxw1268.fyp.service;
 
+import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -20,6 +22,9 @@ import org.springframework.web.client.RestTemplate;
 public class MlServiceClient {
 
     public static final String TOKEN_HEADER = "X-Internal-Token";
+    public static final String TRACE_HEADER = "X-Trace-Id";
+    /** Added to every response: the id under which the meal service logged the model calls. */
+    public static final String TRACE_KEY = "traceId";
 
     private static final Logger LOG = LoggerFactory.getLogger(MlServiceClient.class);
 
@@ -53,6 +58,20 @@ public class MlServiceClient {
         return post(swapTemplate, "/api/meal-swap", request);
     }
 
+    /** The meal service's roll-up of model calls and generations since it started. */
+    @SuppressWarnings("unchecked")
+    public Map<String, Object> metrics() {
+        HttpHeaders headers = new HttpHeaders();
+        headers.set(TOKEN_HEADER, token);
+        ResponseEntity<Map> response = quickTemplate.exchange(
+            baseUrl + "/internal/metrics",
+            org.springframework.http.HttpMethod.GET,
+            new HttpEntity<>(headers),
+            Map.class
+        );
+        return response.getBody() == null ? Map.of() : response.getBody();
+    }
+
     /** Call the service's health check, which needs no token. Throws if it does not answer. */
     public void ping() {
         quickTemplate.getForEntity(baseUrl + "/health", String.class);
@@ -60,15 +79,23 @@ public class MlServiceClient {
 
     @SuppressWarnings("unchecked")
     private Map<String, Object> post(RestTemplate template, String path, Map<String, Object> request) {
+        // One id per AI operation: the meal service logs its model calls under it, and the app can
+        // send it back with the user's feedback, so a thumbs down can be traced to the calls behind it.
+        String traceId = UUID.randomUUID().toString();
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
         headers.set(TOKEN_HEADER, token);
+        headers.set(TRACE_HEADER, traceId);
 
+        long started = System.nanoTime();
         ResponseEntity<Map> response = template.postForEntity(baseUrl + path, new HttpEntity<>(request, headers), Map.class);
         if (!response.getStatusCode().is2xxSuccessful() || response.getBody() == null) {
             throw new IllegalStateException("ML service returned status: " + response.getStatusCode());
         }
-        return response.getBody();
+        LOG.info("ai_call path={} trace_id={} ms={}", path, traceId, (System.nanoTime() - started) / 1_000_000);
+        Map<String, Object> body = new LinkedHashMap<>((Map<String, Object>) response.getBody());
+        body.put(TRACE_KEY, traceId);
+        return body;
     }
 
     private static RestTemplate restTemplate(int connectTimeoutMs, int readTimeoutMs) {

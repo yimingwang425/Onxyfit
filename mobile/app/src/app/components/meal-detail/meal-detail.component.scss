@@ -8,3 +8,49 @@ ion-list-header {
   font-weight: 600;
   margin-top: 10px;
 }
+.rate {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 20px 16px 4px;
+}
+
+.rate-label {
+  font-size: 0.9rem;
+  color: #555;
+  margin-right: auto;
+}
+
+.rate-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid #ddd;
+  background: #fff;
+  color: #222;
+  font-size: 1.2rem;
+}
+
+.rate-reasons {
+  width: 100%;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.chip {
+  border: 1px solid #ddd;
+  border-radius: 16px;
+  background: #f7f7f7;
+  color: #222;
+  padding: 6px 12px;
+  font-size: 0.85rem;
+}

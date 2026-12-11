@@ -1,6 +1,7 @@
 package com.yxw1268.fyp.web.rest;
 
 import com.yxw1268.fyp.domain.User;
+import com.yxw1268.fyp.repository.AiFeedbackRepository;
 import com.yxw1268.fyp.repository.UserRepository;
 import com.yxw1268.fyp.repository.UserProfileRepository;
 import com.yxw1268.fyp.repository.PlanRepository;
@@ -54,6 +55,7 @@ public class AccountResource {
     private final OtpRecordRepository otpRecordRepository;
     private final OtpService otpService;
     private final MlServiceWarmUp mlServiceWarmUp;
+    private final AiFeedbackRepository aiFeedbackRepository;
 
     public AccountResource(
         UserRepository userRepository,
@@ -64,7 +66,8 @@ public class AccountResource {
         ProgressLogRepository progressLogRepository,
         OtpRecordRepository otpRecordRepository,
         OtpService otpService,
-        MlServiceWarmUp mlServiceWarmUp
+        MlServiceWarmUp mlServiceWarmUp,
+        AiFeedbackRepository aiFeedbackRepository
     ) {
         this.userRepository = userRepository;
         this.userService = userService;
@@ -75,6 +78,7 @@ public class AccountResource {
         this.otpRecordRepository = otpRecordRepository;
         this.otpService = otpService;
         this.mlServiceWarmUp = mlServiceWarmUp;
+        this.aiFeedbackRepository = aiFeedbackRepository;
     }
 
     /**
@@ -171,7 +175,7 @@ public class AccountResource {
 
     /**
      * {@code DELETE /account} : delete the current user's account and all associated data.
-     * Deletion sequence：ProgressLog → Plan → UserProfile → OtpRecord → User
+     * Deletion sequence: AiFeedback → ProgressLog → Plan → UserProfile → OtpRecord → User
      */
     @DeleteMapping("/account")
     @Transactional
@@ -183,6 +187,7 @@ public class AccountResource {
 
         userProfileRepository.findOneByUserLogin(userLogin).ifPresent(profile -> {
             Long profileId = profile.getId();
+            aiFeedbackRepository.deleteAllByProfileId(profileId);
             progressLogRepository.deleteAllByProfileId(profileId);
             planRepository.deleteAllByProfileId(profileId);
             userProfileRepository.delete(profile);

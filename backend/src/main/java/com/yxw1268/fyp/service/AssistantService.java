@@ -1,6 +1,7 @@
 package com.yxw1268.fyp.service;
 
 import com.yxw1268.fyp.domain.UserProfile;
+import com.yxw1268.fyp.domain.enumeration.AiFeature;
 import com.yxw1268.fyp.domain.enumeration.Allergen;
 import com.yxw1268.fyp.domain.enumeration.CookingEffort;
 import com.yxw1268.fyp.repository.UserProfileRepository;
@@ -59,6 +60,7 @@ public class AssistantService {
     static final String WHICH_CONSTRAINT =
         "How many times can you train this week, or which area should we leave out (upper or lower body)?";
     static final String EXPIRED = "That suggestion is no longer available. Please ask again.";
+    static final String DECLINED = "No problem, nothing was changed. Tell me what you would like instead.";
 
     private static final Map<String, String[]> NAVIGATION = Map.of(
         "meals",
@@ -73,7 +75,11 @@ public class AssistantService {
         new String[] { "/auth/user-profile-setup?from=settings", "Open your profile" }
     );
 
-    public record Proposal(String id, String kind, String title, List<String> lines, Map<String, Object> meal) {}
+    /**
+     * @param traceId the id the meal service logged the model calls behind this proposal under; the
+     *     app sends it back with feedback
+     */
+    public record Proposal(String id, String kind, String title, List<String> lines, Map<String, Object> meal, String traceId) {}
 
     /**
      * @param kind "message", "navigate", "proposal" or "done"
@@ -95,11 +101,18 @@ public class AssistantService {
     private final MlServiceClient mlServiceClient;
     private final PlanService planService;
     private final UserProfileRepository userProfileRepository;
+    private final AiFeedbackService aiFeedbackService;
 
-    public AssistantService(MlServiceClient mlServiceClient, PlanService planService, UserProfileRepository userProfileRepository) {
+    public AssistantService(
+        MlServiceClient mlServiceClient,
+        PlanService planService,
+        UserProfileRepository userProfileRepository,
+        AiFeedbackService aiFeedbackService
+    ) {
         this.mlServiceClient = mlServiceClient;
         this.planService = planService;
         this.userProfileRepository = userProfileRepository;
+        this.aiFeedbackService = aiFeedbackService;
     }
 
     // ------------------------------------------------------------------ a message
@@ -139,12 +152,13 @@ public class AssistantService {
         }
 
         Object name = intent.get("intent");
+        String traceId = intent.get(MlServiceClient.TRACE_KEY) instanceof String id ? id : null;
         if ("swap_meal".equals(name)) {
             return proposeMealSwap(login, profile, intent);
         } else if ("week_constraint".equals(name)) {
-            return proposeWeekConstraint(login, profile, intent);
+            return proposeWeekConstraint(login, profile, intent, traceId);
         } else if ("update_preferences".equals(name)) {
-            return proposePreferences(login, profile, intent);
+            return proposePreferences(login, profile, intent, traceId);
         } else if ("navigate".equals(name)) {
             String[] target = NAVIGATION.get(String.valueOf(intent.get("target")));
             return target == null ? Reply.message(REFUSAL) : new Reply("navigate", "You can see that here:", target[0], target[1], null, null);
@@ -205,13 +219,15 @@ public class AssistantService {
             "swap_meal",
             "Replace " + DAY_NAMES[day] + " " + slot,
             List.of("Instead of: " + current.get("name")),
-            meal
+            meal,
+            // the generation of the new meal, not the classification of the message, is what gets rated
+            response.get(MlServiceClient.TRACE_KEY) instanceof String id ? id : null
         );
         pending.put(login, new Pending(proposal, Instant.now().plus(PROPOSAL_TTL), day, slot, null, null));
         return new Reply("proposal", "Here is a replacement. Nothing changes until you confirm.", null, null, proposal, null);
     }
 
-    private Reply proposeWeekConstraint(String login, UserProfile profile, Map<String, Object> intent) {
+    private Reply proposeWeekConstraint(String login, UserProfile profile, Map<String, Object> intent, String traceId) {
         Optional<PlanDetails> detailsOpt = planService.currentDetails(profile);
         if (detailsOpt.isEmpty()) {
             return Reply.message(NO_PLAN);
@@ -263,12 +279,12 @@ public class AssistantService {
             lines.add("This applies to this week only.");
         }
 
-        Proposal proposal = new Proposal(UUID.randomUUID().toString(), "week_constraint", title, List.copyOf(lines), null);
+        Proposal proposal = new Proposal(UUID.randomUUID().toString(), "week_constraint", title, List.copyOf(lines), null, traceId);
         pending.put(login, new Pending(proposal, Instant.now().plus(PROPOSAL_TTL), null, null, constraint, null));
         return new Reply("proposal", "Here is how your week would look. Nothing changes until you confirm.", null, null, proposal, null);
     }
 
-    private Reply proposePreferences(String login, UserProfile profile, Map<String, Object> intent) {
+    private Reply proposePreferences(String login, UserProfile profile, Map<String, Object> intent, String traceId) {
         List<String> addDislikes = strings(intent.get("addDislikes"));
         List<Allergen> addAllergies = DietaryRestrictions.parseAllergies(String.join(",", strings(intent.get("addAllergies"))));
         CookingEffort effort = null;
@@ -314,7 +330,14 @@ public class AssistantService {
         if (effortChanges) {
             change.put("cookingEffort", effort);
         }
-        Proposal proposal = new Proposal(UUID.randomUUID().toString(), "update_preferences", "Update your food preferences", List.copyOf(lines), null);
+        Proposal proposal = new Proposal(
+            UUID.randomUUID().toString(),
+            "update_preferences",
+            "Update your food preferences",
+            List.copyOf(lines),
+            null,
+            traceId
+        );
         pending.put(login, new Pending(proposal, Instant.now().plus(PROPOSAL_TTL), null, null, null, change));
         return new Reply("proposal", "Here is what would change. Nothing changes until you confirm.", null, null, proposal, null);
     }
@@ -333,6 +356,44 @@ public class AssistantService {
         }
         UserProfile profile = profileOpt.orElseThrow();
 
+        Reply reply = apply(waiting, profile);
+        if ("done".equals(reply.kind())) {
+            recordOutcome(profile, waiting.proposal(), true);
+        }
+        return reply;
+    }
+
+    /**
+     * The user turned a proposal down. Nothing changes; the proposal is dropped and the refusal is
+     * counted, since how often proposals are declined is the clearest sign of how good they are.
+     */
+    public Reply decline(String login, String proposalId) {
+        Pending waiting = pending.get(login);
+        if (waiting == null || !waiting.proposal().id().equals(proposalId)) {
+            return Reply.message(DECLINED);
+        }
+        pending.remove(login);
+        userProfileRepository.findOneByUserLogin(login).ifPresent(profile -> recordOutcome(profile, waiting.proposal(), false));
+        return Reply.message(DECLINED);
+    }
+
+    private void recordOutcome(UserProfile profile, Proposal proposal, boolean accepted) {
+        AiFeature feature =
+            switch (proposal.kind()) {
+                case "swap_meal" -> AiFeature.MEAL_SWAP;
+                case "week_constraint" -> AiFeature.WEEK_CONSTRAINT;
+                default -> AiFeature.PREFERENCES;
+            };
+        String subject = proposal.meal() != null && proposal.meal().get("name") instanceof String name ? name : proposal.title();
+        try {
+            aiFeedbackService.recordOutcome(profile, feature, accepted, subject, proposal.id(), proposal.traceId());
+        } catch (RuntimeException e) {
+            // feedback is for measuring, never a reason for the user's action to fail
+            LOG.warn("Could not record proposal outcome: {}", e.getMessage());
+        }
+    }
+
+    private Reply apply(Pending waiting, UserProfile profile) {
         switch (waiting.proposal().kind()) {
             case "swap_meal" -> {
                 return planService

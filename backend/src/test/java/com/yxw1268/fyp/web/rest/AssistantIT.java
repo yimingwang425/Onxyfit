@@ -20,6 +20,10 @@ import com.yxw1268.fyp.domain.enumeration.CookingEffort;
 import com.yxw1268.fyp.domain.enumeration.DietPref;
 import com.yxw1268.fyp.domain.enumeration.Goal;
 import com.yxw1268.fyp.domain.enumeration.MetabolicProfile;
+import com.yxw1268.fyp.domain.AiFeedback;
+import com.yxw1268.fyp.domain.enumeration.AiFeature;
+import com.yxw1268.fyp.domain.enumeration.AiSignal;
+import com.yxw1268.fyp.repository.AiFeedbackRepository;
 import com.yxw1268.fyp.repository.PlanRepository;
 import com.yxw1268.fyp.repository.ProgressLogRepository;
 import com.yxw1268.fyp.repository.UserProfileRepository;
@@ -79,6 +83,9 @@ class AssistantIT {
     @Autowired
     private PlanService planService;
 
+    @Autowired
+    private AiFeedbackRepository aiFeedbackRepository;
+
     @MockBean
     private MlServiceClient mlServiceClient;
 
@@ -90,6 +97,9 @@ class AssistantIT {
             userProfileRepository
                 .findOneByUserLogin(login)
                 .ifPresent(profile -> {
+                    aiFeedbackRepository.deleteAll(
+                        aiFeedbackRepository.findAll().stream().filter(f -> f.getProfile().getId().equals(profile.getId())).toList()
+                    );
                     progressLogRepository.deleteAll(
                         progressLogRepository.findAll().stream().filter(l -> l.getProfile().getId().equals(profile.getId())).toList()
                     );
@@ -210,6 +220,62 @@ class AssistantIT {
 
     private JsonNode detailsOf(User u) throws Exception {
         return om.readTree(planOf(u).getDetailsJson());
+    }
+
+    private List<AiFeedback> feedbackOf(User u) {
+        Long profileId = userProfileRepository.findOneByUserLogin(u.getLogin()).orElseThrow().getId();
+        return aiFeedbackRepository.findAll().stream().filter(f -> f.getProfile().getId().equals(profileId)).toList();
+    }
+
+    // ---------------------------------------------------------------- measuring proposals
+
+    @Test
+    void acceptingAProposalIsRecordedWithTheTraceOfTheMealGeneration() throws Exception {
+        User alice = userWithPlan();
+        intent(Map.of("intent", "swap_meal", "day", 3, "slot", "dinner", "traceId", "intent-trace-0001"));
+        when(mlServiceClient.mealSwap(any())).thenReturn(Map.of("meal", meal("Rice Bowl", 700), "status", "ok", "traceId", "swap-trace-0001"));
+
+        JsonNode proposal = say(alice, "Change Wednesday dinner").get("proposal");
+        assertThat(proposal.get("traceId").asText()).isEqualTo("swap-trace-0001");
+        assertThat(feedbackOf(alice)).isEmpty();
+
+        confirm(alice, proposal.get("id").asText());
+        List<AiFeedback> feedback = feedbackOf(alice);
+        assertThat(feedback).hasSize(1);
+        assertThat(feedback.get(0).getFeature()).isEqualTo(AiFeature.MEAL_SWAP);
+        assertThat(feedback.get(0).getSignal()).isEqualTo(AiSignal.ACCEPTED);
+        assertThat(feedback.get(0).getSubject()).isEqualTo("Rice Bowl");
+        assertThat(feedback.get(0).getTraceId()).isEqualTo("swap-trace-0001");
+    }
+
+    @Test
+    void decliningAProposalIsRecordedAndItCanNoLongerBeConfirmed() throws Exception {
+        User alice = userWithPlan();
+        intent(Map.of("intent", "week_constraint", "maxSessions", 2, "traceId", "intent-trace-0002"));
+        String proposalId = say(alice, "Only twice this week").get("proposal").get("id").asText();
+
+        JsonNode reply = om.readTree(
+            mockMvc
+                .perform(
+                    post("/api/assistant/decline")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(om.writeValueAsBytes(Map.of("proposalId", proposalId)))
+                        .with(as(alice))
+                )
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString()
+        );
+        assertThat(reply.get("reply").asText()).contains("nothing was changed");
+        assertThat(feedbackOf(alice)).singleElement().satisfies(f -> {
+            assertThat(f.getFeature()).isEqualTo(AiFeature.WEEK_CONSTRAINT);
+            assertThat(f.getSignal()).isEqualTo(AiSignal.DECLINED);
+            assertThat(f.getTraceId()).isEqualTo("intent-trace-0002");
+        });
+
+        assertThat(confirm(alice, proposalId).get("kind").asText()).isEqualTo("message");
+        assertThat(detailsOf(alice).hasNonNull("weekConstraint")).isFalse();
     }
 
     // ---------------------------------------------------------------- staying in its lane

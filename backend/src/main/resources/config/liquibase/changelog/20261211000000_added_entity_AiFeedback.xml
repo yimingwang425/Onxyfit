@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        AiFeedback: a user's rating of something the AI made, or whether they accepted an
+        assistant proposal. The plan is kept as a plain id: plans are replaced weekly.
+    -->
+    <changeSet id="20261211000000-1" author="yxw1268">
+        <createTable tableName="ai_feedback">
+            <column name="id" type="bigint">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="profile_id" type="bigint">
+                <constraints nullable="false"/>
+            </column>
+            <column name="feature" type="varchar(32)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="jhi_signal" type="varchar(16)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="reason" type="varchar(32)"/>
+            <column name="jhi_comment" type="varchar(280)"/>
+            <column name="subject" type="varchar(120)"/>
+            <column name="plan_id" type="bigint"/>
+            <column name="ref" type="varchar(64)"/>
+            <column name="trace_id" type="varchar(64)"/>
+            <column name="created_at" type="${datetimeType}">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <addForeignKeyConstraint baseColumnNames="profile_id"
+                                 baseTableName="ai_feedback"
+                                 constraintName="fk_ai_feedback__profile_id"
+                                 referencedColumnNames="id"
+                                 referencedTableName="user_profile"/>
+        <createIndex tableName="ai_feedback" indexName="idx_ai_feedback_created_at">
+            <column name="created_at"/>
+        </createIndex>
+        <createIndex tableName="ai_feedback" indexName="idx_ai_feedback_profile">
+            <column name="profile_id"/>
+        </createIndex>
+    </changeSet>
+</databaseChangeLog>

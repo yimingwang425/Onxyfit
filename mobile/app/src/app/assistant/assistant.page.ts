@@ -140,10 +140,12 @@ export class AssistantPage {
   }
 
   decline(message: ChatMessage) {
-    if (message.state !== 'open') return;
+    if (!message.proposal || message.state !== 'open') return;
     message.state = 'declined';
     this.messages.push({ from: 'assistant', text: 'No problem, nothing was changed. Tell me what you would like instead.' });
     this.scrollDown();
+    // nothing to change on the server, but it counts declines; the user needn't wait or hear about a failure
+    this.assistant.decline(message.proposal.id).subscribe({ error: () => {} });
   }
 
   open(path: string) {

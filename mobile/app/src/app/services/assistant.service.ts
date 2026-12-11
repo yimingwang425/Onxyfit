@@ -17,6 +17,8 @@ export interface AssistantProposal {
     ingredients: string[];
     recipe: string[];
   } | null;
+  /** Identifies the model calls behind the proposal in the server's logs. */
+  traceId?: string | null;
 }
 
 export interface AssistantReply {
@@ -58,5 +60,10 @@ export class AssistantService {
 
   confirm(proposalId: string): Observable<AssistantReply> {
     return this.http.post<AssistantReply>(`${this.endpoint}/confirm`, { proposalId });
+  }
+
+  /** Turn a proposal down. Nothing changes; the server counts it, to measure how good proposals are. */
+  decline(proposalId: string): Observable<AssistantReply> {
+    return this.http.post<AssistantReply>(`${this.endpoint}/decline`, { proposalId });
   }
 }

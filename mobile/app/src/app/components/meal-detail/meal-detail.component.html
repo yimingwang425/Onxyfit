@@ -39,6 +39,25 @@
     </ion-item>
   </ion-list>
 
+  <div class="rate" *ngIf="canAskToChange">
+    <ng-container *ngIf="rating === 'idle'">
+      <span class="rate-label">How is this meal for you?</span>
+      <button type="button" class="rate-btn" aria-label="Good meal" (click)="thumbsUp()">
+        <ion-icon name="thumbs-up-outline"></ion-icon>
+      </button>
+      <button type="button" class="rate-btn" aria-label="Not a good meal" (click)="thumbsDown()">
+        <ion-icon name="thumbs-down-outline"></ion-icon>
+      </button>
+    </ng-container>
+    <div *ngIf="rating === 'choosing'" class="rate-reasons">
+      <span class="rate-label">What's wrong with it?</span>
+      <div class="chips">
+        <button type="button" class="chip" *ngFor="let r of downReasons" (click)="chooseReason(r.code)">{{ r.label }}</button>
+      </div>
+    </div>
+    <span *ngIf="rating === 'sent'" class="rate-label">Thanks, this helps us make better meals.</span>
+  </div>
+
   <ion-button *ngIf="canAskToChange" (click)="askToChange()" expand="block" color="dark" class="ion-margin-top">
     <ion-icon slot="start" name="chatbubble-ellipses-outline"></ion-icon>
     Ask the assistant to change this meal

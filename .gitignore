@@ -14,3 +14,5 @@ __pycache__/
 # local reference copies of the deployment repos
 deploy-ref/
 before_depoly/
+
+.pytest_cache/

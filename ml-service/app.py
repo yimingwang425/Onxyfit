@@ -8,11 +8,25 @@ import unicodedata
 
 import requests
 
+import telemetry
+
 app = Flask(__name__)
 
 # Only the backend may call this service: it must send the shared secret in X-Internal-Token.
 # No CORS headers are set, so browsers can't call it directly either.
 ML_SERVICE_TOKEN = os.environ.get('ML_SERVICE_TOKEN', '')
+
+
+@app.before_request
+def start_trace():
+    # The backend sends the id of the request it is serving, so its logs and ours line up
+    telemetry.trace_id_var.set(telemetry.clean_trace_id(request.headers.get('X-Trace-Id')) or telemetry.new_trace_id())
+
+
+@app.after_request
+def return_trace_id(response):
+    response.headers['X-Trace-Id'] = telemetry.current_trace_id() or ''
+    return response
 
 
 @app.before_request
@@ -112,6 +126,19 @@ def chat_completion(messages, max_tokens, temperature, timeout, json_mode=False,
             timeout=timeout  # read when called, so a retry after waiting gets the shortened one
         )
 
+    started = time.monotonic()
+
+    def record(outcome, response=None, usage=None, finish_reason=None):
+        telemetry.record_call(
+            model=LLM_MODEL,
+            base_url=LLM_BASE_URL,
+            latency_s=time.monotonic() - started,
+            outcome=outcome,
+            http_status=getattr(response, 'status_code', None),
+            usage=usage,
+            finish_reason=finish_reason,
+        )
+
     try:
         response = post()
         if response.status_code == 400 and 'reasoning_effort' in payload and 'reasoning_effort' in response.text:
@@ -124,33 +151,45 @@ def chat_completion(messages, max_tokens, temperature, timeout, json_mode=False,
             wait = rate_limit_wait_seconds(response)
             if wait is not None and wait <= rate_limit_wait:
                 print(f"Rate limited; waiting {wait:.1f}s as asked")
+                record('rate_limited', response)
                 time.sleep(wait + 0.5)
                 # what is left of this call's time, with a floor so the retry can still finish
                 timeout = max(10, timeout - wait)
+                started = time.monotonic()
                 response = post()
     except requests.exceptions.Timeout:
         print(f"LLM call timed out ({timeout}s)")
+        record('timeout')
         return None
     except requests.exceptions.RequestException as e:
         print(f"Cannot reach LLM API: {e}")
+        record('unreachable')
         return None
 
     if response.status_code != 200:
         print(f"LLM API error: {response.status_code} {response.text[:500]}")
         if response.status_code == 429:
+            record('rate_limited', response)
             # Rate limited: give the provider a moment before the caller's next attempt
             last_call_rate_limited = True
             time.sleep(RATE_LIMIT_PAUSE_SECONDS)
+        else:
+            record('http_error', response)
         return None
     try:
-        choice = response.json()['choices'][0]
+        body = response.json()
+        choice = body['choices'][0]
     except (ValueError, KeyError, IndexError, TypeError) as e:
         print(f"Unexpected LLM response shape: {e}")
+        record('bad_response', response)
         return None
 
+    usage = body.get('usage') if isinstance(body, dict) else None
+    finish_reason = choice.get('finish_reason') if isinstance(choice, dict) else None
     text = answer_text(choice.get('message') if isinstance(choice, dict) else None)
     if text is None:
-        print(f"LLM returned no answer text (finish_reason: {choice.get('finish_reason') if isinstance(choice, dict) else '?'})")
+        print(f"LLM returned no answer text (finish_reason: {finish_reason or '?'})")
+    record('ok' if text is not None else 'no_answer', response, usage, finish_reason)
     return text
 
 
@@ -552,6 +591,16 @@ MEAL_SYSTEM_PROMPT = (
 
 
 def generate_weekly_meal_plan(rest_day, fuel_kcal, training_days, diet_pref, effort, allergies=None, dislikes=None):
+    """A week of meals; see _generate_weekly_meal_plan. Tracked as the "meal_plan" task."""
+    with telemetry.generation('meal_plan') as gen:
+        plan, status = _generate_weekly_meal_plan(
+            rest_day, fuel_kcal, training_days, diet_pref, effort, allergies or [], dislikes or [], gen
+        )
+        gen.finish(status, restricted=bool(allergies or dislikes), effort=effort)
+        return plan, status
+
+
+def _generate_weekly_meal_plan(rest_day, fuel_kcal, training_days, diet_pref, effort, allergies, dislikes, gen):
     """
     Generate the weekly meal plan, trying again (within a time budget) when the LLM is unavailable,
     answers with something unusable, breaks the user's dietary restrictions, uses more ingredients
@@ -563,8 +612,6 @@ def generate_weekly_meal_plan(rest_day, fuel_kcal, training_days, diet_pref, eff
     the better of the two plans is still returned.
     status is 'ok', or why there is no plan: 'llm_unavailable', 'invalid_response' or 'restrictions'.
     """
-    allergies = allergies or []
-    dislikes = dislikes or []
     has_training = any(training_days)
     need_fuel = has_training and fuel_kcal >= 50
     targets = item_targets(rest_day, fuel_kcal)
@@ -609,10 +656,12 @@ def generate_weekly_meal_plan(rest_day, fuel_kcal, training_days, diet_pref, eff
             print(f"Meal plan attempt {attempt}: no answer from the LLM")
             continue
         attempt += 1
+        gen.attempt()
 
         library = parse_meal_library(content, need_fuel)
         if library is None:
             status = 'invalid_response'
+            gen.reject('invalid_response')
             print(f"Meal plan attempt {attempt}: unusable answer")
             feedback = (
                 "Your previous answer could not be used: it was not one complete JSON object with every "
@@ -624,6 +673,7 @@ def generate_weekly_meal_plan(rest_day, fuel_kcal, training_days, diet_pref, eff
         violations = find_restriction_violations(plan, allergies, dislikes)
         if violations:
             status = 'restrictions'
+            gen.reject('restrictions')
             print(f"Meal plan attempt {attempt} broke dietary restrictions: {violations[:5]}")
             feedback = (
                 "Your previous answer was rejected because it broke the user's restrictions:\n- "
@@ -633,7 +683,13 @@ def generate_weekly_meal_plan(rest_day, fuel_kcal, training_days, diet_pref, eff
             continue
 
         # Not safety problems, so they get one more try and then the better answer is used
-        mismatches = find_effort_mismatches(library, effort) + find_calorie_mismatches(library, targets)
+        effort_flaws = find_effort_mismatches(library, effort)
+        calorie_flaws = find_calorie_mismatches(library, targets)
+        if effort_flaws:
+            gen.reject('effort')
+        if calorie_flaws:
+            gen.reject('calories')
+        mismatches = effort_flaws + calorie_flaws
         if mismatches and acceptable is None and attempt < MAX_GENERATION_ATTEMPTS:
             acceptable = plan
             acceptable_flaws = len(mismatches)
@@ -793,30 +849,37 @@ def assistant_intent():
     if has_focus:
         context += f"The user is looking at their {DAY_NAMES[focus_day]} {focus_slot}. "
 
-    content = chat_completion(
-        messages=[
-            {'role': 'system', 'content': INTENT_SYSTEM_PROMPT},
-            {'role': 'user', 'content': f"{context}Message to classify:\n<message>\n{text}\n</message>"},
-        ],
-        max_tokens=1024,
-        temperature=0,
-        timeout=15,
-        json_mode=True,
-        rate_limit_wait=6,
-    )
-    if content is None:
-        return jsonify({'intent': 'unavailable'}), 200
+    with telemetry.generation('assistant_intent') as gen:
+        content = chat_completion(
+            messages=[
+                {'role': 'system', 'content': INTENT_SYSTEM_PROMPT},
+                {'role': 'user', 'content': f"{context}Message to classify:\n<message>\n{text}\n</message>"},
+            ],
+            max_tokens=1024,
+            temperature=0,
+            timeout=15,
+            json_mode=True,
+            rate_limit_wait=6,
+        )
+        if content is None:
+            gen.finish('llm_unavailable', label='unavailable')
+            return jsonify({'intent': 'unavailable'}), 200
+        gen.attempt()
 
-    try:
-        raw = json.loads(content.strip().strip('`'))
-    except json.JSONDecodeError:
-        raw = None
-    intent = normalize_intent(raw, today)
-    if intent['intent'] == 'swap_meal' and has_focus:
-        if intent['day'] is None:
-            intent['day'] = focus_day
-        if intent['slot'] is None:
-            intent['slot'] = focus_slot
+        try:
+            raw = json.loads(content.strip().strip('`'))
+        except json.JSONDecodeError:
+            raw = None
+        intent = normalize_intent(raw, today)
+        # an answer outside the schema is refused, which is safe, but it is still a model error worth counting
+        if not isinstance(raw, dict) or raw.get('intent') not in INTENTS:
+            gen.reject('invalid_response')
+        if intent['intent'] == 'swap_meal' and has_focus:
+            if intent['day'] is None:
+                intent['day'] = focus_day
+            if intent['slot'] is None:
+                intent['slot'] = focus_slot
+        gen.finish('ok', label=intent['intent'], chinese=any('\u4e00' <= ch <= '\u9fff' for ch in text), focused=has_focus)
     return jsonify(intent), 200
 
 
@@ -861,6 +924,15 @@ def build_meal_swap_prompt(calories, protein, user_request, avoid_names, diet_pr
 
 def generate_replacement_meal(calories, protein, user_request, avoid_names, diet_pref, effort, is_main, allergies, dislikes):
     """One meal to replace another. Returns (meal, status); a meal is only returned if it respects the user's restrictions."""
+    with telemetry.generation('meal_swap') as gen:
+        meal, status = _generate_replacement_meal(
+            calories, protein, user_request, avoid_names, diet_pref, effort, is_main, allergies, dislikes, gen
+        )
+        gen.finish(status, restricted=bool(allergies or dislikes), has_request=bool(user_request))
+        return meal, status
+
+
+def _generate_replacement_meal(calories, protein, user_request, avoid_names, diet_pref, effort, is_main, allergies, dislikes, gen):
     feedback = ''
     status = 'llm_unavailable'
     deadline = time.monotonic() + SWAP_TIME_BUDGET_SECONDS
@@ -893,6 +965,7 @@ def generate_replacement_meal(calories, protein, user_request, avoid_names, diet
                 attempt += 1
             continue
         attempt += 1
+        gen.attempt()
 
         text = content.strip()
         if text.startswith('```'):
@@ -903,12 +976,14 @@ def generate_replacement_meal(calories, protein, user_request, avoid_names, diet
             meal = None
         if not _valid_item(meal):
             status = 'invalid_response'
+            gen.reject('invalid_response')
             feedback = "Your previous answer could not be used. Return only one complete JSON object of the required shape."
             continue
 
         violations = find_restriction_violations({'0': {'dinner': meal}}, allergies, dislikes)
         if violations:
             status = 'restrictions'
+            gen.reject('restrictions')
             print(f"Replacement meal attempt {attempt} broke dietary restrictions: {violations[:3]}")
             feedback = (
                 "Your previous answer was rejected because it broke the user's restrictions:\n- "
@@ -956,6 +1031,19 @@ def meal_swap():
 @app.route('/health', methods=['GET'])
 def health_check():
     return jsonify({"status": "ok"}), 200
+
+
+@app.route('/internal/metrics', methods=['GET'])
+def internal_metrics():
+    """
+    Roll-up of model calls and generations since the process started: success rates, why answers
+    were rejected, latency percentiles, tokens and cost. Needs the internal token like every other
+    route; the backend shows it on its admin AI-quality endpoint.
+    """
+    snapshot = telemetry.metrics.snapshot()
+    snapshot['model'] = LLM_MODEL
+    snapshot['provider'] = telemetry._provider(LLM_BASE_URL)
+    return jsonify(snapshot), 200
 
 
 @app.route('/api/meal-plan', methods=['POST'])

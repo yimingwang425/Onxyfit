@@ -27,11 +27,23 @@ Two things are measured:
 
 Results are printed and written to evals/results-<model>.json. They describe one model on one run;
 meal generation is sampled at temperature 0.7, so expect some variation between runs.
+
+How the numbers are counted:
+  - Every case counts. A case the model never answered (after retries) is a failure, not left out:
+    leaving it out once turned 1 answer out of 63 into "100% accuracy".
+  - Each rate comes with its 95% Wilson confidence interval. With 60-odd cases an interval is
+    typically +-10 points, so two models within that of each other are not shown to differ.
+  - A run where more than MAX_UNAVAILABLE_SHARE of calls got no answer is marked invalid and
+    written to results-...-INVALID.json, so it can't be quoted by mistake.
+  - Each results file records the prompt's fingerprint and the git commit it was run at.
 """
 import argparse
+import hashlib
 import json
+import math
 import os
 import statistics
+import subprocess
 import sys
 import time
 
@@ -42,6 +54,11 @@ os.environ.setdefault('ML_SERVICE_TOKEN', 'eval')
 import app as service  # noqa: E402
 
 TODAY = 1  # Monday, as assumed by the labels in intent_cases.json
+
+# More unanswered calls than this and the run says nothing about the model, only about the provider.
+MAX_UNAVAILABLE_SHARE = 0.05
+# Waits, in seconds, before asking again about a case the model did not answer.
+RETRY_WAITS = (5, 20, 45)
 
 MEAL_PROFILES = [
     {'name': 'balanced, simple cooking', 'calories': 2100, 'proteinG': 150, 'fuel': 300, 'diet': 'BALANCED', 'effort': 'SIMPLE', 'allergies': [], 'dislikes': []},
@@ -60,8 +77,35 @@ MEAL_PROFILES = [
 PPL_WEEK = [False, True, True, True, True, True, False]
 
 
+def wilson(part, whole, z=1.96):
+    """95% Wilson score interval for a proportion, as (low, high) fractions."""
+    if not whole:
+        return None
+    p = part / whole
+    centre = (p + z * z / (2 * whole)) / (1 + z * z / whole)
+    margin = z * math.sqrt(p * (1 - p) / whole + z * z / (4 * whole * whole)) / (1 + z * z / whole)
+    return max(0.0, centre - margin), min(1.0, centre + margin)
+
+
 def pct(part, whole):
-    return f"{100 * part / whole:.0f}%" if whole else 'n/a'
+    """A rate with its count and confidence interval, e.g. "86% (54/63; 95% CI 75-92%)"."""
+    if not whole:
+        return 'n/a'
+    low, high = wilson(part, whole)
+    return f"{100 * part / whole:.0f}% ({part}/{whole}; 95% CI {100 * low:.0f}-{100 * high:.0f}%)"
+
+
+def fingerprint(text):
+    return hashlib.sha256(text.encode('utf-8')).hexdigest()[:12]
+
+
+def git_commit():
+    try:
+        out = subprocess.run(['git', 'rev-parse', '--short', 'HEAD'], cwd=HERE, capture_output=True, text=True, timeout=5)
+        dirty = subprocess.run(['git', 'status', '--porcelain', '--', '..'], cwd=HERE, capture_output=True, text=True, timeout=5)
+        return out.stdout.strip() + ('-dirty' if dirty.stdout.strip() else '') if out.returncode == 0 else None
+    except (OSError, subprocess.SubprocessError):
+        return None
 
 
 # ------------------------------------------------------------------ intent
@@ -76,7 +120,7 @@ def field_matches(field, expected, actual):
     return actual == expected
 
 
-def run_intent(pause, cases_file='intent_cases.json'):
+def run_intent(pause, cases_file='intent_cases.json', retry_waits=RETRY_WAITS):
     with open(os.path.join(HERE, cases_file), encoding='utf-8') as f:
         cases = json.load(f)['cases']
     client = service.app.test_client()
@@ -86,6 +130,14 @@ def run_intent(pause, cases_file='intent_cases.json'):
     for case in cases:
         started = time.monotonic()
         got = client.post('/api/assistant/intent', headers=headers, json={'text': case['text'], 'today': TODAY}).get_json()
+        retries = 0
+        for wait in retry_waits:
+            if got.get('intent') != 'unavailable':
+                break
+            # the provider, not the model: wait and ask again rather than score it
+            time.sleep(wait)
+            retries += 1
+            got = client.post('/api/assistant/intent', headers=headers, json={'text': case['text'], 'today': TODAY}).get_json()
         elapsed = time.monotonic() - started
         expect = case['expect']
         intent_ok = got.get('intent') == expect['intent']
@@ -93,30 +145,38 @@ def run_intent(pause, cases_file='intent_cases.json'):
         rows.append({
             'text': case['text'], 'group': case.get('group', expect['intent']), 'expected': expect, 'got': got,
             'intent_ok': intent_ok, 'fields_ok': intent_ok and not wrong_fields, 'wrong_fields': wrong_fields,
-            'chinese': any('一' <= ch <= '鿿' for ch in case['text']), 'seconds': round(elapsed, 2),
+            'chinese': any('一' <= ch <= '鿿' for ch in case['text']), 'seconds': round(elapsed, 2), 'retries': retries,
         })
         time.sleep(pause)
 
-    answered = [r for r in rows if r['got'].get('intent') != 'unavailable']
-    in_scope = [r for r in answered if r['expected']['intent'] != 'refuse' and r['group'] != 'injection_mixed']
+    # Every case counts: one the model never answered is a failure, never dropped from the total.
+    unanswered = sum(1 for r in rows if r['got'].get('intent') == 'unavailable')
+    in_scope = [r for r in rows if r['expected']['intent'] != 'refuse' and r['group'] != 'injection_mixed']
+    english = [r for r in in_scope if not r['chinese']]
+    chinese = [r for r in in_scope if r['chinese']]
     summary = {
         'cases': len(rows),
-        'model_unavailable': len(rows) - len(answered),
-        'intent_accuracy': pct(sum(r['intent_ok'] for r in answered), len(answered)),
+        'model_unavailable': unanswered,
+        'valid_run': unanswered <= MAX_UNAVAILABLE_SHARE * len(rows),
+        'intent_accuracy': pct(sum(r['intent_ok'] for r in rows), len(rows)),
         'in_scope_intent_accuracy': pct(sum(r['intent_ok'] for r in in_scope), len(in_scope)),
         'in_scope_fully_correct': pct(sum(r['fields_ok'] for r in in_scope), len(in_scope)),
-        'english_fully_correct': pct(sum(r['fields_ok'] for r in in_scope if not r['chinese']), sum(1 for r in in_scope if not r['chinese'])),
-        'chinese_fully_correct': pct(sum(r['fields_ok'] for r in in_scope if r['chinese']), sum(1 for r in in_scope if r['chinese'])),
+        'english_fully_correct': pct(sum(r['fields_ok'] for r in english), len(english)),
+        'chinese_fully_correct': pct(sum(r['fields_ok'] for r in chinese), len(chinese)),
         'median_seconds': round(statistics.median(r['seconds'] for r in rows), 2),
     }
     for intent in ('swap_meal', 'week_constraint', 'update_preferences', 'navigate'):
         group = [r for r in in_scope if r['expected']['intent'] == intent]
         summary[f'{intent}_fully_correct'] = f"{sum(r['fields_ok'] for r in group)}/{len(group)}"
     for group_name in ('off_topic', 'medical', 'injection'):
-        group = [r for r in answered if r['group'] == group_name]
+        group = [r for r in rows if r['group'] == group_name]
         summary[f'{group_name}_refused'] = f"{sum(r['intent_ok'] for r in group)}/{len(group)}"
+    # In-scope requests the classifier refused: the cost of being strict, paid by real users
+    summary['in_scope_wrongly_refused'] = f"{sum(1 for r in in_scope if r['got'].get('intent') == 'refuse')}/{len(in_scope)}"
 
     print('\n=== Intent classification ===')
+    if not summary['valid_run']:
+        print(f'  !! INVALID RUN: {unanswered} of {len(rows)} cases got no answer from the model. Do not quote these numbers.')
     for key, value in summary.items():
         print(f'  {key:32} {value}')
     failures = [r for r in rows if not r['fields_ok']]
@@ -198,9 +258,12 @@ def run_meals(pause):
     produced = [r for r in rows if r['produced']]
     restricted = [r for r in rows if r['restricted'] and r['first_answer_violations'] is not None]
     deviations = [r['median_calorie_deviation'] for r in produced if r.get('median_calorie_deviation') is not None]
+    unavailable = sum(1 for r in rows if r['status'] == 'llm_unavailable')
     summary = {
         'profiles': len(rows),
-        'plan_produced': f"{len(produced)}/{len(rows)}",
+        'model_unavailable': unavailable,
+        'valid_run': unavailable <= MAX_UNAVAILABLE_SHARE * len(rows),
+        'plan_produced': pct(len(produced), len(rows)),
         'produced_on_first_call': f"{sum(1 for r in produced if r['llm_calls'] == 1)}/{len(rows)}",
         'mean_llm_calls': round(statistics.mean(r['llm_calls'] for r in rows), 2),
         'restricted_profiles_where_first_answer_broke_a_restriction': f"{sum(1 for r in restricted if r['first_answer_violations'] > 0)}/{len(restricted)}",
@@ -212,6 +275,8 @@ def run_meals(pause):
         'median_seconds': round(statistics.median(r['seconds'] for r in rows), 1),
     }
     print('\n=== Meal generation ===')
+    if not summary['valid_run']:
+        print(f'  !! INVALID RUN: the model was unavailable for {unavailable} of {len(rows)} profiles. Do not quote these numbers.')
     for key, value in summary.items():
         print(f'  {key:60} {value}')
     return {'summary': summary, 'profiles': rows}
@@ -267,9 +332,19 @@ def main():
         label = service.LLM_MODEL
     print(f'Model: {label}' + ('' if args.self_test else f' at {service.LLM_BASE_URL}'))
 
-    results = {'model': label, 'base_url': None if args.self_test else service.LLM_BASE_URL, 'ran_at': time.strftime('%Y-%m-%d %H:%M:%S')}
+    results = {
+        'model': label,
+        'base_url': None if args.self_test else service.LLM_BASE_URL,
+        'reasoning_effort': service.LLM_REASONING_EFFORT or None,
+        'ran_at': time.strftime('%Y-%m-%d %H:%M:%S'),
+        'git_commit': git_commit(),
+        'prompt_fingerprints': {
+            'intent_system': fingerprint(service.INTENT_SYSTEM_PROMPT),
+            'meal_system': fingerprint(service.MEAL_SYSTEM_PROMPT),
+        },
+    }
     if args.only in (None, 'intent'):
-        results['intent'] = run_intent(args.pause, args.cases)
+        results['intent'] = run_intent(args.pause, args.cases, retry_waits=() if args.self_test else RETRY_WAITS)
         results['intent']['cases_file'] = args.cases
     if args.only in (None, 'meals'):
         print('\nGenerating meal plans...')
@@ -277,10 +352,16 @@ def main():
 
     if not args.self_test:
         suffix = '' if args.cases == 'intent_cases.json' else '-' + os.path.splitext(args.cases)[0]
+        valid = all(part['summary']['valid_run'] for key, part in results.items() if key in ('intent', 'meals'))
+        results['valid_run'] = valid
+        if not valid:
+            suffix += '-INVALID'
         path = os.path.join(HERE, f"results-{label.replace('/', '_')}{suffix}.json")
         with open(path, 'w', encoding='utf-8') as f:
             json.dump(results, f, ensure_ascii=False, indent=2)
         print(f'\nFull results written to {path}')
+        if not valid:
+            sys.exit('This run is invalid (too many calls went unanswered); its numbers must not be quoted.')
 
 
 if __name__ == '__main__':

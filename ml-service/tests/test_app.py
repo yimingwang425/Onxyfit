@@ -1,0 +1,83 @@
+import json
+from types import SimpleNamespace
+
+import pytest
+
+import app as service
+import telemetry
+
+HEADERS = {'X-Internal-Token': 'test-token'}
+
+
+@pytest.fixture
+def client(monkeypatch):
+    monkeypatch.setattr(service, 'ML_SERVICE_TOKEN', 'test-token')
+    return service.app.test_client()
+
+
+def fake_response(status=200, body=None, text=''):
+    return SimpleNamespace(status_code=status, json=lambda: body, text=text or json.dumps(body or {}), headers={})
+
+
+def test_routes_need_the_internal_token(client):
+    assert client.post('/api/assistant/intent', json={'text': 'hi'}).status_code == 401
+    assert client.get('/internal/metrics').status_code == 401
+    assert client.get('/health').status_code == 200
+
+
+def test_the_callers_trace_id_is_kept_and_returned(client, monkeypatch):
+    monkeypatch.setattr(service, 'chat_completion', lambda *a, **k: None)
+    trace = 'abcdef12-3456-7890-abcd-ef1234567890'
+    response = client.post('/api/assistant/intent', headers={**HEADERS, 'X-Trace-Id': trace}, json={'text': 'swap dinner'})
+    assert response.headers['X-Trace-Id'] == trace
+
+
+def test_a_model_call_records_tokens_and_latency(monkeypatch):
+    body = {'choices': [{'message': {'content': '{"intent": "refuse"}'}, 'finish_reason': 'stop'}],
+            'usage': {'prompt_tokens': 420, 'completion_tokens': 37}}
+    monkeypatch.setattr(service.requests, 'post', lambda *a, **k: fake_response(200, body))
+    with telemetry.generation('assistant_intent'):
+        text = service.chat_completion([{'role': 'user', 'content': 'x'}], max_tokens=10, temperature=0, timeout=5)
+    assert text == '{"intent": "refuse"}'
+    calls = telemetry.metrics.snapshot()['tasks']['assistant_intent']['llm_calls']
+    assert calls['outcomes'] == {'ok': 1}
+    assert (calls['input_tokens'], calls['output_tokens']) == (420, 37)
+
+
+def test_a_provider_error_is_recorded_as_such(monkeypatch):
+    monkeypatch.setattr(service.requests, 'post', lambda *a, **k: fake_response(500, {}, 'boom'))
+    with telemetry.generation('meal_swap'):
+        assert service.chat_completion([], max_tokens=10, temperature=0, timeout=5) is None
+    assert telemetry.metrics.snapshot()['tasks']['meal_swap']['llm_calls']['outcomes'] == {'http_error': 1}
+
+
+def test_intent_classification_shows_up_in_metrics(client, monkeypatch):
+    answers = iter(['{"intent": "swap_meal", "day": "Wednesday", "slot": "dinner"}', 'not json', None])
+    monkeypatch.setattr(service, 'chat_completion', lambda *a, **k: next(answers))
+    got = [client.post('/api/assistant/intent', headers=HEADERS, json={'text': t, 'today': 1}).get_json()['intent']
+           for t in ('change wednesday dinner', 'garbage', 'anything')]
+    assert got == ['swap_meal', 'refuse', 'unavailable']
+    gens = client.get('/internal/metrics', headers=HEADERS).get_json()['tasks']['assistant_intent']['generations']
+    assert gens['labels'] == {'swap_meal': 1, 'refuse': 1, 'unavailable': 1}
+    assert gens['rejections'] == {'invalid_response': 1}
+    assert gens['status'] == {'ok': 2, 'llm_unavailable': 1}
+
+
+def test_a_meal_plan_that_breaks_an_allergy_is_rejected_and_counted(monkeypatch):
+    def item(name, ingredients):
+        return {'name': name, 'calories': 500, 'macros': {'p': 30, 'c': 50, 'f': 10}, 'ingredients': ingredients, 'recipe': ['x']}
+
+    unsafe = {'breakfasts': [item('Peanut Toast', ['peanut butter', 'gluten-free bread'])],
+              'mains': [item('Rice Bowl', ['rice']), item('Potato Bake', ['potato'])], 'snacks': [item('Apple', ['apple'])]}
+    safe = {**unsafe, 'breakfasts': [item('Banana Rice Cakes', ['banana', 'rice cakes'])]}
+    answers = iter([json.dumps(unsafe), json.dumps(safe)])
+    monkeypatch.setattr(service, 'chat_completion', lambda *a, **k: next(answers))
+    monkeypatch.setattr(service, 'find_calorie_mismatches', lambda *a: [])
+
+    plan, status = service.generate_weekly_meal_plan({'calories': 2000, 'proteinG': 120}, 0, [False] * 7, 'BALANCED', 'SIMPLE',
+                                                     allergies=['PEANUT'])
+    assert status == 'ok'
+    assert 'Peanut' not in json.dumps(plan)
+    gens = telemetry.metrics.snapshot()['tasks']['meal_plan']['generations']
+    assert gens['rejections'] == {'restrictions': 1}
+    assert gens['first_attempt_success_rate'] == 0.0

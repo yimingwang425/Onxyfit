@@ -1,0 +1,200 @@
+import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { environment } from '../../environments/environment';
+import { localDateString } from './progress.service';
+
+export type MealSlot = 'breakfast' | 'lunch' | 'dinner' | 'snack';
+
+export const SLOTS: { value: MealSlot; label: string }[] = [
+  { value: 'breakfast', label: 'Breakfast' },
+  { value: 'lunch', label: 'Lunch' },
+  { value: 'dinner', label: 'Dinner' },
+  { value: 'snack', label: 'Snack' },
+];
+
+/** One food in a draft or a saved entry. Calories and macros are for the item's weight. */
+export interface FoodItem {
+  name: string;
+  grams: number | null;
+  kcal: number;
+  proteinG: number;
+  carbG: number;
+  fatG: number;
+  /** table: from the nutrition table; estimate: the model's own numbers; plan: the plan's meal; user: typed in. */
+  source: 'table' | 'estimate' | 'plan' | 'user';
+  confidence?: 'high' | 'medium' | 'low';
+}
+
+export interface FoodTotals {
+  kcal: number;
+  proteinG: number;
+  carbG: number;
+  fatG: number;
+  /** Only for a photo: where the true calories likely are (about 8 in 10 meals, measured on unseen dishes). */
+  kcalLow?: number | null;
+  kcalHigh?: number | null;
+}
+
+/** What the server read from a photo or a description, for the user to check before saving. */
+export interface FoodDraft {
+  isFood: boolean;
+  items: FoodItem[];
+  totals: FoodTotals | null;
+  fromTable: number | null;
+  note: string;
+}
+
+export interface FoodEntry {
+  id: number;
+  date: string;
+  slot: MealSlot | null;
+  title: string;
+  source: 'PHOTO' | 'TEXT' | 'PLAN' | 'COACH';
+  kcal: number;
+  proteinG: number;
+  carbG: number;
+  fatG: number;
+  items: FoodItem[];
+  createdAt: string;
+}
+
+export interface FoodDay {
+  date: string;
+  entries: FoodEntry[];
+  eaten: FoodTotals;
+  /** The plan's targets for the day; null without a plan. */
+  target: FoodTotals | null;
+}
+
+/** An item being edited: its numbers follow its weight, from the per-gram values it was read with. */
+export interface EditableItem extends FoodItem {
+  /** The weight first suggested, to measure how far estimates are from what people correct them to. */
+  estimatedGrams: number | null;
+  perGram: { kcal: number; proteinG: number; carbG: number; fatG: number } | null;
+}
+
+export function editable(item: FoodItem): EditableItem {
+  const g = item.grams && item.grams > 0 ? item.grams : null;
+  return {
+    ...item,
+    estimatedGrams: g,
+    perGram: g ? { kcal: item.kcal / g, proteinG: item.proteinG / g, carbG: item.carbG / g, fatG: item.fatG / g } : null,
+  };
+}
+
+/** The item at a new weight; calories and macros scale with it. */
+export function withGrams(item: EditableItem, grams: number): EditableItem {
+  if (!item.perGram || !(grams > 0)) {
+    return item;
+  }
+  const round1 = (n: number) => Math.round(n * 10) / 10;
+  return {
+    ...item,
+    grams: grams < 10 ? round1(grams) : Math.round(grams),
+    kcal: Math.round(item.perGram.kcal * grams),
+    proteinG: round1(item.perGram.proteinG * grams),
+    carbG: round1(item.perGram.carbG * grams),
+    fatG: round1(item.perGram.fatG * grams),
+  };
+}
+
+export function sumItems(items: FoodItem[]): FoodTotals {
+  const round1 = (n: number) => Math.round(n * 10) / 10;
+  return {
+    kcal: items.reduce((s, i) => s + i.kcal, 0),
+    proteinG: round1(items.reduce((s, i) => s + i.proteinG, 0)),
+    carbG: round1(items.reduce((s, i) => s + i.carbG, 0)),
+    fatG: round1(items.reduce((s, i) => s + i.fatG, 0)),
+  };
+}
+
+/** The usual meal for this time of day. */
+export function slotForNow(date: Date = new Date()): MealSlot {
+  const h = date.getHours();
+  if (h < 11) return 'breakfast';
+  if (h < 15) return 'lunch';
+  if (h >= 17 && h < 22) return 'dinner';
+  return 'snack';
+}
+
+/** The language food names should come back in: the phone's, Chinese or English. */
+export function foodLang(): 'zh' | 'en' {
+  return (navigator.language || '').toLowerCase().startsWith('zh') ? 'zh' : 'en';
+}
+
+/**
+ * A photo as base64 JPEG, at most 1024 px on its longer side: enough to see the food, and small
+ * enough to send quickly. The photo itself is never stored.
+ */
+export function photoToJpegBase64(file: Blob, maxSide = 1024, quality = 0.82): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      const scale = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+      canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+      const ctx = canvas.getContext('2d');
+      if (!ctx) {
+        reject(new Error('no canvas'));
+        return;
+      }
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      resolve(canvas.toDataURL('image/jpeg', quality).split(',')[1]);
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error('not an image'));
+    };
+    img.src = url;
+  });
+}
+
+@Injectable({ providedIn: 'root' })
+export class FoodLogService {
+  private readonly endpoint = `${environment.apiUrl}/food-log`;
+
+  constructor(private http: HttpClient) {}
+
+  /** Read a photo (base64 JPEG) and/or a description into a draft. */
+  estimate(input: { image?: string; text?: string }): Observable<FoodDraft> {
+    return this.http.post<FoodDraft>(`${this.endpoint}/estimate`, { ...input, lang: foodLang() });
+  }
+
+  save(entry: { slot: MealSlot | null; source: 'PHOTO' | 'TEXT'; title?: string; items: EditableItem[]; fromTable: number | null }): Observable<FoodEntry> {
+    const items = entry.items.map((i) => ({
+      name: i.name,
+      grams: i.grams,
+      estimatedGrams: i.estimatedGrams,
+      kcal: i.kcal,
+      proteinG: i.proteinG,
+      carbG: i.carbG,
+      fatG: i.fatG,
+      source: i.source,
+    }));
+    return this.http.post<FoodEntry>(this.endpoint, {
+      localDate: localDateString(),
+      slot: entry.slot,
+      source: entry.source,
+      title: entry.title,
+      items,
+      fromTable: entry.fromTable,
+    });
+  }
+
+  /** Log the plan's meal for a slot today, with the plan's own numbers. */
+  logPlanned(slot: MealSlot): Observable<FoodEntry> {
+    return this.http.post<FoodEntry>(`${this.endpoint}/planned`, { localDate: localDateString(), slot });
+  }
+
+  day(date: string = localDateString()): Observable<FoodDay> {
+    return this.http.get<FoodDay>(this.endpoint, { params: { date } });
+  }
+
+  delete(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.endpoint}/${id}`);
+  }
+}

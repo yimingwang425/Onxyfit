@@ -197,6 +197,8 @@ public class ExceptionTranslator extends ResponseEntityExceptionHandler {
     }
 
     private String getCustomizedErrorDetails(Throwable err) {
+        // A reason given on purpose is written for the user: pass it on as it is
+        if (err instanceof org.springframework.web.server.ResponseStatusException rse && rse.getReason() != null) return rse.getReason();
         Collection<String> activeProfiles = Arrays.asList(env.getActiveProfiles());
         if (activeProfiles.contains(JHipsterConstants.SPRING_PROFILE_PRODUCTION)) {
             if (err instanceof HttpMessageConversionException) return "Unable to convert http message";

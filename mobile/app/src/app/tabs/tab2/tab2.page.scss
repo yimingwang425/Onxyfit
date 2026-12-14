@@ -209,3 +209,13 @@ ion-toolbar {
 .unavailable-box.load-error {
   margin: 24px 16px;
 }
+
+.log-food {
+  width: 100%; display: flex; align-items: center; gap: 12px; text-align: left; cursor: pointer;
+  background: #000; color: #fff; border: none; border-radius: 20px; padding: 14px 16px; margin-bottom: 14px;
+  > ion-icon:first-child { font-size: 1.4rem; flex-shrink: 0; }
+  span { display: flex; flex-direction: column; flex: 1; }
+  strong { font-size: 0.95rem; }
+  small { font-size: 0.78rem; color: #bbb; margin-top: 2px; }
+  .arrow-icon { color: #888; }
+}

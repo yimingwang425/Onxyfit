@@ -209,7 +209,10 @@ class FoodLogIT {
         verify(mlServiceClient, never()).foodEstimate(any(), anyString());
 
         when(mlServiceClient.foodEstimate(any(), anyString())).thenThrow(HttpClientErrorException.create(HttpStatus.UNPROCESSABLE_ENTITY, "x", null, null, null));
-        send(sam, "/api/food-log/estimate", Map.of("text", "the usual")).andExpect(status().isUnprocessableEntity());
+        send(sam, "/api/food-log/estimate", Map.of("text", "the usual"))
+            .andExpect(status().isUnprocessableEntity())
+            // the app shows this to the user as it is
+            .andExpect(jsonPath("$.detail").value("Couldn't read a meal from that. Try another photo or describe it."));
 
         doThrow(new IllegalStateException("down")).when(mlServiceClient).foodEstimate(any(), anyString());
         send(sam, "/api/food-log/estimate", Map.of("text", "an apple")).andExpect(status().isServiceUnavailable());

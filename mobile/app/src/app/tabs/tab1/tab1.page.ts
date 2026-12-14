@@ -21,13 +21,16 @@ import {
   addOutline, 
   calendarOutline,
   barbellOutline,
-  chatbubbleEllipsesOutline
+  chatbubbleEllipsesOutline,
+  restaurantOutline,
+  cameraOutline
 } from 'ionicons/icons';
 import { Chart } from 'chart.js/auto';
 import { UserProfileService } from '../../services/user-profile';
 import { PlanService } from '../../services/plan.service';
 import { CheckIn, Mood, ProgressService, localDateString } from '../../services/progress.service';
 import { COACH_ABILITIES, CoachNudge, CoachService } from '../../services/coach.service';
+import { FoodDay, FoodLogService } from '../../services/food-log.service';
 
 @Component({
   selector: 'app-tab1',
@@ -57,6 +60,8 @@ export class Tab1Page {
   recoveryWeek = false;
   restoringVolume = false;
   progressData = { completed: 0, total: 0 };
+  /** What was logged as eaten today, against the plan's targets; null until loaded. */
+  foodToday: FoodDay | null = null;
   currentMood: string | null = null;
   currentWater = 0;
   moodEmoji = '';
@@ -98,6 +103,7 @@ export class Tab1Page {
     private planService: PlanService,
     private progressService: ProgressService,
     private coachService: CoachService,
+    private foodLog: FoodLogService,
     private router: Router
   ) {
     addIcons({
@@ -110,7 +116,8 @@ export class Tab1Page {
       trendingUpOutline, 
       analyticsOutline, 
       scaleOutline,
-      calendarOutline, 'add': addOutline, barbellOutline, chatbubbleEllipsesOutline
+      calendarOutline, 'add': addOutline, barbellOutline, chatbubbleEllipsesOutline,
+      restaurantOutline, cameraOutline
     });
   }
 
@@ -140,10 +147,23 @@ export class Tab1Page {
     this.loadPlanAndCheckIns();
     this.updateWaterTarget();
     this.loadNudge();
+    this.loadFoodToday();
     if (!localStorage.getItem('coach_intro_seen')) {
       this.showCoachIntro = true;
     }
     if (this.currentMood) this.moodEmoji = this.moodEmojiMap[this.currentMood] || '';
+  }
+
+  private loadFoodToday() {
+    this.foodLog.day().subscribe({
+      next: (day) => (this.foodToday = day),
+      // the card then simply offers to log
+      error: () => (this.foodToday = null),
+    });
+  }
+
+  foodPercent(eaten: number, target: number | undefined): number {
+    return target && target > 0 ? Math.min(100, Math.round((eaten / target) * 100)) : 0;
   }
 
   private loadWeightHistory() {

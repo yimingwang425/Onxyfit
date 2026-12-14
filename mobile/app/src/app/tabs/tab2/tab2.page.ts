@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { ProfileCheckModalComponent } from '../../components/profile-check-modal/profile-check-modal.component';
 import {
   IonHeader, IonToolbar, IonTitle, IonContent, IonSegment, IonSegmentButton,
@@ -9,7 +10,7 @@ import {
 import { addIcons } from 'ionicons';
 import { 
   restaurantOutline, sunnyOutline, moonOutline, cafeOutline, 
-  chevronForward, cartOutline, restaurant
+  chevronForward, cartOutline, restaurant, cameraOutline
 } from 'ionicons/icons';
 
 import { MealPlanService, DailyPlan, WeeklyPlan, Meal } from '../../services/meal-plan';
@@ -25,7 +26,7 @@ import { ALLERGY_DISCLAIMER, HEALTH_DISCLAIMER_SHORT } from '../../services/diet
   imports: [
     CommonModule, FormsModule, IonHeader, IonToolbar, IonTitle, IonContent,
     IonSegment, IonSegmentButton, IonLabel, IonList, IonItem, IonIcon,
-    IonSpinner, MealDetailComponent,
+    IonSpinner, MealDetailComponent, RouterLink,
   ],
 })
 export class Tab2Page implements OnInit {
@@ -48,7 +49,7 @@ export class Tab2Page implements OnInit {
     private navCtrl: NavController,
     private profileService: UserProfileService
   ) {
-    addIcons({ restaurantOutline, sunnyOutline, moonOutline, cafeOutline, chevronForward, cartOutline, restaurant });
+    addIcons({ restaurantOutline, sunnyOutline, moonOutline, cafeOutline, chevronForward, cartOutline, restaurant, cameraOutline });
   }
 
   ngOnInit() {}

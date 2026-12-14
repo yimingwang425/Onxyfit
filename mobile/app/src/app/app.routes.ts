@@ -12,6 +12,11 @@ export const routes: Routes = [
     canActivate: [AuthGuard],
     loadComponent: () => import('./coach/notes/coach-notes.page').then(m => m.CoachNotesPage)
   },
+  {
+    path: 'food',
+    canActivate: [AuthGuard],
+    loadComponent: () => import('./food/food-log.page').then(m => m.FoodLogPage)
+  },
   // the coach's old name, for links and bookmarks from before
   { path: 'assistant', redirectTo: 'coach' },
   {

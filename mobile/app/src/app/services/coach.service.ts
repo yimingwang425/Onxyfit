@@ -78,7 +78,7 @@ export const COACH_PAGES: Record<string, { path: string; label: string }> = {
 
 /** What the coach can do, shown when the conversation is empty and as tappable examples. */
 export const COACH_ABILITIES: { title: string; example: string }[] = [
-  { title: 'Log by just saying it', example: '80.2 this morning, trained, feeling good' },
+  { title: 'Log by just saying it', example: '80.2 this morning, had oats and two eggs' },
   { title: 'Ask about your plan and progress', example: 'Why are my calories lower this week?' },
   { title: 'Change a meal or this week\'s training', example: 'Swap Wednesday dinner for something without an oven' },
   { title: 'Tell it about you; it remembers', example: 'My knee is sore, go easy on legs this week' },

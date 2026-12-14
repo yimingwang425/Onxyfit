@@ -1,0 +1,329 @@
+import { Component, ElementRef, ViewChild } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
+import { HttpErrorResponse } from '@angular/common/http';
+import {
+  IonHeader, IonToolbar, IonTitle, IonContent, IonButtons, IonBackButton, IonSpinner, IonIcon
+} from '@ionic/angular/standalone';
+import { addIcons } from 'ionicons';
+import {
+  cameraOutline, createOutline, trashOutline, calendarOutline, chatbubbleEllipsesOutline, closeOutline, checkmarkOutline
+} from 'ionicons/icons';
+import {
+  EditableItem, FoodDay, FoodDraft, FoodEntry, FoodLogService, MealSlot, SLOTS,
+  editable, photoToJpegBase64, slotForNow, sumItems, withGrams
+} from '../services/food-log.service';
+import { PlanService } from '../services/plan.service';
+
+interface PlannedMeal {
+  name: string;
+  calories: number;
+}
+
+const SOURCE_ICONS: Record<FoodEntry['source'], string> = {
+  PHOTO: 'camera-outline',
+  TEXT: 'create-outline',
+  PLAN: 'calendar-outline',
+  COACH: 'chatbubble-ellipses-outline',
+};
+
+/**
+ * Log what was eaten today: from a photo, a few words, or the plan's meal in one tap. A photo or a
+ * description becomes a draft that the user checks: every weight can be changed and the numbers
+ * follow. Nothing is saved until they save it, and the photo itself is never kept.
+ */
+@Component({
+  selector: 'app-food-log',
+  standalone: true,
+  templateUrl: 'food-log.page.html',
+  styleUrls: ['food-log.page.scss'],
+  imports: [CommonModule, FormsModule, IonHeader, IonToolbar, IonTitle, IonContent, IonButtons, IonBackButton, IonSpinner, IonIcon],
+})
+export class FoodLogPage {
+  @ViewChild('photoInput') photoInput?: ElementRef<HTMLInputElement>;
+
+  readonly slots = SLOTS;
+  slot: MealSlot = slotForNow();
+
+  day: FoodDay | null = null;
+  loadingDay = false;
+  dayFailed = false;
+
+  /** Today's planned meals by slot, when the device has a plan. */
+  planned: Partial<Record<MealSlot, PlannedMeal>> = {};
+  loggingPlanned = false;
+
+  describing = false;
+  text = '';
+
+  reading = false;
+  draft: FoodDraft | null = null;
+  draftSource: 'PHOTO' | 'TEXT' = 'TEXT';
+  items: EditableItem[] = [];
+  /** A local preview of the photo being read; it is not uploaded anywhere but to be read. */
+  preview: string | null = null;
+  saving = false;
+  deleting: number | null = null;
+
+  error: string | null = null;
+  done: string | null = null;
+
+  constructor(
+    private food: FoodLogService,
+    private plans: PlanService,
+    private route: ActivatedRoute,
+  ) {
+    addIcons({ cameraOutline, createOutline, trashOutline, calendarOutline, chatbubbleEllipsesOutline, closeOutline, checkmarkOutline });
+  }
+
+  ionViewWillEnter() {
+    const slot = this.route.snapshot.queryParamMap.get('slot');
+    if (slot && SLOTS.some((s) => s.value === slot)) {
+      this.slot = slot as MealSlot;
+    }
+    this.loadDay();
+    this.loadPlanned();
+  }
+
+  ionViewWillLeave() {
+    this.clearPreview();
+  }
+
+  // ------------------------------------------------------------------ today
+
+  loadDay() {
+    this.loadingDay = !this.day;
+    this.dayFailed = false;
+    this.food.day().subscribe({
+      next: (day) => {
+        this.day = day;
+        this.loadingDay = false;
+      },
+      error: () => {
+        this.loadingDay = false;
+        this.dayFailed = true;
+      },
+    });
+  }
+
+  private loadPlanned() {
+    // Never generates a plan: only reads the one the user has
+    this.plans.syncFromServer().subscribe({
+      next: (plan) => {
+        this.planned = {};
+        if (!plan?.mealPlanJson) return;
+        try {
+          const meals = JSON.parse(plan.mealPlanJson)?.[String(new Date().getDay())];
+          for (const s of SLOTS) {
+            const m = meals?.[s.value];
+            if (m?.name && typeof m.calories === 'number') {
+              this.planned[s.value] = { name: m.name, calories: Math.round(m.calories) };
+            }
+          }
+        } catch {
+          // a plan without readable meals: the one-tap option is just not offered
+        }
+      },
+    });
+  }
+
+  get plannedForSlot(): PlannedMeal | null {
+    return this.planned[this.slot] ?? null;
+  }
+
+  get alreadyLoggedPlanned(): boolean {
+    const meal = this.plannedForSlot;
+    return !!meal && !!this.day?.entries.some((e) => e.source === 'PLAN' && e.slot === this.slot && e.title === meal.name);
+  }
+
+  entriesOf(slot: MealSlot | null): FoodEntry[] {
+    return (this.day?.entries ?? []).filter((e) => (e.slot ?? null) === slot);
+  }
+
+  get unslotted(): FoodEntry[] {
+    return this.entriesOf(null);
+  }
+
+  icon(entry: FoodEntry): string {
+    return SOURCE_ICONS[entry.source] ?? 'create-outline';
+  }
+
+  percent(eaten: number, target: number | undefined | null): number {
+    if (!target || target <= 0) return 0;
+    return Math.min(100, Math.round((eaten / target) * 100));
+  }
+
+  logPlanned() {
+    this.error = null;
+    this.loggingPlanned = true;
+    this.food.logPlanned(this.slot).subscribe({
+      next: (entry) => {
+        this.loggingPlanned = false;
+        this.flash(`Logged ${entry.title}.`);
+        this.loadDay();
+      },
+      error: (e: HttpErrorResponse) => {
+        this.loggingPlanned = false;
+        this.error = this.message(e, 'That meal could not be logged. Please try again.');
+      },
+    });
+  }
+
+  remove(entry: FoodEntry) {
+    this.deleting = entry.id;
+    this.food.delete(entry.id).subscribe({
+      next: () => {
+        this.deleting = null;
+        this.loadDay();
+      },
+      error: () => {
+        this.deleting = null;
+        this.error = 'That entry could not be deleted. Please try again.';
+      },
+    });
+  }
+
+  // ------------------------------------------------------------------ reading a photo or words
+
+  pickPhoto() {
+    this.error = null;
+    this.photoInput?.nativeElement.click();
+  }
+
+  async onPhoto(event: Event) {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file) return;
+    this.discard();
+    this.reading = true;
+    this.draftSource = 'PHOTO';
+    try {
+      const image = await photoToJpegBase64(file);
+      this.preview = 'data:image/jpeg;base64,' + image;
+      this.read({ image });
+    } catch {
+      this.reading = false;
+      this.error = "That file couldn't be opened as a photo.";
+    }
+  }
+
+  readText() {
+    const text = this.text.trim();
+    if (!text) return;
+    this.discard();
+    this.reading = true;
+    this.draftSource = 'TEXT';
+    this.read({ text });
+  }
+
+  private read(input: { image?: string; text?: string }) {
+    this.error = null;
+    this.food.estimate(input).subscribe({
+      next: (draft) => {
+        this.reading = false;
+        this.draft = draft;
+        this.items = draft.isFood ? draft.items.map(editable) : [];
+      },
+      error: (e: HttpErrorResponse) => {
+        this.reading = false;
+        this.clearPreview();
+        this.error = this.message(e, 'Food recognition is unavailable right now. Please try again.');
+      },
+    });
+  }
+
+  setGrams(index: number, value: number | string) {
+    const grams = Number(value);
+    if (!(grams > 0) || grams > 2000) return;
+    this.items[index] = withGrams(this.items[index], grams);
+  }
+
+  /** Quick portion change: a half, or half as much again. */
+  scale(index: number, factor: number) {
+    const item = this.items[index];
+    if (item.grams) {
+      this.setGrams(index, Math.min(2000, Math.max(1, item.grams * factor)));
+    }
+  }
+
+  removeItem(index: number) {
+    this.items.splice(index, 1);
+  }
+
+  get totals() {
+    return sumItems(this.items);
+  }
+
+  /**
+   * The likely range for a photo, at the draft's current weights: the measured 0.5x-1.9x of the
+   * estimate. Once the user has corrected a weight, the range no longer describes their numbers.
+   */
+  get range(): { low: number; high: number } | null {
+    const t = this.draft?.totals;
+    if (this.draftSource !== 'PHOTO' || !t?.kcalLow || !t?.kcalHigh || !t.kcal || this.edited) return null;
+    const k = this.totals.kcal / t.kcal;
+    return { low: Math.round(t.kcalLow * k), high: Math.round(t.kcalHigh * k) };
+  }
+
+  get edited(): boolean {
+    return this.draft !== null && (
+      this.items.length !== this.draft.items.length ||
+      this.items.some((i) => i.estimatedGrams !== null && Math.abs((i.grams ?? 0) - i.estimatedGrams) > 0.05)
+    );
+  }
+
+  save() {
+    if (!this.draft || this.items.length === 0) return;
+    this.saving = true;
+    this.error = null;
+    this.food.save({
+      slot: this.slot,
+      source: this.draftSource,
+      items: this.items,
+      fromTable: this.draft.fromTable,
+    }).subscribe({
+      next: (entry) => {
+        this.saving = false;
+        this.flash(`Saved ${entry.title}: ${entry.kcal} kcal.`);
+        this.discard();
+        this.text = '';
+        this.describing = false;
+        this.loadDay();
+      },
+      error: (e: HttpErrorResponse) => {
+        this.saving = false;
+        this.error = this.message(e, 'That could not be saved. Please try again.');
+      },
+    });
+  }
+
+  discard() {
+    this.draft = null;
+    this.items = [];
+    this.clearPreview();
+  }
+
+  private clearPreview() {
+    this.preview = null;
+  }
+
+  private flash(text: string) {
+    this.done = text;
+    setTimeout(() => {
+      if (this.done === text) this.done = null;
+    }, 3500);
+  }
+
+  private message(e: HttpErrorResponse, fallback: string): string {
+    if (e.status === 0) return "You're offline. Check your connection and try again.";
+    const reason = e.error?.detail || e.error?.reason || e.error?.message || e.error?.title;
+    if ([400, 404, 409, 413, 422, 429].includes(e.status) && typeof reason === 'string' && reason.length < 160 && !reason.startsWith('error.')) {
+      return reason;
+    }
+    if (e.status === 413) return 'That photo is too large.';
+    if (e.status === 429) return "That's the limit for today.";
+    return fallback;
+  }
+}

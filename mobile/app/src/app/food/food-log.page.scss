@@ -1,0 +1,132 @@
+ion-content { --background: #FAFAFA; }
+.page { padding: 12px 20px 40px; }
+.center { display: flex; justify-content: center; padding: 20px 0; }
+.center-text { text-align: center; }
+.muted { color: #888; font-size: 0.88rem; line-height: 1.45; margin: 18px 8px; }
+.muted.small { font-size: 0.78rem; margin-top: 4px; }
+.link { background: none; border: none; color: #000; font-weight: 700; text-decoration: underline; padding: 0; cursor: pointer; }
+
+.card {
+  background: #fff; border-radius: 20px; border: 1px solid rgba(0,0,0,0.04);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+}
+
+.summary {
+  @extend .card;
+  padding: 16px; margin-bottom: 16px;
+  .summary-row { display: flex; justify-content: space-between; align-items: baseline; margin-top: 4px; }
+  .summary-label { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #999; }
+  .summary-value { font-size: 0.9rem; color: #666; strong { font-size: 1.25rem; color: #000; } }
+  .summary-note { font-size: 0.8rem; color: #888; margin: 8px 0 0; }
+}
+.bar {
+  height: 8px; border-radius: 999px; background: #F0F1F4; overflow: hidden; margin: 6px 0 10px;
+  span { display: block; height: 100%; background: #000; border-radius: 999px; transition: width 0.3s; }
+  &.protein span { background: #1E8E3E; }
+}
+
+.slots {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px;
+  button {
+    border: 1px solid rgba(0,0,0,0.08); background: #fff; color: #555; border-radius: 999px;
+    padding: 8px 0; font-size: 0.8rem; font-weight: 600; cursor: pointer;
+    &.active { background: #000; color: #fff; border-color: #000; }
+  }
+}
+
+.planned {
+  @extend .card;
+  width: 100%; display: flex; align-items: center; gap: 12px; text-align: left; padding: 12px 16px;
+  margin-bottom: 12px; color: #000; cursor: pointer;
+  > ion-icon { font-size: 1.4rem; flex-shrink: 0; color: #1E8E3E; }
+  span { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+  strong { font-size: 0.92rem; }
+  small { font-size: 0.78rem; color: #777; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tick { color: #1E8E3E; font-size: 1.2rem; }
+  &:disabled { opacity: 0.7; cursor: default; }
+}
+
+.add-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+.add {
+  @extend .card;
+  display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 16px 8px; cursor: pointer; color: #000;
+  ion-icon { font-size: 1.6rem; }
+  span { font-size: 0.85rem; font-weight: 700; }
+  &.active { border-color: #000; }
+}
+
+.describe {
+  @extend .card;
+  padding: 12px; margin-bottom: 12px;
+  textarea {
+    width: 100%; border: none; resize: none; font: inherit; font-size: 0.95rem; outline: none; background: transparent;
+  }
+  .describe-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  small { color: #999; font-size: 0.75rem; }
+}
+
+.primary, .secondary {
+  border-radius: 999px; padding: 10px 18px; font-size: 0.88rem; font-weight: 700; cursor: pointer; border: none;
+}
+.primary { background: #000; color: #fff; &:disabled { background: #bbb; } }
+.secondary { background: #F0F1F4; color: #000; }
+.icon { background: none; border: none; color: #999; font-size: 1.2rem; padding: 4px; line-height: 0; cursor: pointer; }
+
+.reading {
+  @extend .card;
+  display: flex; align-items: center; gap: 14px; padding: 12px; margin-bottom: 12px;
+  img { width: 72px; height: 72px; object-fit: cover; border-radius: 14px; }
+  p { margin: 4px 0 0; font-size: 0.85rem; color: #666; }
+}
+
+.error { background: #FFF1F0; color: #B3261E; border-radius: 14px; padding: 10px 14px; font-size: 0.85rem; margin: 0 0 12px; }
+.done { background: #EAF7EE; color: #1E6B34; border-radius: 14px; padding: 10px 14px; font-size: 0.85rem; margin: 0 0 12px; }
+
+.draft {
+  @extend .card;
+  padding: 14px 16px; margin-bottom: 16px;
+  .draft-head { display: flex; align-items: flex-start; gap: 12px; }
+  .draft-head img { width: 72px; height: 72px; object-fit: cover; border-radius: 14px; flex-shrink: 0; }
+  .draft-total { flex: 1; display: flex; flex-direction: column; }
+  .kcal { font-size: 1.5rem; font-weight: 800; line-height: 1.1; }
+  .range { font-size: 0.8rem; color: #666; margin-top: 2px; }
+  .macros { font-size: 0.8rem; color: #999; margin-top: 4px; }
+  .hint, .not-food { font-size: 0.8rem; color: #777; line-height: 1.4; margin: 10px 0 4px; }
+  .not-food { font-size: 0.92rem; color: #333; }
+}
+.item {
+  border-top: 1px solid #F0F1F4; padding: 10px 0;
+  .item-main { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; }
+  .item-name { font-size: 0.92rem; font-weight: 600; }
+  .item-kcal { font-size: 0.78rem; color: #888; margin-left: auto; }
+  .item-grams { display: flex; align-items: center; gap: 6px; margin-top: 6px; }
+  .item-grams > button:not(.icon) {
+    border: 1px solid rgba(0,0,0,0.1); background: #fff; border-radius: 999px; padding: 4px 10px;
+    font-size: 0.78rem; font-weight: 600; cursor: pointer;
+  }
+  input {
+    width: 72px; border: 1px solid rgba(0,0,0,0.12); border-radius: 10px; padding: 5px 8px;
+    font: inherit; font-size: 0.9rem; text-align: right;
+  }
+  .unit { font-size: 0.85rem; color: #666; }
+  .icon { margin-left: auto; }
+}
+.badge {
+  font-size: 0.66rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
+  background: #F0F1F4; color: #666; border-radius: 999px; padding: 2px 7px;
+  &.unsure { background: #FFF2D6; color: #8A5A00; }
+}
+.draft-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+
+.log {
+  h2 { font-size: 1.05rem; font-weight: 800; margin: 8px 0 8px; }
+  h3 { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #999; margin: 12px 0 6px; }
+}
+.entry {
+  @extend .card;
+  display: flex; align-items: center; gap: 12px; padding: 10px 14px; margin-bottom: 8px;
+  .entry-icon { font-size: 1.1rem; color: #666; flex-shrink: 0; }
+  .entry-body { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .entry-title { font-size: 0.9rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  small { font-size: 0.78rem; color: #888; }
+}

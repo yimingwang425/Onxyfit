@@ -34,6 +34,11 @@
         <div class="date-header">
           <span class="sub-label">Today's Menu</span>
         </div>
+        <button type="button" class="log-food" [routerLink]="['/food']">
+          <ion-icon name="camera-outline"></ion-icon>
+          <span><strong>Log what you ate</strong><small>A photo, a few words, or one tap for a planned meal</small></span>
+          <ion-icon name="chevron-forward" class="arrow-icon"></ion-icon>
+        </button>
         <div class="unavailable-box" *ngIf="todaysPlan.unavailable">
           <p *ngIf="todaysPlan.unavailableReason === 'restrictions'">
             We couldn't put together meals that respect your allergies and foods to avoid this time, so none are shown.

@@ -1,0 +1,157 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/tab1" color="dark"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Food today</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="page">
+
+    <!-- eaten against the plan's targets -->
+    <section class="summary" *ngIf="day">
+      <div class="summary-row">
+        <span class="summary-label">Calories</span>
+        <span class="summary-value">
+          <strong>{{ day.eaten.kcal | number }}</strong>
+          <ng-container *ngIf="day.target"> of {{ day.target.kcal | number }}</ng-container> kcal
+        </span>
+      </div>
+      <div class="bar" *ngIf="day.target"><span [style.width.%]="percent(day.eaten.kcal, day.target.kcal)"></span></div>
+      <div class="summary-row">
+        <span class="summary-label">Protein</span>
+        <span class="summary-value">
+          <strong>{{ day.eaten.proteinG | number: '1.0-0' }}</strong>
+          <ng-container *ngIf="day.target"> of {{ day.target.proteinG | number: '1.0-0' }}</ng-container> g
+        </span>
+      </div>
+      <div class="bar protein" *ngIf="day.target"><span [style.width.%]="percent(day.eaten.proteinG, day.target.proteinG)"></span></div>
+      <p class="summary-note" *ngIf="!day.target">Get a plan from <strong>Eat</strong> to see today's targets here.</p>
+    </section>
+    <div class="center" *ngIf="loadingDay"><ion-spinner name="dots"></ion-spinner></div>
+    <p class="muted center-text" *ngIf="dayFailed">Today's log couldn't be loaded. <button type="button" class="link" (click)="loadDay()">Try again</button></p>
+
+    <!-- which meal -->
+    <div class="slots" role="radiogroup" aria-label="Meal">
+      <button type="button" *ngFor="let s of slots" role="radio" [attr.aria-checked]="slot === s.value"
+              [class.active]="slot === s.value" (click)="slot = s.value">{{ s.label }}</button>
+    </div>
+
+    <!-- one tap: the planned meal -->
+    <button type="button" class="planned" *ngIf="plannedForSlot as p" [disabled]="loggingPlanned || alreadyLoggedPlanned" (click)="logPlanned()">
+      <ion-icon name="calendar-outline"></ion-icon>
+      <span>
+        <strong>{{ alreadyLoggedPlanned ? 'Logged as planned' : 'Ate it as planned' }}</strong>
+        <small>{{ p.name }} · {{ p.calories }} kcal</small>
+      </span>
+      <ion-icon name="checkmark-outline" class="tick" *ngIf="alreadyLoggedPlanned"></ion-icon>
+    </button>
+
+    <!-- or a photo, or a few words -->
+    <div class="add-row" *ngIf="!draft && !reading">
+      <button type="button" class="add" (click)="pickPhoto()">
+        <ion-icon name="camera-outline"></ion-icon><span>Photo</span>
+      </button>
+      <button type="button" class="add" [class.active]="describing" (click)="describing = !describing; error = null">
+        <ion-icon name="create-outline"></ion-icon><span>Describe it</span>
+      </button>
+    </div>
+    <input #photoInput type="file" accept="image/*" capture="environment" hidden (change)="onPhoto($event)" />
+
+    <div class="describe" *ngIf="describing && !draft && !reading">
+      <textarea [(ngModel)]="text" maxlength="300" rows="2"
+                placeholder="e.g. 2 eggs, a slice of toast and a latte"></textarea>
+      <div class="describe-foot">
+        <small>Amounts help: “200 g rice” is used as given.</small>
+        <button type="button" class="primary" [disabled]="!text.trim()" (click)="readText()">Read it</button>
+      </div>
+    </div>
+
+    <div class="reading" *ngIf="reading">
+      <img *ngIf="preview" [src]="preview" alt="Your photo" />
+      <div><ion-spinner name="dots"></ion-spinner><p>Reading {{ draftSource === 'PHOTO' ? 'your photo' : 'what you ate' }}…</p></div>
+    </div>
+
+    <p class="error" *ngIf="error" role="alert">{{ error }}</p>
+    <p class="done" *ngIf="done" role="status">{{ done }}</p>
+
+    <!-- the draft: check it, change any weight, then save -->
+    <section class="draft" *ngIf="draft">
+      <div class="draft-head">
+        <img *ngIf="preview" [src]="preview" alt="Your photo" />
+        <div class="draft-total" *ngIf="draft.isFood">
+          <span class="kcal">{{ draftSource === 'PHOTO' && !edited ? '≈ ' : '' }}{{ totals.kcal | number }} kcal</span>
+          <span class="range" *ngIf="range as r">likely {{ r.low | number }}–{{ r.high | number }}</span>
+          <span class="macros">P {{ totals.proteinG | number: '1.0-0' }} g · C {{ totals.carbG | number: '1.0-0' }} g · F {{ totals.fatG | number: '1.0-0' }} g</span>
+        </div>
+        <button type="button" class="icon" aria-label="Discard" (click)="discard()"><ion-icon name="close-outline"></ion-icon></button>
+      </div>
+
+      <p class="not-food" *ngIf="!draft.isFood">{{ draft.note || "That doesn't look like food or drink." }}</p>
+      <p class="hint" *ngIf="draft.isFood && draftSource === 'PHOTO'">
+        Portions are hard to judge from a photo. Fix any weight you know and the numbers follow.
+      </p>
+      <p class="hint" *ngIf="draft.isFood && draft.note">{{ draft.note }}</p>
+
+      <div class="item" *ngFor="let item of items; let i = index">
+        <div class="item-main">
+          <span class="item-name">{{ item.name }}</span>
+          <span class="badge" *ngIf="item.source === 'estimate'" title="Not in the nutrition table: the numbers are estimated">estimated</span>
+          <span class="badge unsure" *ngIf="item.confidence === 'low'">unsure</span>
+          <span class="item-kcal">{{ item.kcal }} kcal · P {{ item.proteinG | number: '1.0-0' }} g</span>
+        </div>
+        <div class="item-grams" *ngIf="item.grams !== null">
+          <button type="button" aria-label="Half as much" (click)="scale(i, 0.5)">½</button>
+          <input type="number" inputmode="decimal" min="1" max="2000" [ngModel]="item.grams"
+                 (ngModelChange)="setGrams(i, $event)" [attr.aria-label]="'Grams of ' + item.name" />
+          <span class="unit">g</span>
+          <button type="button" aria-label="Half as much again" (click)="scale(i, 1.5)">×1.5</button>
+          <button type="button" class="icon" [attr.aria-label]="'Remove ' + item.name" (click)="removeItem(i)">
+            <ion-icon name="trash-outline"></ion-icon>
+          </button>
+        </div>
+      </div>
+
+      <div class="draft-actions">
+        <button type="button" class="secondary" (click)="discard()">{{ draft.isFood ? 'Discard' : 'OK' }}</button>
+        <button type="button" class="primary" *ngIf="draft.isFood" [disabled]="saving || items.length === 0" (click)="save()">
+          {{ saving ? 'Saving…' : 'Save to ' + (slot | titlecase) }}
+        </button>
+      </div>
+    </section>
+
+    <!-- today's log -->
+    <section class="log" *ngIf="day && day.entries.length > 0">
+      <h2>Today</h2>
+      <ng-container *ngFor="let s of slots">
+        <div class="log-group" *ngIf="entriesOf(s.value).length > 0">
+          <h3>{{ s.label }}</h3>
+          <ng-container *ngTemplateOutlet="entryList; context: { $implicit: entriesOf(s.value) }"></ng-container>
+        </div>
+      </ng-container>
+      <div class="log-group" *ngIf="unslotted.length > 0">
+        <h3>Other</h3>
+        <ng-container *ngTemplateOutlet="entryList; context: { $implicit: unslotted }"></ng-container>
+      </div>
+    </section>
+    <p class="muted center-text" *ngIf="day && day.entries.length === 0 && !draft">
+      Nothing logged today yet. A photo, a few words, or one tap for a planned meal.
+    </p>
+    <p class="muted center-text small">You can also tell the coach what you ate.</p>
+  </div>
+</ion-content>
+
+<ng-template #entryList let-entries>
+  <div class="entry" *ngFor="let e of entries">
+    <ion-icon [name]="icon(e)" class="entry-icon"></ion-icon>
+    <div class="entry-body">
+      <span class="entry-title">{{ e.title }}</span>
+      <small>{{ e.kcal | number }} kcal · P {{ e.proteinG | number: '1.0-0' }} g</small>
+    </div>
+    <button type="button" class="icon" [disabled]="deleting === e.id" [attr.aria-label]="'Delete ' + e.title" (click)="remove(e)">
+      <ion-icon name="trash-outline"></ion-icon>
+    </button>
+  </div>
+</ng-template>

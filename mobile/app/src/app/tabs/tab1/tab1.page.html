@@ -45,6 +45,22 @@
       </span>
     </button>
 
+    <div class="food-card" [routerLink]="['/food']">
+      <div class="food-head">
+        <span class="food-title"><ion-icon name="restaurant-outline"></ion-icon> Food today</span>
+        <span class="food-add"><ion-icon name="camera-outline"></ion-icon> Log</span>
+      </div>
+      <ng-container *ngIf="foodToday as f">
+        <div class="food-line">
+          <span><strong>{{ f.eaten.kcal | number }}</strong><ng-container *ngIf="f.target"> / {{ f.target.kcal | number }}</ng-container> kcal</span>
+          <span><strong>{{ f.eaten.proteinG | number: '1.0-0' }}</strong><ng-container *ngIf="f.target"> / {{ f.target.proteinG | number: '1.0-0' }}</ng-container> g protein</span>
+        </div>
+        <div class="food-bar" *ngIf="f.target"><span [style.width.%]="foodPercent(f.eaten.kcal, f.target.kcal)"></span></div>
+        <small *ngIf="f.entries.length === 0">Snap a photo, describe it, or tap a planned meal.</small>
+      </ng-container>
+      <small *ngIf="!foodToday">Snap a photo, describe it, or tap a planned meal.</small>
+    </div>
+
     <div class="reasons-card" *ngIf="planReasons.length > 0">
       <div class="reasons-title">How this plan was built</div>
       <ul>

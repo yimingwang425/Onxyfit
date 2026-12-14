@@ -86,7 +86,10 @@ so on this dataset the table pipeline's error is recognition and portion error o
 table itself also differs from the food on the plate. The eval states this next to the result.
 
 Online: share of drafts saved, share of items whose grams the user changed and by how much (the real
-portion error), deletes within a minute, thumbs on the draft.
+portion error), deletes within a minute. The portion signal is live: every saved photo or text draft
+logs `food_draft_saved source=… items=… changed=… median_ratio=…` (counts and ratios only, no food
+names), from the weight each item was first suggested at. A thumbs control on drafts is not built;
+corrected weights say more than a thumb.
 
 ## Risks
 

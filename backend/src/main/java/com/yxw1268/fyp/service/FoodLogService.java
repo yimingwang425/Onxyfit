@@ -169,7 +169,44 @@ public class FoodLogService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "source must be PHOTO or TEXT.");
         }
         List<Item> items = items(rawItems);
-        return view(store(profile, date(clientDate), slot(slot), source, title, items, fromTable));
+        Entry entry = view(store(profile, date(clientDate), slot(slot), source, title, items, fromTable));
+        logPortionEdits(source, rawItems, entry.id());
+        return entry;
+    }
+
+    /**
+     * How far the suggested weights were from what the user saved: the real portion error, which no
+     * offline set measures. Counts and ratios only, never food names.
+     */
+    static String portionEdits(List<Map<String, Object>> rawItems) {
+        int suggested = 0;
+        int changed = 0;
+        List<Double> ratios = new ArrayList<>();
+        for (Map<String, Object> r : rawItems) {
+            if (r.get("estimatedGrams") instanceof Number e && e.doubleValue() > 0 && r.get("grams") instanceof Number g) {
+                suggested++;
+                double ratio = g.doubleValue() / e.doubleValue();
+                ratios.add(ratio);
+                if (Math.abs(ratio - 1) > 0.02) {
+                    changed++;
+                }
+            }
+        }
+        if (suggested == 0) {
+            return null;
+        }
+        ratios.sort(Double::compare);
+        double median = ratios.size() % 2 == 1
+            ? ratios.get(ratios.size() / 2)
+            : (ratios.get(ratios.size() / 2 - 1) + ratios.get(ratios.size() / 2)) / 2;
+        return String.format(java.util.Locale.ROOT, "items=%d changed=%d median_ratio=%.2f", suggested, changed, median);
+    }
+
+    private static void logPortionEdits(String source, List<Map<String, Object>> rawItems, Long entryId) {
+        String edits = portionEdits(rawItems);
+        if (edits != null) {
+            LOG.info("food_draft_saved source={} {} entry={}", source, edits, entryId);
+        }
     }
 
     /** Log the planned meal of a slot on that day, with the plan's own numbers. */

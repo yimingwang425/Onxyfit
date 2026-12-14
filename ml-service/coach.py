@@ -607,6 +607,16 @@ def step(body, llm, gen=None, max_attempts=3):
                 feedback += [(c['name'], c['arguments'], c['id'], 'One proposal per turn: it is already shown. Reply, and mention the rest so the user can ask for it next.')
                              for c in proposals]
 
+        # A note is shown back to the user, so it is in the language they wrote in. A wrong one sends
+        # the whole response back (dropping only the note would lose it); the last attempt keeps it.
+        wrong = [c for c in calls if c['name'] == 'remember' and detect_lang(c['arguments']['text']) != lang]
+        if wrong and attempt < max_attempts - 1:
+            note('note_language')
+            feedback += [(c['name'], c['arguments'], c['id'],
+                          'Write the note in ' + ('Chinese' if lang == 'zh' else 'English')
+                          + ", the language of the user's message, and make the other calls again.") for c in wrong]
+            calls, reply = [], None
+
         # English tool data can pull the model into English; a Chinese user gets a Chinese reply.
         # On the last attempt a reply in the wrong language still beats the fixed fallback.
         if reply is not None and lang == 'zh' and detect_lang(reply['text']) != 'zh' and attempt < max_attempts - 1:

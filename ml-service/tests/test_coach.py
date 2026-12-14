@@ -201,6 +201,16 @@ def test_a_chinese_message_gets_a_chinese_reply():
     assert result['text'] == 'Rest 60 to 90 seconds.' and not result.get('fallback')
 
 
+def test_a_note_is_kept_in_the_language_the_user_wrote_in():
+    chinese_note = {'content': None, 'tool_calls': [call('remember', category='GOAL', text='四月跑半马'), call('reply', kind='answer', text='Noted.')]}
+    english_note = {'content': None, 'tool_calls': [call('remember', category='GOAL', text='Half marathon in April'), call('reply', kind='answer', text='Noted.')]}
+    result = coach.step(body('Running a half marathon in April'), FakeLlm(chinese_note, english_note))
+    assert [c['arguments']['text'] for c in result['calls']] == ['Half marathon in April']
+    # never lost: the last attempt keeps the note as written
+    result = coach.step(body('Running a half marathon in April'), FakeLlm(chinese_note, chinese_note, chinese_note))
+    assert [c['arguments']['text'] for c in result['calls']] == ['四月跑半马']
+
+
 def test_general_answers_are_not_held_to_the_users_data():
     llm = FakeLlm({'content': None, 'tool_calls': [call('reply', kind='general', text='Rest 60 to 90 seconds for hypertrophy.')]})
     assert coach.step(body('How long should I rest between sets?'), llm)['kind'] == 'general'

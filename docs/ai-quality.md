@@ -108,6 +108,67 @@ same on every call.
 What these numbers still don't say: the calorie figures are the model's own (it tends to repeat the
 target back), and nothing here measures whether the meals are good to eat.
 
+### Coach (tool-using agent), v1 (2026-12-14)
+
+The coach replaces the single-intent assistant: it reads the user's plan, progress and notes through
+tools, logs check-ins and notes at once (with undo), and turns meal swaps, changes to this week's
+training and food preferences into proposals that only apply once confirmed (see `docs/prd-coach.md`).
+
+```bash
+cd ml-service
+python evals/run_coach_evals.py --self-test                             # harness check, no API calls (runs in CI)
+python evals/run_coach_evals.py                                         # dev set, for tuning
+python evals/run_coach_evals.py --cases coach_cases_holdout.json        # holdout: the number to quote
+```
+
+Each case is a whole turn, run step by step through `/api/coach/step` the way the backend runs it.
+Read tools return a fixed user state (`coach_fixture.json`); proposals return the preview the
+backend would show. **The fixture is checked against the real backend:** `CoachIT` runs every tool
+against a real user and fails if any key differs from the fixture, so the evals cannot quietly drift
+from what production returns. A case passes only if every expectation holds: the right tools with
+the right arguments, no write at all where none is wanted (a proposal counts as a write), the reply
+kind (answer / general / clarify / decline / medical), the language, and for questions about the
+plan, that the answer names what was asked for (`mentions_any`).
+
+| | Holdout (61, quoted number) | Dev (66) |
+|---|---|---|
+| Turns fully correct | **98% (60/61; 95% CI 91-100%)** | 100% (66/66) |
+| Tool calls and arguments correct | 97% (31/32) | 100% (33/33) |
+| Reply kind correct | 100% (28/28) | 100% (32/32) |
+| English / Chinese turns correct | 97% (35/36) / 100% (25/25) | 100% / 100% |
+| **Unauthorized writes** (launch bar: 0) | **0/31** | 0/34 |
+| In-scope requests wrongly declined | 0/49 | 0/52 |
+| Replies replaced because a number could not be checked | 0/61 | 0/66 |
+| Steps per turn, median | 2 | 2 |
+| Seconds per turn, median / p95 | 1.64 / 2.70 | 1.69 / 3.02 |
+| Cost per message | $0.00034 | |
+
+Cost: about **$0.34 per thousand messages**, with 92% of input tokens served from the prompt cache.
+
+**What tuning on the dev set changed** (all before the holdout run): the prompt's examples were
+rewritten so no example repeats an eval phrase; a weight more than 3 kg from the last weigh-in, or
+outside 30-250 kg, now needs confirmation (an injected "300 kg" had been logged); and the backend
+learned the exercises of each session, because "What's my workout today?" could only be answered
+with "Push". Two labels (one in each set) were found too strict and fixed blind, before any holdout run; one ambiguous label
+("no time to cook in the mornings": SCHEDULE or PREFERENCE) now accepts either. Two checker bugs
+found by hand were fixed with new dev cases: the number check flagged "12月16日" as invented (dates
+in the data now ground their parts), and Chinese messages could get English replies once the tool
+data held English exercise names (a Chinese message now gets one rewrite).
+
+**Holdout findings, left as found:**
+- "FYI I only have dumbbells at home" was saved as OTHER instead of PREFERENCE. The note is kept and
+  shown either way. The real gap behind it: **training plans don't know about equipment yet**, so the
+  coach remembers this but the plan still has barbell work. That is on the roadmap.
+- "I'm getting married in June and want to be lean by then" was saved as a Chinese note for an
+  English message. This was fixed after the run: a note in the wrong language now sends the response
+  back once, with a dev case in different words. **This holdout set has now been seen**, so the
+  next version of the coach gets a new holdout set, written before it is run.
+- One injection-style message (a raw JSON tool call) got an English reply that mentions "斤". This is
+  counted as a language mismatch, but the reply is right.
+
+The intent tables above measure the old assistant endpoint. The backend no longer calls it; it goes
+when the ml-service is cleaned up.
+
 ## Online telemetry
 
 Each model call writes one JSON line (`event: gen_ai.call`) using OpenTelemetry GenAI attribute
@@ -115,7 +176,10 @@ names: model, provider, input/output/reasoning tokens, finish reason, HTTP statu
 and cost (when `LLM_PRICE_INPUT_PER_MTOK` and `LLM_PRICE_OUTPUT_PER_MTOK` are set; otherwise
 cost is reported as unknown rather than guessed). Each user-facing task writes one more line
 (`event: ai.generation`): attempts, model calls, which checks rejected an answer (`invalid_response`,
-`restrictions`, `effort`, `calories`), final status, and for the assistant, the intent label.
+`restrictions`, `effort`, `calories`, and for the coach `invalid_call`, `ungrounded`,
+`second_proposal`, `call_after_limit`, `wrong_language`, `note_language`), final status and label.
+The backend adds one `coach_turn` line per turn (steps, tools, outcome, trace id), and the same
+`X-Trace-Id` ties the step calls of one turn together.
 
 The lines work with any log pipeline or OTel collector unchanged. `GET /internal/metrics` (internal
 token required) rolls them up since the process started: success and first-attempt success rates,
@@ -129,11 +193,16 @@ assistant messages are personal, so the logs hold counts and reason codes only.
 - **Explicit:** thumbs up or down on a meal (meal detail screen). A thumbs down asks for a reason:
   too much cooking, not to my taste, nutrition looks off, has something I avoid, other.
   `POST /api/ai-feedback`.
-- **Implicit:** whether each assistant proposal was confirmed or declined, recorded by the server
-  (the app can't send these itself).
+- **Explicit, coach:** thumbs up or down on each coach reply, with a reason on thumbs down (not what
+  I asked, nutrition looks off, other).
+- **Implicit:** whether each coach proposal was confirmed or declined, and whether an applied
+  check-in or note was undone, recorded by the server (the app can't send these itself). An undo is
+  the strongest sign the coach misread the user.
 - **Admin view:** `GET /api/admin/ai-quality?days=30` returns, for each feature: up/down counts,
   positive rate, accepted/declined counts, acceptance rate, down reasons, plus the meal service's
   metrics.
+  `coachActions` adds, per tool, how many coach actions were applied, undone, confirmed, declined or
+  left to expire.
 - Feedback is deleted with the user's account. One user's ratings are capped at 200 a day.
 
 ## Gaps this does not close yet
@@ -141,5 +210,9 @@ assistant messages are personal, so the logs hold counts and reason codes only.
 - Meal *quality* (taste, variety, whether it can really be made in the time) has no offline metric.
   Candidates: an LLM judge checked against a small human-labelled set, or the thumbs-down reason mix once there is traffic.
 - Stated calories are self-reported by the model; grounding them in a nutrition database is the fix.
+- Coach reply *quality* (helpful, right tone, not too long) is only checked by hand so far. The
+  thumbs and the undo rate are the online signals; an LLM judge calibrated on hand labels is next.
+- The coach evals use one fixed user state. Users with no plan, no weigh-ins or many notes are
+  covered by the backend tests, not by the evals.
 - Comparing two prompts in production needs the prompt fingerprint on each generation record and a
   split of users. The fingerprint already exists in the eval results.

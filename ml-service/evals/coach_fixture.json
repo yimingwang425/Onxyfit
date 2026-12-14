@@ -12,6 +12,7 @@
       "dislikes": ["mushrooms"]
     },
     "latestWeightKg": 80.6,
+    "hasPlan": true,
     "notes": [
       {"id": 31, "category": "SCHEDULE", "text": "Works late on Thursdays", "since": "2026-11-20"}
     ]
@@ -20,11 +21,7 @@
     "get_today": {
       "date": "2026-12-14",
       "weekday": "Monday",
-      "session": {
-        "name": "Push",
-        "training": true,
-        "exercises": ["Bench Press", "Overhead Press", "Incline Push-up", "Tricep Dips"]
-      },
+      "session": {"name": "Push", "training": true},
       "targets": {"calories": 2310, "proteinG": 152, "carbsG": 248, "fatG": 70},
       "meals": {
         "breakfast": {"name": "Greek Yogurt Oat Bowl", "calories": 570},

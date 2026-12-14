@@ -75,7 +75,7 @@ ion-content {
     border-bottom-right-radius: 6px;
   }
 
-  &.assistant {
+  &.coach {
     align-self: flex-start;
     background: #fff;
     color: #000;
@@ -103,14 +103,50 @@ ion-content {
   cursor: pointer;
 }
 
-.proposal {
+.action {
   margin-top: 10px;
   border-top: 1px solid #eee;
   padding-top: 10px;
 
-  .proposal-title {
+  .action-head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 4px;
+
+    ion-icon {
+      color: #1a9c5b;
+      font-size: 1.05rem;
+      flex-shrink: 0;
+    }
+  }
+
+  .action-title {
     font-weight: 800;
-    margin-bottom: 6px;
+    flex: 1;
+  }
+
+  .undo {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: none;
+    border: 1px solid #ddd;
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #444;
+    cursor: pointer;
+
+    ion-icon {
+      color: #444;
+      font-size: 0.9rem;
+    }
+
+    &:disabled {
+      opacity: 0.5;
+    }
   }
 
   ul,
@@ -147,7 +183,7 @@ ion-content {
     }
   }
 
-  .proposal-actions {
+  .action-buttons {
     display: flex;
     gap: 8px;
     margin-top: 10px;
@@ -178,7 +214,13 @@ ion-content {
     }
   }
 
-  .proposal-state {
+  .action-note {
+    margin-top: 6px;
+    font-size: 0.8rem;
+    color: #555;
+  }
+
+  .action-state {
     margin-top: 8px;
     font-size: 0.8rem;
     font-weight: 700;
@@ -190,36 +232,6 @@ ion-footer {
   background: #fff;
   padding: 8px 12px calc(8px + var(--ion-safe-area-bottom)) 12px;
   border-top: 1px solid #eee;
-}
-
-.focus-chip {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  background: #f4f5f8;
-  border-radius: 12px;
-  padding: 8px 12px;
-  margin-bottom: 8px;
-  font-size: 0.82rem;
-  color: #444;
-
-  span {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    text-transform: capitalize;
-  }
-
-  button {
-    background: none;
-    border: none;
-    padding: 0;
-    color: #999;
-    font-size: 1.2rem;
-    line-height: 0;
-    cursor: pointer;
-  }
 }
 
 .composer {
@@ -255,5 +267,98 @@ ion-footer {
     &:disabled {
       background: #ccc;
     }
+  }
+}
+
+.bubble.coach.medical {
+  border-left: 3px solid #e0a100;
+}
+
+.bubble.coach.muted {
+  color: #666;
+}
+
+.action.applied {
+  border-top-style: dashed;
+}
+
+.action.applied ul {
+  margin-bottom: 0;
+}
+
+.notes-link {
+  display: flex;
+  align-items: center;
+  color: #000;
+  font-size: 1.35rem;
+  padding: 0 8px;
+}
+
+.loading {
+  display: flex;
+  justify-content: center;
+  padding: 24px 0;
+}
+
+.load-failed {
+  font-size: 0.8rem;
+  color: #999;
+  text-align: center;
+  margin: 0;
+}
+
+.rate {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-top: 8px;
+
+  button {
+    background: none;
+    border: none;
+    padding: 4px;
+    color: #bbb;
+    font-size: 1rem;
+    line-height: 0;
+    cursor: pointer;
+
+    &.on {
+      color: #000;
+    }
+  }
+
+  .thanks {
+    font-size: 0.75rem;
+    color: #999;
+    margin-left: 4px;
+  }
+}
+
+.reasons,
+.suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+
+  button {
+    background: #f4f5f8;
+    border: 1px solid #e6e7eb;
+    border-radius: 999px;
+    padding: 7px 12px;
+    font-size: 0.8rem;
+    color: #222;
+    cursor: pointer;
+  }
+}
+
+.reasons {
+  margin-top: 6px;
+}
+
+.suggestions {
+  justify-content: flex-end;
+
+  button {
+    background: #fff;
   }
 }

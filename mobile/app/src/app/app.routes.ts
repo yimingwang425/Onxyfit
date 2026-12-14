@@ -3,10 +3,17 @@ import { AuthGuard } from './guards/auth.guard';
 
 export const routes: Routes = [
   {
-    path: 'assistant',
+    path: 'coach',
     canActivate: [AuthGuard],
-    loadComponent: () => import('./assistant/assistant.page').then(m => m.AssistantPage)
+    loadComponent: () => import('./coach/coach.page').then(m => m.CoachPage)
   },
+  {
+    path: 'coach/notes',
+    canActivate: [AuthGuard],
+    loadComponent: () => import('./coach/notes/coach-notes.page').then(m => m.CoachNotesPage)
+  },
+  // the coach's old name, for links and bookmarks from before
+  { path: 'assistant', redirectTo: 'coach' },
   {
     path: 'progress',
     canActivate: [AuthGuard],

@@ -26,11 +26,22 @@
       <span class="report-link" *ngIf="hasPlan">See your progress</span>
     </div>
 
-    <button type="button" class="assistant-entry" [routerLink]="['/assistant']">
+    <div class="nudge-card" *ngIf="nudge as n">
+      <div class="nudge-head">
+        <ion-icon name="chatbubble-ellipses-outline"></ion-icon>
+        <p>{{ n.text }}</p>
+        <button type="button" class="nudge-close" aria-label="Dismiss" (click)="dismissNudge()">×</button>
+      </div>
+      <div class="nudge-replies">
+        <button type="button" *ngFor="let s of n.suggestions" (click)="answerNudge(s)">{{ s }}</button>
+      </div>
+    </div>
+
+    <button type="button" class="assistant-entry" [routerLink]="['/coach']">
       <ion-icon name="chatbubble-ellipses-outline"></ion-icon>
       <span>
-        <strong>Assistant</strong>
-        <small>Change a meal, this week's training, or your food preferences</small>
+        <strong>Coach</strong>
+        <small>Log by saying it, ask about your plan, or change a meal or this week's training</small>
       </span>
     </button>
 
@@ -163,19 +174,19 @@
   </div>
 </div>
 
-<div class="overlay-backdrop" *ngIf="showAssistantIntro" (click)="closeAssistantIntro()">
+<div class="overlay-backdrop" *ngIf="showCoachIntro" (click)="closeCoachIntro()">
   <div class="overlay-panel" (click)="$event.stopPropagation()">
     <div class="overlay-handle"></div>
-    <h2>Meet your assistant</h2>
-    <p class="intro-text">Your plan isn't fixed. Tell the assistant what you need, in your own words, and it adjusts the plan for you:</p>
+    <h2>Meet your coach</h2>
+    <p class="intro-text">It knows your plan and your progress. Talk to it in your own words, in any language:</p>
     <ul class="intro-list">
-      <li *ngFor="let a of assistantAbilities">
+      <li *ngFor="let a of coachAbilities">
         <strong>{{ a.title }}</strong>
         <span>"{{ a.example }}"</span>
       </li>
     </ul>
-    <p class="intro-text small">It shows you every change before it happens. You'll find it on this screen and under Profile.</p>
-    <button class="overlay-close" [routerLink]="['/assistant']" (click)="closeAssistantIntro()">Try it</button>
-    <button class="intro-later" (click)="closeAssistantIntro()">Later</button>
+    <p class="intro-text small">Check-ins are saved straight away and can be undone. Changes to meals and training only happen when you confirm.</p>
+    <button class="overlay-close" [routerLink]="['/coach']" (click)="closeCoachIntro()">Try it</button>
+    <button class="intro-later" (click)="closeCoachIntro()">Later</button>
   </div>
 </div>

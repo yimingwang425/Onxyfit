@@ -90,6 +90,11 @@ public class AiFeedbackService {
         return true;
     }
 
+    /** Record that the user took back a change the coach made without asking. */
+    public void recordUndo(UserProfile profile, AiFeature feature, String subject, String ref, String traceId) {
+        save(profile, feature, AiSignal.UNDONE, null, null, subject, null, ref, traceId);
+    }
+
     /** Record what the user did with an assistant proposal. */
     public void recordOutcome(UserProfile profile, AiFeature feature, boolean accepted, String subject, String ref, String traceId) {
         save(profile, feature, accepted ? AiSignal.ACCEPTED : AiSignal.DECLINED, null, null, subject, null, ref, traceId);
@@ -153,6 +158,7 @@ public class AiFeedbackService {
             entry.put("accepted", accepted);
             entry.put("declined", declined);
             entry.put("acceptanceRate", ratio(accepted, accepted + declined));
+            entry.put("undone", c.getOrDefault(AiSignal.UNDONE, 0L));
             entry.put("downReasons", reasons.getOrDefault(feature, Map.of()));
             features.put(feature.name(), entry);
         }

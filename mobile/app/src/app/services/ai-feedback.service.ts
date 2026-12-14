@@ -3,7 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
 
-export type AiFeature = 'MEAL_PLAN' | 'MEAL_SWAP' | 'WEEK_CONSTRAINT' | 'PREFERENCES';
+export type AiFeature = 'MEAL_PLAN' | 'MEAL_SWAP' | 'WEEK_CONSTRAINT' | 'PREFERENCES' | 'COACH_REPLY';
 
 /** Why something got a thumbs down. The codes must match AiFeedbackService.REASONS on the server. */
 export const DOWN_REASONS: { code: string; label: string }[] = [
@@ -27,8 +27,8 @@ export interface AiRating {
 }
 
 /**
- * Sends the user's ratings of what the AI made. They are how the quality of meals and assistant
- * suggestions is measured once real people use them.
+ * Sends the user's ratings of what the AI made. They are how the quality of meals, coach replies
+ * and suggestions is measured once real people use them.
  */
 @Injectable({ providedIn: 'root' })
 export class AiFeedbackService {

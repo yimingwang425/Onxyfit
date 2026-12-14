@@ -31,6 +31,7 @@ public class MlServiceClient {
     private final RestTemplate mealPlanTemplate = restTemplate(10_000, 120_000);
     private final RestTemplate swapTemplate = restTemplate(10_000, 75_000);
     private final RestTemplate quickTemplate = restTemplate(10_000, 25_000);
+    private final RestTemplate coachTemplate = restTemplate(10_000, 45_000);
 
     private final String baseUrl;
     private final String token;
@@ -48,9 +49,12 @@ public class MlServiceClient {
         return post(mealPlanTemplate, "/api/meal-plan", request);
     }
 
-    /** Sort a message to the assistant into one of the intents it handles. */
-    public Map<String, Object> assistantIntent(Map<String, Object> request) {
-        return post(quickTemplate, "/api/assistant/intent", request);
+    /**
+     * The next step of a coach turn: tool calls to run, or the reply. Every step of one turn is
+     * sent under the same trace id, so the turn's model calls can be found together.
+     */
+    public Map<String, Object> coachStep(Map<String, Object> request, String traceId) {
+        return post(coachTemplate, "/api/coach/step", request, traceId);
     }
 
     /** Ask for one meal to replace another. */
@@ -77,11 +81,14 @@ public class MlServiceClient {
         quickTemplate.getForEntity(baseUrl + "/health", String.class);
     }
 
-    @SuppressWarnings("unchecked")
     private Map<String, Object> post(RestTemplate template, String path, Map<String, Object> request) {
         // One id per AI operation: the meal service logs its model calls under it, and the app can
         // send it back with the user's feedback, so a thumbs down can be traced to the calls behind it.
-        String traceId = UUID.randomUUID().toString();
+        return post(template, path, request, UUID.randomUUID().toString());
+    }
+
+    @SuppressWarnings("unchecked")
+    private Map<String, Object> post(RestTemplate template, String path, Map<String, Object> request, String traceId) {
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
         headers.set(TOKEN_HEADER, token);

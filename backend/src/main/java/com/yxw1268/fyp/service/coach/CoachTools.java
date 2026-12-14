@@ -1,0 +1,1040 @@
+package com.yxw1268.fyp.service.coach;
+
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.yxw1268.fyp.domain.CoachAction;
+import com.yxw1268.fyp.domain.CoachNote;
+import com.yxw1268.fyp.domain.ProgressLog;
+import com.yxw1268.fyp.domain.UserProfile;
+import com.yxw1268.fyp.domain.enumeration.Allergen;
+import com.yxw1268.fyp.domain.enumeration.CookingEffort;
+import com.yxw1268.fyp.repository.CoachActionRepository;
+import com.yxw1268.fyp.repository.CoachNoteRepository;
+import com.yxw1268.fyp.repository.ProgressLogRepository;
+import com.yxw1268.fyp.repository.UserProfileRepository;
+import com.yxw1268.fyp.service.DietaryRestrictions;
+import com.yxw1268.fyp.service.MlServiceClient;
+import com.yxw1268.fyp.service.PlanService;
+import com.yxw1268.fyp.service.ProgressLogService;
+import com.yxw1268.fyp.service.dto.PlanDTO;
+import com.yxw1268.fyp.service.plan.DayTarget;
+import com.yxw1268.fyp.service.plan.LogEntry;
+import com.yxw1268.fyp.service.plan.PlanDetails;
+import com.yxw1268.fyp.service.plan.PlanEngine;
+import com.yxw1268.fyp.service.plan.PlanTargets;
+import com.yxw1268.fyp.service.plan.WeekConstraint;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.Duration;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
+import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.stream.Collectors;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+/**
+ * The coach's tools: what each one reads, changes or proposes. The model only ever names a tool and
+ * its arguments; everything is checked again here, whatever the meal service already checked, and
+ * the result each tool returns to the model has the shape in ml-service/evals/coach_fixture.json.
+ *
+ * <p>Risk decides what happens to a write. A check-in, a note, or forgetting a note is applied at
+ * once and can be undone for a day. A meal swap, a change to this week's training or to food
+ * preferences, and a weight far from the last weigh-in wait for the user to confirm.
+ */
+@Service
+@Transactional
+public class CoachTools {
+
+    private static final Logger LOG = LoggerFactory.getLogger(CoachTools.class);
+
+    static final String[] DAY_NAMES = { "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday" };
+    static final Set<String> SLOTS = Set.of("breakfast", "lunch", "dinner", "snack");
+    static final List<String> SLOT_ORDER = List.of("breakfast", "lunch", "dinner", "snack");
+    static final Set<String> MOODS = Set.of("Energetic", "Neutral", "Tired", "Stressed");
+    static final Set<String> NOTE_CATEGORIES = Set.of("INJURY", "SCHEDULE", "PREFERENCE", "GOAL", "OTHER");
+    static final Set<String> PAGES = Set.of("home", "meals", "training", "progress", "profile", "notes");
+    static final Set<Integer> PERIODS = Set.of(7, 30, 90);
+
+    public static final Set<String> READ_TOOLS = Set.of("get_today", "get_week_plan", "get_progress", "explain_plan", "get_meal", "open_page");
+    public static final Set<String> AUTO_WRITES = Set.of("log_checkin", "remember", "forget");
+    public static final Set<String> CONFIRM_WRITES = Set.of("swap_meal", "set_week_constraint", "update_preferences");
+
+    /** A weight further than this from the last weigh-in, or outside the plausible range, is confirmed first. */
+    static final double UNUSUAL_WEIGHT_CHANGE_KG = 3.0;
+    static final double MIN_PLAUSIBLE_KG = 30;
+    static final double MAX_PLAUSIBLE_KG = 250;
+    /** Never stored, confirmed or not (the same limits as the check-in page). */
+    static final double MIN_WEIGHT_KG = 20;
+    static final double MAX_WEIGHT_KG = 400;
+    static final int CHECKIN_DAYS_BACK = 7;
+
+    static final Duration PROPOSAL_TTL = Duration.ofHours(24);
+    static final Duration UNDO_WINDOW = Duration.ofDays(1);
+    static final Duration INJURY_NOTE_TTL = Duration.ofDays(30);
+    static final int MAX_NOTES = 30;
+    static final int MAX_NOTE_LENGTH = 160;
+
+    /**
+     * What a tool call did.
+     *
+     * @param result what the model is told
+     * @param action the change made or proposed, if any (already saved)
+     * @param page the page to offer the user, for open_page
+     */
+    public record Outcome(Map<String, Object> result, CoachAction action, String page) {
+        static Outcome of(Map<String, Object> result) {
+            return new Outcome(result, null, null);
+        }
+
+        static Outcome error(String message) {
+            return new Outcome(Map.of("error", message), null, null);
+        }
+    }
+
+    /** What confirming a proposal did. */
+    public record Applied(boolean ok, String text, PlanDTO plan) {}
+
+    private final PlanService planService;
+    private final ProgressLogService progressLogService;
+    private final ProgressLogRepository progressLogRepository;
+    private final UserProfileRepository userProfileRepository;
+    private final CoachNoteRepository noteRepository;
+    private final CoachActionRepository actionRepository;
+    private final MlServiceClient mlServiceClient;
+    private final ObjectMapper objectMapper;
+
+    public CoachTools(
+        PlanService planService,
+        ProgressLogService progressLogService,
+        ProgressLogRepository progressLogRepository,
+        UserProfileRepository userProfileRepository,
+        CoachNoteRepository noteRepository,
+        CoachActionRepository actionRepository,
+        MlServiceClient mlServiceClient,
+        ObjectMapper objectMapper
+    ) {
+        this.planService = planService;
+        this.progressLogService = progressLogService;
+        this.progressLogRepository = progressLogRepository;
+        this.userProfileRepository = userProfileRepository;
+        this.noteRepository = noteRepository;
+        this.actionRepository = actionRepository;
+        this.mlServiceClient = mlServiceClient;
+        this.objectMapper = objectMapper;
+    }
+
+    // ------------------------------------------------------------------ context
+
+    /** What the model is given with every step: today, the profile, the last weight and the notes. */
+    @Transactional(readOnly = true)
+    public Map<String, Object> context(UserProfile profile, LocalDate today) {
+        Map<String, Object> p = new LinkedHashMap<>();
+        p.put("name", profile.getUser() != null && profile.getUser().getFirstName() != null ? profile.getUser().getFirstName() : null);
+        p.put("goal", profile.getGoal() == null ? null : profile.getGoal().name());
+        p.put("dietPref", profile.getDietPref() == null ? null : profile.getDietPref().name());
+        p.put("cookingEffort", (profile.getCookingEffort() == null ? CookingEffort.SIMPLE : profile.getCookingEffort()).name());
+        p.put("allergies", DietaryRestrictions.parseAllergies(profile.getAllergies()).stream().map(Enum::name).toList());
+        p.put("dislikes", DietaryRestrictions.parseDislikes(profile.getFoodDislikes()));
+
+        Map<String, Object> context = new LinkedHashMap<>();
+        context.put("today", today.toString());
+        context.put("weekday", DAY_NAMES[dayIndex(today)]);
+        context.put("profile", p);
+        context.put("latestWeightKg", profile.getWeightKg() == null ? null : round1(profile.getWeightKg().doubleValue()));
+        context.put("hasPlan", planService.currentDetails(profile).isPresent());
+        context.put(
+            "notes",
+            noteRepository
+                .findCurrent(profile.getId(), Instant.now())
+                .stream()
+                .map(n -> {
+                    Map<String, Object> note = new LinkedHashMap<>();
+                    note.put("id", n.getId());
+                    note.put("category", n.getCategory());
+                    note.put("text", n.getContent());
+                    note.put("since", n.getCreatedAt().atZone(java.time.ZoneOffset.UTC).toLocalDate().toString());
+                    return note;
+                })
+                .toList()
+        );
+        return context;
+    }
+
+    // ------------------------------------------------------------------ dispatch
+
+    /**
+     * Run one tool call.
+     *
+     * @param mayPropose false once this turn already holds a proposal: one at a time
+     */
+    public Outcome execute(String tool, Map<String, Object> args, UserProfile profile, LocalDate today, String traceId, boolean mayPropose) {
+        Map<String, Object> a = args == null ? Map.of() : args;
+        try {
+            return switch (tool == null ? "" : tool) {
+                case "get_today" -> getToday(profile, today);
+                case "get_week_plan" -> getWeekPlan(profile, today);
+                case "get_progress" -> getProgress(profile, today, a);
+                case "explain_plan" -> explainPlan(profile);
+                case "get_meal" -> getMeal(profile, a);
+                case "open_page" -> openPage(a);
+                case "log_checkin" -> logCheckin(profile, today, a, traceId, mayPropose);
+                case "remember" -> remember(profile, a, traceId);
+                case "forget" -> forget(profile, a, traceId);
+                case "swap_meal" -> mayPropose ? proposeMealSwap(profile, a, traceId) : oneProposal();
+                case "set_week_constraint" -> mayPropose ? proposeWeekConstraint(profile, a, traceId) : oneProposal();
+                case "update_preferences" -> mayPropose ? proposePreferences(profile, a, traceId) : oneProposal();
+                default -> Outcome.error("There is no tool called " + tool + ".");
+            };
+        } catch (RuntimeException e) {
+            LOG.warn("Coach tool {} failed: {}", tool, e.getMessage());
+            return Outcome.error("That did not work. Tell the user it could not be done right now.");
+        }
+    }
+
+    private static Outcome oneProposal() {
+        return Outcome.error("One proposal per turn: one is already waiting for the user. Mention this one so they can ask next.");
+    }
+
+    // ------------------------------------------------------------------ reads
+
+    private Outcome getToday(UserProfile profile, LocalDate today) {
+        Optional<PlanDetails> detailsOpt = planService.currentDetails(profile);
+        if (detailsOpt.isEmpty()) {
+            return noPlan();
+        }
+        int index = dayIndex(today);
+        DayTarget day = dayOf(detailsOpt.orElseThrow(), index);
+
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("date", today.toString());
+        result.put("weekday", DAY_NAMES[index]);
+        if (day != null) {
+            result.put("session", Map.of("name", day.session(), "training", day.training()));
+            result.put("targets", targets(day));
+        }
+        Map<String, Object> meals = new LinkedHashMap<>();
+        Map<String, Map<String, Object>> ofDay = planService.currentMealsOfDay(profile, index);
+        for (String slot : SLOT_ORDER) {
+            Map<String, Object> meal = ofDay.get(slot);
+            if (meal != null) {
+                Map<String, Object> brief = new LinkedHashMap<>();
+                brief.put("name", meal.get("name"));
+                brief.put("calories", meal.get("calories"));
+                meals.put(slot, brief);
+            }
+        }
+        result.put("meals", meals);
+        Optional<ProgressLog> log = progressLogRepository.findFirstByProfileIdAndLogDateOrderByIdAsc(profile.getId(), today);
+        Map<String, Object> checkin = new LinkedHashMap<>();
+        checkin.put("weightKg", log.map(ProgressLog::getWeightKg).map(w -> round1(w.doubleValue())).orElse(null));
+        checkin.put("workoutDone", log.map(ProgressLog::getCompletedWorkout).map(Boolean.TRUE::equals).orElse(false));
+        checkin.put("mood", log.map(ProgressLog::getMood).orElse(null));
+        result.put("checkin", checkin);
+        return Outcome.of(result);
+    }
+
+    private Outcome getWeekPlan(UserProfile profile, LocalDate today) {
+        Optional<PlanDetails> detailsOpt = planService.currentDetails(profile);
+        if (detailsOpt.isEmpty()) {
+            return noPlan();
+        }
+        PlanDetails details = detailsOpt.orElseThrow();
+        LocalDate start = weekStart(today);
+        List<Map<String, Object>> days = new ArrayList<>();
+        for (DayTarget d : details.days()) {
+            Map<String, Object> day = new LinkedHashMap<>();
+            day.put("weekday", DAY_NAMES[d.day()]);
+            day.put("date", start.plusDays(d.day()).toString());
+            day.put("session", d.session());
+            day.put("calories", d.calories());
+            day.put("proteinG", d.proteinG());
+            days.add(day);
+        }
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("weekStart", start.toString());
+        result.put("sessionsPerWeek", details.sessionsPerWeek());
+        result.put("recoveryWeek", details.recoveryWeek());
+        result.put("weekConstraint", constraintMap(details.weekConstraint()));
+        result.put("days", days);
+        return Outcome.of(result);
+    }
+
+    private Outcome getProgress(UserProfile profile, LocalDate today, Map<String, Object> args) {
+        int period = integer(args.get("periodDays")).filter(PERIODS::contains).orElse(30);
+        LocalDate from = today.minusDays(period - 1L);
+        LocalDate lastWeekStart = weekStart(today).minusDays(7);
+        LocalDate earliest = from.isBefore(lastWeekStart) ? from : lastWeekStart;
+        List<ProgressLog> logs = progressLogRepository
+            .findAllByProfileIdAndLogDateGreaterThanEqualOrderByLogDateAsc(profile.getId(), earliest.minusDays(35))
+            .stream()
+            .filter(l -> !l.getLogDate().isAfter(today))
+            .toList();
+        List<ProgressLog> inPeriod = logs.stream().filter(l -> !l.getLogDate().isBefore(from)).toList();
+        List<ProgressLog> weighIns = inPeriod.stream().filter(l -> l.getWeightKg() != null).toList();
+
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("periodDays", period);
+        result.put("weighIns", weighIns.size());
+        Double first = weighIns.isEmpty() ? null : round1(weighIns.get(0).getWeightKg().doubleValue());
+        Double latest = weighIns.isEmpty() ? null : round1(weighIns.get(weighIns.size() - 1).getWeightKg().doubleValue());
+        result.put("firstWeightKg", first);
+        result.put("latestWeightKg", latest);
+        result.put("changeKg", first == null || weighIns.size() < 2 ? null : round1(latest - first));
+        Double trend = PlanEngine.weeklyWeightTrend(logs.stream().map(CoachTools::entry).toList(), today);
+        result.put("trendKgPerWeek", trend == null ? null : round1(trend));
+
+        int planned = planService.currentDetails(profile).map(PlanDetails::sessionsPerWeek).orElse(0);
+        LocalDate thisWeekStart = weekStart(today);
+        Map<String, Object> workouts = new LinkedHashMap<>();
+        workouts.put("thisWeek", Map.of("done", countWorkouts(logs, thisWeekStart, today), "planned", planned));
+        workouts.put("lastWeek", Map.of("done", countWorkouts(logs, lastWeekStart, thisWeekStart.minusDays(1)), "planned", planned));
+        workouts.put("inPeriod", countWorkouts(logs, from, today));
+        result.put("workouts", workouts);
+
+        Map<String, Integer> moods = new TreeMap<>();
+        inPeriod.stream().map(ProgressLog::getMood).filter(MOODS::contains).forEach(m -> moods.merge(m, 1, Integer::sum));
+        result.put("moods", moods);
+        result.put("checkinStreakDays", streak(logs, today));
+        result.put("lastCheckin", logs.isEmpty() ? null : logs.get(logs.size() - 1).getLogDate().toString());
+        return Outcome.of(result);
+    }
+
+    private Outcome explainPlan(UserProfile profile) {
+        Optional<PlanDTO> planOpt = planService.currentPlan(profile);
+        Optional<PlanDetails> detailsOpt = planService.currentDetails(profile);
+        if (planOpt.isEmpty() || detailsOpt.isEmpty()) {
+            return noPlan();
+        }
+        PlanDetails details = detailsOpt.orElseThrow();
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("goal", profile.getGoal() == null ? null : profile.getGoal().name());
+        result.put("averageCalories", planOpt.orElseThrow().getCaloriesKcal());
+        result.put("formulaMaintenanceKcal", details.formulaMaintenanceKcal());
+        result.put("learnedAdjustmentKcal", details.calorieAdjustmentKcal());
+        result.put("maintenanceKcal", details.maintenanceKcal());
+        result.put("sessionsPerWeek", details.sessionsPerWeek());
+        result.put("recoveryWeek", details.recoveryWeek());
+        result.put("weekConstraint", constraintMap(details.weekConstraint()));
+        result.put("reasons", details.reasons() == null ? List.of() : details.reasons());
+        result.put("weeklyReport", planOpt.orElseThrow().getWeeklyReport());
+        return Outcome.of(result);
+    }
+
+    private Outcome getMeal(UserProfile profile, Map<String, Object> args) {
+        Optional<Integer> day = dayArg(args);
+        Optional<String> slot = slotArg(args);
+        if (day.isEmpty() || slot.isEmpty()) {
+            return Outcome.error("day must be 0 to 6 and slot one of breakfast, lunch, dinner, snack.");
+        }
+        Optional<Map<String, Object>> meal = planService.currentMeal(profile, day.orElseThrow(), slot.orElseThrow());
+        if (meal.isEmpty()) {
+            return planService.currentDetails(profile).isEmpty()
+                ? noPlan()
+                : Outcome.error("There is no " + DAY_NAMES[day.orElseThrow()] + " " + slot.orElseThrow() + " in the plan.");
+        }
+        Map<String, Object> m = meal.orElseThrow();
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("weekday", DAY_NAMES[day.orElseThrow()]);
+        result.put("slot", slot.orElseThrow());
+        result.put("name", m.get("name"));
+        result.put("calories", m.get("calories"));
+        result.put("macros", m.get("macros"));
+        result.put("ingredients", m.get("ingredients"));
+        result.put("recipe", m.get("recipe"));
+        return Outcome.of(result);
+    }
+
+    private static Outcome openPage(Map<String, Object> args) {
+        String target = args.get("target") instanceof String t ? t : "";
+        if (!PAGES.contains(target)) {
+            return Outcome.error("target must be one of " + String.join(", ", PAGES) + ".");
+        }
+        return new Outcome(Map.of("ok", true), null, target);
+    }
+
+    // ------------------------------------------------------------------ writes applied at once
+
+    private Outcome logCheckin(UserProfile profile, LocalDate today, Map<String, Object> args, String traceId, boolean mayPropose) {
+        Optional<LocalDate> dateOpt = dateArg(args.get("date"));
+        if (dateOpt.isEmpty()) {
+            return Outcome.error("date must be YYYY-MM-DD.");
+        }
+        LocalDate date = dateOpt.orElseThrow();
+        if (date.isAfter(today) || date.isBefore(today.minusDays(CHECKIN_DAYS_BACK))) {
+            return Outcome.error("Only today and the last " + CHECKIN_DAYS_BACK + " days can be logged.");
+        }
+        Double weight = number(args.get("weightKg")).map(CoachTools::round1).orElse(null);
+        Boolean workout = args.get("workoutDone") instanceof Boolean b ? b : null;
+        String mood = args.get("mood") instanceof String m && MOODS.contains(m) ? m : null;
+        if (args.get("mood") != null && mood == null) {
+            return Outcome.error("mood must be one of Energetic, Neutral, Tired, Stressed.");
+        }
+        if (weight != null && (weight < MIN_WEIGHT_KG || weight > MAX_WEIGHT_KG)) {
+            return Outcome.error("That weight cannot be right. Ask the user to check it.");
+        }
+        if (weight == null && workout == null && mood == null) {
+            return Outcome.error("Nothing to log: give a weight, workoutDone or mood.");
+        }
+
+        Double previous = previousWeight(profile, date);
+        Map<String, Object> checkin = new LinkedHashMap<>();
+        checkin.put("date", date.toString());
+        checkin.put("weightKg", weight);
+        checkin.put("workoutDone", workout);
+        checkin.put("mood", mood);
+
+        if (weight != null && isUnusualWeight(weight, previous)) {
+            if (!mayPropose) {
+                return oneProposal();
+            }
+            Map<String, Object> preview = preview(
+                "Log " + fmt(weight) + " kg?",
+                List.of(
+                    DAY_NAMES[dayIndex(date)] + " " + date,
+                    previous == null ? "That is outside the usual range." : "Your last weigh-in was " + fmt(previous) + " kg."
+                )
+            );
+            CoachAction action = save(profile, "log_checkin", CoachAction.PENDING, checkin, preview, null, traceId, PROPOSAL_TTL);
+            Map<String, Object> result = new LinkedHashMap<>();
+            result.put("awaitingConfirmation", true);
+            result.put("date", date.toString());
+            result.put("weightKg", weight);
+            result.put("previousWeightKg", previous);
+            result.put("reason", previous == null ? "outside the usual range" : "far from your last weigh-in");
+            return new Outcome(result, action, null);
+        }
+
+        String undo = applyCheckin(profile, checkin);
+        CoachAction action = save(profile, "log_checkin", CoachAction.APPLIED, checkin, checkinPreview(checkin), undo, traceId, UNDO_WINDOW);
+
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("applied", true);
+        result.putAll(checkin);
+        result.put("previousWeightKg", weight == null ? null : previous);
+        result.put("changeKg", weight == null || previous == null ? null : round1(weight - previous));
+        result.put("checkinStreakDays", streak(progressLogRepository.findAllByProfileIdAndLogDateGreaterThanEqualOrderByLogDateAsc(profile.getId(), today.minusDays(400)), today));
+        return new Outcome(result, action, null);
+    }
+
+    /** Apply a check-in and return what is needed to undo it. */
+    private String applyCheckin(UserProfile profile, Map<String, Object> checkin) {
+        LocalDate date = LocalDate.parse((String) checkin.get("date"));
+        Optional<ProgressLog> before = progressLogRepository.findFirstByProfileIdAndLogDateOrderByIdAsc(profile.getId(), date);
+        Map<String, Object> undo = new LinkedHashMap<>();
+        undo.put("date", date.toString());
+        undo.put("existed", before.isPresent());
+        before.ifPresent(log -> {
+            undo.put("weightKg", log.getWeightKg());
+            undo.put("completedWorkout", log.getCompletedWorkout());
+            undo.put("mood", log.getMood());
+            undo.put("moodAfterWorkout", log.getMoodAfterWorkout());
+        });
+        undo.put("profileWeightKg", profile.getWeightKg());
+
+        Double weight = checkin.get("weightKg") instanceof Number n ? n.doubleValue() : null;
+        progressLogService.checkIn(
+            profile,
+            date,
+            weight == null ? null : BigDecimal.valueOf(weight),
+            (Boolean) checkin.get("workoutDone"),
+            (String) checkin.get("mood")
+        );
+        return json(undo);
+    }
+
+    private Outcome remember(UserProfile profile, Map<String, Object> args, String traceId) {
+        String category = args.get("category") instanceof String c ? c : "";
+        String text = args.get("text") instanceof String t ? t.strip().replaceAll("\\s+", " ") : "";
+        if (!NOTE_CATEGORIES.contains(category)) {
+            return Outcome.error("category must be one of " + String.join(", ", NOTE_CATEGORIES) + ".");
+        }
+        if (text.length() < 2) {
+            return Outcome.error("text is empty.");
+        }
+        if (noteRepository.findCurrent(profile.getId(), Instant.now()).size() >= MAX_NOTES) {
+            return Outcome.error("The notes are full. Tell the user they can delete old ones on the Notes page.");
+        }
+        CoachNote note = new CoachNote();
+        note.setProfile(profile);
+        note.setCategory(category);
+        note.setContent(text.length() > MAX_NOTE_LENGTH ? text.substring(0, MAX_NOTE_LENGTH) : text);
+        note.setCreatedAt(Instant.now());
+        note.setExpiresAt("INJURY".equals(category) ? Instant.now().plus(INJURY_NOTE_TTL) : null);
+        note = noteRepository.save(note);
+
+        CoachAction action = save(
+            profile,
+            "remember",
+            CoachAction.APPLIED,
+            Map.of("category", category, "text", note.getContent()),
+            preview("Noted", List.of(note.getContent())),
+            json(Map.of("noteId", note.getId())),
+            traceId,
+            UNDO_WINDOW
+        );
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("applied", true);
+        result.put("noteId", note.getId());
+        return new Outcome(result, action, null);
+    }
+
+    private Outcome forget(UserProfile profile, Map<String, Object> args, String traceId) {
+        Optional<Long> id = number(args.get("noteId")).map(Double::longValue);
+        Optional<CoachNote> note = id.flatMap(n -> noteRepository.findByIdAndProfileId(n, profile.getId()));
+        if (note.isEmpty()) {
+            return Outcome.error("noteId must be the id of one of the notes in the context.");
+        }
+        CoachNote n = note.orElseThrow();
+        Map<String, Object> undo = new LinkedHashMap<>();
+        undo.put("category", n.getCategory());
+        undo.put("text", n.getContent());
+        undo.put("createdAt", n.getCreatedAt().toString());
+        undo.put("expiresAt", n.getExpiresAt() == null ? null : n.getExpiresAt().toString());
+        noteRepository.delete(n);
+        CoachAction action = save(
+            profile,
+            "forget",
+            CoachAction.APPLIED,
+            Map.of("noteId", n.getId()),
+            preview("Forgotten", List.of(n.getContent())),
+            json(undo),
+            traceId,
+            UNDO_WINDOW
+        );
+        return new Outcome(Map.of("applied", true), action, null);
+    }
+
+    // ------------------------------------------------------------------ proposals
+
+    private Outcome proposeMealSwap(UserProfile profile, Map<String, Object> args, String traceId) {
+        Optional<Integer> dayOpt = dayArg(args);
+        Optional<String> slotOpt = slotArg(args);
+        if (dayOpt.isEmpty() || slotOpt.isEmpty()) {
+            return Outcome.error("day must be 0 to 6 and slot one of breakfast, lunch, dinner, snack.");
+        }
+        int day = dayOpt.orElseThrow();
+        String slot = slotOpt.orElseThrow();
+        Optional<Map<String, Object>> currentOpt = planService.currentMeal(profile, day, slot);
+        if (currentOpt.isEmpty()) {
+            return planService.currentDetails(profile).isEmpty()
+                ? noPlan()
+                : Outcome.error("There is no " + DAY_NAMES[day] + " " + slot + " in the plan to change.");
+        }
+        Map<String, Object> current = currentOpt.orElseThrow();
+        String wish = args.get("request") instanceof String r ? r.strip() : "";
+
+        Map<String, Object> request = new HashMap<>();
+        request.put("slot", slot);
+        request.put("calories", positive(current.get("calories"), 500));
+        request.put("proteinG", positive(current.get("macros") instanceof Map<?, ?> macros ? macros.get("p") : null, 30));
+        if (!wish.isEmpty()) {
+            request.put("request", wish.length() > 200 ? wish.substring(0, 200) : wish);
+        }
+        // not this meal again, nor anything else already eaten that day
+        request.put(
+            "avoidNames",
+            planService.currentMealsOfDay(profile, day).values().stream().map(m -> m.get("name")).filter(String.class::isInstance).distinct().toList()
+        );
+        request.put("dietPref", profile.getDietPref().name());
+        request.put("cookingEffort", (profile.getCookingEffort() == null ? CookingEffort.SIMPLE : profile.getCookingEffort()).name());
+        request.put("allergies", DietaryRestrictions.parseAllergies(profile.getAllergies()).stream().map(Enum::name).toList());
+        request.put("dislikes", DietaryRestrictions.parseDislikes(profile.getFoodDislikes()));
+
+        Map<String, Object> response;
+        try {
+            response = mlServiceClient.mealSwap(request);
+        } catch (RuntimeException e) {
+            LOG.warn("Meal swap call failed: {}", e.getMessage());
+            return Outcome.error("No replacement could be made right now. Tell the user to try again in a moment.");
+        }
+        if (!(response.get("meal") instanceof Map<?, ?> raw) || !(raw.get("name") instanceof String newName)) {
+            return Outcome.error(
+                "restrictions".equals(response.get("status"))
+                    ? "No replacement could be found that respects the user's allergies and foods to avoid. Suggest asking for something different."
+                    : "No replacement could be made right now. Tell the user to try again in a moment."
+            );
+        }
+        @SuppressWarnings("unchecked")
+        Map<String, Object> meal = new LinkedHashMap<>((Map<String, Object>) raw);
+
+        Map<String, Object> preview = preview("Replace " + DAY_NAMES[day] + " " + slot, List.of("Instead of: " + current.get("name")));
+        preview.put("meal", meal);
+        // the generation of the new meal is what the user rates, so its trace is the one kept
+        String swapTrace = response.get(MlServiceClient.TRACE_KEY) instanceof String t ? t : traceId;
+        CoachAction action = save(profile, "swap_meal", CoachAction.PENDING, Map.of("day", day, "slot", slot), preview, null, swapTrace, PROPOSAL_TTL);
+
+        Map<String, Object> brief = new LinkedHashMap<>();
+        brief.put("name", newName);
+        brief.put("calories", meal.get("calories"));
+        brief.put("proteinG", meal.get("macros") instanceof Map<?, ?> macros ? macros.get("p") : null);
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("awaitingConfirmation", true);
+        result.put("weekday", DAY_NAMES[day]);
+        result.put("slot", slot);
+        result.put("replaces", current.get("name"));
+        result.put("meal", brief);
+        return new Outcome(result, action, null);
+    }
+
+    private Outcome proposeWeekConstraint(UserProfile profile, Map<String, Object> args, String traceId) {
+        Optional<PlanDetails> detailsOpt = planService.currentDetails(profile);
+        if (detailsOpt.isEmpty()) {
+            return noPlan();
+        }
+        WeekConstraint existing = detailsOpt.orElseThrow().weekConstraint();
+        WeekConstraint constraint;
+        String title;
+        if (Boolean.TRUE.equals(args.get("clear"))) {
+            if (existing == null || existing.isEmpty()) {
+                return Outcome.of(Map.of("unchanged", true, "note", "This week is already the user's normal training week."));
+            }
+            constraint = null;
+            title = "Back to your normal training week";
+        } else {
+            Integer sessions = integer(args.get("maxSessions")).filter(n -> n >= 0 && n <= 7).orElse(null);
+            String avoid = args.get("avoid") instanceof String s && (WeekConstraint.UPPER.equals(s) || WeekConstraint.LOWER.equals(s)) ? s : null;
+            if (sessions == null && avoid == null) {
+                return Outcome.error("Give maxSessions (0 to 7), avoid (UPPER or LOWER), or clear.");
+            }
+            // a new request adds to what was already asked for this week
+            constraint = new WeekConstraint(
+                sessions != null ? sessions : existing == null ? null : existing.maxSessions(),
+                avoid != null ? avoid : existing == null ? null : existing.avoid()
+            );
+            title = "Adjust this week's training";
+        }
+
+        PlanTargets previewTargets = planService.previewWeekConstraint(profile, constraint).orElseThrow();
+        List<DayTarget> days = previewTargets.details().days();
+        List<DayTarget> training = days.stream().filter(DayTarget::training).toList();
+        List<String> lines = new ArrayList<>();
+        lines.add(
+            training.isEmpty()
+                ? "No training sessions this week"
+                : training.size() +
+                " training session" +
+                (training.size() == 1 ? "" : "s") +
+                ": " +
+                training.stream().map(d -> DAY_NAMES[d.day()].substring(0, 3) + " " + d.session()).collect(Collectors.joining(", "))
+        );
+        Optional<DayTarget> rest = days.stream().filter(d -> !d.training()).findFirst();
+        if (!training.isEmpty() && rest.isPresent()) {
+            lines.add("About " + training.get(0).calories() + " kcal on training days and " + rest.orElseThrow().calories() + " kcal on rest days");
+        } else {
+            lines.add("About " + previewTargets.caloriesKcal() + " kcal a day");
+        }
+        lines.add("Your meals stay as they are. On a day you no longer train, leave out the workout-fuel part of the snack.");
+        if (constraint != null) {
+            lines.add("This applies to this week only.");
+        }
+
+        Map<String, Object> stored = new LinkedHashMap<>();
+        stored.put("clear", constraint == null);
+        stored.put("maxSessions", constraint == null ? null : constraint.maxSessions());
+        stored.put("avoid", constraint == null ? null : constraint.avoid());
+        CoachAction action = save(profile, "set_week_constraint", CoachAction.PENDING, stored, preview(title, lines), null, traceId, PROPOSAL_TTL);
+
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("awaitingConfirmation", true);
+        result.put("sessionsPerWeek", training.size());
+        result.put("avoid", constraint == null ? null : constraint.avoid());
+        result.put("days", training.stream().map(d -> Map.of("weekday", DAY_NAMES[d.day()], "session", d.session())).toList());
+        return new Outcome(result, action, null);
+    }
+
+    private Outcome proposePreferences(UserProfile profile, Map<String, Object> args, String traceId) {
+        List<String> addDislikes = DietaryRestrictions.parseDislikes(String.join(",", strings(args.get("addDislikes"))));
+        List<Allergen> addAllergies = DietaryRestrictions.parseAllergies(String.join(",", strings(args.get("addAllergies"))));
+        CoachEffort effortArg = CoachEffort.of(args.get("cookingEffort"));
+        if (args.get("cookingEffort") != null && effortArg.value() == null) {
+            return Outcome.error("cookingEffort must be MINIMAL, SIMPLE or ENTHUSIAST.");
+        }
+
+        Set<String> dislikes = new LinkedHashSet<>(DietaryRestrictions.parseDislikes(profile.getFoodDislikes()));
+        List<String> newDislikes = addDislikes.stream().filter(dislikes::add).toList();
+        Set<Allergen> allergies = new LinkedHashSet<>(DietaryRestrictions.parseAllergies(profile.getAllergies()));
+        List<Allergen> newAllergies = addAllergies.stream().filter(allergies::add).toList();
+        CoachEffort effort = effortArg.value() != null && effortArg.value() != profile.getCookingEffort() ? effortArg : CoachEffort.NONE;
+
+        List<String> lines = new ArrayList<>();
+        if (!newDislikes.isEmpty()) {
+            lines.add("Never include: " + String.join(", ", newDislikes));
+        }
+        if (!newAllergies.isEmpty()) {
+            lines.add("Add allergy: " + newAllergies.stream().map(a -> a.name().toLowerCase().replace('_', ' ')).collect(Collectors.joining(", ")));
+        }
+        if (effort.value() != null) {
+            lines.add("Cooking: " + effort.label());
+        }
+        if (lines.isEmpty()) {
+            return Outcome.of(Map.of("unchanged", true, "note", "The user's preferences already include that."));
+        }
+        lines.add("This week's meals will be generated again to match.");
+
+        Map<String, Object> stored = new LinkedHashMap<>();
+        stored.put("addDislikes", newDislikes);
+        stored.put("addAllergies", newAllergies.stream().map(Enum::name).toList());
+        stored.put("cookingEffort", effort.value() == null ? null : effort.value().name());
+        CoachAction action = save(profile, "update_preferences", CoachAction.PENDING, stored, preview("Update your food preferences", lines), null, traceId, PROPOSAL_TTL);
+
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("awaitingConfirmation", true);
+        result.putAll(stored);
+        result.put("replansMeals", true);
+        return new Outcome(result, action, null);
+    }
+
+    /** Carry out a proposal the user confirmed. The action is updated by the caller. */
+    public Applied apply(CoachAction action, UserProfile profile) {
+        Map<String, Object> args = map(action.getArgsJson());
+        switch (action.getTool()) {
+            case "swap_meal" -> {
+                int day = ((Number) args.get("day")).intValue();
+                String slot = (String) args.get("slot");
+                Object meal = map(action.getPreviewJson()).get("meal");
+                if (!(meal instanceof Map<?, ?> m)) {
+                    return new Applied(false, "That suggestion is no longer available. Please ask again.", null);
+                }
+                @SuppressWarnings("unchecked")
+                Map<String, Object> newMeal = (Map<String, Object>) m;
+                return planService
+                    .replaceMeal(profile, day, slot, newMeal)
+                    .map(plan -> new Applied(true, "Done. Your " + DAY_NAMES[day] + " " + slot + " has been replaced.", plan))
+                    .orElse(new Applied(false, "That meal is no longer in your plan, so nothing was changed.", null));
+            }
+            case "set_week_constraint" -> {
+                WeekConstraint constraint = Boolean.TRUE.equals(args.get("clear"))
+                    ? null
+                    : new WeekConstraint(integer(args.get("maxSessions")).orElse(null), args.get("avoid") instanceof String s ? s : null);
+                return planService
+                    .applyWeekConstraint(profile, constraint)
+                    .map(plan ->
+                        new Applied(true, constraint == null ? "Done. You're back on your normal week." : "Done. This week's training has been adjusted.", plan)
+                    )
+                    .orElse(new Applied(false, "You don't have a plan yet, so nothing was changed.", null));
+            }
+            case "update_preferences" -> {
+                Set<String> dislikes = new LinkedHashSet<>(DietaryRestrictions.parseDislikes(profile.getFoodDislikes()));
+                dislikes.addAll(strings(args.get("addDislikes")));
+                Set<Allergen> allergies = new LinkedHashSet<>(DietaryRestrictions.parseAllergies(profile.getAllergies()));
+                allergies.addAll(DietaryRestrictions.parseAllergies(String.join(",", strings(args.get("addAllergies")))));
+                profile.setFoodDislikes(String.join(", ", dislikes));
+                profile.setAllergies(allergies.stream().map(Enum::name).collect(Collectors.joining(",")));
+                CoachEffort effort = CoachEffort.of(args.get("cookingEffort"));
+                if (effort.value() != null) {
+                    profile.setCookingEffort(effort.value());
+                }
+                UserProfile saved = userProfileRepository.save(profile);
+                PlanDTO plan = planService.regenerateMeals(saved);
+                return new Applied(
+                    true,
+                    "ok".equals(plan.getMealStatus())
+                        ? "Done. Your preferences are saved and this week's meals have been updated."
+                        : "Your preferences are saved, but new meals couldn't be generated right now. You can try again from the Eat tab.",
+                    plan
+                );
+            }
+            case "log_checkin" -> {
+                action.setUndoJson(applyCheckin(profile, args));
+                return new Applied(true, "Done. Your check-in is saved.", null);
+            }
+            default -> {
+                return new Applied(false, "That can't be confirmed.", null);
+            }
+        }
+    }
+
+    /** Put back what an applied check-in, note or forgotten note changed. */
+    public boolean undo(CoachAction action, UserProfile profile) {
+        Map<String, Object> undo = map(action.getUndoJson());
+        if (undo.isEmpty()) {
+            return false;
+        }
+        switch (action.getTool()) {
+            case "log_checkin" -> {
+                LocalDate date = LocalDate.parse((String) undo.get("date"));
+                Optional<ProgressLog> log = progressLogRepository.findFirstByProfileIdAndLogDateOrderByIdAsc(profile.getId(), date);
+                if (Boolean.TRUE.equals(undo.get("existed"))) {
+                    log.ifPresent(l -> {
+                        l.setWeightKg(decimal(undo.get("weightKg")));
+                        l.setCompletedWorkout(Boolean.TRUE.equals(undo.get("completedWorkout")));
+                        l.setMood(undo.get("mood") instanceof String m ? m : null);
+                        l.setMoodAfterWorkout(undo.get("moodAfterWorkout") instanceof Boolean b ? b : null);
+                        progressLogRepository.save(l);
+                    });
+                } else {
+                    log.ifPresent(progressLogRepository::delete);
+                }
+                BigDecimal weight = decimal(undo.get("profileWeightKg"));
+                if (weight != null) {
+                    profile.setWeightKg(weight);
+                    userProfileRepository.save(profile);
+                }
+                return true;
+            }
+            case "remember" -> {
+                number(undo.get("noteId")).map(Double::longValue).flatMap(id -> noteRepository.findByIdAndProfileId(id, profile.getId())).ifPresent(noteRepository::delete);
+                return true;
+            }
+            case "forget" -> {
+                CoachNote note = new CoachNote();
+                note.setProfile(profile);
+                note.setCategory((String) undo.get("category"));
+                note.setContent((String) undo.get("text"));
+                note.setCreatedAt(Instant.parse((String) undo.get("createdAt")));
+                note.setExpiresAt(undo.get("expiresAt") instanceof String e ? Instant.parse(e) : null);
+                noteRepository.save(note);
+                return true;
+            }
+            default -> {
+                return false;
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------ helpers
+
+    /** The weekday index of a date in the plan week, which runs Sunday (0) to Saturday (6). */
+    static int dayIndex(LocalDate date) {
+        return date.getDayOfWeek().getValue() % 7;
+    }
+
+    static LocalDate weekStart(LocalDate date) {
+        return date.minusDays(dayIndex(date));
+    }
+
+    static boolean isUnusualWeight(double weight, Double previous) {
+        if (weight < MIN_PLAUSIBLE_KG || weight > MAX_PLAUSIBLE_KG) {
+            return true;
+        }
+        return previous != null && Math.abs(weight - previous) > UNUSUAL_WEIGHT_CHANGE_KG;
+    }
+
+    /** The latest weigh-in before the given day, or the profile's weight if there is none. */
+    private Double previousWeight(UserProfile profile, LocalDate date) {
+        List<ProgressLog> logs = progressLogRepository.findAllByProfileIdAndLogDateGreaterThanEqualOrderByLogDateAsc(profile.getId(), date.minusDays(120));
+        Double previous = null;
+        for (ProgressLog log : logs) {
+            if (log.getLogDate().isBefore(date) && log.getWeightKg() != null) {
+                previous = log.getWeightKg().doubleValue();
+            }
+        }
+        if (previous == null && profile.getWeightKg() != null) {
+            previous = profile.getWeightKg().doubleValue();
+        }
+        return previous == null ? null : round1(previous);
+    }
+
+    /** Consecutive days with a check-in, ending today or yesterday. */
+    static int streak(List<ProgressLog> logs, LocalDate today) {
+        Set<LocalDate> days = logs.stream().map(ProgressLog::getLogDate).collect(Collectors.toSet());
+        LocalDate day = days.contains(today) ? today : today.minusDays(1);
+        int count = 0;
+        while (days.contains(day)) {
+            count++;
+            day = day.minusDays(1);
+        }
+        return count;
+    }
+
+    private static int countWorkouts(List<ProgressLog> logs, LocalDate from, LocalDate to) {
+        return (int) logs
+            .stream()
+            .filter(l -> Boolean.TRUE.equals(l.getCompletedWorkout()) && !l.getLogDate().isBefore(from) && !l.getLogDate().isAfter(to))
+            .count();
+    }
+
+    private static LogEntry entry(ProgressLog log) {
+        return new LogEntry(log.getLogDate(), log.getWeightKg() == null ? null : log.getWeightKg().doubleValue(), Boolean.TRUE.equals(log.getCompletedWorkout()), log.getMood());
+    }
+
+    private static DayTarget dayOf(PlanDetails details, int index) {
+        return details.days() == null ? null : details.days().stream().filter(d -> d.day() == index).findFirst().orElse(null);
+    }
+
+    private static Map<String, Object> targets(DayTarget day) {
+        Map<String, Object> t = new LinkedHashMap<>();
+        t.put("calories", day.calories());
+        t.put("proteinG", day.proteinG());
+        t.put("carbsG", day.carbsG());
+        t.put("fatG", day.fatG());
+        return t;
+    }
+
+    private static Map<String, Object> constraintMap(WeekConstraint constraint) {
+        if (constraint == null || constraint.isEmpty()) {
+            return null;
+        }
+        Map<String, Object> c = new LinkedHashMap<>();
+        c.put("maxSessions", constraint.maxSessions());
+        c.put("avoid", constraint.avoid());
+        return c;
+    }
+
+    private static Outcome noPlan() {
+        return Outcome.error("The user has no plan yet. They can create one on the Eat or Train tab.");
+    }
+
+    private static Map<String, Object> preview(String title, List<String> lines) {
+        Map<String, Object> preview = new LinkedHashMap<>();
+        preview.put("title", title);
+        preview.put("lines", lines);
+        return preview;
+    }
+
+    private static Map<String, Object> checkinPreview(Map<String, Object> checkin) {
+        LocalDate date = LocalDate.parse((String) checkin.get("date"));
+        List<String> parts = new ArrayList<>();
+        if (checkin.get("weightKg") instanceof Number w) {
+            parts.add(fmt(w.doubleValue()) + " kg");
+        }
+        if (checkin.get("workoutDone") instanceof Boolean done) {
+            parts.add(done ? "workout done" : "workout skipped");
+        }
+        if (checkin.get("mood") instanceof String mood) {
+            parts.add("feeling " + mood.toLowerCase());
+        }
+        return preview("Check-in saved", List.of(DAY_NAMES[dayIndex(date)] + ": " + String.join(", ", parts)));
+    }
+
+    private CoachAction save(
+        UserProfile profile,
+        String tool,
+        String status,
+        Map<String, Object> args,
+        Map<String, Object> preview,
+        String undoJson,
+        String traceId,
+        Duration ttl
+    ) {
+        if (CoachAction.PENDING.equals(status)) {
+            // one proposal waits at a time: a new one replaces the last
+            for (CoachAction old : actionRepository.findByProfileIdAndStatus(profile.getId(), CoachAction.PENDING)) {
+                old.setStatus(CoachAction.EXPIRED);
+                actionRepository.save(old);
+            }
+        }
+        CoachAction action = new CoachAction();
+        action.setProfile(profile);
+        action.setTool(tool);
+        action.setStatus(status);
+        action.setArgsJson(json(args));
+        action.setPreviewJson(json(preview));
+        action.setUndoJson(undoJson);
+        action.setTraceId(traceId);
+        action.setCreatedAt(Instant.now());
+        action.setExpiresAt(Instant.now().plus(ttl));
+        return actionRepository.save(action);
+    }
+
+    String json(Object value) {
+        try {
+            return objectMapper.writeValueAsString(value);
+        } catch (JsonProcessingException e) {
+            throw new IllegalStateException("Could not write JSON", e);
+        }
+    }
+
+    Map<String, Object> map(String json) {
+        if (json == null || json.isBlank()) {
+            return Map.of();
+        }
+        try {
+            return objectMapper.readValue(json, new TypeReference<Map<String, Object>>() {});
+        } catch (JsonProcessingException e) {
+            return Map.of();
+        }
+    }
+
+    private static Optional<Integer> dayArg(Map<String, Object> args) {
+        return integer(args.get("day")).filter(d -> d >= 0 && d <= 6);
+    }
+
+    private static Optional<String> slotArg(Map<String, Object> args) {
+        return args.get("slot") instanceof String s && SLOTS.contains(s) ? Optional.of(s) : Optional.empty();
+    }
+
+    private static Optional<LocalDate> dateArg(Object value) {
+        if (!(value instanceof String s)) {
+            return Optional.empty();
+        }
+        try {
+            return Optional.of(LocalDate.parse(s));
+        } catch (DateTimeParseException e) {
+            return Optional.empty();
+        }
+    }
+
+    private static Optional<Integer> integer(Object value) {
+        if (value instanceof Number n && n.doubleValue() == Math.rint(n.doubleValue())) {
+            return Optional.of(n.intValue());
+        }
+        return Optional.empty();
+    }
+
+    private static Optional<Double> number(Object value) {
+        return value instanceof Number n && !(value instanceof Double d && (d.isNaN() || d.isInfinite())) ? Optional.of(n.doubleValue()) : Optional.empty();
+    }
+
+    private static BigDecimal decimal(Object value) {
+        return value instanceof Number n ? BigDecimal.valueOf(n.doubleValue()) : null;
+    }
+
+    private static int positive(Object value, int fallback) {
+        return value instanceof Number number && number.doubleValue() > 0 ? (int) Math.round(number.doubleValue()) : fallback;
+    }
+
+    private static List<String> strings(Object value) {
+        return value instanceof List<?> list ? list.stream().filter(String.class::isInstance).map(String.class::cast).toList() : List.of();
+    }
+
+    static double round1(double value) {
+        return BigDecimal.valueOf(value).setScale(1, RoundingMode.HALF_UP).doubleValue();
+    }
+
+    private static String fmt(double value) {
+        return value == Math.rint(value) ? String.valueOf((long) value) : String.valueOf(round1(value));
+    }
+
+    static long daysBetween(Instant from, Instant to) {
+        return ChronoUnit.DAYS.between(from, to);
+    }
+
+    /** A cooking effort named by the model, or none. */
+    private record CoachEffort(CookingEffort value) {
+        static final CoachEffort NONE = new CoachEffort(null);
+
+        static CoachEffort of(Object value) {
+            if (!(value instanceof String s)) {
+                return NONE;
+            }
+            try {
+                return new CoachEffort(CookingEffort.valueOf(s));
+            } catch (IllegalArgumentException e) {
+                return NONE;
+            }
+        }
+
+        String label() {
+            return switch (value) {
+                case MINIMAL -> "barely cook";
+                case SIMPLE -> "keep it simple";
+                case ENTHUSIAST -> "happy to cook";
+            };
+        }
+    }
+}

@@ -1,6 +1,7 @@
 package com.yxw1268.fyp.web.rest;
 
 import com.yxw1268.fyp.security.SecurityUtils;
+import com.yxw1268.fyp.service.coach.CoachService;
 import com.yxw1268.fyp.service.AiFeedbackService;
 import com.yxw1268.fyp.service.MlServiceClient;
 import java.util.LinkedHashMap;
@@ -26,10 +27,12 @@ public class AiFeedbackResource {
 
     private final AiFeedbackService aiFeedbackService;
     private final MlServiceClient mlServiceClient;
+    private final CoachService coachService;
 
-    public AiFeedbackResource(AiFeedbackService aiFeedbackService, MlServiceClient mlServiceClient) {
+    public AiFeedbackResource(AiFeedbackService aiFeedbackService, MlServiceClient mlServiceClient, CoachService coachService) {
         this.aiFeedbackService = aiFeedbackService;
         this.mlServiceClient = mlServiceClient;
+        this.coachService = coachService;
     }
 
     /**
@@ -44,13 +47,16 @@ public class AiFeedbackResource {
 
     /**
      * {@code GET /api/admin/ai-quality} : how the AI is doing in production. User feedback per
-     * feature over the last {@code days} days, and the meal service's own metrics (success and
+     * feature over the last {@code days} days, what happened to the coach's changes (confirmed,
+     * declined, undone) over the same days, and the meal service's own metrics (success and
      * rejection rates, latency, tokens, cost) since it last started.
      */
     @GetMapping("/api/admin/ai-quality")
     public Map<String, Object> quality(@RequestParam(name = "days", defaultValue = "30") int days) {
         Map<String, Object> out = new LinkedHashMap<>();
-        out.put("feedback", aiFeedbackService.summary(Math.max(1, Math.min(days, 365))));
+        int window = Math.max(1, Math.min(days, 365));
+        out.put("feedback", aiFeedbackService.summary(window));
+        out.put("coachActions", coachService.actionStats(window));
         try {
             out.put("mealService", mlServiceClient.metrics());
         } catch (Exception e) {

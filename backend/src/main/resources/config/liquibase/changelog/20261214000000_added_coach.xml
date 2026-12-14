@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        The coach: its conversation (kept 90 days), every change it made or proposed (with what is
+        needed to undo it), and the facts it remembers about the user. All deleted with the account.
+    -->
+    <changeSet id="20261214000000-1" author="yxw1268">
+        <createTable tableName="coach_message">
+            <column name="id" type="bigint">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="profile_id" type="bigint">
+                <constraints nullable="false"/>
+            </column>
+            <column name="sender" type="varchar(16)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="content" type="varchar(2000)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="kind" type="varchar(16)"/>
+            <column name="payload_json" type="varchar(4000)"/>
+            <column name="trace_id" type="varchar(64)"/>
+            <column name="created_at" type="${datetimeType}">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <addForeignKeyConstraint baseColumnNames="profile_id" baseTableName="coach_message"
+                                 constraintName="fk_coach_message__profile_id"
+                                 referencedColumnNames="id" referencedTableName="user_profile"/>
+        <createIndex tableName="coach_message" indexName="idx_coach_message_profile_created">
+            <column name="profile_id"/>
+            <column name="created_at"/>
+        </createIndex>
+
+        <createTable tableName="coach_action">
+            <column name="id" type="bigint">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="profile_id" type="bigint">
+                <constraints nullable="false"/>
+            </column>
+            <column name="message_id" type="bigint"/>
+            <column name="tool" type="varchar(32)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="status" type="varchar(16)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="args_json" type="varchar(2000)"/>
+            <column name="preview_json" type="varchar(8000)"/>
+            <column name="undo_json" type="varchar(2000)"/>
+            <column name="trace_id" type="varchar(64)"/>
+            <column name="created_at" type="${datetimeType}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="expires_at" type="${datetimeType}"/>
+        </createTable>
+        <addForeignKeyConstraint baseColumnNames="profile_id" baseTableName="coach_action"
+                                 constraintName="fk_coach_action__profile_id"
+                                 referencedColumnNames="id" referencedTableName="user_profile"/>
+        <createIndex tableName="coach_action" indexName="idx_coach_action_profile_status">
+            <column name="profile_id"/>
+            <column name="status"/>
+        </createIndex>
+
+        <createTable tableName="coach_note">
+            <column name="id" type="bigint">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="profile_id" type="bigint">
+                <constraints nullable="false"/>
+            </column>
+            <column name="category" type="varchar(16)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="content" type="varchar(200)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="${datetimeType}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="expires_at" type="${datetimeType}"/>
+        </createTable>
+        <addForeignKeyConstraint baseColumnNames="profile_id" baseTableName="coach_note"
+                                 constraintName="fk_coach_note__profile_id"
+                                 referencedColumnNames="id" referencedTableName="user_profile"/>
+        <createIndex tableName="coach_note" indexName="idx_coach_note_profile">
+            <column name="profile_id"/>
+        </createIndex>
+    </changeSet>
+</databaseChangeLog>

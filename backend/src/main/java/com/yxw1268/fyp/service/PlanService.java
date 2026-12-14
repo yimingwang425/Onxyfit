@@ -320,6 +320,14 @@ public class PlanService {
     }
 
     /**
+     * The plan a profile is on, without noting that the user looked at it.
+     */
+    @Transactional(readOnly = true)
+    public Optional<PlanDTO> currentPlan(UserProfile profile) {
+        return planRepository.findFirstByProfileIdOrderByCreatedAtDesc(profile.getId()).map(planMapper::toDto).map(this::convertJsonToObject);
+    }
+
+    /**
      * The details of the plan a profile is on, if it has one built by the engine.
      */
     @Transactional(readOnly = true)

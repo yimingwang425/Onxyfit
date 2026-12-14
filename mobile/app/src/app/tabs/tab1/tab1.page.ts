@@ -1,6 +1,6 @@
 import { Component, ElementRef, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import {
   IonContent,
   IonIcon, 
@@ -27,7 +27,7 @@ import { Chart } from 'chart.js/auto';
 import { UserProfileService } from '../../services/user-profile';
 import { PlanService } from '../../services/plan.service';
 import { CheckIn, Mood, ProgressService, localDateString } from '../../services/progress.service';
-import { ASSISTANT_ABILITIES } from '../../services/assistant.service';
+import { COACH_ABILITIES, CoachNudge, CoachService } from '../../services/coach.service';
 
 @Component({
   selector: 'app-tab1',
@@ -68,8 +68,10 @@ export class Tab1Page {
   waterDots = new Array(8);
 
   /** Shown once, the first time the user reaches the home screen. */
-  showAssistantIntro = false;
-  assistantAbilities = ASSISTANT_ABILITIES;
+  showCoachIntro = false;
+  coachAbilities = COACH_ABILITIES;
+  /** Something the coach would raise today, from fixed rules on the server. */
+  nudge: CoachNudge | null = null;
 
   /** Why this week's plan looks the way it does, from the server. */
   planReasons: string[] = [];
@@ -94,7 +96,9 @@ export class Tab1Page {
     private alertCtrl: AlertController,
     private userProfileService: UserProfileService,
     private planService: PlanService,
-    private progressService: ProgressService
+    private progressService: ProgressService,
+    private coachService: CoachService,
+    private router: Router
   ) {
     addIcons({
       informationCircleOutline, 
@@ -135,8 +139,9 @@ export class Tab1Page {
     this.loadWeightHistory();
     this.loadPlanAndCheckIns();
     this.updateWaterTarget();
-    if (!localStorage.getItem('assistant_intro_seen')) {
-      this.showAssistantIntro = true;
+    this.loadNudge();
+    if (!localStorage.getItem('coach_intro_seen')) {
+      this.showCoachIntro = true;
     }
     if (this.currentMood) this.moodEmoji = this.moodEmojiMap[this.currentMood] || '';
   }
@@ -336,9 +341,33 @@ export class Tab1Page {
     });
   }
 
-  closeAssistantIntro() {
-    this.showAssistantIntro = false;
-    localStorage.setItem('assistant_intro_seen', '1');
+  closeCoachIntro() {
+    this.showCoachIntro = false;
+    localStorage.setItem('coach_intro_seen', '1');
+  }
+
+  private loadNudge() {
+    this.coachService.nudge().subscribe({
+      next: (nudge) => {
+        this.nudge = nudge && localStorage.getItem('coach_nudge_dismissed') !== nudge.id ? nudge : null;
+      },
+      error: () => {
+        this.nudge = null;
+      }
+    });
+  }
+
+  /** Answer the coach's question by tapping one of the suggested replies. */
+  answerNudge(text: string) {
+    this.dismissNudge();
+    this.router.navigate(['/coach'], { queryParams: { say: text } });
+  }
+
+  dismissNudge() {
+    if (this.nudge) {
+      localStorage.setItem('coach_nudge_dismissed', this.nudge.id);
+    }
+    this.nudge = null;
   }
 
   private applyPlan() {

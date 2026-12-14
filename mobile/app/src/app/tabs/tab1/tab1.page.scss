@@ -154,6 +154,19 @@ ion-content { --background: #FAFAFA; }
   strong { font-size: 0.95rem; }
   small { font-size: 0.78rem; color: #777; margin-top: 2px; }
 }
+.nudge-card {
+  background: #000; color: #fff; border-radius: 20px; padding: 14px 16px; margin-bottom: 12px;
+  box-shadow: 0 6px 16px rgba(0,0,0,0.12);
+  .nudge-head { display: flex; align-items: flex-start; gap: 10px; }
+  .nudge-head ion-icon { font-size: 1.3rem; flex-shrink: 0; margin-top: 1px; }
+  .nudge-head p { flex: 1; margin: 0; font-size: 0.9rem; line-height: 1.4; }
+  .nudge-close { background: none; border: none; color: #aaa; font-size: 1.3rem; line-height: 1; padding: 0 2px; cursor: pointer; }
+  .nudge-replies { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; padding-left: 30px; }
+  .nudge-replies button {
+    background: #fff; color: #000; border: none; border-radius: 999px; padding: 7px 12px;
+    font-size: 0.8rem; font-weight: 600; cursor: pointer;
+  }
+}
 .intro-text { font-size: 0.9rem; line-height: 1.45; color: #555; margin: 0 0 12px 0; text-align: left; }
 .intro-text.small { font-size: 0.8rem; color: #888; }
 .intro-list {

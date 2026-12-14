@@ -402,7 +402,7 @@ public final class PlanEngine {
      * Least-squares weight trend in kg per week over the recent window, or null when there are
      * too few weigh-ins, or they are too close together, to tell a trend from daily fluctuation.
      */
-    static Double weeklyWeightTrend(List<LogEntry> logs, LocalDate today) {
+    public static Double weeklyWeightTrend(List<LogEntry> logs, LocalDate today) {
         List<LogEntry> points = logs
             .stream()
             .filter(l -> l.weightKg() != null && !l.date().isBefore(today.minusDays(TREND_WINDOW_DAYS)) && !l.date().isAfter(today))

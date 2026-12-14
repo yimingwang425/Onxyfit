@@ -97,10 +97,10 @@ export class MealDetailComponent implements OnInit {
     return !!this.slot && this.day !== undefined && this.day >= 0 && (this.meal?.ingredients?.length ?? 0) > 0;
   }
 
-  /** Open the assistant on this meal, so the user only has to say what they want instead. */
+  /** Open the coach on this meal, so the user only has to say what they want instead. */
   async askToChange() {
     await this.modalCtrl.dismiss();
-    this.router.navigate(['/assistant'], { queryParams: { day: this.day, slot: this.slot, name: this.meal.name } });
+    this.router.navigate(['/coach'], { queryParams: { day: this.day, slot: this.slot } });
   }
 
   ngOnInit() {}

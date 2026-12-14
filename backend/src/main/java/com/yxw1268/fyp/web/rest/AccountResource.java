@@ -8,6 +8,7 @@ import com.yxw1268.fyp.repository.PlanRepository;
 import com.yxw1268.fyp.repository.ProgressLogRepository;
 import com.yxw1268.fyp.repository.OtpRecordRepository;
 import com.yxw1268.fyp.security.SecurityUtils;
+import com.yxw1268.fyp.service.coach.CoachService;
 import com.yxw1268.fyp.service.MailService;
 import com.yxw1268.fyp.service.MlServiceWarmUp;
 import com.yxw1268.fyp.service.OtpService;
@@ -56,6 +57,7 @@ public class AccountResource {
     private final OtpService otpService;
     private final MlServiceWarmUp mlServiceWarmUp;
     private final AiFeedbackRepository aiFeedbackRepository;
+    private final CoachService coachService;
 
     public AccountResource(
         UserRepository userRepository,
@@ -67,7 +69,8 @@ public class AccountResource {
         OtpRecordRepository otpRecordRepository,
         OtpService otpService,
         MlServiceWarmUp mlServiceWarmUp,
-        AiFeedbackRepository aiFeedbackRepository
+        AiFeedbackRepository aiFeedbackRepository,
+        CoachService coachService
     ) {
         this.userRepository = userRepository;
         this.userService = userService;
@@ -79,6 +82,7 @@ public class AccountResource {
         this.otpService = otpService;
         this.mlServiceWarmUp = mlServiceWarmUp;
         this.aiFeedbackRepository = aiFeedbackRepository;
+        this.coachService = coachService;
     }
 
     /**
@@ -188,6 +192,7 @@ public class AccountResource {
         userProfileRepository.findOneByUserLogin(userLogin).ifPresent(profile -> {
             Long profileId = profile.getId();
             aiFeedbackRepository.deleteAllByProfileId(profileId);
+            coachService.deleteAllOf(profileId);
             progressLogRepository.deleteAllByProfileId(profileId);
             planRepository.deleteAllByProfileId(profileId);
             userProfileRepository.delete(profile);

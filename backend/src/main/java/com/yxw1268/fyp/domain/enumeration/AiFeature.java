@@ -12,4 +12,10 @@ public enum AiFeature {
     WEEK_CONSTRAINT,
     /** A change to food preferences the assistant proposed. */
     PREFERENCES,
+    /** A reply of the coach. */
+    COACH_REPLY,
+    /** A check-in the coach logged from what the user said. */
+    CHECKIN,
+    /** A note the coach kept, or forgot, about the user. */
+    MEMORY,
 }

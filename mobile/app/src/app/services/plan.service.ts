@@ -175,7 +175,7 @@ export class PlanService {
     localStorage.setItem(REGENERATE_KEY, '1');
   }
 
-  /** Take a plan the server just returned (for example after the assistant changed it) as the current one. */
+  /** Take a plan the server just returned (for example after the coach changed it) as the current one. */
   adopt(plan: AIPlan): void {
     this.store(plan);
   }

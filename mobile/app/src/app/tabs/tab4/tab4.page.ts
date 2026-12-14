@@ -5,7 +5,7 @@ import { Router } from '@angular/router';
 import { AuthService } from '../../services/auth';
 import { UserProfileService } from '../../services/user-profile'; 
 import { addIcons } from 'ionicons';
-import { settingsOutline, chevronForward, personOutline, statsChartOutline, chatbubbleEllipsesOutline } from 'ionicons/icons';
+import { settingsOutline, chevronForward, personOutline, statsChartOutline, chatbubbleEllipsesOutline, bookmarkOutline } from 'ionicons/icons';
 
 @Component({
   selector: 'app-tab4',
@@ -28,7 +28,7 @@ export class Tab4Page implements OnInit, OnDestroy {
     private router: Router,
     private userProfileService: UserProfileService 
   ) {
-    addIcons({ settingsOutline, chevronForward, personOutline, statsChartOutline, chatbubbleEllipsesOutline });
+    addIcons({ settingsOutline, chevronForward, personOutline, statsChartOutline, chatbubbleEllipsesOutline, bookmarkOutline });
   }
 
   private profileUpdatedHandler = (ev: any) => {
@@ -118,8 +118,12 @@ export class Tab4Page implements OnInit, OnDestroy {
     return h % modulo;
   }
 
-  goToAssistant() {
-    this.router.navigateByUrl('/assistant');
+  goToCoach() {
+    this.router.navigateByUrl('/coach');
+  }
+
+  goToCoachNotes() {
+    this.router.navigateByUrl('/coach/notes');
   }
 
   goToProgress() {

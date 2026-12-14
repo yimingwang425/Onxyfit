@@ -106,7 +106,8 @@ Prompt-cache hits are 80% of the classifier's input tokens, because its long sys
 same on every call.
 
 What these numbers still don't say: the calorie figures are the model's own (it tends to repeat the
-target back), and nothing here measures whether the meals are good to eat.
+target back), and nothing here measures whether the meals are good to eat. The first gap is closed
+in "Meal plan nutrition" below.
 
 ### Coach (tool-using agent), v1 (2026-12-14)
 
@@ -241,6 +242,82 @@ chatbot, and the app is built to match:
 - Passed: no usable answer ≤ 5% (0%); p95 ≤ 8 s (2.2 s); calories from the table ≥ 80% (98%).
 - "No worse than asking directly": passed (34% vs 37%; CIs overlap).
 - Main ingredient ≥ 80%: just missed (77%, CI 65-86%).
+
+### Meal plan nutrition: the model proposes, a solver decides (2026-12-14)
+
+**The problem.** A weekly plan is only worth following if its numbers are true. Until now each
+meal's calories and macros were the model's own figures. An audit checked 71 generated meals
+against USDA SR28. Each ingredient line was matched to a USDA food by hand-checked name, and its
+grams were read from the line.
+
+| Old generator (71 meals) | |
+|---|---|
+| Model's stated calories vs the ingredients' real calories, median absolute error | 11% |
+| Same, signed (the model overstates) | +10% |
+| Meals more than 25% off | 10 |
+| Meals whose real calories are within 10% of their target | 32/71 (45%) |
+| Meals below 90% of their protein target | 25/71 (35%) |
+
+The model mostly repeats the target back. The ingredients it lists add up to something else.
+An earlier version of this audit used the Nutrition5k table that photo logging uses. It reported
+20% / +16%, but that table has wrong rows: broth at 264 kcal/100 g, dry kidney beans where cooked
+was meant, and regular ground beef for lean. The audit was redone on SR28, and the honest gap is
+the smaller one above.
+
+**The design.** This is the same split as photo logging, with one more step:
+1. **Food list.** The model writes each meal as foods from a fixed list, with grams. The list has
+   448 everyday foods from USDA SR28. The model is told it in the system prompt, which also keeps
+   the prompt cache hit rate at 93%. An answer naming a food outside the list is sent back with
+   the names to fix.
+2. **Table.** Nutrition is computed from the table, never taken from the model.
+3. **Solver.** A small grid search scales the meal's protein foods and its other foods, each
+   between 0.5× and 2×, to hit the meal's calorie target, with a penalty for falling short on
+   protein. Then it rounds to amounts a person would weigh (whole eggs and slices, 5 g steps).
+   The model only gets the meal back for a rewrite if the fitted meal is still more than 10% off
+   its target.
+
+The SR28 subset was curated with the model's help: names, Chinese names, aisles, household
+measures, links from cooked foods to their raw form, and allergen tags. Every row keeps its USDA
+description, so it can be checked. SR28 is public domain (USDA ARS). The copy used here came from
+the npm package `fda-nutrient-database`, because the USDA download host was not reachable from
+the build machine.
+
+**Allergens per food, not only per word.** Every food in the table carries allergen tags. The
+safety check uses both the tags and the keyword check (their union). The tags caught what keywords
+missed, such as egg in muffins and croissants, fish in some kimchi, dairy in buttermilk, and soy in
+hoisin. The prompt now lists the foods each of the user's allergies rules out.
+
+**Results.** These are the 12 meal profiles, run against the real model (`run_evals.py --only meals`):
+
+| | Old generator | Grounded + solver |
+|---|---|---|
+| Meals within 10% of their calorie target (real calories) | 45% (32/71) | **91% (64/70; CI 83-96%)** |
+| Median meal deviation from target | not measured | 1% |
+| Meals below 90% of their protein target | 35% (25/71) | 21% (15/70; CI 13-32%) |
+| Day total vs day target, median | not measured | 2.5% off |
+| Day protein reached, median | not measured | 112% |
+| Plans produced / delivered allergy violations | 12/12 / 0 | 12/12 / 0 |
+| Mean model calls per plan | 1.0 | 1.92 |
+| Median time to a plan | 5.2 s | 7.3 s |
+
+**The trade-off we chose.** Plans now take two model calls on average instead of one, and 2.3 s
+longer. Most retries are meals the solver could not bring within 10% (17), then foods outside the
+list (3) and one restriction. A plan is made once a week, so we took accuracy over speed.
+
+**What is still short.**
+- Protein-short meals are mostly vegetarian and dairy-free profiles, where the list has few dense
+  protein foods. The day total still reaches the target in most profiles.
+- Photo and text logging still use the Nutrition5k table, so the app has two tables. Moving
+  logging to the SR28 table is the next clean-up.
+
+**Shopping list.** Each planned food also carries what to buy. A cooked food is bought in its
+uncooked form, in the amount that cooks up to the plan:
+- grains, pasta and legumes are matched on energy, which cooking does not change;
+- meat and fish are matched on protein, because they lose fat to the pan. Chicken breast comes
+  out at a 0.73 cooking yield; USDA's figure is about 0.75.
+
+Eggs and sliced bread are counted in pieces. The app adds these up over the next 3 or 7 days and
+groups them by aisle. Each dinner is counted with the next day's leftover lunch.
 
 ## Online telemetry
 

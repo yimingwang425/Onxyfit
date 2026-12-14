@@ -144,7 +144,25 @@ class FoodLogIT {
                 List.of("cook")
             );
             Map<String, Object> other = Map.of("name", "Oats", "calories", 400, "macros", Map.of("p", 20, "c", 60, "f", 10), "ingredients", List.of("oats"), "recipe", List.of("mix"));
-            week.put(String.valueOf(day), Map.of("breakfast", other, "lunch", lunch, "dinner", other, "snack", other));
+            // a meal built from the food table: its foods carry their weights and numbers
+            Map<String, Object> dinner = Map.of(
+                "name",
+                "Chicken and Rice",
+                "calories",
+                600,
+                "macros",
+                Map.of("p", 50, "c", 60, "f", 8),
+                "ingredients",
+                List.of("150 g chicken breast, skinless, boneless, raw", "280 g white rice, cooked"),
+                "foods",
+                List.of(
+                    Map.of("food", "chicken breast, skinless, boneless, raw", "grams", 150, "kcal", 180, "proteinG", 33.6, "carbG", 0, "fatG", 3.9),
+                    Map.of("food", "white rice, cooked", "grams", 280, "kcal", 364, "proteinG", 7.6, "carbG", 78.4, "fatG", 0.8)
+                ),
+                "recipe",
+                List.of("cook")
+            );
+            week.put(String.valueOf(day), Map.of("breakfast", other, "lunch", lunch, "dinner", dinner, "snack", other));
         }
         return week;
     }
@@ -243,6 +261,10 @@ class FoodLogIT {
         assertThat(entry.get("kcal").asInt()).isEqualTo(650);
         assertThat(entry.get("proteinG").asDouble()).isEqualTo(40.0);
         assertThat(entry.get("title").asText()).startsWith("Rice Bowl");
+        JsonNode dinner = json(send(sam, "/api/food-log/planned", Map.of("localDate", TODAY.toString(), "slot", "dinner")).andExpect(status().isOk()));
+        assertThat(dinner.get("items")).hasSize(2);
+        assertThat(dinner.get("items").get(1).get("grams").asDouble()).isEqualTo(280.0);
+        assertThat(dinner.get("kcal").asInt()).isEqualTo(180 + 364);
         send(newUser(false), "/api/food-log/planned", Map.of("localDate", TODAY.toString(), "slot", "lunch")).andExpect(status().isNotFound());
         send(sam, "/api/food-log/planned", Map.of("localDate", TODAY.toString(), "slot", "brunch")).andExpect(status().isBadRequest());
     }

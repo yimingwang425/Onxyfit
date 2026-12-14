@@ -39,6 +39,11 @@
           <span><strong>Log what you ate</strong><small>A photo, a few words, or one tap for a planned meal</small></span>
           <ion-icon name="chevron-forward" class="arrow-icon"></ion-icon>
         </button>
+        <button type="button" class="shop-list" [routerLink]="['/shopping']">
+          <ion-icon name="cart-outline"></ion-icon>
+          <span><strong>Shopping list</strong><small>Everything the next few days of meals need, by aisle</small></span>
+          <ion-icon name="chevron-forward" class="arrow-icon"></ion-icon>
+        </button>
         <div class="unavailable-box" *ngIf="todaysPlan.unavailable">
           <p *ngIf="todaysPlan.unavailableReason === 'restrictions'">
             We couldn't put together meals that respect your allergies and foods to avoid this time, so none are shown.
@@ -119,6 +124,11 @@
           <div class="date-header">
             <span class="sub-label">Plan for {{ weeklyPlan[selectedDayIndex].day }}</span>
           </div>
+          <button type="button" class="shop-list" [routerLink]="['/shopping']">
+            <ion-icon name="cart-outline"></ion-icon>
+            <span><strong>Shopping list</strong><small>Everything the next few days of meals need, by aisle</small></span>
+            <ion-icon name="chevron-forward" class="arrow-icon"></ion-icon>
+          </button>
           <div class="unavailable-box" *ngIf="selectedDayPlan.unavailable">
             <p *ngIf="selectedDayPlan.unavailableReason === 'restrictions'">
               We couldn't put together meals that respect your allergies and foods to avoid this time, so none are shown.

@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { of, Observable } from 'rxjs';
 import { delay, map } from 'rxjs/operators';
 import { PlanService, AIPlan } from './plan.service';
+import { PlanFoodBuy } from './shopping-list';
 
 export interface Meal {
   name: string;
@@ -10,6 +11,20 @@ export interface Meal {
   ingredients: string[];
   recipe: string[];
   amazonLink?: string;
+  /** The meal's foods from the food table, with grams and what to buy; absent on older plans. */
+  foods?: PlanFood[];
+}
+
+export interface PlanFood {
+  food: string;
+  zh?: string;
+  id: string;
+  grams: number;
+  kcal: number;
+  proteinG: number;
+  carbG: number;
+  fatG: number;
+  buy?: PlanFoodBuy;
 }
 
 export interface DailyPlan {

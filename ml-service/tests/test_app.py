@@ -63,13 +63,16 @@ def test_intent_classification_shows_up_in_metrics(client, monkeypatch):
     assert gens['status'] == {'ok': 2, 'llm_unavailable': 1}
 
 
-def test_a_meal_plan_that_breaks_an_allergy_is_rejected_and_counted(monkeypatch):
-    def item(name, ingredients):
-        return {'name': name, 'calories': 500, 'macros': {'p': 30, 'c': 50, 'f': 10}, 'ingredients': ingredients, 'recipe': ['x']}
+def _item(name, *foods):
+    return {'name': name, 'ingredients': [{'food': f, 'grams': g} for f, g in foods], 'recipe': ['x']}
 
-    unsafe = {'breakfasts': [item('Peanut Toast', ['peanut butter', 'gluten-free bread'])],
-              'mains': [item('Rice Bowl', ['rice']), item('Potato Bake', ['potato'])], 'snacks': [item('Apple', ['apple'])]}
-    safe = {**unsafe, 'breakfasts': [item('Banana Rice Cakes', ['banana', 'rice cakes'])]}
+
+def test_a_meal_plan_that_breaks_an_allergy_is_rejected_and_counted(monkeypatch):
+    item = _item
+    unsafe = {'breakfasts': [item('Peanut Toast', ('peanut butter, smooth', 30), ('white bread, sliced', 60))],
+              'mains': [item('Rice Bowl', ('white rice, cooked', 300)), item('Potato Bake', ('potatoes, raw', 400))],
+              'snacks': [item('Apple', ('apple, raw', 200))]}
+    safe = {**unsafe, 'breakfasts': [item('Banana Rice Cakes', ('banana, raw', 120), ('rice cakes, brown rice, plain', 40))]}
     answers = iter([json.dumps(unsafe), json.dumps(safe)])
     monkeypatch.setattr(service, 'chat_completion', lambda *a, **k: next(answers))
     monkeypatch.setattr(service, 'find_calorie_mismatches', lambda *a: [])
@@ -130,3 +133,40 @@ def test_food_estimate_separates_an_unreachable_model_from_a_useless_answer(clie
     assert client.post('/api/food/estimate', json={'text': 'an apple'}, headers=HEADERS).status_code == 503
     monkeypatch.setattr(service, 'chat_completion', lambda *a, **k: 'no idea')
     assert client.post('/api/food/estimate', json={'text': 'an apple'}, headers=HEADERS).status_code == 422
+
+
+def test_meal_nutrition_is_computed_from_the_food_table_and_fitted_to_the_target(monkeypatch):
+    library = {'breakfasts': [_item('Oats', ('rolled oats, dry', 60), ('greek yogurt, plain, nonfat', 150), ('banana, raw', 100))],
+               'mains': [_item('Chicken Rice', ('chicken breast, skinless, boneless, raw', 150), ('white rice, cooked', 200)),
+                         _item('Bean Bowl', ('black beans, canned, drained', 200), ('white rice, cooked', 200))],
+               'snacks': [_item('Yogurt', ('greek yogurt, plain, nonfat', 200))],
+               # the model's own calories are ignored
+               'training_fuel': []}
+    library['breakfasts'][0]['calories'] = 9999
+    monkeypatch.setattr(service, 'chat_completion', lambda *a, **k: json.dumps(library))
+    plan, status = service.generate_weekly_meal_plan({'calories': 2000, 'proteinG': 120}, 0, [False] * 7, 'BALANCED', 'SIMPLE')
+    assert status == 'ok'
+    breakfast = plan['1']['breakfast']
+    target = service.item_targets({'calories': 2000, 'proteinG': 120}, 0)['breakfasts'][0]
+    assert abs(breakfast['calories'] - target) / target <= 0.1
+    assert sum(f['kcal'] for f in breakfast['foods']) == pytest.approx(breakfast['calories'], abs=3)
+    assert breakfast['ingredients'][0].endswith('g rolled oats, dry')
+
+
+def test_foods_outside_the_table_are_asked_for_again(monkeypatch):
+    bad = {'breakfasts': [_item('Mystery', ('unicorn steak', 100))],
+           'mains': [_item('A', ('white rice, cooked', 300)), _item('B', ('potatoes, raw', 400))],
+           'snacks': [_item('Apple', ('apple, raw', 200))]}
+    good = {**bad, 'breakfasts': [_item('Banana', ('banana, raw', 300))]}
+    prompts = []
+    answers = iter([json.dumps(bad), json.dumps(good)])
+
+    def chat(messages, **kwargs):
+        prompts.append(messages[-1]['content'])
+        return next(answers)
+
+    monkeypatch.setattr(service, 'chat_completion', chat)
+    monkeypatch.setattr(service, 'find_calorie_mismatches', lambda *a: [])
+    plan, status = service.generate_weekly_meal_plan({'calories': 2000, 'proteinG': 120}, 0, [False] * 7, 'BALANCED', 'SIMPLE')
+    assert status == 'ok' and 'Mystery' not in json.dumps(plan)
+    assert 'unicorn steak' in prompts[1]

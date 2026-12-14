@@ -221,17 +221,48 @@ public class FoodLogService {
         if (meal == null || !(meal.get("name") instanceof String name)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "There is no planned " + s + " for that day.");
         }
-        Map<?, ?> macros = meal.get("macros") instanceof Map<?, ?> m ? m : Map.of();
-        Item item = new Item(
-            name,
-            null,
-            (int) Math.round(number(meal.get("calories"))),
-            number(macros.get("p")),
-            number(macros.get("c")),
-            number(macros.get("f")),
-            "plan"
-        );
-        return view(store(profile, date, s, FoodLog.PLAN, name, List.of(item), null));
+        List<Item> items = plannedFoods(meal.get("foods"));
+        if (items.isEmpty()) {
+            // a plan from before meals were built from the food table: one item with the meal's numbers
+            Map<?, ?> macros = meal.get("macros") instanceof Map<?, ?> m ? m : Map.of();
+            items = List.of(
+                new Item(
+                    name,
+                    null,
+                    (int) Math.round(number(meal.get("calories"))),
+                    number(macros.get("p")),
+                    number(macros.get("c")),
+                    number(macros.get("f")),
+                    "plan"
+                )
+            );
+        }
+        return view(store(profile, date, s, FoodLog.PLAN, name, items, items.size() > 1 || items.get(0).grams() != null ? 1.0 : null));
+    }
+
+    /** The foods of a planned meal, each with its weight and its numbers from the food table; empty if it has none. */
+    static List<Item> plannedFoods(Object foods) {
+        List<Item> items = new ArrayList<>();
+        if (!(foods instanceof List<?> list) || list.size() > MAX_ITEMS) {
+            return items;
+        }
+        for (Object o : list) {
+            if (!(o instanceof Map<?, ?> f) || !(f.get("food") instanceof String food) || !(f.get("grams") instanceof Number grams)) {
+                return new ArrayList<>();
+            }
+            items.add(
+                new Item(
+                    food.length() > 60 ? food.substring(0, 60) : food,
+                    round1(grams.doubleValue()),
+                    (int) Math.round(number(f.get("kcal"))),
+                    round1(number(f.get("proteinG"))),
+                    round1(number(f.get("carbG"))),
+                    round1(number(f.get("fatG"))),
+                    "plan"
+                )
+            );
+        }
+        return items;
     }
 
     /** Save what the coach read from the user's words; returns the saved log. */

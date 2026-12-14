@@ -24,8 +24,8 @@ Two things are measured:
   meals   Across a set of user profiles: how often a week of meals is produced, how many LLM calls
           it takes, how often the model's FIRST answer breaks the user's allergies (which the
           checker then catches), whether meals stay within the ingredient limit of the user's
-          cooking effort, and how far the calories the model states are from target (it tends
-          to echo the target, so that last one is a weak signal).
+          cooking effort, and how close each meal and each day comes to its calorie and protein
+          targets, computed from the meal's foods and grams in the USDA table (plan_foods.py).
 
 Results are printed and written to evals/results-<model>.json. They describe one model on one run;
 meal generation is sampled at temperature 0.7, so expect some variation between runs.
@@ -54,6 +54,7 @@ sys.path.insert(0, os.path.dirname(HERE))
 os.environ.setdefault('ML_SERVICE_TOKEN', 'eval')
 
 import app as service  # noqa: E402
+import plan_foods  # noqa: E402
 import telemetry  # noqa: E402
 
 TODAY = 1  # Monday, as assumed by the labels in intent_cases.json
@@ -236,8 +237,9 @@ def run_meals(pause):
         }
         if plan is not None:
             targets = service.item_targets(rest_day, profile['fuel'])
-            slot_target = {'breakfast': targets['breakfasts'][0], 'lunch': targets['mains'][0], 'dinner': targets['mains'][0]}
+            slot_target = {'breakfast': targets['breakfasts'], 'lunch': targets['mains'], 'dinner': targets['mains']}
             deviations = []
+            protein_short = []
             ingredient_counts = []
             seen = set()
             for day in plan.values():
@@ -247,11 +249,21 @@ def run_meals(pause):
                         continue
                     seen.add(meal['name'])
                     ingredient_counts.append(len(meal.get('ingredients', [])))
-                    calories = meal.get('calories')
-                    if isinstance(calories, (int, float)) and calories > 0:
-                        deviations.append(abs(calories - slot_target[slot]) / slot_target[slot])
+                    kcal_target, protein_target = slot_target[slot]
+                    # calories and protein computed from the food table (plan_foods), not stated by the model
+                    real = plan_foods.nutrition([{'food': f['food'], 'grams': f['grams']} for f in meal.get('foods', [])])
+                    deviations.append(abs(real['kcal'] - kcal_target) / kcal_target)
+                    protein_short.append(protein_target > 0 and real['protein'] < 0.9 * protein_target)
+            # a whole day of the plan against the day's targets (rest day; training days add fuel on top)
+            rest_days = [d for i, d in plan.items() if not (has_fuel and PPL_WEEK[int(i)])] or list(plan.values())
+            day_kcal = [sum(m['calories'] for m in d.values()) for d in rest_days]
+            day_protein = [sum(m['macros']['p'] for m in d.values()) for d in rest_days]
             row['distinct_meals'] = len(seen)
             row['median_calorie_deviation'] = round(statistics.median(deviations), 3) if deviations else None
+            row['meals_within_10pct'] = sum(d <= 0.10 for d in deviations)
+            row['meals_short_on_protein'] = sum(protein_short)
+            row['day_calorie_deviation'] = round(statistics.median(abs(k - profile['calories']) / profile['calories'] for k in day_kcal), 3)
+            row['day_protein_reached'] = round(statistics.median(p / profile['proteinG'] for p in day_protein), 2)
             row['max_ingredients'] = max(ingredient_counts) if ingredient_counts else None
             row['ingredient_limit'] = service.COOKING_EFFORTS[profile['effort']]['max_ingredients']
             row['final_violations'] = len(real_violations(plan, profile['allergies'], profile['dislikes']))
@@ -271,9 +283,12 @@ def run_meals(pause):
         'mean_llm_calls': round(statistics.mean(r['llm_calls'] for r in rows), 2),
         'restricted_profiles_where_first_answer_broke_a_restriction': f"{sum(1 for r in restricted if r['first_answer_violations'] > 0)}/{len(restricted)}",
         'restriction_violations_in_delivered_plans': sum(r.get('final_violations', 0) for r in produced),
-        # the calories the model STATES for its meals; it tends to echo the target, so this says
-        # little about what the listed ingredients really add up to
-        'median_stated_calorie_deviation_from_target': f"{100 * statistics.median(deviations):.0f}%" if deviations else 'n/a',
+        # calories computed from each meal's foods and grams in the USDA table, against the meal's target
+        'median_meal_calorie_deviation_from_target': f"{100 * statistics.median(deviations):.0f}%" if deviations else 'n/a',
+        'meals_within_10pct_of_target': pct(sum(r['meals_within_10pct'] for r in produced), sum(r['distinct_meals'] for r in produced)),
+        'meals_below_90pct_of_protein_target': pct(sum(r['meals_short_on_protein'] for r in produced), sum(r['distinct_meals'] for r in produced)),
+        'median_rest_day_calorie_deviation': f"{100 * statistics.median(r['day_calorie_deviation'] for r in produced):.1f}%" if produced else 'n/a',
+        'median_rest_day_protein_reached': statistics.median(r['day_protein_reached'] for r in produced) if produced else 'n/a',
         'plans_within_their_ingredient_limit': f"{sum(1 for r in produced if (r.get('max_ingredients') or 99) <= r['ingredient_limit'])}/{len(produced)}",
         'median_seconds': round(statistics.median(r['seconds'] for r in rows), 1),
     }
@@ -295,8 +310,8 @@ def install_scripted_model():
             by_text.update({c['text']: c['expect'] for c in json.load(f)['cases']})
 
     def item(name, kcal, n=3):
-        return {'name': name, 'calories': kcal, 'macros': {'p': 30, 'c': 50, 'f': 15},
-                'ingredients': [f'{100 + i}g thing {i}' for i in range(n)], 'recipe': ['Make it']}
+        foods = ['white rice, cooked', 'chicken breast, skinless, boneless, raw', 'broccoli, raw'][:n]
+        return {'name': name, 'ingredients': [{'food': f, 'grams': 100 + i} for i, f in enumerate(foods)], 'recipe': ['Make it']}
 
     def scripted(messages, **kwargs):
         prompt = messages[-1]['content']

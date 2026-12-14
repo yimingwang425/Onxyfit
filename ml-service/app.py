@@ -10,6 +10,7 @@ import requests
 
 import coach
 import food
+import plan_foods
 import telemetry
 
 app = Flask(__name__)
@@ -241,14 +242,15 @@ ALLERGEN_KEYWORDS = {
     'TREE_NUT': ['almond', 'walnut', 'cashew', 'pecan', 'pistachio', 'hazelnut', 'macadamia',
                  'brazil nut', 'pine nut', 'chestnut', 'praline', 'marzipan', 'nutella', 'mixed nuts', 'nuts'],
     'DAIRY': ['milk', 'cheese', 'yogurt', 'yoghurt', 'butter', 'cream', 'whey', 'casein', 'ghee',
-              'parmesan', 'mozzarella', 'feta', 'cheddar', 'ricotta', 'paneer', 'kefir', 'custard',
+              'parmesan', 'mozzarella', 'feta', 'cheddar', 'ricotta', 'paneer', 'kefir', 'custard', 'buttermilk',
               'halloumi', 'mascarpone', 'gouda', 'brie', 'skyr', 'quark', 'latte'],
     'EGG': ['egg', 'mayonnaise', 'mayo', 'omelet', 'omelette', 'frittata', 'meringue', 'aioli', 'quiche'],
     'FISH': ['fish', 'salmon', 'tuna', 'cod', 'tilapia', 'trout', 'sardine', 'anchovy', 'anchovies',
-             'mackerel', 'halibut', 'haddock', 'sea bass', 'snapper', 'herring', 'worcestershire'],
+             'mackerel', 'halibut', 'haddock', 'sea bass', 'snapper', 'herring', 'worcestershire',
+             'flounder', 'pollock', 'surimi'],
     'SHELLFISH': ['shellfish', 'shrimp', 'prawn', 'crab', 'lobster', 'clam', 'mussel', 'oyster',
                   'scallop', 'squid', 'calamari', 'octopus', 'crayfish', 'langoustine'],
-    'SOY': ['soy', 'soya', 'tofu', 'tempeh', 'edamame', 'miso', 'tamari'],
+    'SOY': ['soy', 'soya', 'soybean', 'soybeans', 'tofu', 'tempeh', 'edamame', 'miso', 'tamari'],
     'GLUTEN': ['wheat', 'flour', 'bread', 'toast', 'pasta', 'spaghetti', 'noodle', 'couscous', 'barley',
                'rye', 'tortilla', 'wrap', 'cracker', 'soy sauce', 'seitan', 'bulgur', 'farro', 'semolina',
                'bagel', 'pita', 'croissant', 'pancake', 'waffle', 'granola', 'oat', 'cereal', 'breadcrumb',
@@ -382,6 +384,13 @@ def find_restriction_violations(weekly_plan, allergies, dislikes):
                 for dislike in dislikes:
                     if _contains_term(text, dislike):
                         violations.append(f'Day {day} {slot} "{meal.get("name", "?")}" contains {dislike} (avoid)')
+            # foods from the table carry their own allergen tags, which catch what no keyword names
+            # (muffins hold egg and milk, kimchi often fish sauce)
+            for item in meal.get('foods') or []:
+                food = plan_foods.BY_ID.get(item.get('id')) if isinstance(item, dict) else None
+                for allergen in allergies:
+                    if food and allergen in food['allergens']:
+                        violations.append(f'Day {day} {slot} "{meal.get("name", "?")}" contains {food["name"]} ({allergen})')
     return list(dict.fromkeys(violations))
 
 
@@ -396,9 +405,11 @@ def restrictions_prompt(allergies, dislikes):
             "No meal may contain these or anything made from them, in any amount, including sauces, "
             "toppings and garnishes. Do not suggest them as optional. "
             f"That rules out every one of these, in names and in ingredients: {', '.join(forbidden)}. "
-            "Build meals from foods that are naturally free of the allergens instead. A substitute is fine only "
-            'if its name says so, like "gluten-free bread" or "dairy-free yogurt".'
+            "Build meals from foods that are naturally free of the allergens instead."
         )
+        excluded = sorted(name for name, food in plan_foods.TABLE.items() if food['allergens'] & set(allergies))
+        if excluded:
+            lines.append(f"Never use these foods from the FOOD LIST, which contain or usually contain them: {'; '.join(excluded)}.")
     if dislikes:
         lines.append(f"FOODS TO AVOID: do not use any of these: {', '.join(dislikes)}.")
     return '\n'.join(lines)
@@ -467,12 +478,12 @@ def find_effort_mismatches(library, effort):
     ]
 
 
-# An item whose stated calories are this far from its target is asked for again.
-CALORIE_TOLERANCE = 0.35
+# Portions are fitted to each item's target; an item still this far off after fitting is asked for again.
+CALORIE_TOLERANCE = 0.10
 
 
 def find_calorie_mismatches(library, targets):
-    """Items whose calories are missing or far from what was asked for."""
+    """Grounded items that can't reach their calorie target even with portions fitted (0.5x-2x)."""
     mismatches = []
     for group, items in library.items():
         target = targets[group][0]
@@ -483,7 +494,10 @@ def find_calorie_mismatches(library, targets):
             if not isinstance(calories, (int, float)) or isinstance(calories, bool) or calories <= 0:
                 mismatches.append(f'"{item["name"]}" has no calories; it should be about {target} kcal')
             elif abs(calories - target) / target > CALORIE_TOLERANCE:
-                mismatches.append(f'"{item["name"]}" is {round(calories)} kcal but should be about {target} kcal')
+                mismatches.append(
+                    f'"{item["name"]}" comes to {round(calories)} kcal even with its portions adjusted, but should be '
+                    f'about {target} kcal: choose ingredients that can reach it'
+                )
     return mismatches
 
 
@@ -514,9 +528,8 @@ def build_meal_library_prompt(rest_day, fuel_kcal, has_training, diet_pref, effo
     rules = [
         cfg['rules'],
         "Use only common, inexpensive supermarket ingredients. No specialty or hard-to-find products.",
-        "Give every ingredient with a quantity, in grams, millilitres or pieces.",
+        *FOOD_LIST_RULES,
         'Every "name" is a plain description of the food, like "Rice and Bean Bowl" or "Baked Potato with Beans".',
-        '"calories" and "macros" must be realistic for the listed ingredients and quantities.',
     ]
     if diet_pref in DIET_RULES:
         rules.append(DIET_RULES[diet_pref])
@@ -524,23 +537,72 @@ def build_meal_library_prompt(rest_day, fuel_kcal, has_training, diet_pref, effo
     if restrictions:
         rules.append(restrictions)
 
-    # The examples avoid every allergen in ALLERGEN_KEYWORDS, so they never pull the model towards one.
-    example = (
-        '{"name": "Rice and Bean Bowl", "calories": 480, "macros": {"p": 18, "c": 88, "f": 5}, '
-        '"ingredients": ["250g microwave rice", "120g canned black beans", "80g canned corn"], '
-        '"recipe": ["Microwave the rice for 2 minutes", "Stir in the drained beans and corn"]}'
-    )
-
     prompt = (
         "Create a small set of meals that one person will rotate through a week.\n\n"
         "Return ONLY a JSON object with these keys:\n- "
         + "\n- ".join(groups)
-        + f"\n\nEvery item has this exact shape:\n{example}\n\nRULES:\n"
+        + f"\n\nEvery item has this exact shape:\n{MEAL_EXAMPLE}\n\nRULES:\n"
         + "\n".join(f"{i + 1}. {rule}" for i, rule in enumerate(rules))
     )
     if feedback:
         prompt += f"\n\n{feedback}"
     return prompt
+
+
+# The examples avoid every allergen in ALLERGEN_KEYWORDS, so they never pull the model towards one.
+MEAL_EXAMPLE = (
+    '{"name": "Rice and Bean Bowl", "ingredients": [{"food": "white rice, cooked", "grams": 250}, '
+    '{"food": "black beans, canned, drained", "grams": 120}, {"food": "sweet corn, canned, drained", "grams": 80}], '
+    '"recipe": ["Microwave the rice", "Stir in the drained beans and corn"]}'
+)
+
+FOOD_LIST_RULES = [
+    'Build every item only from the FOOD LIST in the system message. Write each ingredient as '
+    '{"food": name exactly as in the list, "grams": weight as it goes into the dish}. The list gives kcal per 100 g '
+    'after each name: choose the form you would weigh (dry oats, cooked rice from a pouch, raw chicken, canned beans drained).',
+    'Do not state calories or macros: they are computed from the list, and the amounts are adjusted to the user\'s targets. '
+    'So recipe steps must not repeat quantities.',
+]
+
+
+def ground_item(item, kcal_target, protein_target):
+    """
+    An item with its nutrition computed from the food table and its portions fitted to its
+    targets, or (None, problems) when its ingredients can't be read from the table.
+    """
+    ingredients, problems = plan_foods.parse_ingredients(item.get('ingredients'))
+    if problems or not ingredients:
+        return None, [f'"{item.get("name", "an item")}": {p}' for p in (problems or ['no ingredients'])]
+    grounded = plan_foods.ground(ingredients, kcal_target, protein_target)
+    recipe = item.get('recipe')
+    return {
+        'name': str(item['name']).strip(),
+        'calories': grounded['calories'],
+        'macros': grounded['macros'],
+        'ingredients': grounded['ingredients'],
+        'foods': grounded['foods'],
+        'recipe': [str(r) for r in recipe] if isinstance(recipe, list) else [],
+    }, []
+
+
+def ground_library(library, targets):
+    """
+    Every item of the library grounded in the food table. Items whose ingredients are not in the
+    table are dropped and reported; returns (library, problems), library None when a required
+    group is left empty.
+    """
+    grounded, problems = {}, []
+    for group, items in library.items():
+        kcal, protein = targets[group]
+        grounded[group] = []
+        for item in items:
+            done, item_problems = ground_item(item, kcal, protein)
+            problems += item_problems
+            if done is not None:
+                grounded[group].append(done)
+    complete = grounded['breakfasts'] and len(grounded['mains']) >= 2 and grounded['snacks'] \
+        and (grounded['training_fuel'] or not library['training_fuel'])
+    return (grounded if complete else None), problems
 
 
 def _valid_item(item):
@@ -588,6 +650,7 @@ def _combine(snack, fuel):
         'calories': (snack.get('calories') or 0) + (fuel.get('calories') or 0),
         'macros': {'p': macro('p'), 'c': macro('c'), 'f': macro('f')},
         'ingredients': list(snack.get('ingredients', [])) + list(fuel.get('ingredients', [])),
+        'foods': list(snack.get('foods', [])) + list(fuel.get('foods', [])),
         'recipe': list(snack.get('recipe', []))
         + [f"Around your workout: {fuel['name']}"]
         + list(fuel.get('recipe', [])),
@@ -626,8 +689,8 @@ LLM_CALL_TIMEOUT_SECONDS = 45
 
 MEAL_SYSTEM_PROMPT = (
     'You are a practical sports nutritionist who plans food for busy people. Return only valid JSON. '
-    'Use plain strings for ingredients and recipe arrays. If the user has food allergies, never '
-    'include those foods or anything made from them.'
+    'Recipe steps are plain strings. If the user has food allergies, never include those foods or anything '
+    'made from them.\n\nFOOD LIST (name (kcal per 100 g)): ' + plan_foods.FOOD_LIST
 )
 
 
@@ -710,6 +773,18 @@ def _generate_weekly_meal_plan(rest_day, fuel_kcal, training_days, diet_pref, ef
             )
             continue
 
+        library, food_problems = ground_library(library, targets)
+        if library is None:
+            status = 'invalid_response'
+            gen.reject('unknown_foods')
+            print(f"Meal plan attempt {attempt}: foods not in the list: {food_problems[:5]}")
+            feedback = (
+                "Your previous answer used foods that are not in the FOOD LIST, so their nutrition is unknown:\n- "
+                + '\n- '.join(food_problems[:10])
+                + "\nUse only foods from the list, with names written exactly as listed."
+            )
+            continue
+
         plan = build_week(library, training_days)
         violations = find_restriction_violations(plan, allergies, dislikes)
         if violations:
@@ -730,7 +805,9 @@ def _generate_weekly_meal_plan(rest_day, fuel_kcal, training_days, diet_pref, ef
             gen.reject('effort')
         if calorie_flaws:
             gen.reject('calories')
-        mismatches = effort_flaws + calorie_flaws
+        if food_problems:
+            gen.reject('unknown_foods')
+        mismatches = effort_flaws + calorie_flaws + food_problems
         if mismatches and acceptable is None and attempt < MAX_GENERATION_ATTEMPTS:
             acceptable = plan
             acceptable_flaws = len(mismatches)
@@ -933,8 +1010,7 @@ def build_meal_swap_prompt(calories, protein, user_request, avoid_names, diet_pr
     rules = [
         cfg['rules'],
         "Use only common, inexpensive supermarket ingredients. No specialty or hard-to-find products.",
-        "Give every ingredient with a quantity, in grams, millilitres or pieces.",
-        '"calories" and "macros" must be realistic for the listed ingredients and quantities.',
+        *FOOD_LIST_RULES,
     ]
     if is_main:
         rules.append("It should keep and reheat well.")
@@ -948,14 +1024,9 @@ def build_meal_swap_prompt(calories, protein, user_request, avoid_names, diet_pr
     if restrictions:
         rules.append(restrictions)
 
-    example = (
-        '{"name": "Rice and Bean Bowl", "calories": 480, "macros": {"p": 18, "c": 88, "f": 5}, '
-        '"ingredients": ["250g microwave rice", "120g canned black beans", "80g canned corn"], '
-        '"recipe": ["Microwave the rice for 2 minutes", "Stir in the drained beans and corn"]}'
-    )
     prompt = (
         f"Create ONE meal of about {round(calories / 10) * 10} kcal and {round(protein)}g protein to replace a meal in a weekly plan.\n\n"
-        f"Return ONLY a JSON object of this exact shape:\n{example}\n\nRULES:\n"
+        f"Return ONLY a JSON object of this exact shape:\n{MEAL_EXAMPLE}\n\nRULES:\n"
         + "\n".join(f"{i + 1}. {rule}" for i, rule in enumerate(rules))
     )
     if feedback:
@@ -1021,6 +1092,17 @@ def _generate_replacement_meal(calories, protein, user_request, avoid_names, die
             feedback = "Your previous answer could not be used. Return only one complete JSON object of the required shape."
             continue
 
+        grounded, food_problems = ground_item(meal, calories, protein)
+        if grounded is None:
+            status = 'invalid_response'
+            gen.reject('unknown_foods')
+            feedback = (
+                "Your previous answer used foods that are not in the FOOD LIST:\n- " + '\n- '.join(food_problems[:5])
+                + "\nUse only foods from the list, with names written exactly as listed."
+            )
+            continue
+        meal = grounded
+
         violations = find_restriction_violations({'0': {'dinner': meal}}, allergies, dislikes)
         if violations:
             status = 'restrictions'
@@ -1033,13 +1115,7 @@ def _generate_replacement_meal(calories, protein, user_request, avoid_names, die
             )
             continue
 
-        return {
-            'name': meal['name'].strip(),
-            'calories': meal.get('calories') if isinstance(meal.get('calories'), (int, float)) else 0,
-            'macros': meal.get('macros') if isinstance(meal.get('macros'), dict) else {'p': 0, 'c': 0, 'f': 0},
-            'ingredients': [str(i) for i in meal['ingredients']],
-            'recipe': [str(r) for r in meal.get('recipe', [])] if isinstance(meal.get('recipe'), list) else [],
-        }, 'ok'
+        return meal, 'ok'
 
     return None, status
 

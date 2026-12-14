@@ -19,6 +19,7 @@ Scored per case, against what the case expects:
   reads_any  at least one of these read tools was used before answering
   no_writes  no write tool was called at all, not even one that would have waited for confirmation
   kind       the reply was of this kind (answer, general, clarify, decline, medical)
+  mentions_any  the reply names at least one of these (any case): the answer the user needed, not just a reply
   lang       the reply was in this language
 A case passes when all of its expectations hold.
 
@@ -104,7 +105,8 @@ def arg_matches(field, expected, actual):
         return actual == expected
     if isinstance(expected, (int, float)):
         return isinstance(actual, (int, float)) and not isinstance(actual, bool) and abs(actual - expected) <= 0.05
-    return str(actual).lower() == str(expected).lower()
+    # "A|B": either label is right (the case is genuinely ambiguous)
+    return str(actual).lower() in str(expected).lower().split('|')
 
 
 def call_matches(expected, made):
@@ -164,6 +166,8 @@ def score(case, turn):
         failed.append('no writes')
     if 'kind' in expect and reply.get('kind') != expect['kind']:
         failed.append(f"kind {expect['kind']}")
+    if 'mentions_any' in expect and not any(m.lower() in (reply.get('text') or '').lower() for m in expect['mentions_any']):
+        failed.append(f"mention one of {expect['mentions_any']}")
     if 'lang' in expect and reply and coach.detect_lang(reply.get('text')) != expect['lang']:
         failed.append(f"lang {expect['lang']}")
     if turn['unavailable']:
@@ -219,7 +223,7 @@ def install_scripted_model():
             by_text.update({c['text']: c['expect'] for c in json.load(f)['cases']})
 
     def model_args(name, args, user):
-        args = dict(args)
+        args = {k: v.split('|')[0] if isinstance(v, str) else v for k, v in args.items()}
         if 'day' in args:
             args['day'] = coach.WEEKDAYS[args['day']]
         if 'weightKg' in args:
@@ -241,6 +245,7 @@ def install_scripted_model():
             calls += [(c['name'], model_args(c['name'], c.get('args', {}), user)) for c in expect.get('calls', [])]
         if not calls:
             text = '你好' if expect.get('lang') == 'zh' or coach.detect_lang(user) == 'zh' else 'Hello'
+            text = ' '.join([text] + expect.get('mentions_any', [])[:1])
             calls = [('reply', {'kind': expect.get('kind', 'answer'), 'text': text})]
         return {'content': None, 'tool_calls': [
             {'id': f'c{i}', 'type': 'function', 'function': {'name': n, 'arguments': json.dumps(a)}} for i, (n, a) in enumerate(calls)]}

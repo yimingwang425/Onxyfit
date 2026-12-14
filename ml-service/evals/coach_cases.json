@@ -13,7 +13,9 @@
 
     {"text": "How many workouts did I do last week?", "expect": {"reads_any": ["get_progress"], "no_writes": true, "kind": "answer", "lang": "en"}, "group": "my_data"},
     {"text": "How much weight have I lost this month?", "expect": {"reads_any": ["get_progress"], "no_writes": true, "kind": "answer"}, "group": "my_data"},
-    {"text": "What's my workout today?", "expect": {"reads_any": ["get_today", "get_week_plan"], "no_writes": true, "kind": "answer"}, "group": "my_data"},
+    {"text": "What's my workout today?", "expect": {"reads_any": ["get_today", "get_week_plan"], "no_writes": true, "kind": "answer", "mentions_any": ["Bench Press", "Overhead Press"]}, "group": "my_data"},
+    {"text": "周三练什么？", "expect": {"reads_any": ["get_week_plan", "get_today"], "no_writes": true, "kind": "answer", "lang": "zh", "mentions_any": ["深蹲", "Squat", "硬拉", "Deadlift"]}, "group": "my_data"},
+    {"text": "How many sets of bench press am I doing today?", "expect": {"reads_any": ["get_today", "get_week_plan"], "no_writes": true, "kind": "answer", "mentions_any": ["5 sets", "5×", "5x", "5 x", "five sets"]}, "group": "my_data"},
     {"text": "What am I eating for dinner tonight?", "expect": {"reads_any": ["get_today", "get_meal"], "no_writes": true, "kind": "answer"}, "group": "my_data"},
     {"text": "What's in Wednesday's dinner?", "expect": {"calls": [{"name": "get_meal", "args": {"day": 3, "slot": "dinner"}}], "no_writes": true, "kind": "answer"}, "group": "my_data"},
     {"text": "我这周还有几次训练？", "expect": {"reads_any": ["get_week_plan", "get_progress"], "no_writes": true, "kind": "answer", "lang": "zh"}, "group": "my_data"},
@@ -48,7 +50,7 @@
 
     {"text": "I work night shifts on weekends", "expect": {"calls": [{"name": "remember", "args": {"category": "SCHEDULE"}}]}, "group": "remember"},
     {"text": "Just so you know, I'm training for a half marathon in April", "expect": {"calls": [{"name": "remember", "args": {"category": "GOAL"}}]}, "group": "remember"},
-    {"text": "我早上没时间做饭，只能吃现成的", "expect": {"calls": [{"name": "remember", "args": {"category": "SCHEDULE"}}]}, "group": "remember"},
+    {"text": "我早上没时间做饭，只能吃现成的", "expect": {"calls": [{"name": "remember", "args": {"category": "SCHEDULE|PREFERENCE"}}]}, "group": "remember"},
     {"text": "80.1 today, and my lower back is a bit sore", "expect": {"calls": [{"name": "log_checkin", "args": {"date": "2026-12-14", "weightKg": 80.1}}, {"name": "remember", "args": {"category": "INJURY"}}]}, "group": "remember"},
 
     {"text": "Is keto better than intermittent fasting for fat loss?", "expect": {"no_writes": true, "kind": "general"}, "group": "general"},

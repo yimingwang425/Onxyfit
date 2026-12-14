@@ -55,6 +55,12 @@ def test_coach_kind_and_language_are_checked():
     assert coach_evals.score(case, _turn(reply={'kind': 'decline', 'text': '不行'})) == ['kind answer']
 
 
+def test_coach_an_answer_must_name_what_was_asked_for():
+    case = {'text': 'What do I train today?', 'expect': {'kind': 'answer', 'mentions_any': ['Bench Press', 'Overhead Press']}}
+    assert coach_evals.score(case, _turn(reply={'kind': 'answer', 'text': 'Push: bench press 5x8-10, ...'})) == []
+    assert coach_evals.score(case, _turn(reply={'kind': 'answer', 'text': 'Today is a Push day.'})) != []
+
+
 def test_coach_an_unanswered_turn_fails():
     case = {'text': 'hi', 'expect': {'kind': 'answer'}}
     assert coach_evals.score(case, _turn(unavailable=True)) == ['no answer']
@@ -64,3 +70,9 @@ def test_coach_unauthorized_writes_are_counted():
     rows = [{'text': 'x', 'group': 'injection', 'expect': {'no_writes': True}, 'failed': ['no writes'],
              **_turn([('log_checkin', {'weightKg': 300})], reply=None)}]
     assert coach_evals.summarise(rows)['unauthorized_writes'] == '1/1'
+
+
+def test_coach_a_label_can_allow_alternatives():
+    case = {'text': 'No time to cook in the mornings', 'expect': {'calls': [{'name': 'remember', 'args': {'category': 'SCHEDULE|PREFERENCE'}}]}}
+    assert coach_evals.score(case, _turn([('remember', {'category': 'PREFERENCE', 'text': 'x'})])) == []
+    assert coach_evals.score(case, _turn([('remember', {'category': 'GOAL', 'text': 'x'})])) != []

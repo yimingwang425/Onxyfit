@@ -138,6 +138,13 @@ def test_small_numbers_and_dates_are_ignored():
     assert coach.ungrounded_numbers('Do 3 sets of 8 on 2026-12-16 at 18:30.', []) == []
 
 
+
+def test_written_out_dates_are_checked_against_dates_in_the_data():
+    sources = [{'days': [{'weekday': 'Wednesday', 'date': '2026-12-16', 'session': 'Legs'}]}]
+    assert coach.ungrounded_numbers('周三（12月16日）练腿。', sources) == []
+    assert coach.ungrounded_numbers('Wednesday, December 16, is leg day.', sources) == []
+    assert coach.ungrounded_numbers('周三（12月18日）练腿。', sources) == [18.0]
+
 # --- steps ------------------------------------------------------------------------------------
 
 def test_tool_calls_come_back_normalised():
@@ -181,6 +188,17 @@ def test_ungrounded_answer_is_retried_then_replaced():
     result = coach.step(body('When will I hit my goal?'), llm)
     assert result['fallback'] is True and result['grounded'] is False
     assert '72' not in result['text']
+
+
+def test_a_chinese_message_gets_a_chinese_reply():
+    english = {'content': None, 'tool_calls': [call('reply', kind='general', text='Rest 60 to 90 seconds.')]}
+    chinese = {'content': None, 'tool_calls': [call('reply', kind='general', text='组间休息 60 到 90 秒，动作名如 Bench Press 可以保留英文。')]}
+    llm = FakeLlm(english, chinese)
+    assert coach.step(body('组间休息多久？'), llm)['text'].startswith('组间休息')
+    # still English after every retry: the reply stands rather than a fixed "please rephrase"
+    llm = FakeLlm(english, english, english)
+    result = coach.step(body('组间休息多久？'), llm)
+    assert result['text'] == 'Rest 60 to 90 seconds.' and not result.get('fallback')
 
 
 def test_general_answers_are_not_held_to_the_users_data():

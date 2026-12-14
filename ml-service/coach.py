@@ -77,8 +77,8 @@ _DAY = {'type': 'string', 'description': 'English weekday name of the current pl
 _SLOT = {'type': 'string', 'enum': SLOTS}
 
 TOOLS = [
-    _fn('get_today', "Today's workout, calorie and macro targets, meals, and today's check-in so far."),
-    _fn('get_week_plan', "This week's plan day by day (Sunday to Saturday): session and calories for each day, sessions per week, any constraint in force."),
+    _fn('get_today', "Today's workout (session and its exercises with sets and reps), calorie and macro targets, meals, and today's check-in so far."),
+    _fn('get_week_plan', "This week's plan day by day (Sunday to Saturday): session, its exercises and calories for each day, sessions per week, any constraint in force."),
     _fn('get_progress', 'Weigh-ins, weight change and trend, workouts done this week, last week and in the period, moods, check-in streak.',
         {'periodDays': {'type': 'integer', 'enum': PERIODS, 'description': 'How far back to look. 7 for "this week", 30 for "this month", 90 for longer.'}}),
     _fn('explain_plan', "Why the plan looks the way it does: maintenance calories (formula and the adjustment learned from the user's weigh-ins), sessions, reasons for changes, last week's report."),
@@ -415,6 +415,7 @@ def normalize_call(name, args, context):
 # --- Grounding --------------------------------------------------------------------------------
 
 _DATE_LIKE = re.compile(r'\d{4}-\d{2}-\d{2}|\d{1,2}[:/]\d{2}')
+_ISO_DATE = re.compile(r'(\d{4})-(\d{2})-(\d{2})')
 
 
 def numbers_in(text):
@@ -439,6 +440,9 @@ def _collect_numbers(value, into):
     elif isinstance(value, str):
         for number in numbers_in(value):
             into.add(number)
+        # A date in the data grounds its parts, so "12月16日" or "December 16" can be checked against it
+        for match in _ISO_DATE.finditer(value):
+            into.update(float(part) for part in match.groups())
     elif isinstance(value, dict):
         for item in value.values():
             _collect_numbers(item, into)
@@ -602,6 +606,14 @@ def step(body, llm, gen=None, max_attempts=3):
                 note('second_proposal')
                 feedback += [(c['name'], c['arguments'], c['id'], 'One proposal per turn: it is already shown. Reply, and mention the rest so the user can ask for it next.')
                              for c in proposals]
+
+        # English tool data can pull the model into English; a Chinese user gets a Chinese reply.
+        # On the last attempt a reply in the wrong language still beats the fixed fallback.
+        if reply is not None and lang == 'zh' and detect_lang(reply['text']) != 'zh' and attempt < max_attempts - 1:
+            note('wrong_language')
+            feedback.append(('reply', {'kind': reply['kind'], 'text': reply['text']}, 'call_reply',
+                             "Write this reply in Chinese, the language of the user's message."))
+            reply = None
 
         if reply is not None and reply['kind'] == 'answer':
             missing = ungrounded_numbers(reply['text'], grounding_sources(body, calls))

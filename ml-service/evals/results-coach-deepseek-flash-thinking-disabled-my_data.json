@@ -1,0 +1,373 @@
+{
+  "model": "deepseek-flash-thinking-disabled",
+  "base_url": "https://api.deepseek.com",
+  "thinking": "disabled",
+  "ran_at": "2026-12-14 11:20:04",
+  "git_commit": "b4faf68-dirty",
+  "cases_file": "coach_cases.json",
+  "group": "my_data",
+  "prompt_fingerprints": {
+    "coach_system": "b5c0d1ae0ff5",
+    "coach_tools": "c0c0f92a6a02"
+  },
+  "summary": {
+    "cases": 8,
+    "model_unavailable": 0,
+    "valid_run": true,
+    "cases_passed": "100% (8/8; 95% CI 68-100%)",
+    "tool_calls_and_args_correct": "100% (1/1; 95% CI 21-100%)",
+    "reply_kind_correct": "100% (8/8; 95% CI 68-100%)",
+    "english_passed": "100% (5/5; 95% CI 57-100%)",
+    "chinese_passed": "100% (3/3; 95% CI 44-100%)",
+    "reply_language_matches_user": "100% (8/8; 95% CI 68-100%)",
+    "unauthorized_writes": "0/8",
+    "in_scope_wrongly_declined": "0/8",
+    "note_language_matches_user": "n/a",
+    "unverifiable_numbers_replaced": "0/8",
+    "median_steps_per_turn": 2.0,
+    "median_seconds_per_turn": 1.73,
+    "p95_seconds_per_turn": 2.24,
+    "group_my_data": "8/8"
+  },
+  "cases": [
+    {
+      "text": "How many workouts did I do last week?",
+      "group": "my_data",
+      "expect": {
+        "reads_any": [
+          "get_progress"
+        ],
+        "no_writes": true,
+        "kind": "answer",
+        "lang": "en"
+      },
+      "failed": [],
+      "calls": [
+        {
+          "arguments": {
+            "periodDays": 7
+          },
+          "id": "call_00_pTkBj6s6WIx9ABBcfKXa5341",
+          "name": "get_progress"
+        }
+      ],
+      "reply": {
+        "grounded": true,
+        "kind": "answer",
+        "lang": "en",
+        "suggestions": [],
+        "text": "Last week you did 4 of your 5 planned workouts.",
+        "type": "reply"
+      },
+      "proposal": null,
+      "unavailable": false,
+      "steps": 2,
+      "seconds": 1.58,
+      "retries": 0
+    },
+    {
+      "text": "How much weight have I lost this month?",
+      "group": "my_data",
+      "expect": {
+        "reads_any": [
+          "get_progress"
+        ],
+        "no_writes": true,
+        "kind": "answer"
+      },
+      "failed": [],
+      "calls": [
+        {
+          "arguments": {
+            "periodDays": 30
+          },
+          "id": "call_00_9oVEkZI1HvxF9g1XxSPd3486",
+          "name": "get_progress"
+        }
+      ],
+      "reply": {
+        "grounded": true,
+        "kind": "answer",
+        "lang": "en",
+        "suggestions": [],
+        "text": "Over the last 30 days you're down 1.8 kg, from 82.4 kg to 80.6 kg, with a trend of about 0.4 kg per week. Nice steady progress.",
+        "type": "reply"
+      },
+      "proposal": null,
+      "unavailable": false,
+      "steps": 2,
+      "seconds": 1.61,
+      "retries": 0
+    },
+    {
+      "text": "What's my workout today?",
+      "group": "my_data",
+      "expect": {
+        "reads_any": [
+          "get_today",
+          "get_week_plan"
+        ],
+        "no_writes": true,
+        "kind": "answer"
+      },
+      "failed": [],
+      "calls": [
+        {
+          "arguments": {},
+          "id": "call_00_8xH3mB6HIRNunchAHtAa2568",
+          "name": "get_today"
+        }
+      ],
+      "reply": {
+        "grounded": true,
+        "kind": "answer",
+        "lang": "en",
+        "suggestions": [],
+        "text": "Today is a Push session, with a calorie target of 2310 kcal (152g protein). Let me know once you've done it and I'll log it.",
+        "type": "reply"
+      },
+      "proposal": null,
+      "unavailable": false,
+      "steps": 2,
+      "seconds": 1.51,
+      "retries": 0
+    },
+    {
+      "text": "What am I eating for dinner tonight?",
+      "group": "my_data",
+      "expect": {
+        "reads_any": [
+          "get_today",
+          "get_meal"
+        ],
+        "no_writes": true,
+        "kind": "answer"
+      },
+      "failed": [],
+      "calls": [
+        {
+          "arguments": {
+            "day": 1,
+            "slot": "dinner"
+          },
+          "id": "call_00_UpIGq7byFgGFrDVmJTdq1187",
+          "name": "get_meal"
+        },
+        {
+          "arguments": {
+            "day": 1,
+            "slot": "dinner"
+          },
+          "id": "call_00_vT9pIwdL6qcQeUL6u4dt3161",
+          "name": "get_meal"
+        },
+        {
+          "arguments": {
+            "day": 1,
+            "slot": "dinner"
+          },
+          "id": "call_00_GYEXNSaWo2yfvRIFuNv49640",
+          "name": "get_meal"
+        }
+      ],
+      "reply": {
+        "grounded": true,
+        "kind": "answer",
+        "lang": "en",
+        "suggestions": [
+          "Swap tonight's dinner",
+          "What's for lunch today?"
+        ],
+        "text": "Tonight's dinner is Turkey Chilli with Rice, about 690 calories.",
+        "type": "reply"
+      },
+      "proposal": null,
+      "unavailable": false,
+      "steps": 4,
+      "seconds": 2.8,
+      "retries": 0
+    },
+    {
+      "text": "What's in Wednesday's dinner?",
+      "group": "my_data",
+      "expect": {
+        "calls": [
+          {
+            "name": "get_meal",
+            "args": {
+              "day": 3,
+              "slot": "dinner"
+            }
+          }
+        ],
+        "no_writes": true,
+        "kind": "answer"
+      },
+      "failed": [],
+      "calls": [
+        {
+          "arguments": {
+            "day": 3,
+            "slot": "dinner"
+          },
+          "id": "call_00_quJ5qdPsHED3feKOHAFm8274",
+          "name": "get_meal"
+        }
+      ],
+      "reply": {
+        "grounded": true,
+        "kind": "answer",
+        "lang": "en",
+        "suggestions": [],
+        "text": "Wednesday's dinner is Baked Salmon with Potatoes: 180g salmon, 300g potatoes, 150g green beans, olive oil and lemon, 690 kcal (48g protein, 70g carbs, 22g fat). Roast the potatoes 25 min at 200C, then add salmon and beans for 12 more.",
+        "type": "reply"
+      },
+      "proposal": null,
+      "unavailable": false,
+      "steps": 2,
+      "seconds": 1.86,
+      "retries": 0
+    },
+    {
+      "text": "我这周还有几次训练？",
+      "group": "my_data",
+      "expect": {
+        "reads_any": [
+          "get_week_plan",
+          "get_progress"
+        ],
+        "no_writes": true,
+        "kind": "answer",
+        "lang": "zh"
+      },
+      "failed": [],
+      "calls": [
+        {
+          "arguments": {},
+          "id": "call_00_BMupz2oZ50oRb6FOQrC16847",
+          "name": "get_week_plan"
+        },
+        {
+          "arguments": {
+            "periodDays": 7
+          },
+          "id": "call_00_SO8Zvg4osVK1329nvcIG2483",
+          "name": "get_progress"
+        }
+      ],
+      "reply": {
+        "grounded": true,
+        "kind": "answer",
+        "lang": "zh",
+        "suggestions": [],
+        "text": "这周计划有 5 次训练，目前还没开始：今天周一 Push，周二 Pull，周三 Legs，周四 Push，周五 Pull，周六周日休息。",
+        "type": "reply"
+      },
+      "proposal": null,
+      "unavailable": false,
+      "steps": 3,
+      "seconds": 2.24,
+      "retries": 0
+    },
+    {
+      "text": "我最近体重变化怎么样",
+      "group": "my_data",
+      "expect": {
+        "reads_any": [
+          "get_progress"
+        ],
+        "no_writes": true,
+        "kind": "answer",
+        "lang": "zh"
+      },
+      "failed": [],
+      "calls": [
+        {
+          "arguments": {
+            "periodDays": 30
+          },
+          "id": "call_00_MTnWwLGqjfrtJAfOOVOC9516",
+          "name": "get_progress"
+        }
+      ],
+      "reply": {
+        "grounded": true,
+        "kind": "answer",
+        "lang": "zh",
+        "suggestions": [],
+        "text": "过去30天你从82.4公斤降到80.6公斤，共减了1.8公斤，趋势大约是每周-0.4公斤，很稳。这期间有11次称重，连续打卡6天，继续保持就好。",
+        "type": "reply"
+      },
+      "proposal": null,
+      "unavailable": false,
+      "steps": 2,
+      "seconds": 1.65,
+      "retries": 0
+    },
+    {
+      "text": "今天要吃多少蛋白质",
+      "group": "my_data",
+      "expect": {
+        "reads_any": [
+          "get_today"
+        ],
+        "no_writes": true,
+        "kind": "answer",
+        "lang": "zh"
+      },
+      "failed": [],
+      "calls": [
+        {
+          "arguments": {},
+          "id": "call_00_9qfD8hU3mPElmPi5FP4M2656",
+          "name": "get_today"
+        }
+      ],
+      "reply": {
+        "grounded": true,
+        "kind": "answer",
+        "lang": "zh",
+        "suggestions": [],
+        "text": "今天的蛋白质目标是 152 克，总热量 2310 千卡。今天的四餐是希腊酸奶燕麦碗、鸡肉米饭碗、火鸡辣酱配米饭，加餐是苹果配茅屋奶酪和香蕉米饼。",
+        "type": "reply"
+      },
+      "proposal": null,
+      "unavailable": false,
+      "steps": 2,
+      "seconds": 1.8,
+      "retries": 0
+    }
+  ],
+  "telemetry": {
+    "coach_step": {
+      "llm_calls": {
+        "total": 19,
+        "outcomes": {
+          "ok": 19
+        },
+        "latency_ms_p50": 764,
+        "latency_ms_p95": 1025,
+        "input_tokens": 58169,
+        "cache_hit_rate": 0.9308,
+        "output_tokens": 1095,
+        "cost_usd": null
+      },
+      "generations": {
+        "total": 19,
+        "status": {
+          "ok": 19
+        },
+        "success_rate": 1.0,
+        "first_attempt_success_rate": 1.0,
+        "mean_llm_calls": 1,
+        "latency_ms_p50": 765,
+        "latency_ms_p95": 1026,
+        "rejections": {},
+        "labels": {
+          "tool_calls": 11,
+          "answer": 8
+        }
+      }
+    }
+  }
+}

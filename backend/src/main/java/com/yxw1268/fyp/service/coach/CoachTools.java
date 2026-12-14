@@ -23,6 +23,7 @@ import com.yxw1268.fyp.service.plan.LogEntry;
 import com.yxw1268.fyp.service.plan.PlanDetails;
 import com.yxw1268.fyp.service.plan.PlanEngine;
 import com.yxw1268.fyp.service.plan.PlanTargets;
+import com.yxw1268.fyp.service.plan.TrainingCatalog;
 import com.yxw1268.fyp.service.plan.WeekConstraint;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -223,7 +224,18 @@ public class CoachTools {
         result.put("date", today.toString());
         result.put("weekday", DAY_NAMES[index]);
         if (day != null) {
-            result.put("session", Map.of("name", day.session(), "training", day.training()));
+            double intensity = intensityOf(profile);
+            Map<String, Object> session = new LinkedHashMap<>();
+            session.put("name", day.session());
+            session.put("training", day.training());
+            session.put(
+                "exercises",
+                TrainingCatalog.exercises(day.session(), intensity)
+                    .stream()
+                    .map(e -> Map.of("name", e.name(), "sets", e.sets(), "reps", e.reps()))
+                    .toList()
+            );
+            result.put("session", session);
             result.put("targets", targets(day));
         }
         Map<String, Object> meals = new LinkedHashMap<>();
@@ -247,6 +259,14 @@ public class CoachTools {
         return Outcome.of(result);
     }
 
+    private double intensityOf(UserProfile profile) {
+        return planService
+            .currentPlan(profile)
+            .map(PlanDTO::getWorkoutIntensity)
+            .map(BigDecimal::doubleValue)
+            .orElse(0.5);
+    }
+
     private Outcome getWeekPlan(UserProfile profile, LocalDate today) {
         Optional<PlanDetails> detailsOpt = planService.currentDetails(profile);
         if (detailsOpt.isEmpty()) {
@@ -254,12 +274,14 @@ public class CoachTools {
         }
         PlanDetails details = detailsOpt.orElseThrow();
         LocalDate start = weekStart(today);
+        double intensity = intensityOf(profile);
         List<Map<String, Object>> days = new ArrayList<>();
         for (DayTarget d : details.days()) {
             Map<String, Object> day = new LinkedHashMap<>();
             day.put("weekday", DAY_NAMES[d.day()]);
             day.put("date", start.plusDays(d.day()).toString());
             day.put("session", d.session());
+            day.put("exercises", TrainingCatalog.exercises(d.session(), intensity).stream().map(TrainingCatalog.Exercise::name).toList());
             day.put("calories", d.calories());
             day.put("proteinG", d.proteinG());
             days.add(day);

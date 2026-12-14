@@ -170,3 +170,10 @@ def test_foods_outside_the_table_are_asked_for_again(monkeypatch):
     plan, status = service.generate_weekly_meal_plan({'calories': 2000, 'proteinG': 120}, 0, [False] * 7, 'BALANCED', 'SIMPLE')
     assert status == 'ok' and 'Mystery' not in json.dumps(plan)
     assert 'unicorn steak' in prompts[1]
+
+
+def test_rebalance_endpoint_checks_its_numbers(client):
+    r = client.post('/api/plan/rebalance', json={'meals': {}, 'eatenKcal': 'lots'}, headers={'X-Internal-Token': 'test-token'})
+    assert r.status_code == 400
+    r = client.post('/api/plan/rebalance', json={'meals': {}, 'eatenKcal': 900, 'eatenProteinG': 40, 'targetKcal': 2000, 'targetProteinG': 120}, headers={'X-Internal-Token': 'test-token'})
+    assert r.status_code == 200 and r.get_json()['status'] == 'not_possible'

@@ -384,6 +384,7 @@ public class CoachService {
                 switch (action.getTool()) {
                     case "log_checkin" -> AiFeature.CHECKIN;
                     case "log_food" -> AiFeature.FOOD_LOG;
+                    case "rebalance_today" -> AiFeature.PLAN_REPAIR;
                     default -> AiFeature.MEMORY;
                 },
                 action.getTool(),
@@ -402,6 +403,7 @@ public class CoachService {
                 case "swap_meal" -> AiFeature.MEAL_SWAP;
                 case "set_week_constraint" -> AiFeature.WEEK_CONSTRAINT;
                 case "log_checkin" -> AiFeature.CHECKIN;
+                case "rebalance_today" -> AiFeature.PLAN_REPAIR;
                 default -> AiFeature.PREFERENCES;
             };
         Map<String, Object> preview = tools.map(action.getPreviewJson());
@@ -595,7 +597,8 @@ public class CoachService {
 
     private static boolean isUndoable(CoachAction action) {
         return (
-            CoachTools.AUTO_WRITES.contains(action.getTool()) &&
+            // a repaired day can be put back to the plan; other confirmed changes are reversed by asking
+            (CoachTools.AUTO_WRITES.contains(action.getTool()) || "rebalance_today".equals(action.getTool())) &&
             (CoachAction.APPLIED.equals(action.getStatus()) || CoachAction.CONFIRMED.equals(action.getStatus())) &&
             action.getUndoJson() != null &&
             action.getExpiresAt() != null &&

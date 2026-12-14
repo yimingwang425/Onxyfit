@@ -13,6 +13,7 @@ import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -218,9 +219,53 @@ public class FoodLogService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "slot must be breakfast, lunch, dinner or snack.");
         }
         Map<String, Object> meal = planService.currentMealsOfDay(profile, date.getDayOfWeek().getValue() % 7).get(s);
-        if (meal == null || !(meal.get("name") instanceof String name)) {
+        if (meal == null || !(meal.get("name") instanceof String)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "There is no planned " + s + " for that day.");
         }
+        return view(storePlanned(profile, date, s, meal));
+    }
+
+    /**
+     * Log by exception: every planned meal of the day that has nothing logged in its slot is logged
+     * as planned, in one tap. Returns the new entries (none if every slot already has one).
+     */
+    public List<Entry> logRestAsPlanned(String login, LocalDate clientDate) {
+        UserProfile profile = profile(login);
+        LocalDate date = date(clientDate);
+        Set<String> logged = new HashSet<>();
+        repository.findByProfileIdAndLogDateOrderByCreatedAtAscIdAsc(profile.getId(), date).forEach(l -> logged.add(l.getSlot()));
+        Map<String, Map<String, Object>> meals = planService.currentMealsOfDay(profile, date.getDayOfWeek().getValue() % 7);
+        List<Entry> added = new ArrayList<>();
+        for (String slot : List.of("breakfast", "lunch", "dinner", "snack")) {
+            Map<String, Object> meal = meals.get(slot);
+            if (meal != null && meal.get("name") instanceof String && !logged.contains(slot)) {
+                added.add(view(storePlanned(profile, date, slot, meal)));
+            }
+        }
+        LOG.info("food_rest_logged slots={}", added.size());
+        return added;
+    }
+
+    /** Record that a meal was skipped (once per slot and day). */
+    public Entry logSkipped(String login, LocalDate clientDate, String slot) {
+        return view(logSkipped(profile(login), date(clientDate), slot));
+    }
+
+    public FoodLog logSkipped(UserProfile profile, LocalDate date, String slot) {
+        String s = slot(slot);
+        if (s == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "slot must be breakfast, lunch, dinner or snack.");
+        }
+        return repository
+            .findByProfileIdAndLogDateOrderByCreatedAtAscIdAsc(profile.getId(), date)
+            .stream()
+            .filter(l -> FoodLog.SKIPPED.equals(l.getSource()) && s.equals(l.getSlot()))
+            .findFirst()
+            .orElseGet(() -> store(profile, date, s, FoodLog.SKIPPED, "Skipped", List.of(), null));
+    }
+
+    private FoodLog storePlanned(UserProfile profile, LocalDate date, String s, Map<String, Object> meal) {
+        String name = (String) meal.get("name");
         List<Item> items = plannedFoods(meal.get("foods"));
         if (items.isEmpty()) {
             // a plan from before meals were built from the food table: one item with the meal's numbers
@@ -237,7 +282,7 @@ public class FoodLogService {
                 )
             );
         }
-        return view(store(profile, date, s, FoodLog.PLAN, name, items, items.size() > 1 || items.get(0).grams() != null ? 1.0 : null));
+        return store(profile, date, s, FoodLog.PLAN, name, items, items.size() > 1 || items.get(0).grams() != null ? 1.0 : null);
     }
 
     /** The foods of a planned meal, each with its weight and its numbers from the food table; empty if it has none. */
@@ -347,7 +392,7 @@ public class FoodLogService {
     }
 
     /** The user's date, if within a week back and a day ahead of the server's; else 400. */
-    static LocalDate date(LocalDate clientDate) {
+    public static LocalDate date(LocalDate clientDate) {
         LocalDate server = LocalDate.now(ZoneOffset.UTC);
         if (clientDate == null) {
             return server;

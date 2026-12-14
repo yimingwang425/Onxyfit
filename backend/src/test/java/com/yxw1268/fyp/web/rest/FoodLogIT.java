@@ -296,4 +296,67 @@ class FoodLogIT {
         mockMvc.perform(delete("/api/food-log/" + id).with(as(sam))).andExpect(status().isNoContent());
         assertThat(foodLogRepository.findById(id)).isEmpty();
     }
+
+    @Test
+    void theRestOfTheDayIsLoggedAsPlannedInOneTap() throws Exception {
+        User sam = newUser(true);
+        send(sam, "/api/food-log", saveBody(item("Burger", 300, 900, 40, "table"))).andExpect(status().isOk());
+        JsonNode added = json(send(sam, "/api/food-log/planned/rest", Map.of("localDate", TODAY.toString())).andExpect(status().isOk()));
+        assertThat(added).hasSize(3);
+        assertThat(added.findValuesAsText("slot")).containsExactly("breakfast", "dinner", "snack");
+        assertThat(json(send(sam, "/api/food-log/planned/rest", Map.of("localDate", TODAY.toString())))).isEmpty();
+        JsonNode day = json(mockMvc.perform(get("/api/food-log?date=" + TODAY).with(as(sam))));
+        assertThat(day.get("eaten").get("kcal").asInt()).isEqualTo(900 + 400 + 544 + 400);
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void aDayOffPlanIsRepairedAndCanBePutBack() throws Exception {
+        User sam = newUser(true);
+        // a big lunch; breakfast was not logged, so it counts as eaten as planned
+        send(sam, "/api/food-log", saveBody(item("Burger", 300, 1100, 45, "table"))).andExpect(status().isOk());
+        Map<String, Object> lighterDinner = new LinkedHashMap<>();
+        lighterDinner.put("name", "Chicken and Rice");
+        lighterDinner.put("calories", 430);
+        lighterDinner.put("macros", Map.of("p", 47, "c", 40, "f", 6));
+        lighterDinner.put("ingredients", List.of("150 g chicken breast, skinless, boneless, raw", "195 g white rice, cooked"));
+        lighterDinner.put("foods", List.of(Map.of("food", "white rice, cooked", "grams", 195)));
+        lighterDinner.put("before", 544);
+        when(mlServiceClient.rebalance(any())).thenReturn(
+            Map.of("status", "adjusted", "meals", Map.of("dinner", lighterDinner), "day", Map.of("targetKcal", 2000, "adjustedKcal", 1990))
+        );
+
+        JsonNode preview = json(mockMvc.perform(get("/api/plan-repair?date=" + TODAY).with(as(sam))).andExpect(status().isOk()));
+        assertThat(preview.get("status").asText()).isEqualTo("adjusted");
+        assertThat(preview.get("assumedEaten").get(0).asText()).isEqualTo("breakfast");
+        assertThat(preview.get("meals").get("dinner").get("calories").asInt()).isEqualTo(430);
+        ArgumentCaptor<Map<String, Object>> request = ArgumentCaptor.forClass(Map.class);
+        verify(mlServiceClient).rebalance(request.capture());
+        assertThat(((Map<String, Object>) request.getValue().get("meals")).keySet()).containsExactly("dinner", "snack");
+        assertThat(((Number) request.getValue().get("eatenKcal")).doubleValue()).isEqualTo(1100 + 400);
+
+        send(sam, "/api/plan-repair/apply", Map.of("localDate", TODAY.toString())).andExpect(status().isOk());
+        Map<String, Object> dinner = todaysMeal(sam, "dinner");
+        assertThat(dinner.get("calories")).isEqualTo(430);
+        assertThat(dinner.get("name")).isEqualTo("Chicken and Rice");
+        assertThat(((Map<String, Object>) dinner.get("original")).get("calories")).isEqualTo(600);
+        assertThat(((Map<String, Object>) dinner.get("adjusted")).get("date")).isEqualTo(TODAY.toString());
+
+        send(sam, "/api/plan-repair/undo", Map.of("localDate", TODAY.toString())).andExpect(status().isOk());
+        Map<String, Object> back = todaysMeal(sam, "dinner");
+        assertThat(back.get("calories")).isEqualTo(600);
+        assertThat(back).doesNotContainKey("original");
+        send(sam, "/api/plan-repair/undo", Map.of("localDate", TODAY.toString())).andExpect(status().isNotFound());
+
+        when(mlServiceClient.rebalance(any())).thenReturn(Map.of("status", "on_track", "meals", Map.of(), "day", Map.of()));
+        send(sam, "/api/plan-repair/apply", Map.of("localDate", TODAY.toString())).andExpect(status().isConflict());
+    }
+
+    @SuppressWarnings("unchecked")
+    private Map<String, Object> todaysMeal(User u, String slot) throws Exception {
+        long profileId = userProfileRepository.findOneByUserLogin(u.getLogin()).orElseThrow().getId();
+        String json = planRepository.findFirstByProfileIdOrderByCreatedAtDesc(profileId).orElseThrow().getMealPlanJson();
+        Map<String, Object> week = om.readValue(json, Map.class);
+        return (Map<String, Object>) ((Map<String, Object>) week.get(String.valueOf(TODAY.getDayOfWeek().getValue() % 7))).get(slot);
+    }
 }

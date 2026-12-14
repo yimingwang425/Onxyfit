@@ -31,6 +31,8 @@ jobs:
           python evals/run_food_evals.py --self-test --cases food_cases_holdout2.json
         env:
           TELEMETRY_LOG: '0'
+      - name: Plan repair simulation (real saved plans, no API calls)
+        run: python evals/run_repair_sim.py --check
 
   backend:
     name: Backend (Spring Boot)

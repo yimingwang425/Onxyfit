@@ -234,7 +234,7 @@ class CoachIT {
                 .andExpect(status().isOk())
                 .andReturn()
                 .getResponse()
-                .getContentAsString()
+                .getContentAsString(java.nio.charset.StandardCharsets.UTF_8)
         );
     }
 
@@ -416,6 +416,54 @@ class CoachIT {
         });
         // a confirmed proposal cannot be confirmed twice
         assertThat(act(alex, action.get("id").asLong(), "confirm").get("ok").asBoolean()).isFalse();
+    }
+
+    @Test
+    void anOffPlanDayIsRepairedOnlyOnConfirmAndCanBeUndone() throws Exception {
+        User alex = userWithPlan();
+        when(mlServiceClient.rebalance(any())).thenReturn(lighterDinner());
+        model(calls("rebalance_today", Map.of()), reply("answer", "A lighter dinner keeps today on target, once you confirm."));
+
+        JsonNode action = say(alex, "I had a massive lunch, what now?").get("actions").get(0);
+        assertThat(action.get("status").asText()).isEqualTo("PENDING");
+        assertThat(action.get("lines").get(0).asText()).isEqualTo("Dinner: 700 \u2192 520 kcal");
+        String path = "/" + (TODAY.getDayOfWeek().getValue() % 7) + "/dinner/calories";
+        assertThat(om.readTree(planRepository.findFirstByProfileIdOrderByCreatedAtDesc(profileOf(alex).getId()).orElseThrow().getMealPlanJson()).at(path).asInt()).isEqualTo(700);
+
+        JsonNode confirmed = act(alex, action.get("id").asLong(), "confirm");
+        assertThat(confirmed.get("ok").asBoolean()).isTrue();
+        assertThat(om.readTree(planRepository.findFirstByProfileIdOrderByCreatedAtDesc(profileOf(alex).getId()).orElseThrow().getMealPlanJson()).at(path).asInt()).isEqualTo(520);
+        assertThat(feedbackOf(alex)).singleElement().satisfies(f -> assertThat(f.getFeature()).isEqualTo(AiFeature.PLAN_REPAIR));
+
+        JsonNode undone = act(alex, action.get("id").asLong(), "undo");
+        assertThat(undone.get("ok").asBoolean()).isTrue();
+        assertThat(om.readTree(planRepository.findFirstByProfileIdOrderByCreatedAtDesc(profileOf(alex).getId()).orElseThrow().getMealPlanJson()).at(path).asInt()).isEqualTo(700);
+    }
+
+    @Test
+    void aDayOnTrackNeedsNoProposal() throws Exception {
+        User alex = userWithPlan();
+        when(mlServiceClient.rebalance(any())).thenReturn(Map.of("status", "on_track", "meals", Map.of(), "day", Map.of("targetKcal", 2150, "plannedKcal", 2150)));
+        model(calls("rebalance_today", Map.of()), reply("answer", "You're on track."));
+        JsonNode turn = say(alex, "did I eat too much today?");
+        assertThat(turn.get("actions")).isEmpty();
+        Map<String, Object> toolResult = sentSteps().get(1);
+        assertThat(om.writeValueAsString(toolResult)).contains("on_track");
+    }
+
+    private static Map<String, Object> lighterDinner() {
+        Map<String, Object> dinner = new LinkedHashMap<>();
+        dinner.put("name", "Salmon");
+        dinner.put("calories", 520);
+        dinner.put("macros", Map.of("p", 38, "c", 40, "f", 15));
+        dinner.put("ingredients", List.of("1 smaller thing"));
+        dinner.put("foods", List.of());
+        dinner.put("before", 700);
+        Map<String, Object> day = new LinkedHashMap<>();
+        for (String k : List.of("targetKcal", "targetProteinG", "eatenKcal", "eatenProteinG", "plannedKcal", "plannedProteinG", "adjustedKcal", "adjustedProteinG")) {
+            day.put(k, 1000);
+        }
+        return Map.of("status", "adjusted", "meals", Map.of("dinner", dinner), "day", day);
     }
 
     @Test
@@ -647,6 +695,7 @@ class CoachIT {
         progressLogRepository.save(log);
         when(mlServiceClient.mealSwap(any())).thenReturn(Map.of("meal", meal("Stir-fry", 690), "status", "ok"));
         when(mlServiceClient.foodEstimate(any(), anyString())).thenReturn(noodleDraft());
+        when(mlServiceClient.rebalance(any())).thenReturn(lighterDinner());
 
         Map<String, Map<String, Object>> args = new LinkedHashMap<>();
         args.put("get_progress", Map.of("periodDays", 30));
@@ -675,8 +724,8 @@ class CoachIT {
             }
             Long noteId = noteRepository.findCurrent(p.getId(), Instant.now()).get(0).getId();
             assertSameShape("writes.forget", fixture.get("writes").get("forget"), om.valueToTree(coachTools.execute("forget", Map.of("noteId", noteId), p, TODAY, "t", true).result()));
-            for (String tool : List.of("swap_meal", "set_week_constraint", "update_preferences")) {
-                Map<String, Object> result = coachTools.execute(tool, args.get(tool), p, TODAY, "trace-contract-1", true).result();
+            for (String tool : List.of("swap_meal", "set_week_constraint", "update_preferences", "rebalance_today")) {
+                Map<String, Object> result = coachTools.execute(tool, args.getOrDefault(tool, Map.of()), p, TODAY, "trace-contract-1", true).result();
                 assertSameShape("proposals." + tool, fixture.get("proposals").get(tool), om.valueToTree(result));
             }
             Map<String, Object> unusual = coachTools.execute("log_checkin", Map.of("date", TODAY.toString(), "weightKg", 300.0), p, TODAY, "t", true).result();

@@ -193,6 +193,9 @@ def run_intent(pause, cases_file='intent_cases.json', retry_waits=RETRY_WAITS):
 
 # ------------------------------------------------------------------ meals
 
+SAVED_PLANS = {}
+
+
 def run_meals(pause):
     real_chat = service.chat_completion
     real_violations = service.find_restriction_violations
@@ -236,6 +239,7 @@ def run_meals(pause):
             'seconds': round(elapsed, 1),
         }
         if plan is not None:
+            SAVED_PLANS[profile['name']] = plan
             targets = service.item_targets(rest_day, profile['fuel'])
             slot_target = {'breakfast': targets['breakfasts'], 'lunch': targets['mains'], 'dinner': targets['mains']}
             deviations = []
@@ -339,6 +343,7 @@ def main():
                         help='intent cases to use, a file in evals/ (intent_cases_holdout.json has not been used to tune the prompt)')
     parser.add_argument('--pause', type=float, default=0.0, help='seconds to wait between LLM calls')
     parser.add_argument('--self-test', action='store_true', help='run against a scripted model, without any API call')
+    parser.add_argument('--save-plans', metavar='PATH', help='also write the generated meal plans to this file (the repair simulation reads them)')
     args = parser.parse_args()
 
     if args.self_test:
@@ -368,6 +373,10 @@ def main():
     if args.only in (None, 'meals'):
         print('\nGenerating meal plans...')
         results['meals'] = run_meals(args.pause)
+        if args.save_plans:
+            with open(args.save_plans, 'w', encoding='utf-8') as f:
+                json.dump({'git_commit': git_commit(), 'model': label, 'plans': SAVED_PLANS}, f, ensure_ascii=False)
+            print(f'Plans written to {args.save_plans}')
 
     # what the run cost in calls, tokens, money and time, per task, from the same telemetry as production
     results['telemetry'] = telemetry.metrics.snapshot()['tasks']

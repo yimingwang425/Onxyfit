@@ -72,6 +72,14 @@ public class MlServiceClient {
         return post(swapTemplate, "/api/meal-swap", request);
     }
 
+    /**
+     * Rescale the meals still to eat today so the day lands near its target (no model call):
+     * {"status", "meals", "day"}.
+     */
+    public Map<String, Object> rebalance(Map<String, Object> request) {
+        return post(quickTemplate, "/api/plan/rebalance", request);
+    }
+
     /** The meal service's roll-up of model calls and generations since it started. */
     @SuppressWarnings("unchecked")
     public Map<String, Object> metrics() {

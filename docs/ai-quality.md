@@ -287,22 +287,36 @@ safety check uses both the tags and the keyword check (their union). The tags ca
 missed, such as egg in muffins and croissants, fish in some kimchi, dairy in buttermilk, and soy in
 hoisin. The prompt now lists the foods each of the user's allergies rules out.
 
-**Results.** These are the 12 meal profiles, run against the real model (`run_evals.py --only meals`):
+**Results.** These are the 12 meal profiles, run against the real model (`run_evals.py --only meals`).
+The column on the right is the run the saved plans come from. Five runs on the way gave 91-99% of
+meals within 10% and 11-21% short on protein, so read the right-hand figures with that spread in mind.
 
 | | Old generator | Grounded + solver |
 |---|---|---|
-| Meals within 10% of their calorie target (real calories) | 45% (32/71) | **91% (64/70; CI 83-96%)** |
+| Meals within 10% of their calorie target (real calories) | 45% (32/71) | **99% (70/71; CI 92-100%)** |
 | Median meal deviation from target | not measured | 1% |
-| Meals below 90% of their protein target | 35% (25/71) | 21% (15/70; CI 13-32%) |
-| Day total vs day target, median | not measured | 2.5% off |
+| Meals below 90% of their protein target | 35% (25/71) | 11% (8/71; CI 6-21%) |
+| Day total vs day target, median | not measured | 1.3% off |
 | Day protein reached, median | not measured | 112% |
 | Plans produced / delivered allergy violations | 12/12 / 0 | 12/12 / 0 |
-| Mean model calls per plan | 1.0 | 1.92 |
-| Median time to a plan | 5.2 s | 7.3 s |
+| Mean model calls per plan | 1.0 | 1.75 |
+| Median time to a plan | 5.2 s | 7.5 s |
 
-**The trade-off we chose.** Plans now take two model calls on average instead of one, and 2.3 s
-longer. Most retries are meals the solver could not bring within 10% (17), then foods outside the
-list (3) and one restriction. A plan is made once a week, so we took accuracy over speed.
+**The trade-off we chose.** Plans now take nearly two model calls instead of one, and about 2 s
+longer. Most retries are meals the solver could not bring within 10% (14 in the last run), then
+foods outside the list (2) and one restriction. A plan is made once a week, so we chose accuracy
+over speed.
+
+**A model that is told "don't" still does; one that is not shown, can't.** One run produced no
+plan for "vegetarian with a soy allergy". The prompt listed the foods the allergy rules out, and
+the model kept choosing two of them: sliced bread and vegetable broth, whose usual recipes contain
+soy. The allergen tags were right to be conservative, so the fix was in what the model sees. Foods
+an allergy rules out are now taken off that user's food list. Users without allergies share one
+system prompt, so its prompt cache still holds (95% of input tokens in the last run).
+
+The same runs showed a second pattern. The safety check also reads meal names, and the model named
+dishes after the allergen it had left out ("Cottage Cheese Alternative"). The feedback now says
+when only the name is the problem.
 
 **What is still short.**
 - Protein-short meals are mostly vegetarian and dairy-free profiles, where the list has few dense
@@ -318,6 +332,54 @@ uncooked form, in the amount that cooks up to the plan:
 
 Eggs and sliced bread are counted in pieces. The app adds these up over the next 3 or 7 days and
 groups them by aisle. Each dinner is counted with the next day's leftover lunch.
+
+### Plan repair: one off-plan meal should not break the day (2026-12-14)
+
+**The question.** Most diets end with a day that went wrong and the feeling that the plan is
+broken. OnyxFit treats the plan as something that bends. When the user logs a meal that is off
+plan, it offers new portions for the meals still to come, so the day still lands near its target.
+This is the same solver that sizes planned meals, and no model is called. Two choices were
+deliberate:
+- **Portions move between 0.7x and 1.3x.** An overshoot is not made up by skipping food, which
+  tends to end in a bigger overshoot later. What the day cannot absorb is left to the weekly
+  update, which already adjusts calories to the user's weigh-ins.
+- **Logging is by exception.** A planned meal earlier in the day with nothing logged counts as
+  eaten as planned. "I skipped it" is one tap, and in the evening one tap logs the rest of the day
+  as planned.
+
+**Simulation** (`evals/run_repair_sim.py`, runs in CI). It uses the 84 plan days of the 12 real
+plans saved from the meal eval. Each day is replayed with a common deviation, and the result
+compares where the day ends with and without repair. The day's target is the plan's own total,
+so only the repair is measured.
+
+| Deviation | Days within 5% of target: without → with repair | Median day error: without → with | Protein reached: without → with |
+|---|---|---|---|
+| Lunch x1.25 | 0% → **100%** | +6.6% → +0.6% | 1.07 → 1.06 |
+| Lunch x1.5 | 0% → **92%** | +13.3% → +3.0% | 1.14 → 1.09 |
+| Restaurant lunch, 1000 kcal | 0% → 38% (within 10%: 8% → 77%) | +17.2% → +6.0% | 0.93 → 0.89 |
+| Light lunch, x0.6 | 0% → **100%** | -10.6% → 0.0% | 0.89 → 0.99 |
+| Skipped breakfast | 0% → **92%** | -22.6% → -1.9% | 0.76 → 0.98 |
+| 350 kcal treat in place of the snack | 21% → 82% | -8.5% → -1.0% | 0.86 → 0.92 |
+
+Read this as follows:
+- Moderate deviations are almost fully absorbed.
+- A 1000 kcal restaurant lunch is beyond what portions within 0.7x can absorb. 52 of its 84 days
+  end "partial", and the app says plainly that the weekly update evens out the rest.
+- Cutting a meal costs a little protein, about 4 points after the restaurant lunch. A higher
+  protein weight in the solver held protein (0.93 → 0.95), but then only 7-11% of days came back
+  within 5% instead of 38%. For weight goals calories matter more, so the weight stayed as in
+  planning.
+- Upward moves can pass 1.3x slightly (1.4x at most), because eggs and slices round to whole
+  pieces.
+
+**In the coach.** The tool `rebalance_today` proposes a repair, and the user confirms it, as with
+a meal swap. The repair can then be undone. Four development cases were added:
+- a big lunch named, in English and in Chinese: log it, then propose;
+- "I went over at lunch" with nothing named: ask what it was, and log no guess;
+- a skipped breakfast: passed as skipped.
+
+Two runs of the whole 77-case development set scored 97% and 100%. The misses were one-offs,
+each passing on the other run.
 
 ## Online telemetry
 

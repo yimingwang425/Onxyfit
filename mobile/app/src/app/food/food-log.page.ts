@@ -8,11 +8,12 @@ import {
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import {
-  cameraOutline, createOutline, trashOutline, calendarOutline, chatbubbleEllipsesOutline, closeOutline, checkmarkOutline
+  cameraOutline, createOutline, trashOutline, calendarOutline, chatbubbleEllipsesOutline, closeOutline, checkmarkOutline,
+  removeCircleOutline, swapVerticalOutline
 } from 'ionicons/icons';
 import {
-  EditableItem, FoodDay, FoodDraft, FoodEntry, FoodLogService, MealSlot, SLOTS,
-  editable, photoToJpegBase64, slotForNow, sumItems, withGrams
+  EditableItem, FoodDay, FoodDraft, FoodEntry, FoodLogService, MealSlot, RepairProposal, SLOTS,
+  editable, photoToJpegBase64, repairChanges, slotForNow, sumItems, withGrams
 } from '../services/food-log.service';
 import { PlanService } from '../services/plan.service';
 
@@ -26,7 +27,11 @@ const SOURCE_ICONS: Record<FoodEntry['source'], string> = {
   TEXT: 'create-outline',
   PLAN: 'calendar-outline',
   COACH: 'chatbubble-ellipses-outline',
+  SKIPPED: 'remove-circle-outline',
 };
+
+/** From this hour, the page offers to log the rest of the day's planned meals in one tap. */
+const EVENING_HOUR = 17;
 
 /**
  * Log what was eaten today: from a photo, a few words, or the plan's meal in one tap. A photo or a
@@ -69,12 +74,22 @@ export class FoodLogPage {
   error: string | null = null;
   done: string | null = null;
 
+  /** Plan repair: how the rest of today would change after it went off plan. */
+  repair: RepairProposal | null = null;
+  repairBusy = false;
+  /** Set once the user applied a repair, so it can be undone. */
+  repaired = false;
+  loggingRest = false;
+
   constructor(
     private food: FoodLogService,
     private plans: PlanService,
     private route: ActivatedRoute,
   ) {
-    addIcons({ cameraOutline, createOutline, trashOutline, calendarOutline, chatbubbleEllipsesOutline, closeOutline, checkmarkOutline });
+    addIcons({
+      cameraOutline, createOutline, trashOutline, calendarOutline, chatbubbleEllipsesOutline, closeOutline, checkmarkOutline,
+      removeCircleOutline, swapVerticalOutline,
+    });
   }
 
   ionViewWillEnter() {
@@ -168,6 +183,107 @@ export class FoodLogPage {
         this.error = this.message(e, 'That meal could not be logged. Please try again.');
       },
     });
+  }
+
+  /** The user skipped the planned meal: it stops counting as eaten as planned. */
+  skip() {
+    this.error = null;
+    this.loggingPlanned = true;
+    this.food.logSkipped(this.slot).subscribe({
+      next: () => {
+        this.loggingPlanned = false;
+        this.flash(`Marked ${this.slot} as skipped.`);
+        this.loadDay();
+        this.checkRepair();
+      },
+      error: (e: HttpErrorResponse) => {
+        this.loggingPlanned = false;
+        this.error = this.message(e, 'That could not be saved. Please try again.');
+      },
+    });
+  }
+
+  get skippedSlot(): boolean {
+    return !!this.day?.entries.some((e) => e.source === 'SKIPPED' && e.slot === this.slot);
+  }
+
+  /** Planned meals of today with nothing logged in their slot. */
+  get unloggedPlanned(): MealSlot[] {
+    return SLOTS.map((s) => s.value).filter((s) => this.planned[s] && !this.entriesOf(s).length);
+  }
+
+  /** In the evening, once something is logged: log the rest as planned in one tap. */
+  get offerRest(): boolean {
+    return new Date().getHours() >= EVENING_HOUR && !!this.day?.entries.length && this.unloggedPlanned.length > 0;
+  }
+
+  logRest() {
+    this.loggingRest = true;
+    this.error = null;
+    this.food.logRest().subscribe({
+      next: (entries) => {
+        this.loggingRest = false;
+        this.flash(entries.length === 1 ? 'Logged 1 planned meal.' : `Logged ${entries.length} planned meals.`);
+        this.repair = null;
+        this.loadDay();
+      },
+      error: (e: HttpErrorResponse) => {
+        this.loggingRest = false;
+        this.error = this.message(e, 'Those meals could not be logged. Please try again.');
+      },
+    });
+  }
+
+  /** After something off plan was logged: see whether the rest of today should change. */
+  checkRepair() {
+    this.repaired = false;
+    this.food.repairPreview().subscribe({
+      next: (p) => (this.repair = repairChanges(p) ? p : null),
+      error: () => (this.repair = null),
+    });
+  }
+
+  get repairSlots(): MealSlot[] {
+    return SLOTS.map((s) => s.value).filter((s) => this.repair?.meals?.[s]);
+  }
+
+  applyRepair() {
+    this.repairBusy = true;
+    this.food.repairApply().subscribe({
+      next: (r) => {
+        this.repairBusy = false;
+        this.repaired = true;
+        if (r.plan) this.plans.adopt(r.plan);
+        this.loadPlanned();
+      },
+      error: (e: HttpErrorResponse) => {
+        this.repairBusy = false;
+        this.repair = null;
+        this.error = this.message(e, 'The rest of today could not be adjusted. Please try again.');
+      },
+    });
+  }
+
+  undoRepair() {
+    this.repairBusy = true;
+    this.food.repairUndo().subscribe({
+      next: (plan) => {
+        this.repairBusy = false;
+        this.repair = null;
+        this.repaired = false;
+        if (plan) this.plans.adopt(plan);
+        this.loadPlanned();
+        this.flash('Back to the meals as planned.');
+      },
+      error: () => {
+        this.repairBusy = false;
+        this.error = 'That could not be undone. Please try again.';
+      },
+    });
+  }
+
+  dismissRepair() {
+    this.repair = null;
   }
 
   remove(entry: FoodEntry) {
@@ -291,6 +407,7 @@ export class FoodLogPage {
         this.text = '';
         this.describing = false;
         this.loadDay();
+        this.checkRepair();
       },
       error: (e: HttpErrorResponse) => {
         this.saving = false;

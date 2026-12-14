@@ -46,6 +46,20 @@ public class FoodLogResource {
         return foodLogService.logPlanned(login(), body.localDate(), body.slot());
     }
 
+    public record DateVM(LocalDate localDate) {}
+
+    /** Log by exception: log every planned meal of the day that has nothing logged yet, as planned. */
+    @PostMapping("/planned/rest")
+    public List<FoodLogService.Entry> plannedRest(@RequestBody DateVM body) {
+        return foodLogService.logRestAsPlanned(login(), body.localDate());
+    }
+
+    /** The user skipped this meal: it no longer counts as eaten as planned. */
+    @PostMapping("/skipped")
+    public FoodLogService.Entry skipped(@RequestBody PlannedVM body) {
+        return foodLogService.logSkipped(login(), body.localDate(), body.slot());
+    }
+
     @GetMapping
     public FoodLogService.Day day(@RequestParam(name = "date", required = false) LocalDate date) {
         return foodLogService.day(login(), date);

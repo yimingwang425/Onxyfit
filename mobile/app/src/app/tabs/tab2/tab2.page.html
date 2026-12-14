@@ -63,6 +63,7 @@
             <span class="meal-type">Breakfast</span>
             <span class="meal-name">{{ todaysPlan!.breakfast.name }}</span>
             <span class="meal-cal">{{ todaysPlan!.breakfast.calories }} kcal</span>
+            <span class="meal-adjusted" *ngIf="todaysPlan!.breakfast.adjustedFrom as was">Adjusted today · was {{ was }} kcal</span>
           </div>
           <ion-icon name="chevron-forward" class="arrow-icon"></ion-icon>
         </div>
@@ -75,6 +76,7 @@
             <span class="meal-type">Lunch</span>
             <span class="meal-name">{{ todaysPlan!.lunch.name }}</span>
             <span class="meal-cal">{{ todaysPlan!.lunch.calories }} kcal</span>
+            <span class="meal-adjusted" *ngIf="todaysPlan!.lunch.adjustedFrom as was">Adjusted today · was {{ was }} kcal</span>
           </div>
           <ion-icon name="chevron-forward" class="arrow-icon"></ion-icon>
         </div>
@@ -87,6 +89,7 @@
             <span class="meal-type">Dinner</span>
             <span class="meal-name">{{ todaysPlan!.dinner.name }}</span>
             <span class="meal-cal">{{ todaysPlan!.dinner.calories }} kcal</span>
+            <span class="meal-adjusted" *ngIf="todaysPlan!.dinner.adjustedFrom as was">Adjusted today · was {{ was }} kcal</span>
           </div>
           <ion-icon name="chevron-forward" class="arrow-icon"></ion-icon>
         </div>
@@ -99,6 +102,7 @@
             <span class="meal-type">Snack</span>
             <span class="meal-name">{{ todaysPlan!.snack.name }}</span>
             <span class="meal-cal">{{ todaysPlan!.snack.calories }} kcal</span>
+            <span class="meal-adjusted" *ngIf="todaysPlan!.snack.adjustedFrom as was">Adjusted today · was {{ was }} kcal</span>
           </div>
           <ion-icon name="chevron-forward" class="arrow-icon"></ion-icon>
         </div>

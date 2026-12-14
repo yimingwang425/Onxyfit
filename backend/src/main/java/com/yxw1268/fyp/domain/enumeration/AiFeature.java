@@ -20,4 +20,6 @@ public enum AiFeature {
     MEMORY,
     /** Food read from a photo or a description (in the log screen or by the coach). */
     FOOD_LOG,
+    /** Adjusted portions for the rest of a day that went off plan. */
+    PLAN_REPAIR,
 }

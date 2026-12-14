@@ -50,7 +50,8 @@ export interface FoodEntry {
   date: string;
   slot: MealSlot | null;
   title: string;
-  source: 'PHOTO' | 'TEXT' | 'PLAN' | 'COACH';
+  /** SKIPPED: the user skipped this meal, so it does not count as eaten as planned. */
+  source: 'PHOTO' | 'TEXT' | 'PLAN' | 'COACH' | 'SKIPPED';
   kcal: number;
   proteinG: number;
   carbG: number;
@@ -153,6 +154,33 @@ export function photoToJpegBase64(file: Blob, maxSide = 1024, quality = 0.82): P
   });
 }
 
+/** A meal of the rest of today, rescaled by plan repair. */
+export interface RepairMeal {
+  name: string;
+  calories: number;
+  /** Its calories as planned. */
+  before: number;
+  macros: { p: number; c: number; f: number };
+  ingredients: string[];
+}
+
+/**
+ * How the rest of today would change after it went off plan. adjusted: today lands within 5% of
+ * its target; partial: portions moved as far as they may; on_track / not_possible: nothing to do.
+ */
+export interface RepairProposal {
+  status: 'adjusted' | 'partial' | 'on_track' | 'not_possible' | 'no_plan' | 'unavailable';
+  date: string;
+  day: { targetKcal?: number; eatenKcal?: number; plannedKcal?: number; adjustedKcal?: number };
+  meals: Partial<Record<MealSlot, RepairMeal>>;
+  /** Earlier planned meals with nothing logged, counted as eaten as planned. */
+  assumedEaten: MealSlot[];
+}
+
+export function repairChanges(p: RepairProposal | null): boolean {
+  return !!p && (p.status === 'adjusted' || p.status === 'partial') && Object.keys(p.meals ?? {}).length > 0;
+}
+
 @Injectable({ providedIn: 'root' })
 export class FoodLogService {
   private readonly endpoint = `${environment.apiUrl}/food-log`;
@@ -188,6 +216,27 @@ export class FoodLogService {
   /** Log the plan's meal for a slot today, with the plan's own numbers. */
   logPlanned(slot: MealSlot): Observable<FoodEntry> {
     return this.http.post<FoodEntry>(`${this.endpoint}/planned`, { localDate: localDateString(), slot });
+  }
+
+  /** Log by exception: every planned meal of today with nothing logged, logged as planned. */
+  logRest(): Observable<FoodEntry[]> {
+    return this.http.post<FoodEntry[]>(`${this.endpoint}/planned/rest`, { localDate: localDateString() });
+  }
+
+  logSkipped(slot: MealSlot): Observable<FoodEntry> {
+    return this.http.post<FoodEntry>(`${this.endpoint}/skipped`, { localDate: localDateString(), slot });
+  }
+
+  repairPreview(): Observable<RepairProposal> {
+    return this.http.get<RepairProposal>(`${environment.apiUrl}/plan-repair`, { params: { date: localDateString() } });
+  }
+
+  repairApply(): Observable<{ proposal: RepairProposal; plan: any }> {
+    return this.http.post<{ proposal: RepairProposal; plan: any }>(`${environment.apiUrl}/plan-repair/apply`, { localDate: localDateString() });
+  }
+
+  repairUndo(): Observable<any> {
+    return this.http.post<any>(`${environment.apiUrl}/plan-repair/undo`, { localDate: localDateString() });
   }
 
   day(date: string = localDateString()): Observable<FoodDay> {

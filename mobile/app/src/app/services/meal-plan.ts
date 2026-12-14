@@ -3,6 +3,7 @@ import { of, Observable } from 'rxjs';
 import { delay, map } from 'rxjs/operators';
 import { PlanService, AIPlan } from './plan.service';
 import { PlanFoodBuy } from './shopping-list';
+import { localDateString } from './progress.service';
 
 export interface Meal {
   name: string;
@@ -13,6 +14,8 @@ export interface Meal {
   amazonLink?: string;
   /** The meal's foods from the food table, with grams and what to buy; absent on older plans. */
   foods?: PlanFood[];
+  /** Set when today's portions were adjusted after the day went off plan: the planned calories. */
+  adjustedFrom?: number;
 }
 
 export interface PlanFood {
@@ -238,7 +241,10 @@ export class MealPlanService {
       recipe: Array.isArray(llamaMeal.recipe)
         ? llamaMeal.recipe.map((step: any) => typeof step === 'string' ? step : JSON.stringify(step))
         : [],
-      amazonLink: 'https://www.amazon.com/fresh'
+      amazonLink: 'https://www.amazon.com/fresh',
+      adjustedFrom: llamaMeal.adjusted?.date === localDateString() && typeof llamaMeal.adjusted?.fromKcal === 'number'
+        ? Math.round(llamaMeal.adjusted.fromKcal)
+        : undefined,
     };
   }
 

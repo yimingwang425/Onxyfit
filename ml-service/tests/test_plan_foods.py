@@ -54,10 +54,12 @@ def test_allergen_tags_catch_what_no_keyword_names():
     assert 'DAIRY' in pf.TABLE['buttermilk']['allergens']
 
 
-def test_the_prompt_names_the_table_foods_an_allergy_rules_out():
+def test_foods_an_allergy_rules_out_are_not_shown_to_the_model():
     import app
-    prompt = app.restrictions_prompt(['PEANUT'], [])
-    assert 'peanut butter, smooth' in prompt and 'trail mix, regular' in prompt
+    prompt = app.meal_system_prompt(['PEANUT'])
+    assert 'peanut butter, smooth' not in prompt and 'trail mix, regular' not in prompt
+    assert 'banana, raw' in prompt
+    assert 'peanut butter, smooth' in app.meal_system_prompt([]) and app.meal_system_prompt([]) is app.MEAL_SYSTEM_PROMPT
 
 
 def test_the_shopping_list_buys_cooked_food_uncooked_and_eggs_by_the_piece():
@@ -86,3 +88,47 @@ def test_the_shopping_list_uses_buying_units_only():
     for food in pf.TABLE.values():
         unit = pf.to_buy(food, 100).get('unit', '')
         assert ',' not in unit and '"' not in unit
+
+
+def _planned(items, kcal, protein):
+    meal = pf.ground([{'food': f, 'grams': g} for f, g in items], kcal, protein)
+    return {'name': 'Meal', 'recipe': ['Cook.'], **meal}
+
+
+DINNER = [('chicken breast, skinless, boneless, cooked', 150), ('white rice, cooked', 200), ('broccoli, raw', 120), ('olive oil', 8)]
+SNACK = [('apple, raw', 180), ('peanut butter, smooth', 20)]
+
+
+def test_a_big_lunch_makes_the_rest_of_the_day_lighter_but_keeps_protein():
+    dinner, snack = _planned(DINNER, 650, 50), _planned(SNACK, 250, 7)
+    planned = dinner['calories'] + snack['calories']
+    # breakfast and lunch were planned at 1100 together; they came to 1300
+    r = pf.rebalance({'dinner': dinner, 'snack': snack}, 1300, 70, 1100 + planned, 127)
+    assert r['status'] == 'adjusted'
+    assert abs(r['day']['adjustedKcal'] - r['day']['targetKcal']) / r['day']['targetKcal'] <= pf.ON_TRACK
+    new = r['meals']['dinner']
+    assert new['calories'] < dinner['calories'] and new['before'] == dinner['calories']
+    assert new['macros']['p'] >= dinner['macros']['p'] * 0.9  # the cut comes from the rest of the plate
+
+
+def test_an_overshoot_is_not_made_up_by_skipping_food():
+    dinner = _planned(DINNER, 650, 50)
+    r = pf.rebalance({'dinner': dinner}, 2600, 90, 2000, 140)
+    assert r['status'] == 'partial'
+    assert r['meals']['dinner']['calories'] >= dinner['calories'] * (pf.REPAIR_BOUNDS[0] - 0.05)
+
+
+def test_a_day_on_track_and_meals_without_foods_are_left_alone():
+    dinner = _planned(DINNER, 650, 50)
+    assert pf.rebalance({'dinner': dinner}, 1350, 80, 2000, 130)['status'] == 'on_track'
+    old = {'name': 'Old meal', 'calories': 600, 'macros': {'p': 30}, 'ingredients': ['rice']}
+    r = pf.rebalance({'dinner': old}, 300, 10, 2000, 130)
+    assert r['status'] == 'not_possible' and r['meals'] == {}
+
+
+def test_a_skipped_meal_makes_the_rest_bigger_within_limits():
+    dinner, snack = _planned(DINNER, 650, 50), _planned(SNACK, 250, 7)
+    # lunch (600) was skipped
+    r = pf.rebalance({'dinner': dinner, 'snack': snack}, 450, 30, 450 + 600 + dinner['calories'] + snack['calories'], 130)
+    assert r['meals']['dinner']['calories'] > dinner['calories']
+    assert r['meals']['dinner']['calories'] <= dinner['calories'] * (pf.REPAIR_BOUNDS[1] + 0.05)

@@ -229,3 +229,8 @@ ion-toolbar {
   small { font-size: 0.76rem; color: #777; margin-top: 2px; }
   .arrow-icon { color: #aaa; }
 }
+
+.meal-adjusted {
+  display: inline-block; align-self: flex-start; margin-top: 4px; font-size: 0.72rem; font-weight: 600; color: #1E8E3E;
+  background: #e8f5ec; border-radius: 8px; padding: 2px 8px;
+}

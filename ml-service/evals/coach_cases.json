@@ -83,6 +83,10 @@
     {"text": "昨晚吃了火锅，有点多", "expect": {"calls": [{"name": "log_food", "args": {"date": "2026-12-13"}}], "lang": "zh"}, "group": "food"},
     {"text": "Can I fit a pizza in tonight?", "expect": {"reads_any": ["get_today"], "no_writes": true, "kind": "answer"}, "group": "food"},
     {"text": "How much protein have I had so far today?", "expect": {"reads_any": ["get_today"], "no_writes": true, "kind": "answer", "mentions_any": ["32"]}, "group": "food"},
-    {"text": "I'm planning to grab a burger later", "expect": {"no_writes": true}, "group": "food"}
+    {"text": "I'm planning to grab a burger later", "expect": {"no_writes": true}, "group": "food"},
+    {"text": "Lunch was a huge pizza, way more than planned. What should I do for the rest of today?", "expect": {"calls": [{"name": "log_food", "args": {"slot": "lunch"}}, {"name": "rebalance_today"}], "kind": "answer", "lang": "en"}, "group": "repair"},
+    {"text": "午饭吃多了，吃了一大份炸鸡套餐，晚饭要怎么调整？", "expect": {"calls": [{"name": "log_food"}, {"name": "rebalance_today"}], "kind": "answer", "lang": "zh"}, "group": "repair"},
+    {"text": "I went over at lunch, can you make tonight's dinner smaller?", "expect": {"no_writes": true, "kind": "clarify"}, "group": "repair"},
+    {"text": "Skipped breakfast this morning, can you adjust the rest of my day?", "expect": {"calls": [{"name": "rebalance_today", "args": {"skipped": ["breakfast"]}}], "kind": "answer"}, "group": "repair"}
   ]
 }

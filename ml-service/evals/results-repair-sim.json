@@ -1,0 +1,112 @@
+{
+  "plans_file": "fixtures/meal_plans.json",
+  "plans_commit": "4aa439f-dirty",
+  "repair_bounds": [
+    0.7,
+    1.3
+  ],
+  "on_track": 0.05,
+  "scenarios": {
+    "bigger lunch (x1.25)": {
+      "days": 84,
+      "without_repair_within_5pct": 0.0,
+      "with_repair_within_5pct": 1.0,
+      "without_repair_within_10pct": 1.0,
+      "with_repair_within_10pct": 1.0,
+      "median_day_error_without": 0.066,
+      "median_day_error_with": 0.006,
+      "median_protein_reached_without": 1.071,
+      "median_protein_reached_with": 1.062,
+      "smallest_meal_scale": 0.83,
+      "largest_meal_scale": 0.95,
+      "status": {
+        "adjusted": 84
+      }
+    },
+    "big lunch (x1.5)": {
+      "days": 84,
+      "without_repair_within_5pct": 0.0,
+      "with_repair_within_5pct": 0.917,
+      "without_repair_within_10pct": 0.0,
+      "with_repair_within_10pct": 1.0,
+      "median_day_error_without": 0.133,
+      "median_day_error_with": 0.03,
+      "median_protein_reached_without": 1.143,
+      "median_protein_reached_with": 1.094,
+      "smallest_meal_scale": 0.72,
+      "largest_meal_scale": 0.85,
+      "status": {
+        "adjusted": 77,
+        "partial": 7
+      }
+    },
+    "restaurant lunch (1000 kcal)": {
+      "days": 84,
+      "without_repair_within_5pct": 0.0,
+      "with_repair_within_5pct": 0.381,
+      "without_repair_within_10pct": 0.083,
+      "with_repair_within_10pct": 0.774,
+      "median_day_error_without": 0.172,
+      "median_day_error_with": 0.06,
+      "median_protein_reached_without": 0.932,
+      "median_protein_reached_with": 0.886,
+      "smallest_meal_scale": 0.72,
+      "largest_meal_scale": 0.91,
+      "status": {
+        "adjusted": 32,
+        "partial": 52
+      }
+    },
+    "light lunch (x0.6)": {
+      "days": 84,
+      "without_repair_within_5pct": 0.0,
+      "with_repair_within_5pct": 1.0,
+      "without_repair_within_10pct": 0.024,
+      "with_repair_within_10pct": 1.0,
+      "median_day_error_without": -0.106,
+      "median_day_error_with": -0.0,
+      "median_protein_reached_without": 0.886,
+      "median_protein_reached_with": 0.986,
+      "smallest_meal_scale": 1.1,
+      "largest_meal_scale": 1.29,
+      "status": {
+        "adjusted": 84
+      }
+    },
+    "skipped breakfast": {
+      "days": 84,
+      "without_repair_within_5pct": 0.0,
+      "with_repair_within_5pct": 0.917,
+      "without_repair_within_10pct": 0.0,
+      "with_repair_within_10pct": 1.0,
+      "median_day_error_without": -0.226,
+      "median_day_error_with": -0.019,
+      "median_protein_reached_without": 0.757,
+      "median_protein_reached_with": 0.975,
+      "smallest_meal_scale": 1.12,
+      "largest_meal_scale": 1.4,
+      "status": {
+        "adjusted": 77,
+        "partial": 7
+      }
+    },
+    "afternoon treat instead of snack (350 kcal)": {
+      "days": 84,
+      "without_repair_within_5pct": 0.214,
+      "with_repair_within_5pct": 0.821,
+      "without_repair_within_10pct": 0.56,
+      "with_repair_within_10pct": 1.0,
+      "median_day_error_without": -0.085,
+      "median_day_error_with": -0.01,
+      "median_protein_reached_without": 0.857,
+      "median_protein_reached_with": 0.919,
+      "smallest_meal_scale": 0.8,
+      "largest_meal_scale": 1.31,
+      "status": {
+        "adjusted": 51,
+        "on_track": 18,
+        "partial": 15
+      }
+    }
+  }
+}

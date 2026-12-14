@@ -17,6 +17,7 @@ import com.yxw1268.fyp.repository.UserProfileRepository;
 import com.yxw1268.fyp.service.DietaryRestrictions;
 import com.yxw1268.fyp.service.FoodLogService;
 import com.yxw1268.fyp.service.MlServiceClient;
+import com.yxw1268.fyp.service.PlanRepairService;
 import com.yxw1268.fyp.service.PlanService;
 import com.yxw1268.fyp.service.ProgressLogService;
 import com.yxw1268.fyp.service.dto.PlanDTO;
@@ -75,7 +76,7 @@ public class CoachTools {
 
     public static final Set<String> READ_TOOLS = Set.of("get_today", "get_week_plan", "get_progress", "explain_plan", "get_meal", "open_page");
     public static final Set<String> AUTO_WRITES = Set.of("log_checkin", "log_food", "remember", "forget");
-    public static final Set<String> CONFIRM_WRITES = Set.of("swap_meal", "set_week_constraint", "update_preferences");
+    public static final Set<String> CONFIRM_WRITES = Set.of("swap_meal", "set_week_constraint", "update_preferences", "rebalance_today");
 
     /** A weight further than this from the last weigh-in, or outside the plausible range, is confirmed first. */
     static final double UNUSUAL_WEIGHT_CHANGE_KG = 3.0;
@@ -120,6 +121,7 @@ public class CoachTools {
     private final CoachActionRepository actionRepository;
     private final MlServiceClient mlServiceClient;
     private final FoodLogService foodLogService;
+    private final PlanRepairService planRepairService;
     private final ObjectMapper objectMapper;
 
     public CoachTools(
@@ -131,9 +133,11 @@ public class CoachTools {
         CoachActionRepository actionRepository,
         MlServiceClient mlServiceClient,
         FoodLogService foodLogService,
+        PlanRepairService planRepairService,
         ObjectMapper objectMapper
     ) {
         this.foodLogService = foodLogService;
+        this.planRepairService = planRepairService;
         this.planService = planService;
         this.progressLogService = progressLogService;
         this.progressLogRepository = progressLogRepository;
@@ -205,6 +209,7 @@ public class CoachTools {
                 case "swap_meal" -> mayPropose ? proposeMealSwap(profile, a, traceId) : oneProposal();
                 case "set_week_constraint" -> mayPropose ? proposeWeekConstraint(profile, a, traceId) : oneProposal();
                 case "update_preferences" -> mayPropose ? proposePreferences(profile, a, traceId) : oneProposal();
+                case "rebalance_today" -> mayPropose ? proposeRebalance(profile, today, a, traceId) : oneProposal();
                 default -> Outcome.error("There is no tool called " + tool + ".");
             };
         } catch (RuntimeException e) {
@@ -725,6 +730,82 @@ public class CoachTools {
         return new Outcome(result, action, null);
     }
 
+    private Outcome proposeRebalance(UserProfile profile, LocalDate today, Map<String, Object> args, String traceId) {
+        Set<String> skipped = skippedSlots(args);
+        PlanRepairService.Proposal proposal = planRepairService.preview(profile, today, skipped);
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("status", proposal.status());
+        result.putAll(proposal.day());
+        result.put("assumedEatenAsPlanned", proposal.assumedEaten());
+        switch (proposal.status()) {
+            case "no_plan" -> {
+                return noPlan();
+            }
+            case "unavailable" -> {
+                return Outcome.error("Today's meals could not be adjusted right now. Tell the user to try again in a moment.");
+            }
+            case "on_track" -> {
+                result.put("note", "Today is already within 5% of its target with the meals left as planned; nothing needs to change.");
+                return Outcome.of(result);
+            }
+            case "not_possible" -> {
+                result.put("note", "No planned meal is left today to adjust. The weekly plan update evens out a day like this; do not suggest eating less tomorrow.");
+                return Outcome.of(result);
+            }
+            default -> {
+                // adjusted or partial: a proposal
+            }
+        }
+        List<String> lines = new ArrayList<>();
+        Map<String, Object> meals = new LinkedHashMap<>();
+        proposal
+            .meals()
+            .forEach((slot, meal) -> {
+                lines.add(capitalize(slot) + ": " + meal.get("before") + " \u2192 " + meal.get("calories") + " kcal");
+                meals.put(slot, Map.of("name", String.valueOf(meal.get("name")), "fromKcal", meal.get("before"), "toKcal", meal.get("calories")));
+            });
+        if ("partial".equals(proposal.status())) {
+            lines.add("Today still ends about " + proposal.day().get("adjustedKcal") + " kcal against " + proposal.day().get("targetKcal") + ": that's fine, the weekly update evens it out.");
+        }
+        Map<String, Object> preview = preview("Adjust the rest of today", lines);
+        preview.put("repair", Map.of("status", proposal.status(), "day", proposal.day(), "meals", proposal.meals()));
+        CoachAction action = save(
+            profile,
+            "rebalance_today",
+            CoachAction.PENDING,
+            Map.of("date", today.toString(), "skipped", List.copyOf(skipped)),
+            preview,
+            null,
+            traceId,
+            PROPOSAL_TTL
+        );
+        result.put("awaitingConfirmation", true);
+        result.put("meals", meals);
+        result.put(
+            "note",
+            "partial".equals(proposal.status())
+                ? "Portions can only move so far; the rest is evened out by the weekly plan update. Do not suggest skipping meals or eating less tomorrow."
+                : null
+        );
+        return new Outcome(result, action, null);
+    }
+
+    private static Set<String> skippedSlots(Map<String, Object> args) {
+        Set<String> skipped = new LinkedHashSet<>();
+        if (args.get("skipped") instanceof List<?> list) {
+            for (Object o : list) {
+                if (o instanceof String s && SLOT_ORDER.contains(s)) {
+                    skipped.add(s);
+                }
+            }
+        }
+        return skipped;
+    }
+
+    private static String capitalize(String s) {
+        return s.isEmpty() ? s : Character.toUpperCase(s.charAt(0)) + s.substring(1);
+    }
+
     private Outcome proposeWeekConstraint(UserProfile profile, Map<String, Object> args, String traceId) {
         Optional<PlanDetails> detailsOpt = planService.currentDetails(profile);
         if (detailsOpt.isEmpty()) {
@@ -887,6 +968,16 @@ public class CoachTools {
                 action.setUndoJson(applyCheckin(profile, args));
                 return new Applied(true, "Done. Your check-in is saved.", null);
             }
+            case "rebalance_today" -> {
+                LocalDate date = LocalDate.parse((String) args.get("date"));
+                return planRepairService
+                    .apply(profile, date, skippedSlots(args))
+                    .map(a -> {
+                        action.setUndoJson(json(Map.of("date", date.toString())));
+                        return new Applied(true, "Done. The rest of today's meals are adjusted.", a.plan());
+                    })
+                    .orElse(new Applied(false, "Today is already on track, so nothing was changed.", null));
+            }
             default -> {
                 return new Applied(false, "That can't be confirmed.", null);
             }
@@ -920,6 +1011,9 @@ public class CoachTools {
                     userProfileRepository.save(profile);
                 }
                 return true;
+            }
+            case "rebalance_today" -> {
+                return planRepairService.undo(profile, LocalDate.parse((String) undo.get("date"))).isPresent();
             }
             case "log_food" -> {
                 return number(undo.get("foodLogId")).map(Double::longValue).map(id -> foodLogService.deleteOwn(profile, id)).orElse(false);

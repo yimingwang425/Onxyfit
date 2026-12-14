@@ -371,7 +371,12 @@ def find_restriction_violations(weekly_plan, allergies, dislikes):
             meal = meals.get(slot)
             if not isinstance(meal, dict):
                 continue
-            for text in _meal_texts(meal):
+            texts = _meal_texts(meal)
+            name_text = _normalize_food_text(str(meal.get('name', '')))
+            for text in texts:
+                # say so when only the name is the problem: told just "contains cheese", the model
+                # kept the ingredients and the name ("Cottage Cheese Alternative")
+                where = 'its name mentions' if text == name_text else 'contains'
                 for allergen in allergies:
                     if any(marker in text for marker in ALLERGEN_FREE_MARKERS.get(allergen, [])):
                         continue
@@ -380,10 +385,10 @@ def find_restriction_violations(weekly_plan, allergies, dislikes):
                         checked = checked.replace(phrase, ' ')
                     hit = next((k for k in ALLERGEN_KEYWORDS[allergen] if _contains_term(checked, k)), None)
                     if hit:
-                        violations.append(f'Day {day} {slot} "{meal.get("name", "?")}" contains {hit} ({allergen})')
+                        violations.append(f'Day {day} {slot} "{meal.get("name", "?")}" {where} {hit} ({allergen})')
                 for dislike in dislikes:
                     if _contains_term(text, dislike):
-                        violations.append(f'Day {day} {slot} "{meal.get("name", "?")}" contains {dislike} (avoid)')
+                        violations.append(f'Day {day} {slot} "{meal.get("name", "?")}" {where} {dislike} (avoid)')
             # foods from the table carry their own allergen tags, which catch what no keyword names
             # (muffins hold egg and milk, kimchi often fish sauce)
             for item in meal.get('foods') or []:
@@ -405,11 +410,9 @@ def restrictions_prompt(allergies, dislikes):
             "No meal may contain these or anything made from them, in any amount, including sauces, "
             "toppings and garnishes. Do not suggest them as optional. "
             f"That rules out every one of these, in names and in ingredients: {', '.join(forbidden)}. "
-            "Build meals from foods that are naturally free of the allergens instead."
+            "Build meals from foods that are naturally free of the allergens instead. "
+            "Name each meal after what is in it, never after an allergen food, not even as an 'alternative' or 'free' version."
         )
-        excluded = sorted(name for name, food in plan_foods.TABLE.items() if food['allergens'] & set(allergies))
-        if excluded:
-            lines.append(f"Never use these foods from the FOOD LIST, which contain or usually contain them: {'; '.join(excluded)}.")
     if dislikes:
         lines.append(f"FOODS TO AVOID: do not use any of these: {', '.join(dislikes)}.")
     return '\n'.join(lines)
@@ -687,11 +690,23 @@ MAX_LLM_CALLS = 8
 GENERATION_TIME_BUDGET_SECONDS = 100
 LLM_CALL_TIMEOUT_SECONDS = 45
 
-MEAL_SYSTEM_PROMPT = (
+_MEAL_SYSTEM_START = (
     'You are a practical sports nutritionist who plans food for busy people. Return only valid JSON. '
     'Recipe steps are plain strings. If the user has food allergies, never include those foods or anything '
-    'made from them.\n\nFOOD LIST (name (kcal per 100 g)): ' + plan_foods.FOOD_LIST
+    'made from them.\n\nFOOD LIST (name (kcal per 100 g)): '
 )
+MEAL_SYSTEM_PROMPT = _MEAL_SYSTEM_START + plan_foods.FOOD_LIST
+
+
+def meal_system_prompt(allergies=()):
+    """
+    The meal system prompt, with the foods an allergy rules out (by tag or keyword) taken off the
+    list: told not to use them, the model still did; it cannot pick a food it is not shown. Without
+    allergies the prompt is the same for everyone, so its long food list stays in the prompt cache.
+    """
+    if not allergies:
+        return MEAL_SYSTEM_PROMPT
+    return _MEAL_SYSTEM_START + plan_foods.food_list(exclude=set(allergies))
 
 
 def generate_weekly_meal_plan(rest_day, fuel_kcal, training_days, diet_pref, effort, allergies=None, dislikes=None):
@@ -737,7 +752,7 @@ def _generate_weekly_meal_plan(rest_day, fuel_kcal, training_days, diet_pref, ef
 
         content = chat_completion(
             messages=[
-                {'role': 'system', 'content': MEAL_SYSTEM_PROMPT},
+                {'role': 'system', 'content': meal_system_prompt(allergies)},
                 {
                     'role': 'user',
                     'content': build_meal_library_prompt(
@@ -1057,7 +1072,7 @@ def _generate_replacement_meal(calories, protein, user_request, avoid_names, die
         calls += 1
         content = chat_completion(
             messages=[
-                {'role': 'system', 'content': MEAL_SYSTEM_PROMPT},
+                {'role': 'system', 'content': meal_system_prompt(allergies)},
                 {
                     'role': 'user',
                     'content': build_meal_swap_prompt(
@@ -1215,6 +1230,27 @@ def meal_swap():
         clean_dislikes(data.get('dislikes')),
     )
     return jsonify({'meal': meal, 'status': status}), 200
+
+
+@app.route('/api/plan/rebalance', methods=['POST'])
+def plan_rebalance():
+    """
+    Repair a day that went off plan: rescale the meals still to eat so the day lands near its
+    target. No model call: the food table and the solver decide. Body: {"meals": {slot: planned
+    meal}, "eatenKcal", "eatenProteinG", "targetKcal", "targetProteinG"}.
+    """
+    body = request.get_json(silent=True)
+    if not isinstance(body, dict) or not isinstance(body.get('meals'), dict):
+        return jsonify({"error": "invalid body"}), 400
+    meals = {slot: m for slot, m in body['meals'].items() if slot in ('breakfast', 'lunch', 'dinner', 'snack') and isinstance(m, dict)}
+    numbers = {}
+    for key in ('eatenKcal', 'eatenProteinG', 'targetKcal', 'targetProteinG'):
+        value = body.get(key, 0)
+        if not isinstance(value, (int, float)) or isinstance(value, bool) or not 0 <= value <= 20000:
+            return jsonify({"error": f"{key} must be a number from 0 to 20000"}), 400
+        numbers[key] = float(value)
+    result = plan_foods.rebalance(meals, numbers['eatenKcal'], numbers['eatenProteinG'], numbers['targetKcal'], numbers['targetProteinG'])
+    return jsonify(result)
 
 
 @app.route('/health', methods=['GET'])

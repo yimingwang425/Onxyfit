@@ -40,7 +40,7 @@
     </div>
 
     <!-- one tap: the planned meal -->
-    <button type="button" class="planned" *ngIf="plannedForSlot as p" [disabled]="loggingPlanned || alreadyLoggedPlanned" (click)="logPlanned()">
+    <button type="button" class="planned" *ngIf="(alreadyLoggedPlanned || entriesOf(slot).length === 0) ? plannedForSlot : null as p" [disabled]="loggingPlanned || alreadyLoggedPlanned" (click)="logPlanned()">
       <ion-icon name="calendar-outline"></ion-icon>
       <span>
         <strong>{{ alreadyLoggedPlanned ? 'Logged as planned' : 'Ate it as planned' }}</strong>
@@ -48,6 +48,8 @@
       </span>
       <ion-icon name="checkmark-outline" class="tick" *ngIf="alreadyLoggedPlanned"></ion-icon>
     </button>
+    <button type="button" class="link skip" *ngIf="plannedForSlot && !alreadyLoggedPlanned && !skippedSlot && entriesOf(slot).length === 0"
+            [disabled]="loggingPlanned" (click)="skip()">I skipped it</button>
 
     <!-- or a photo, or a few words -->
     <div class="add-row" *ngIf="!draft && !reading">
@@ -76,6 +78,48 @@
 
     <p class="error" *ngIf="error" role="alert">{{ error }}</p>
     <p class="done" *ngIf="done" role="status">{{ done }}</p>
+
+    <!-- plan repair: the rest of today, rescaled so the day still lands near its target -->
+    <section class="repair" *ngIf="repair as r" aria-live="polite">
+      <ng-container *ngIf="!repaired">
+        <div class="repair-head">
+          <ion-icon name="swap-vertical-outline"></ion-icon>
+          <div>
+            <strong>Keep today on track</strong>
+            <small *ngIf="r.day.plannedKcal && r.day.targetKcal">
+              As planned, today comes to {{ r.day.plannedKcal | number }} of {{ r.day.targetKcal | number }} kcal.
+            </small>
+          </div>
+        </div>
+        <div class="repair-line" *ngFor="let s of repairSlots">
+          <span>{{ s | titlecase }} · {{ r.meals[s]!.name }}</span>
+          <span class="repair-kcal">{{ r.meals[s]!.before | number }} → <strong>{{ r.meals[s]!.calories | number }}</strong> kcal</span>
+        </div>
+        <p class="repair-note" *ngIf="r.status === 'partial'">
+          Portions only move so far, so today still ends near {{ r.day.adjustedKcal | number }} kcal. That's fine: your weekly update evens it out. No need to skip anything.
+        </p>
+        <p class="repair-note muted" *ngIf="r.assumedEaten.length">
+          {{ r.assumedEaten.join(' and ') | titlecase }} {{ r.assumedEaten.length > 1 ? 'count' : 'counts' }} as eaten as planned.
+        </p>
+        <div class="draft-actions">
+          <button type="button" class="secondary" (click)="dismissRepair()">Leave it</button>
+          <button type="button" class="primary" [disabled]="repairBusy" (click)="applyRepair()">{{ repairBusy ? 'Adjusting…' : 'Adjust the rest of today' }}</button>
+        </div>
+      </ng-container>
+      <div class="repair-done" *ngIf="repaired">
+        <span><ion-icon name="checkmark-outline"></ion-icon> The rest of today is adjusted. Your Eat tab shows the new portions.</span>
+        <button type="button" class="link" [disabled]="repairBusy" (click)="undoRepair()">Undo</button>
+      </div>
+    </section>
+
+    <!-- log by exception: in the evening, the rest of the plan in one tap -->
+    <button type="button" class="planned rest" *ngIf="offerRest && !draft && !reading" [disabled]="loggingRest" (click)="logRest()">
+      <ion-icon name="checkmark-outline"></ion-icon>
+      <span>
+        <strong>Ate the rest as planned</strong>
+        <small>{{ unloggedPlanned.length }} planned {{ unloggedPlanned.length === 1 ? 'meal' : 'meals' }} with nothing logged</small>
+      </span>
+    </button>
 
     <!-- the draft: check it, change any weight, then save -->
     <section class="draft" *ngIf="draft">

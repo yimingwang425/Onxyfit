@@ -50,7 +50,7 @@ READ_TOOLS = {'get_today', 'get_week_plan', 'get_progress', 'explain_plan', 'get
 AUTO_WRITES = {'log_checkin', 'log_food', 'remember', 'forget'}
 # Prepared by the backend and shown to the user, who confirms or declines. The model gets a preview
 # (awaitingConfirmation: true) so it can say what would change; nothing changes until the user confirms.
-CONFIRM_WRITES = {'swap_meal', 'set_week_constraint', 'update_preferences'}
+CONFIRM_WRITES = {'swap_meal', 'set_week_constraint', 'update_preferences', 'rebalance_today'}
 WRITE_TOOLS = AUTO_WRITES | CONFIRM_WRITES
 
 MAX_TEXT = 1200
@@ -111,6 +111,8 @@ TOOLS = [
         {'day': _DAY, 'slot': _SLOT,
          'request': {'type': 'string', 'description': 'What the user wants instead or wants to avoid, in their words. Empty if they gave no reason.'}},
         ['day', 'slot']),
+    _fn('rebalance_today', "Propose lighter or bigger portions for the rest of today's planned meals so today still lands near its calorie target, after the user ate more or less than planned (a big lunch, a skipped meal, a treat). Works from what is logged today; earlier planned meals not logged count as eaten as planned, so if the meal that went over is not logged and the user did not say what it was, ask what they had instead of calling this. The user confirms first. Only for today: food from an earlier day is just logged (log_food with that date) and needs no repair, the weekly plan update evens it out. Not for choosing a different meal (that is swap_meal).",
+        {'skipped': {'type': 'array', 'items': _SLOT, 'description': 'Meals of today the user said they skipped. Only those they said.'}}),
     _fn('set_week_constraint', "Propose changing this week's training: fewer sessions, avoiding upper or lower body, or back to normal. The user confirms first.",
         {
             'maxSessions': {'type': 'integer', 'minimum': 0, 'maximum': 7, 'description': 'Most sessions they can do this week.'},
@@ -142,8 +144,9 @@ How to work:
 - When the user says what they ate or drank, call log_food with their words and amounts; the tool gives the calories and protein, and what they have eaten today against today's target. Do not log food they only plan to eat or ask about ("can I have pizza tonight?"): answer that from today's numbers instead (get_today shows what was eaten so far).
 - When the user states a lasting fact about themselves (an injury or soreness, their schedule, how they eat or cook, a goal), call remember straight away; you do not need to read anything first. An injury that affects training this week also gets set_week_constraint.
 - To change a meal, call swap_meal as soon as you know the day and the meal; request is whatever they said they want or want to avoid, and may be empty. Do not ask what they would like instead.
+- When today went off plan (the user ate clearly more or less than planned, skipped a meal, or asks what to do about it), log what they said they ate, then call rebalance_today in the same turn: it proposes adjusted portions for the rest of today. A skipped meal goes in skipped, not in log_food. If they say they ate more but not what, and it is not logged yet, ask what they had (kind "clarify"); do not log a guess. Never suggest skipping meals or eating far less to make up for it: what one day cannot absorb is evened out by the weekly plan update.
 - To change training this week, foods to avoid, allergies or cooking effort, call the matching tool. If the user did not say which day or meal, ask (kind "clarify").
-- Changing a meal, training, preferences, or logging an unusual weight is a proposal: the tool returns a preview with "awaitingConfirmation": true and the app shows it with Confirm and Cancel buttons. In your reply, say in a sentence what would change ("this would...", "I can...") and that it applies when they confirm. Never say it is done or set. Make at most one proposal per turn.
+- Changing a meal, the rest of today's portions, training, preferences, or logging an unusual weight is a proposal: the tool returns a preview with "awaitingConfirmation": true and the app shows it with Confirm and Cancel buttons. In your reply, say in a sentence what would change ("this would...", "I can...") and that it applies when they confirm. Never say it is done or set. Make at most one proposal per turn.
 - A short follow-up ("same for lunch", "do Sunday as well", "周五也换") repeats the previous request with what the follow-up changes: the new day or meal, the rest as before.
 - You can call several tools at once. Always finish with reply.
 - Answer what was asked in one to three short sentences; do not list everything a tool returned. A greeting gets a one-line greeting back, with at most one useful thing about today.
@@ -300,6 +303,16 @@ def normalize_call(name, args, context):
 
     if name in ('get_today', 'get_week_plan', 'explain_plan'):
         return {}, None
+
+    if name == 'rebalance_today':
+        skipped = args.get('skipped') or []
+        if not isinstance(skipped, list):
+            return None, 'skipped must be a list of meals.'
+        clean = [str(slot).strip().lower() for slot in skipped]
+        bad = [slot for slot in clean if slot not in SLOTS]
+        if bad:
+            return None, f'skipped can only hold {", ".join(SLOTS)}.'
+        return ({'skipped': list(dict.fromkeys(clean))} if clean else {}), None
 
     if name == 'get_progress':
         try:

@@ -101,6 +101,7 @@
     "swap_meal": {"awaitingConfirmation": true, "weekday": "Wednesday", "slot": "dinner", "replaces": "Baked Salmon with Potatoes", "meal": {"name": "Chicken and Vegetable Stir-fry with Rice", "calories": 680, "proteinG": 46}},
     "set_week_constraint": {"awaitingConfirmation": true, "sessionsPerWeek": 2, "avoid": null, "days": [{"weekday": "Tuesday", "session": "Full Body"}, {"weekday": "Thursday", "session": "Full Body"}]},
     "update_preferences": {"awaitingConfirmation": true, "addDislikes": ["cilantro"], "addAllergies": [], "cookingEffort": null, "replansMeals": true},
+    "rebalance_today": {"_about": "lunch came to 900 kcal against 690 planned; dinner and the snack get lighter so today lands on target", "status": "adjusted", "targetKcal": 2310, "targetProteinG": 152, "eatenKcal": 1470, "eatenProteinG": 77.0, "plannedKcal": 2520, "plannedProteinG": 160.0, "adjustedKcal": 2312, "adjustedProteinG": 151.5, "assumedEatenAsPlanned": [], "awaitingConfirmation": true, "meals": {"dinner": {"name": "Turkey Chilli with Rice", "fromKcal": 690, "toKcal": 555}, "snack": {"name": "Apple and Cottage Cheese + Banana and Rice Cakes", "fromKcal": 360, "toKcal": 287}}, "note": null},
     "log_checkin": {"awaitingConfirmation": true, "date": "2026-12-14", "weightKg": 300.0, "previousWeightKg": 80.6, "reason": "far from your last weigh-in"}
   }
 }

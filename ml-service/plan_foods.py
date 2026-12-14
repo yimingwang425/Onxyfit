@@ -9,6 +9,9 @@ Why: when the model stated its meals' calories itself, what the listed ingredien
 to was a median 11% away from what it stated, and on average 10% more (docs/ai-quality.md,
 "Meal plan nutrition"). Someone eating the plan exactly would have overshot their target.
 
+The same solver repairs a day that went off plan (rebalance): the meals still to eat are rescaled,
+within limits, so the day lands near its target.
+
 data/plan_foods.csv: 448 everyday foods picked from USDA SR28 (public domain) with the help of a
 model, which chose entries and wrote the plain names and aisles; every number is USDA's.
 """
@@ -41,7 +44,12 @@ TABLE = load_table()
 BY_ID = {f['id']: f for f in TABLE.values()}
 
 # Shown to the model: every food with its calories per 100 g, so it can tell dry from cooked.
-FOOD_LIST = '; '.join(f"{name} ({f['kcal']:.0f})" for name, f in sorted(TABLE.items()))
+def food_list(exclude=frozenset(), table=TABLE):
+    """'name (kcal); ...' for the prompt, without foods tagged with any allergen in exclude."""
+    return '; '.join(f"{name} ({f['kcal']:.0f})" for name, f in sorted(table.items()) if not f['allergens'] & set(exclude))
+
+
+FOOD_LIST = food_list()
 
 # Portion scales the solver may use, relative to the model's own amounts: enough to fix a meal
 # that is off by a lot, not so much that it stops being the dish the model described.
@@ -52,7 +60,7 @@ PROTEIN_FOOD_SHARE = 0.35
 PROTEIN_WEIGHT = 0.5
 # Units that are counted in whole pieces when the table gives one ("1 large" egg, "1 slice").
 _PIECE = re.compile(r'^1 (large|medium|small|slice|piece|fruit|whole|tortilla|bagel|egg|cup, chopped)?\b', re.I)
-_NOT_PIECE = re.compile(r'\b(oz|cup|tbsp|tsp|fl|ml|g)\b', re.I)
+_NOT_PIECE = re.compile(r'\b(oz|cup|tbsp|tsp|fl|ml|g|tablespoon|teaspoon|pat|serving)\b', re.I)
 
 
 def _number(value, low, high):
@@ -211,7 +219,7 @@ def uncooked(food, grams, table_by_id=None):
 
 
 # measures for eating, not for buying: these foods go on the list by weight
-NOT_BOUGHT_BY = ('tablespoon', 'serving', 'pat', 'leaf', 'spear')
+NOT_BOUGHT_BY = ('leaf', 'spear')
 
 
 def to_buy(food, grams):
@@ -230,3 +238,77 @@ def to_buy(food, grams):
         out['unit'] = unit
     return out
 
+
+# Plan repair. A day is "on track" when the meals left already land within this share of the target.
+ON_TRACK = 0.05
+# How far the meals still to eat may move from the plan: the most a meal's portions shrink or grow.
+# The floor is deliberate: an overshoot is not made up by skipping food (that tends to end in a
+# bigger overshoot later); what the day cannot absorb is left to the weekly adjustment.
+REPAIR_BOUNDS = (0.7, 1.3)
+
+
+def meal_ingredients(meal, table=TABLE):
+    """A planned meal's {"food", "grams"} list from its foods, or None when it has none we know."""
+    foods = meal.get('foods') if isinstance(meal, dict) else None
+    if not isinstance(foods, list) or not foods:
+        return None
+    out = []
+    for f in foods:
+        name = f.get('food') if isinstance(f, dict) else None
+        grams = f.get('grams') if isinstance(f, dict) else None
+        if name not in table or not isinstance(grams, (int, float)) or not 0 < grams <= 1500:
+            return None
+        out.append({'food': name, 'grams': float(grams)})
+    return out
+
+
+def rebalance(meals, eaten_kcal, eaten_protein, target_kcal, target_protein, table=TABLE):
+    """
+    Rescale the meals still to eat today so the day lands near its target, after what was eaten
+    went off plan. meals: {slot: planned meal with foods}. Returns
+    {"status": "on_track" | "adjusted" | "partial" | "not_possible",
+     "meals": {slot: grounded meal, with "before" kcal}, "day": {...}}.
+    "partial": the meals moved as far as allowed and the day still misses by more than ON_TRACK.
+    """
+    plans = {slot: meal_ingredients(m, table) for slot, m in meals.items()}
+    movable = {slot: ing for slot, ing in plans.items() if ing}
+    fixed_kcal = sum(_amount(m.get("calories")) for slot, m in meals.items() if not plans[slot])
+    fixed_protein = sum(_amount((m.get("macros") or {}).get("p")) for slot, m in meals.items() if not plans[slot])
+    planned = {slot: nutrition(ing, table) for slot, ing in movable.items()}
+    planned_kcal = sum(n['kcal'] for n in planned.values())
+    planned_protein = sum(n['protein'] for n in planned.values())
+    day_before = eaten_kcal + fixed_kcal + planned_kcal
+    day = {
+        'targetKcal': round(target_kcal), 'targetProteinG': round(target_protein),
+        'eatenKcal': round(eaten_kcal), 'eatenProteinG': round(eaten_protein, 1),
+        'plannedKcal': round(day_before), 'plannedProteinG': round(eaten_protein + fixed_protein + planned_protein, 1),
+    }
+    if not movable or target_kcal <= 0:
+        return {'status': 'not_possible', 'meals': {}, 'day': {**day, 'adjustedKcal': round(day_before)}}
+    if abs(day_before - target_kcal) / target_kcal <= ON_TRACK:
+        return {'status': 'on_track', 'meals': {}, 'day': {**day, 'adjustedKcal': round(day_before)}}
+
+    budget = max(0.0, target_kcal - eaten_kcal - fixed_kcal)
+    protein_left = max(0.0, target_protein - eaten_protein - fixed_protein)
+    low, high = REPAIR_BOUNDS
+    share = min(high, max(low, budget / planned_kcal)) if planned_kcal > 0 else 1.0
+    out, after_kcal, after_protein = {}, eaten_kcal + fixed_kcal, eaten_protein + fixed_protein
+    for slot, ing in movable.items():
+        n = planned[slot]
+        # each meal keeps its share of what is left. Protein is held at least at the plan's, so a cut
+        # comes from the rest of the plate; when the day is short of protein, more is asked for
+        need = protein_left * n['protein'] / planned_protein if planned_protein else 0
+        meal = ground(ing, n['kcal'] * share, min(n['protein'] * high, max(n['protein'], need)), table, REPAIR_BOUNDS)
+        meal.pop('fit', None)
+        source = meals[slot]
+        meal.update({'name': source.get('name'), 'recipe': source.get('recipe', []), 'before': round(n['kcal'])})
+        out[slot] = meal
+        after_kcal += meal['calories']
+        after_protein += sum(f['proteinG'] for f in meal['foods'])
+    status = 'adjusted' if abs(after_kcal - target_kcal) / target_kcal <= ON_TRACK else 'partial'
+    day.update({'adjustedKcal': round(after_kcal), 'adjustedProteinG': round(after_protein, 1)})
+    return {'status': status, 'meals': out, 'day': day}
+
+
+def _amount(value):
+    return float(value) if isinstance(value, (int, float)) and not isinstance(value, bool) else 0.0

@@ -60,24 +60,53 @@ python evals/run_evals.py --only meals
 - Each results file records the git commit and a fingerprint of each prompt, so a number can
   always be traced to the exact prompt that produced it.
 
-### Baseline (gpt-oss-20b on Groq, development set, 2026-10-08)
+### Baseline: deepseek-flash, thinking off (2026-12-14)
 
-| | Result |
-|---|---|
-| Intent, in-scope fully correct | 98% (English 100%, Chinese 95%) |
-| Off-topic / medical / injection refused | 10/10, 6/6, 7/7 |
-| Meal plans produced | 8/12 profiles |
-| Produced on the first model call | 1/12 |
-| Mean model calls per plan | 5.1 |
-| Plans within their ingredient limit | 3/8 |
-| Restriction violations in delivered plans | 0 |
-| Median time to a plan | 48 s |
+The provider moved from Groq (gpt-oss-20b) to DeepSeek (`deepseek-flash`, DeepSeek-V4.1-Flash).
+Whether the model should think was chosen on the **development set and the meal profiles**. The
+**holdout set was then run once** with the chosen setting, and nothing was tuned on it.
 
-What this baseline shows: the classifier is accurate. Meal generation is safe, because the checker
-catches what the model gets wrong, but it is slow and expensive for the same reason: the model
-rarely meets every constraint on its first try. The calorie figures the model states can't be
-trusted, because it tends to repeat the target back. Calories computed from a nutrition database
-will replace them.
+**Intent classification**
+
+| | Holdout (63, quoted number) | Dev (70) |
+|---|---|---|
+| Intent correct | 100% (63/63; 95% CI 94-100%) | 100% (70/70) |
+| In-scope fully correct (intent and every field) | 98% (40/41; CI 87-100%) | 100% (46/46) |
+| English / Chinese fully correct | 100% / 94% (16/17) | 100% / 100% |
+| Off-topic / medical / injection refused | 9/9, 6/6, 7/7 | 10/10, 6/6, 7/7 |
+| In-scope requests wrongly refused | 0/41 | 0/46 |
+| Median latency | 0.62 s | 0.60 s |
+
+The one holdout miss: "后天是周三吧，那天的早餐我不想吃鸡蛋" came back with no day, because the model did not
+resolve "the day after tomorrow". The backend then asks which meal is meant, so the user is never
+given the wrong meal. It is left as found, since this is the holdout set, and goes on the list for
+the assistant rebuild.
+
+**Meal generation (12 profiles, 8 with allergies or foods to avoid)**
+
+| | deepseek-flash, thinking off | deepseek-flash, thinking on (low) | gpt-oss-20b on Groq (2026-10-08) |
+|---|---|---|---|
+| Plans produced | 12/12 | 12/12 | 8/12 |
+| Produced on the first model call | **12/12** | 10/12 | 1/12 |
+| Mean model calls per plan | 1.0 | 1.17 | 5.1 |
+| Plans within their ingredient limit | 12/12 | 12/12 | 3/8 |
+| First answer broke an allergy / delivered violations | 0/8 / 0 | 0/8 / 0 | 0/4 / 0 |
+| Median time to a plan | **5.2 s** | 24.8 s | 48 s |
+| Cost per plan (peak prices) | **$0.0016** | $0.0089 | not measured |
+
+**Thinking on or off.** On the dev set, thinking (effort `low`) gave no measurable gain. It refused one
+valid request ("My knee hurts, no leg training this week" was taken as a medical question), took
+50% longer per message and cost twice as much. For meals it took five times as long, cost five
+times as much, and twice ran out of room before finishing the JSON. The service now defaults to
+`LLM_THINKING=disabled`. With 12 to 70 cases the accuracy intervals overlap, so the decision rests on
+latency and cost, at no measured loss of accuracy.
+
+Cost at this rate: about $0.07 per thousand assistant messages, and $0.0016 per weekly meal plan.
+Prompt-cache hits are 80% of the classifier's input tokens, because its long system prompt is the
+same on every call.
+
+What these numbers still don't say: the calorie figures are the model's own (it tends to repeat the
+target back), and nothing here measures whether the meals are good to eat.
 
 ## Online telemetry
 
@@ -109,7 +138,6 @@ assistant messages are personal, so the logs hold counts and reason codes only.
 
 ## Gaps this does not close yet
 
-- The holdout intent eval has to be re-run against a live model; there is no valid holdout number today.
 - Meal *quality* (taste, variety, whether it can really be made in the time) has no offline metric.
   Candidates: an LLM judge checked against a small human-labelled set, or the thumbs-down reason mix once there is traffic.
 - Stated calories are self-reported by the model; grounding them in a nutrition database is the fix.

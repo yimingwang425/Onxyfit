@@ -46,6 +46,9 @@ def _price(name):
 
 PRICE_INPUT_PER_MTOK = _price('LLM_PRICE_INPUT_PER_MTOK')
 PRICE_OUTPUT_PER_MTOK = _price('LLM_PRICE_OUTPUT_PER_MTOK')
+# Input tokens served from the provider's prompt cache are usually far cheaper. Unset: they are
+# priced as ordinary input, which overstates the cost rather than understating it.
+PRICE_CACHED_INPUT_PER_MTOK = _price('LLM_PRICE_CACHED_INPUT_PER_MTOK')
 
 # Records kept in memory per task for percentiles; counters cover the whole process lifetime.
 WINDOW = 500
@@ -67,12 +70,23 @@ def current_trace_id():
     return trace_id_var.get()
 
 
-def cost_usd(input_tokens, output_tokens):
+def cost_usd(input_tokens, output_tokens, cached_input_tokens=0):
     if PRICE_INPUT_PER_MTOK is None or PRICE_OUTPUT_PER_MTOK is None:
         return None
     if input_tokens is None or output_tokens is None:
         return None
-    return (input_tokens * PRICE_INPUT_PER_MTOK + output_tokens * PRICE_OUTPUT_PER_MTOK) / 1_000_000
+    cached = min(cached_input_tokens or 0, input_tokens)
+    cached_price = PRICE_INPUT_PER_MTOK if PRICE_CACHED_INPUT_PER_MTOK is None else PRICE_CACHED_INPUT_PER_MTOK
+    return ((input_tokens - cached) * PRICE_INPUT_PER_MTOK + cached * cached_price + output_tokens * PRICE_OUTPUT_PER_MTOK) / 1_000_000
+
+
+def cached_tokens(usage):
+    """Input tokens served from the prompt cache: OpenAI's field, or DeepSeek's own."""
+    details = usage.get('prompt_tokens_details')
+    if isinstance(details, dict) and isinstance(details.get('cached_tokens'), int):
+        return details['cached_tokens']
+    value = usage.get('prompt_cache_hit_tokens')
+    return value if isinstance(value, int) else None
 
 
 def _emit(record):
@@ -100,7 +114,7 @@ class _Metrics:
             self.started_at = time.time()
             self.calls = defaultdict(lambda: deque(maxlen=WINDOW))
             self.call_outcomes = defaultdict(Counter)
-            self.tokens = defaultdict(lambda: {'input': 0, 'output': 0, 'cost_usd': 0.0, 'cost_known': True})
+            self.tokens = defaultdict(lambda: {'input': 0, 'cached_input': 0, 'output': 0, 'cost_usd': 0.0, 'cost_known': True})
             self.generations = defaultdict(lambda: deque(maxlen=WINDOW))
             self.generation_status = defaultdict(Counter)
             self.rejections = defaultdict(Counter)
@@ -112,6 +126,7 @@ class _Metrics:
             self.call_outcomes[task][record['outcome']] += 1
             totals = self.tokens[task]
             totals['input'] += record.get('gen_ai.usage.input_tokens') or 0
+            totals['cached_input'] += record.get('gen_ai.usage.cache_read.input_tokens') or 0
             totals['output'] += record.get('gen_ai.usage.output_tokens') or 0
             if record.get('cost_usd') is None:
                 totals['cost_known'] = False
@@ -142,6 +157,7 @@ class _Metrics:
                         'latency_ms_p50': _percentile(latencies, 0.5),
                         'latency_ms_p95': _percentile(latencies, 0.95),
                         'input_tokens': totals['input'] if totals else 0,
+                        'cache_hit_rate': round(totals['cached_input'] / totals['input'], 4) if totals and totals['input'] else None,
                         'output_tokens': totals['output'] if totals else 0,
                         'cost_usd': round(totals['cost_usd'], 6) if totals and totals['cost_known'] else None,
                     },
@@ -180,6 +196,7 @@ def record_call(*, model, base_url, latency_s, outcome, http_status=None, usage=
     usage = usage if isinstance(usage, dict) else {}
     input_tokens = usage.get('prompt_tokens')
     output_tokens = usage.get('completion_tokens')
+    cached = cached_tokens(usage)
     details = usage.get('completion_tokens_details') if isinstance(usage.get('completion_tokens_details'), dict) else {}
     record = {
         'event': 'gen_ai.call',
@@ -189,13 +206,14 @@ def record_call(*, model, base_url, latency_s, outcome, http_status=None, usage=
         'gen_ai.provider.name': _provider(base_url),
         'gen_ai.request.model': model,
         'gen_ai.usage.input_tokens': input_tokens,
+        'gen_ai.usage.cache_read.input_tokens': cached,
         'gen_ai.usage.output_tokens': output_tokens,
         'gen_ai.usage.reasoning_tokens': details.get('reasoning_tokens'),
         'gen_ai.response.finish_reasons': [finish_reason] if finish_reason else [],
         'http_status': http_status,
         'outcome': outcome,
         'latency_ms': round(latency_s * 1000),
-        'cost_usd': cost_usd(input_tokens, output_tokens),
+        'cost_usd': cost_usd(input_tokens, output_tokens, cached),
     }
     if generation:
         generation.llm_calls += 1

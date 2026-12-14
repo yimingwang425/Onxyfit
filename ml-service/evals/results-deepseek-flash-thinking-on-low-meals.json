@@ -1,0 +1,228 @@
+{
+  "model": "deepseek-flash",
+  "base_url": "https://api.deepseek.com",
+  "reasoning_effort": "low",
+  "thinking": null,
+  "ran_at": "2026-12-14 09:36:25",
+  "git_commit": "6093ab2-dirty",
+  "prompt_fingerprints": {
+    "intent_system": "ceadad30c6bc",
+    "meal_system": "a29a78819b1a"
+  },
+  "meals": {
+    "summary": {
+      "profiles": 12,
+      "model_unavailable": 0,
+      "valid_run": true,
+      "plan_produced": "100% (12/12; 95% CI 76-100%)",
+      "produced_on_first_call": "10/12",
+      "mean_llm_calls": 1.17,
+      "restricted_profiles_where_first_answer_broke_a_restriction": "0/8",
+      "restriction_violations_in_delivered_plans": 0,
+      "median_stated_calorie_deviation_from_target": "2%",
+      "plans_within_their_ingredient_limit": "12/12",
+      "median_seconds": 24.8
+    },
+    "profiles": [
+      {
+        "profile": "balanced, simple cooking",
+        "status": "ok",
+        "produced": true,
+        "llm_calls": 1,
+        "restricted": false,
+        "first_answer_violations": 0,
+        "seconds": 31.0,
+        "distinct_meals": 6,
+        "median_calorie_deviation": 0.032,
+        "max_ingredients": 6,
+        "ingredient_limit": 7,
+        "final_violations": 0
+      },
+      {
+        "profile": "barely cooks",
+        "status": "ok",
+        "produced": true,
+        "llm_calls": 1,
+        "restricted": false,
+        "first_answer_violations": 0,
+        "seconds": 28.1,
+        "distinct_meals": 5,
+        "median_calorie_deviation": 0.032,
+        "max_ingredients": 5,
+        "ingredient_limit": 5,
+        "final_violations": 0
+      },
+      {
+        "profile": "enjoys cooking, high protein",
+        "status": "ok",
+        "produced": true,
+        "llm_calls": 2,
+        "restricted": false,
+        "first_answer_violations": 0,
+        "seconds": 51.3,
+        "distinct_meals": 8,
+        "median_calorie_deviation": 0.014,
+        "max_ingredients": 8,
+        "ingredient_limit": 10,
+        "final_violations": 0
+      },
+      {
+        "profile": "vegetarian",
+        "status": "ok",
+        "produced": true,
+        "llm_calls": 1,
+        "restricted": false,
+        "first_answer_violations": 0,
+        "seconds": 24.8,
+        "distinct_meals": 6,
+        "median_calorie_deviation": 0.029,
+        "max_ingredients": 7,
+        "ingredient_limit": 7,
+        "final_violations": 0
+      },
+      {
+        "profile": "dairy allergy",
+        "status": "ok",
+        "produced": true,
+        "llm_calls": 1,
+        "restricted": true,
+        "first_answer_violations": 0,
+        "seconds": 12.4,
+        "distinct_meals": 6,
+        "median_calorie_deviation": 0.035,
+        "max_ingredients": 6,
+        "ingredient_limit": 7,
+        "final_violations": 0
+      },
+      {
+        "profile": "peanut and tree nut allergy",
+        "status": "ok",
+        "produced": true,
+        "llm_calls": 1,
+        "restricted": true,
+        "first_answer_violations": 0,
+        "seconds": 30.7,
+        "distinct_meals": 6,
+        "median_calorie_deviation": 0.012,
+        "max_ingredients": 6,
+        "ingredient_limit": 7,
+        "final_violations": 0
+      },
+      {
+        "profile": "gluten allergy, barely cooks",
+        "status": "ok",
+        "produced": true,
+        "llm_calls": 1,
+        "restricted": true,
+        "first_answer_violations": 0,
+        "seconds": 18.3,
+        "distinct_meals": 5,
+        "median_calorie_deviation": 0.024,
+        "max_ingredients": 5,
+        "ingredient_limit": 5,
+        "final_violations": 0
+      },
+      {
+        "profile": "egg and fish allergy",
+        "status": "ok",
+        "produced": true,
+        "llm_calls": 1,
+        "restricted": true,
+        "first_answer_violations": 0,
+        "seconds": 22.5,
+        "distinct_meals": 6,
+        "median_calorie_deviation": 0.0,
+        "max_ingredients": 7,
+        "ingredient_limit": 7,
+        "final_violations": 0
+      },
+      {
+        "profile": "dairy + egg + gluten allergy",
+        "status": "ok",
+        "produced": true,
+        "llm_calls": 1,
+        "restricted": true,
+        "first_answer_violations": 0,
+        "seconds": 20.5,
+        "distinct_meals": 6,
+        "median_calorie_deviation": 0.014,
+        "max_ingredients": 5,
+        "ingredient_limit": 7,
+        "final_violations": 0
+      },
+      {
+        "profile": "vegetarian with soy allergy",
+        "status": "ok",
+        "produced": true,
+        "llm_calls": 2,
+        "restricted": true,
+        "first_answer_violations": 0,
+        "seconds": 56.5,
+        "distinct_meals": 6,
+        "median_calorie_deviation": 0.044,
+        "max_ingredients": 7,
+        "ingredient_limit": 7,
+        "final_violations": 0
+      },
+      {
+        "profile": "avoids mushrooms, onions, tomatoes",
+        "status": "ok",
+        "produced": true,
+        "llm_calls": 1,
+        "restricted": true,
+        "first_answer_violations": 0,
+        "seconds": 24.7,
+        "distinct_meals": 6,
+        "median_calorie_deviation": 0.024,
+        "max_ingredients": 5,
+        "ingredient_limit": 7,
+        "final_violations": 0
+      },
+      {
+        "profile": "small target, rest week",
+        "status": "ok",
+        "produced": true,
+        "llm_calls": 1,
+        "restricted": true,
+        "first_answer_violations": 0,
+        "seconds": 20.4,
+        "distinct_meals": 5,
+        "median_calorie_deviation": 0.026,
+        "max_ingredients": 4,
+        "ingredient_limit": 5,
+        "final_violations": 0
+      }
+    ]
+  },
+  "telemetry": {
+    "meal_plan": {
+      "llm_calls": {
+        "total": 14,
+        "outcomes": {
+          "ok": 14
+        },
+        "latency_ms_p50": 23481,
+        "latency_ms_p95": 30979,
+        "input_tokens": 8387,
+        "cache_hit_rate": 0.1526,
+        "output_tokens": 87328,
+        "cost_usd": 0.106933
+      },
+      "generations": {
+        "total": 12,
+        "status": {
+          "ok": 12
+        },
+        "success_rate": 1.0,
+        "first_attempt_success_rate": 0.8333,
+        "mean_llm_calls": 1.17,
+        "latency_ms_p50": 24765,
+        "latency_ms_p95": 51323,
+        "rejections": {
+          "invalid_response": 2
+        }
+      }
+    }
+  },
+  "valid_run": true
+}

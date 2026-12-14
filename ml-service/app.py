@@ -42,15 +42,23 @@ def require_internal_token():
     return None
 
 
-# Any OpenAI-compatible chat completions API works (Groq, Qwen via DashScope, OpenAI, ...):
+# Any OpenAI-compatible chat completions API works (DeepSeek, Qwen via DashScope, OpenAI, Groq, ...):
 # switching provider is a matter of setting these three variables.
-LLM_BASE_URL = os.environ.get('LLM_BASE_URL', 'https://api.groq.com/openai/v1').rstrip('/')
-LLM_API_KEY = os.environ.get('LLM_API_KEY') or os.environ.get('GROQ_API_KEY', '')
-LLM_MODEL = os.environ.get('LLM_MODEL', 'openai/gpt-oss-20b')
-# For reasoning models: how much the model thinks before answering ("low", "medium", "high").
+LLM_BASE_URL = os.environ.get('LLM_BASE_URL', 'https://api.deepseek.com').rstrip('/')
+LLM_API_KEY = os.environ.get('LLM_API_KEY') or os.environ.get('DEEPSEEK_API_KEY', '')
+LLM_MODEL = os.environ.get('LLM_MODEL', 'deepseek-flash')
+# For reasoning models: how much the model thinks before answering (DeepSeek: "low", "high", "max").
 # These tasks are simple, so little is needed and answers come back faster. Set it to an empty
 # string for a model or provider that does not accept the parameter.
 LLM_REASONING_EFFORT = os.environ.get('LLM_REASONING_EFFORT', 'low').strip()
+# Whether the model thinks at all, for providers that can switch it off ("enabled" or "disabled",
+# sent as {"thinking": {"type": ...}} as DeepSeek expects). Empty: leave it to the provider's default.
+# Off by default: on the eval sets, deepseek-flash without thinking was as accurate at classifying
+# messages and made every meal plan on its first try, at a fifth of the time and cost (see
+# docs/ai-quality.md). DeepSeek also ignores temperature while thinking.
+LLM_THINKING = os.environ.get('LLM_THINKING', 'disabled').strip().lower()
+if LLM_THINKING not in ('', 'enabled', 'disabled'):
+    LLM_THINKING = ''
 # Set to 0 for providers or models that reject response_format={"type": "json_object"}.
 LLM_JSON_MODE = os.environ.get('LLM_JSON_MODE', '1') != '0'
 
@@ -64,7 +72,10 @@ last_call_rate_limited = False
 _THINK_BLOCK = re.compile(r'<think>.*?</think>', re.DOTALL | re.IGNORECASE)
 
 # Turned off for the rest of the process if the provider turns out not to accept reasoning_effort.
-_send_reasoning_effort = bool(LLM_REASONING_EFFORT)
+# With thinking switched off there is no reasoning to set the effort of.
+_send_reasoning_effort = bool(LLM_REASONING_EFFORT) and LLM_THINKING != 'disabled'
+# Likewise for the thinking switch.
+_send_thinking = bool(LLM_THINKING)
 
 
 def answer_text(message):
@@ -104,7 +115,7 @@ def chat_completion(messages, max_tokens, temperature, timeout, json_mode=False,
     wait and try once more instead of failing. Providers with a tokens-per-minute cap do this
     routinely, and the wait they name is usually short.
     """
-    global _send_reasoning_effort, last_call_rate_limited
+    global _send_reasoning_effort, _send_thinking, last_call_rate_limited
     last_call_rate_limited = False
 
     payload = {
@@ -117,6 +128,8 @@ def chat_completion(messages, max_tokens, temperature, timeout, json_mode=False,
         payload['response_format'] = {'type': 'json_object'}
     if _send_reasoning_effort:
         payload['reasoning_effort'] = LLM_REASONING_EFFORT
+    if _send_thinking:
+        payload['thinking'] = {'type': LLM_THINKING}
 
     def post():
         return requests.post(
@@ -146,6 +159,11 @@ def chat_completion(messages, max_tokens, temperature, timeout, json_mode=False,
             print(f"{LLM_MODEL} rejected reasoning_effort; continuing without it")
             _send_reasoning_effort = False
             del payload['reasoning_effort']
+            response = post()
+        if response.status_code == 400 and 'thinking' in payload and 'thinking' in response.text:
+            print(f"{LLM_MODEL} rejected the thinking switch; continuing without it")
+            _send_thinking = False
+            del payload['thinking']
             response = post()
         if response.status_code == 429:
             wait = rate_limit_wait_seconds(response)
@@ -1043,6 +1061,8 @@ def internal_metrics():
     snapshot = telemetry.metrics.snapshot()
     snapshot['model'] = LLM_MODEL
     snapshot['provider'] = telemetry._provider(LLM_BASE_URL)
+    snapshot['thinking'] = LLM_THINKING or None
+    snapshot['reasoning_effort'] = LLM_REASONING_EFFORT if _send_reasoning_effort else None
     return jsonify(snapshot), 200
 
 
@@ -1078,6 +1098,6 @@ def meal_plan():
 
 
 if __name__ == '__main__':
-    print(f"\nMeal service starting (model: {LLM_MODEL} at {LLM_BASE_URL})")
+    print(f"\nMeal service starting (model: {LLM_MODEL} at {LLM_BASE_URL}, thinking: {LLM_THINKING or 'provider default'})")
     port = int(os.environ.get('PORT', 5001))
     app.run(host='0.0.0.0', port=port, debug=False)

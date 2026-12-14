@@ -45,6 +45,21 @@ def test_cost_is_unknown_rather_than_guessed_without_prices(monkeypatch):
     assert telemetry.cost_usd(1_000_000, 2_000_000) == 1.1
 
 
+def test_cache_hits_are_priced_separately_and_counted(monkeypatch):
+    monkeypatch.setattr(telemetry, 'PRICE_INPUT_PER_MTOK', 0.3)
+    monkeypatch.setattr(telemetry, 'PRICE_OUTPUT_PER_MTOK', 1.2)
+    monkeypatch.setattr(telemetry, 'PRICE_CACHED_INPUT_PER_MTOK', 0.006)
+    assert round(telemetry.cost_usd(1_000_000, 0, cached_input_tokens=800_000), 4) == round(0.2 * 0.3 + 0.8 * 0.006, 4)
+    # DeepSeek reports cache hits in its own field as well as OpenAI's
+    assert telemetry.cached_tokens({'prompt_cache_hit_tokens': 640}) == 640
+    assert telemetry.cached_tokens({'prompt_tokens_details': {'cached_tokens': 512}}) == 512
+    with telemetry.generation('assistant_intent'):
+        telemetry.record_call(model='m', base_url='https://api.deepseek.com', latency_s=0.5, outcome='ok',
+                              usage={'prompt_tokens': 800, 'completion_tokens': 20, 'prompt_cache_hit_tokens': 600})
+    calls = telemetry.metrics.snapshot()['tasks']['assistant_intent']['llm_calls']
+    assert calls['cache_hit_rate'] == 0.75
+
+
 def test_only_safe_trace_ids_are_accepted():
     assert telemetry.clean_trace_id('3f2a9c1e-0000-4000-8000-123456789abc') is not None
     assert telemetry.clean_trace_id('short') is None
@@ -60,7 +75,7 @@ def test_records_are_one_json_line_without_user_content(monkeypatch, capsys):
     lines = [json.loads(line) for line in capsys.readouterr().out.strip().splitlines()]
     assert [line['event'] for line in lines] == ['gen_ai.call', 'ai.generation']
     allowed = {'event', 'trace_id', 'task', 'gen_ai.operation.name', 'gen_ai.provider.name', 'gen_ai.request.model',
-               'gen_ai.usage.input_tokens', 'gen_ai.usage.output_tokens', 'gen_ai.usage.reasoning_tokens',
+               'gen_ai.usage.input_tokens', 'gen_ai.usage.cache_read.input_tokens', 'gen_ai.usage.output_tokens', 'gen_ai.usage.reasoning_tokens',
                'gen_ai.response.finish_reasons', 'http_status', 'outcome', 'latency_ms', 'cost_usd',
                'status', 'label', 'attempts', 'llm_calls', 'rejections'}
     for line in lines:

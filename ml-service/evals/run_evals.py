@@ -1,9 +1,11 @@
 """
 Evaluate the LLM-facing parts of the meal service against a real model.
 
-    export LLM_API_KEY=...            # or GROQ_API_KEY
-    export LLM_BASE_URL=...           # optional, defaults to Groq
-    export LLM_MODEL=...              # optional
+    export LLM_API_KEY=...            # or DEEPSEEK_API_KEY
+    export LLM_BASE_URL=...           # optional, defaults to DeepSeek
+    export LLM_MODEL=...              # optional, defaults to deepseek-flash
+    export LLM_THINKING=disabled      # optional: compare with thinking on and off
+    export LLM_PRICE_INPUT_PER_MTOK=0.3 LLM_PRICE_CACHED_INPUT_PER_MTOK=0.006 LLM_PRICE_OUTPUT_PER_MTOK=1.2   # optional: cost
     python evals/run_evals.py                 # everything
     python evals/run_evals.py --only intent   # or: --only meals
     python evals/run_evals.py --pause 2       # seconds between calls, for rate-limited keys
@@ -52,6 +54,7 @@ sys.path.insert(0, os.path.dirname(HERE))
 os.environ.setdefault('ML_SERVICE_TOKEN', 'eval')
 
 import app as service  # noqa: E402
+import telemetry  # noqa: E402
 
 TODAY = 1  # Monday, as assumed by the labels in intent_cases.json
 
@@ -328,14 +331,15 @@ def main():
         label = 'self-test'
     else:
         if not service.LLM_API_KEY:
-            sys.exit('Set LLM_API_KEY (or GROQ_API_KEY) first. Use --self-test to try the harness without one.')
-        label = service.LLM_MODEL
+            sys.exit('Set LLM_API_KEY (or DEEPSEEK_API_KEY) first. Use --self-test to try the harness without one.')
+        label = service.LLM_MODEL + (f'-thinking-{service.LLM_THINKING}' if service.LLM_THINKING else '')
     print(f'Model: {label}' + ('' if args.self_test else f' at {service.LLM_BASE_URL}'))
 
     results = {
         'model': label,
         'base_url': None if args.self_test else service.LLM_BASE_URL,
-        'reasoning_effort': service.LLM_REASONING_EFFORT or None,
+        'reasoning_effort': service.LLM_REASONING_EFFORT if service._send_reasoning_effort else None,
+        'thinking': service.LLM_THINKING or None,
         'ran_at': time.strftime('%Y-%m-%d %H:%M:%S'),
         'git_commit': git_commit(),
         'prompt_fingerprints': {
@@ -350,8 +354,13 @@ def main():
         print('\nGenerating meal plans...')
         results['meals'] = run_meals(args.pause)
 
+    # what the run cost in calls, tokens, money and time, per task, from the same telemetry as production
+    results['telemetry'] = telemetry.metrics.snapshot()['tasks']
+
     if not args.self_test:
-        suffix = '' if args.cases == 'intent_cases.json' else '-' + os.path.splitext(args.cases)[0]
+        suffix = '' if args.cases == 'intent_cases.json' or args.only == 'meals' else '-' + os.path.splitext(args.cases)[0]
+        if args.only:
+            suffix += '-' + args.only
         valid = all(part['summary']['valid_run'] for key, part in results.items() if key in ('intent', 'meals'))
         results['valid_run'] = valid
         if not valid:

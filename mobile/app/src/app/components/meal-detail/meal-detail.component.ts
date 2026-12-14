@@ -18,7 +18,7 @@ import {
   IonText,
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
-import { closeCircleOutline, openOutline, chatbubbleEllipsesOutline, thumbsUpOutline, thumbsDownOutline } from 'ionicons/icons';
+import { closeCircleOutline, chatbubbleEllipsesOutline, thumbsUpOutline, thumbsDownOutline } from 'ionicons/icons';
 import { Meal } from '../../services/meal-plan';
 import { AiFeedbackService, DOWN_REASONS } from '../../services/ai-feedback.service';
 import { PlanService } from '../../services/plan.service';
@@ -62,7 +62,7 @@ export class MealDetailComponent implements OnInit {
     private feedback: AiFeedbackService,
     private planService: PlanService
   ) {
-    addIcons({ closeCircleOutline, openOutline, chatbubbleEllipsesOutline, thumbsUpOutline, thumbsDownOutline });
+    addIcons({ closeCircleOutline, chatbubbleEllipsesOutline, thumbsUpOutline, thumbsDownOutline });
   }
 
   thumbsUp() {
@@ -107,11 +107,5 @@ export class MealDetailComponent implements OnInit {
 
   dismiss() {
     this.modalCtrl.dismiss();
-  }
-
-  openLink() {
-    if (this.meal.amazonLink) {
-      window.open(this.meal.amazonLink, '_blank');
-    }
   }
 }

@@ -11,7 +11,6 @@ export interface Meal {
   macros: { p: number; c: number; f: number };
   ingredients: string[];
   recipe: string[];
-  amazonLink?: string;
   /** The meal's foods from the food table, with grams and what to buy; absent on older plans. */
   foods?: PlanFood[];
   /** Set when today's portions were adjusted after the day went off plan: the planned calories. */
@@ -66,7 +65,6 @@ export class MealPlanService {
         '2. Microwave for 2 minutes.',
         '3. Stir until smooth, then add the blueberries.',
       ],
-      amazonLink: 'https://www.amazon.com/fresh',
     },
     chickenSalad: {
       name: 'Chicken Breast and Avocado Salad',
@@ -78,7 +76,6 @@ export class MealPlanService {
         '2. Slice the avocado.',
         '3. Combine all ingredients and drizzle with olive oil.',
       ],
-      amazonLink: 'https://www.amazon.com/fresh',
     },
     salmonRice: {
       name: 'Salmon and Brown Rice',
@@ -90,7 +87,6 @@ export class MealPlanService {
         '2. Brown rice cooked.',
         '3. Blanch the broccoli.',
       ],
-      amazonLink: 'https://www.amazon.com/fresh',
     },
     proteinShake: {
       name: 'Nut Protein Shake',
@@ -98,7 +94,6 @@ export class MealPlanService {
       macros: { p: 25, c: 20, f: 15 },
       ingredients: ['Protein powder 1 scoop', 'Peanut butter 1 tablespoon', 'Banana Half a banana', 'Water 200ml'],
       recipe: ['1. Place all ingredients into a blender and blend until smooth.'],
-      amazonLink: 'https://www.amazon.com/fresh',
     },
   };
 
@@ -241,7 +236,6 @@ export class MealPlanService {
       recipe: Array.isArray(llamaMeal.recipe)
         ? llamaMeal.recipe.map((step: any) => typeof step === 'string' ? step : JSON.stringify(step))
         : [],
-      amazonLink: 'https://www.amazon.com/fresh',
       adjustedFrom: llamaMeal.adjusted?.date === localDateString() && typeof llamaMeal.adjusted?.fromKcal === 'number'
         ? Math.round(llamaMeal.adjusted.fromKcal)
         : undefined,

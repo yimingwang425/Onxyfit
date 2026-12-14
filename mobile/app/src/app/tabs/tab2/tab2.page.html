@@ -152,8 +152,7 @@
               <span class="meal-type">Breakfast</span>
               <span class="meal-name">{{ selectedDayPlan.breakfast.name }}</span>
             </div>
-            <ion-icon name="cart-outline" class="shop-icon" *ngIf="selectedDayPlan.breakfast.amazonLink"></ion-icon>
-            <ion-icon name="chevron-forward" class="arrow-icon" *ngIf="!selectedDayPlan.breakfast.amazonLink"></ion-icon>
+            <ion-icon name="chevron-forward" class="arrow-icon"></ion-icon>
           </div>
 
           <div class="meal-card" (click)="openMealDetails(selectedDayPlan.lunch, 'lunch', selectedDow)">
@@ -164,8 +163,7 @@
               <span class="meal-type">Lunch</span>
               <span class="meal-name">{{ selectedDayPlan.lunch.name }}</span>
             </div>
-            <ion-icon name="cart-outline" class="shop-icon" *ngIf="selectedDayPlan.lunch.amazonLink"></ion-icon>
-            <ion-icon name="chevron-forward" class="arrow-icon" *ngIf="!selectedDayPlan.lunch.amazonLink"></ion-icon>
+            <ion-icon name="chevron-forward" class="arrow-icon"></ion-icon>
           </div>
 
           <div class="meal-card" (click)="openMealDetails(selectedDayPlan.dinner, 'dinner', selectedDow)">
@@ -176,8 +174,7 @@
               <span class="meal-type">Dinner</span>
               <span class="meal-name">{{ selectedDayPlan.dinner.name }}</span>
             </div>
-            <ion-icon name="cart-outline" class="shop-icon" *ngIf="selectedDayPlan.dinner.amazonLink"></ion-icon>
-            <ion-icon name="chevron-forward" class="arrow-icon" *ngIf="!selectedDayPlan.dinner.amazonLink"></ion-icon>
+            <ion-icon name="chevron-forward" class="arrow-icon"></ion-icon>
           </div>
 
           <div class="meal-card" (click)="openMealDetails(selectedDayPlan.snack, 'snack', selectedDow)">
@@ -188,8 +185,7 @@
               <span class="meal-type">Snack</span>
               <span class="meal-name">{{ selectedDayPlan.snack.name }}</span>
             </div>
-            <ion-icon name="cart-outline" class="shop-icon" *ngIf="selectedDayPlan.snack.amazonLink"></ion-icon>
-            <ion-icon name="chevron-forward" class="arrow-icon" *ngIf="!selectedDayPlan.snack.amazonLink"></ion-icon>
+            <ion-icon name="chevron-forward" class="arrow-icon"></ion-icon>
           </div>
         </div>
       </div>

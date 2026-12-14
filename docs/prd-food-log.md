@@ -61,15 +61,25 @@ Offline, on Nutrition5k (lab-weighed dishes with measured calories; 60 dev dishe
 holdout dishes run once). Compared with the same model asked for calories directly, the
 general-chatbot approach:
 
-| Metric | Bar for launch |
-|---|---|
-| Calorie error (median absolute % error) | Table pipeline no worse than direct; report both with intervals |
-| Protein error | Reported |
-| Weight error (median %) | Reported; it sets the range shown in the app |
-| Main ingredient found (largest by weight) | ≥ 80% |
-| Calories coming from the table (not estimated) | ≥ 80% |
-| Photos with no usable answer | ≤ 5% |
-| Latency, p95 | ≤ 8 s |
+| Metric | Bar for launch | Result (holdout 2, 60 fresh dishes, run once) |
+|---|---|---|
+| Calorie error (median absolute % error) | Table pipeline no worse than direct; report both with intervals | Met: 34% (CI 20-42) vs direct 37% (CI 25-47) |
+| Protein error | Reported | 45% (direct 40%) |
+| Weight error (median %) | Reported; it sets the range shown in the app | 24% |
+| True calories inside the range shown | ≈ 80% (range calibrated on dev) | Met: 80% (CI 68-88) |
+| Main ingredient found (largest by weight) | ≥ 80% | Missed: 77% (CI 65-86) |
+| Calories coming from the table (not estimated) | ≥ 80% | Met: 98% |
+| Photos with no usable answer | ≤ 5% | Met: 0% |
+| Latency, p95 | ≤ 8 s | Met: 2.2 s |
+
+Holdout 1 rejected the first design, where calories came only from the item list: it was
+worse than direct (38% vs 28%). The live design blends the item-list total with a whole-meal
+guess. Full history: docs/ai-quality.md, "Food photos".
+
+**Decision.** Ship photos as an *estimate with a range*, with every portion editable. The 77% on the
+main ingredient is inside its interval of the bar. Online edits will tell us which foods get
+misread. Plan-meal one-tap and text with amounts are the exact paths. The app nudges toward them;
+it does not oversell the photo.
 
 **Known bias:** Nutrition5k's calorie labels are weight × the same per-gram table the pipeline uses,
 so on this dataset the table pipeline's error is recognition and portion error only. In real use the

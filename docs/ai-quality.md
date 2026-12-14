@@ -169,6 +169,79 @@ data held English exercise names (a Chinese message now gets one rewrite).
 The intent tables above measure the old assistant endpoint. The backend no longer calls it; it goes
 when the ml-service is cleaned up.
 
+### Food photos (2026-12-15)
+
+The question was whether OnyxFit's photo logging is better than what a general chatbot does:
+asked for a meal's calories, the model guesses in one step. The design under test split the job:
+the model names each food and estimates its weight, and the calories come from a nutrition table
+(550 foods, USDA-derived, from Nutrition5k).
+
+```bash
+cd ml-service
+python evals/run_food_evals.py --self-test                               # harness check (runs in CI)
+python evals/run_food_evals.py                                           # 60 dev dishes, for tuning
+python evals/run_food_evals.py --cases food_cases_holdout2.json          # the holdout: quote this
+```
+
+**Data.** Nutrition5k (Google, CC BY 4.0) has real cafeteria plates, each ingredient weighed and
+the calories known. The dishes come from its official test split (50-1500 kcal), in a fixed shuffle:
+60 for dev, then 60 for holdout 1, then 60 for holdout 2. Photos are downloaded on demand, never
+committed. **Bias to keep in mind:** the dataset's calorie labels are weights times the same
+per-gram table the service uses, so the table pipeline's error here is recognition and portion
+error only. Real food also differs from the table.
+
+**What happened, in order**
+
+1. Dev baseline, table design: median calorie error 30%, against 26% when the same model was asked
+   directly. Breaking the error down: the misses are random rather than biased (median signed
+   error −7 kcal). Oil and dressing average 27 kcal a plate (9%), so even knowing those exactly only
+   takes the error from 30% to 27%. Most of the error is portion size.
+2. Tried on dev, rejected:
+   - Thinking on: no gain (35% vs 37% on 10 dishes), 3.7× slower, worst case 11.7 s.
+   - Describing each portion in household terms before giving grams: no gain, a lower share of
+     calories from the table.
+   - Widening the range where the two estimates disagree: disagreement does not predict error
+     (correlation −0.02).
+3. **Holdout 1 (run once) rejected the design.** The table pipeline was *worse* on calories than
+   asking directly: 38% vs 28%, and closer on only 35% of dishes (CI 24-48%). The main ingredient
+   was found in 58% of dishes, against a launch bar of 80%. That holdout is now spent and marked so
+   in its file.
+4. The new design was chosen on dev data only: the itemised weights are scaled so the total is the
+   average of the table total and a whole-meal guess, with the two asked in parallel. Dev: 25%
+   median error against 33% itemised and 25% direct. The calorie range was set from the dev
+   errors: 0.5× to 1.9× the estimate.
+5. **Holdout 2 (fresh dishes, run once).** This is the number to quote:
+
+| Holdout 2 (60 dishes) | Blended (live) | Itemised only | Asked directly |
+|---|---|---|---|
+| Calorie error, median | 34% (95% CI 20-42%) | 33% (27-41%) | 37% (25-47%) |
+| Within 20% of the true calories | 35% (21/60) | 30% | 32% |
+| Protein error, median | 45% | | 40% |
+| Weight error, median | 24% | | 31% |
+| Closer than asking directly | 53% of dishes (CI 41-65%) | | |
+| **True calories inside the range shown** | **80% (48/60; CI 68-88%)**, as calibrated | | |
+| Main ingredient found | 77% (CI 65-86%) | | |
+| Calories from the table (not estimated) | 98% | | |
+| Seconds per photo, median / p95 | 1.32 / 2.24 | | |
+| Cost per photo | $0.0005 | | |
+
+**What this means for the product.** On unseen plates the three methods can't be told apart on
+calories: all are about a third off for the median plate. That is a limit of estimating from one
+photo, not a prompt problem. So the photo feature does not claim to be more accurate than a
+chatbot, and the app is built to match:
+- A photo's calories are shown as an estimate with its range ("≈ 520 kcal, likely 260-990"). The
+  range is the part that was verified: it held on unseen dishes.
+- Every item's weight can be corrected, and the numbers follow from the table.
+- Exact numbers come from other ways of logging: one tap logs a planned meal with the plan's own
+  numbers, and a description with amounts ("200 g rice") is used as given, with no range.
+- Online, the share of items whose weight users change, and by how much, measures real portion
+  error better than any offline set.
+
+**Launch bars from the PRD:**
+- Passed: no usable answer ≤ 5% (0%); p95 ≤ 8 s (2.2 s); calories from the table ≥ 80% (98%).
+- "No worse than asking directly": passed (34% vs 37%; CIs overlap).
+- Main ingredient ≥ 80%: just missed (77%, CI 65-86%).
+
 ## Online telemetry
 
 Each model call writes one JSON line (`event: gen_ai.call`) using OpenTelemetry GenAI attribute
@@ -209,7 +282,13 @@ assistant messages are personal, so the logs hold counts and reason codes only.
 
 - Meal *quality* (taste, variety, whether it can really be made in the time) has no offline metric.
   Candidates: an LLM judge checked against a small human-labelled set, or the thumbs-down reason mix once there is traffic.
-- Stated calories are self-reported by the model; grounding them in a nutrition database is the fix.
+- Meal *plan* calories are still the model's own; the nutrition table used for food logging is the
+  way to check them (next step).
+- Food described in words has no offline accuracy set: there is no ground truth for "a bowl of
+  noodles". Descriptions with amounts are deterministic once matched; matching itself is covered by
+  unit tests, not measured.
+- Nutrition5k is American cafeteria food. Chinese home cooking (mixed dishes, shared plates) is
+  likely harder, and nothing here measures it.
 - Coach reply *quality* (helpful, right tone, not too long) is only checked by hand so far. The
   thumbs and the undo rate are the online signals; an LLM judge calibrated on hand labels is next.
 - The coach evals use one fixed user state. Users with no plan, no weigh-ins or many notes are

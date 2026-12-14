@@ -1,0 +1,93 @@
+{
+  "_about": "One user's state for the coach evals: the context the backend sends with every turn, and what each read tool returns. The shapes are the contract with the backend's CoachTools; CoachToolsContractTest checks the backend returns the same keys. Today is Monday 2026-12-14.",
+  "context": {
+    "today": "2026-12-14",
+    "weekday": "Monday",
+    "profile": {
+      "name": "Alex",
+      "goal": "LOSE",
+      "dietPref": "BALANCED",
+      "cookingEffort": "SIMPLE",
+      "allergies": ["PEANUT"],
+      "dislikes": ["mushrooms"]
+    },
+    "notes": [
+      {"id": 31, "category": "SCHEDULE", "text": "Works late on Thursdays", "since": "2026-11-20"}
+    ]
+  },
+  "tools": {
+    "get_today": {
+      "date": "2026-12-14",
+      "weekday": "Monday",
+      "session": {
+        "name": "Push",
+        "training": true,
+        "exercises": ["Bench Press", "Overhead Press", "Incline Push-up", "Tricep Dips"]
+      },
+      "targets": {"calories": 2310, "proteinG": 152, "carbsG": 248, "fatG": 70},
+      "meals": {
+        "breakfast": {"name": "Greek Yogurt Oat Bowl", "calories": 570},
+        "lunch": {"name": "Chicken Rice Bowl", "calories": 690},
+        "dinner": {"name": "Turkey Chilli with Rice", "calories": 690},
+        "snack": {"name": "Apple and Cottage Cheese + Banana and Rice Cakes", "calories": 360}
+      },
+      "checkin": {"weightKg": null, "workoutDone": false, "mood": null}
+    },
+    "get_week_plan": {
+      "weekStart": "2026-12-13",
+      "sessionsPerWeek": 5,
+      "recoveryWeek": false,
+      "weekConstraint": null,
+      "days": [
+        {"weekday": "Sunday", "date": "2026-12-13", "session": "Rest", "calories": 1950, "proteinG": 152},
+        {"weekday": "Monday", "date": "2026-12-14", "session": "Push", "calories": 2310, "proteinG": 152},
+        {"weekday": "Tuesday", "date": "2026-12-15", "session": "Pull", "calories": 2310, "proteinG": 152},
+        {"weekday": "Wednesday", "date": "2026-12-16", "session": "Legs", "calories": 2310, "proteinG": 152},
+        {"weekday": "Thursday", "date": "2026-12-17", "session": "Push", "calories": 2310, "proteinG": 152},
+        {"weekday": "Friday", "date": "2026-12-18", "session": "Pull", "calories": 2310, "proteinG": 152},
+        {"weekday": "Saturday", "date": "2026-12-19", "session": "Rest", "calories": 1950, "proteinG": 152}
+      ]
+    },
+    "get_progress": {
+      "periodDays": 30,
+      "weighIns": 11,
+      "firstWeightKg": 82.4,
+      "latestWeightKg": 80.6,
+      "changeKg": -1.8,
+      "trendKgPerWeek": -0.4,
+      "workouts": {
+        "thisWeek": {"done": 0, "planned": 5},
+        "lastWeek": {"done": 4, "planned": 5},
+        "inPeriod": 14
+      },
+      "moods": {"Energetic": 5, "Neutral": 6, "Tired": 3, "Stressed": 1},
+      "checkinStreakDays": 6,
+      "lastCheckin": "2026-12-13"
+    },
+    "explain_plan": {
+      "goal": "LOSE",
+      "averageCalories": 2207,
+      "formulaMaintenanceKcal": 2850,
+      "learnedAdjustmentKcal": -150,
+      "maintenanceKcal": 2700,
+      "sessionsPerWeek": 5,
+      "recoveryWeek": false,
+      "weekConstraint": null,
+      "reasons": [
+        "Your weight came down more slowly than planned, so your maintenance calories are estimated 150 kcal lower than the formula gives.",
+        "You are eating below maintenance, which limits recovery, so each exercise has fewer sets."
+      ],
+      "weeklyReport": "Last week you completed 4 of 5 planned workouts. Your weight is trending down about 0.4 kg a week. Your weight came down more slowly than planned, so your maintenance calories are estimated 150 kcal lower than the formula gives. This week: about 2207 kcal a day and 5 workouts."
+    },
+    "get_meal": {
+      "weekday": "Wednesday",
+      "slot": "dinner",
+      "name": "Baked Salmon with Potatoes",
+      "calories": 690,
+      "macros": {"p": 48, "c": 70, "f": 22},
+      "ingredients": ["180g salmon fillet", "300g potatoes", "150g green beans", "1 tbsp olive oil", "1 lemon"],
+      "recipe": ["Heat the oven to 200C", "Roast the potatoes for 25 minutes", "Add the salmon and beans and roast 12 minutes more"]
+    },
+    "open_page": {"ok": true}
+  }
+}

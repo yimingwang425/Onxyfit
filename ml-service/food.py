@@ -7,10 +7,12 @@ do from a photo. Calories and macros then come from a nutrition table (data/nutr
 model. A food the table lacks is still returned with the model's own per-100 g estimate, marked
 "estimate", so the app can say which numbers are looked up and which are guessed.
 """
+import contextvars
 import csv
 import json
 import os
 import re
+from concurrent.futures import ThreadPoolExecutor
 
 from coach import detect_lang
 
@@ -169,15 +171,29 @@ def nutrition(items, table=TABLE, calorie_range=CALORIE_RANGE):
     }
 
 
-def estimate(llm, image_b64=None, text=None, lang=None, gen=None, max_attempts=2):
-    """
-    A draft log for a photo and/or a description, and a status: ({"isFood", "items", "totals",
-    "fromTable", "note", "lang"}, "ok"), or (None, "unavailable") when the model could not be
-    reached, or (None, "unusable") when it never gave a usable answer.
-    llm: a function (messages) -> response text or None.
-    """
-    lang = lang if lang in ('zh', 'en') else (detect_lang(text) if text else 'en')
-    messages = build_messages(image_b64, text, lang)
+# Asked alongside the itemised list for a photo: the whole meal's calories in one guess. On the
+# Nutrition5k dishes neither answer was reliably better (adding up items misses what the camera can't
+# see, such as oil and food under food; a single guess misses detail), and their average was closer
+# than either on the dev dishes, so a photo's items are scaled to that average.
+WHOLE_MEAL_PROMPT = ('Estimate the nutrition of the meal in this photo. Answer with JSON only: '
+                     '{"kcal": number, "proteinG": number, "grams": number} for the whole meal as served.')
+MAX_SCALE = 2.0
+
+
+def whole_meal_kcal(llm, image_b64):
+    """The model's single guess at a photo's calories, or None."""
+    messages = [{'role': 'user', 'content': [
+        {'type': 'text', 'text': WHOLE_MEAL_PROMPT},
+        {'type': 'image_url', 'image_url': {'url': f'data:{image_type(image_b64)};base64,' + image_b64}}]}]
+    content = llm(messages)
+    try:
+        data = json.loads(re.sub(r'^```(?:json)?|```$', '', (content or '').strip()).strip())
+        return _number(data.get('kcal'), 10, 5000)
+    except (TypeError, ValueError, AttributeError):
+        return None
+
+
+def _itemise(llm, messages, gen, max_attempts):
     for _ in range(max_attempts):
         if gen is not None:
             gen.attempt()
@@ -185,17 +201,53 @@ def estimate(llm, image_b64=None, text=None, lang=None, gen=None, max_attempts=2
         if content is None:
             return None, 'unavailable'
         parsed, reason = parse(content)
-        if parsed is None:
-            if gen is not None:
-                gen.reject(reason)
-            messages = messages + [
-                {'role': 'assistant', 'content': content},
-                {'role': 'user', 'content': f'That answer could not be used ({reason.replace("_", " ")}). '
-                                            'Answer again with the JSON described, and per100g for every item without a match.'},
-            ]
-            continue
-        if not parsed['isFood']:
-            return {'isFood': False, 'items': [], 'totals': None, 'fromTable': None, 'note': parsed['note'], 'lang': lang}, 'ok'
-        found = nutrition(parsed['items'], calorie_range=CALORIE_RANGE if image_b64 else None)
-        return {'isFood': True, **found, 'note': parsed['note'], 'lang': lang}, 'ok'
+        if parsed is not None:
+            return parsed, 'ok'
+        if gen is not None:
+            gen.reject(reason)
+        messages = messages + [
+            {'role': 'assistant', 'content': content},
+            {'role': 'user', 'content': f'That answer could not be used ({reason.replace("_", " ")}). '
+                                        'Answer again with the JSON described, and per100g for every item without a match.'},
+        ]
     return None, 'unusable'
+
+
+def _scaled(item, factor):
+    grams = item['grams'] * factor
+    return dict(item, grams=round(grams, 1) if grams < 10 else round(grams))
+
+
+def estimate(llm, image_b64=None, text=None, lang=None, gen=None, max_attempts=2):
+    """
+    A draft log for a photo and/or a description, and a status: ({"isFood", "items", "totals",
+    "fromTable", "note", "lang", "basis"}, "ok"), or (None, "unavailable") when the model could not
+    be reached, or (None, "unusable") when it never gave a usable answer.
+    llm: a function (messages) -> response text or None.
+    """
+    lang = lang if lang in ('zh', 'en') else (detect_lang(text) if text else 'en')
+    messages = build_messages(image_b64, text, lang)
+    whole = None
+    if image_b64:
+        # both questions at once, so a photo takes as long as one model call; each thread keeps the
+        # request's trace id and telemetry
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            itemised = pool.submit(contextvars.copy_context().run, _itemise, llm, messages, gen, max_attempts)
+            single = pool.submit(contextvars.copy_context().run, whole_meal_kcal, llm, image_b64)
+            parsed, status = itemised.result()
+            whole = single.result()
+    else:
+        parsed, status = _itemise(llm, messages, gen, max_attempts)
+    if parsed is None:
+        return None, status
+    if not parsed['isFood']:
+        return {'isFood': False, 'items': [], 'totals': None, 'fromTable': None, 'note': parsed['note'], 'lang': lang}, 'ok'
+
+    items = parsed['items']
+    itemised_kcal = nutrition(items, calorie_range=None)['totals']['kcal']
+    if whole and itemised_kcal > 0:
+        factor = min(MAX_SCALE, max(1 / MAX_SCALE, (itemised_kcal + whole) / 2 / itemised_kcal))
+        items = [_scaled(i, factor) for i in items]
+    found = nutrition(items, calorie_range=CALORIE_RANGE if image_b64 else None)
+    return {'isFood': True, **found, 'note': parsed['note'], 'lang': lang,
+            'basis': {'itemisedKcal': itemised_kcal, 'wholeMealKcal': round(whole) if whole else None}}, 'ok'

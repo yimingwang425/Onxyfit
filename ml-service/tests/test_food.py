@@ -21,11 +21,18 @@ def item(name, grams, match=None, per100g=None, confidence='high'):
 
 
 class FakeLlm:
-    def __init__(self, *answers):
+    """Plays back itemised answers in order; the whole-meal question gets `whole` (a JSON answer or None)."""
+
+    def __init__(self, *answers, whole=None):
         self.answers = list(answers)
+        self.whole = whole
         self.sent = []
+        self.whole_asked = 0
 
     def __call__(self, messages):
+        if messages[0]['content'][0].get('text') == food.WHOLE_MEAL_PROMPT if isinstance(messages[0]['content'], list) else False:
+            self.whole_asked += 1
+            return self.whole
         self.sent.append(messages)
         return self.answers.pop(0) if self.answers else None
 
@@ -112,3 +119,29 @@ def test_only_a_photo_gets_a_range_because_only_photos_were_measured():
     from_words, _ = food.estimate(FakeLlm(good), text='100 g rice')
     assert from_photo['totals']['kcalLow'] < from_photo['totals']['kcal'] < from_photo['totals']['kcalHigh']
     assert from_words['totals']['kcalLow'] is None and from_words['totals']['kcalHigh'] is None
+
+
+def test_a_photo_is_scaled_to_the_average_of_the_item_total_and_a_whole_meal_guess():
+    llm = FakeLlm(answer(item('Rice', 200, 'white rice')), whole=json.dumps({'kcal': 520, 'proteinG': 10, 'grams': 300}))
+    result, _ = food.estimate(llm, image_b64='/9j/AAAA')
+    rice = round(food.TABLE['white rice']['kcal'] * 2)  # 200 g
+    assert result['basis'] == {'itemisedKcal': rice, 'wholeMealKcal': 520}
+    assert result['totals']['kcal'] == pytest.approx((rice + 520) / 2, abs=2)
+    assert result['items'][0]['grams'] == round(200 * (rice + 520) / 2 / rice)
+
+
+def test_without_a_whole_meal_guess_the_items_stand():
+    llm = FakeLlm(answer(item('Rice', 200, 'white rice')), whole='no idea')
+    result, _ = food.estimate(llm, image_b64='/9j/AAAA')
+    assert result['items'][0]['grams'] == 200 and result['basis']['wholeMealKcal'] is None
+
+
+def test_scaling_is_capped_at_double_or_half():
+    llm = FakeLlm(answer(item('Rice', 100, 'white rice')), whole=json.dumps({'kcal': 4000}))
+    assert food.estimate(llm, image_b64='/9j/AAAA')[0]['items'][0]['grams'] == 200
+
+
+def test_a_description_is_not_second_guessed():
+    llm = FakeLlm(answer(item('Rice', 200, 'white rice')), whole=json.dumps({'kcal': 900}))
+    result, _ = food.estimate(llm, text='200 g rice')
+    assert llm.whole_asked == 0 and result['items'][0]['grams'] == 200

@@ -8,10 +8,12 @@ Evaluate photo food logging on real, weighed meals (Nutrition5k).
 
 Each dish is a real cafeteria plate whose ingredients were weighed and whose calories and macros
 are known (Nutrition5k, CC BY 4.0). Its overhead photo is downloaded once into evals/.cache/ and
-sent the way the app sends one (JPEG, at most 1024 px). Two pipelines see the same photo:
+sent the way the app sends one (JPEG, at most 1024 px). Three answers are compared on the same photo:
 
-  table   the service: the model lists foods and their weights; calories come from the nutrition table
-  direct  the general-chatbot way: the same model is asked for the calories, protein and weight directly
+  table     the service: the model lists foods and weights, calories come from the nutrition table, and
+            the weights are scaled to the average of that total and a whole-meal guess
+  itemised  the same list, unscaled (what the service gave before the blend)
+  direct    the general-chatbot way: the same model asked once for the meal's calories (its own call)
 
 Reported for each: calorie error (median absolute %, and how many dishes land within 20%), protein
 error, weight error, and for the table pipeline whether the main ingredient was found, the share of
@@ -46,8 +48,7 @@ IMAGE_URL = 'https://storage.googleapis.com/nutrition5k_dataset/nutrition5k_data
 CACHE = os.path.join(HERE, '.cache', 'nutrition5k')
 WITHIN = 0.2
 
-DIRECT_PROMPT = ('Estimate the nutrition of the meal in this photo. Answer with JSON only: '
-                 '{"kcal": number, "proteinG": number, "grams": number} for the whole meal as served.')
+DIRECT_PROMPT = food.WHOLE_MEAL_PROMPT
 
 
 def photo(dish_id):
@@ -110,8 +111,10 @@ def run_dish(case, image_b64, waits):
         row['table'] = {'kcal': t['kcal'], 'protein_g': t['proteinG'], 'mass_g': sum(i['grams'] for i in table['items']),
                         'kcal_low': t['kcalLow'], 'kcal_high': t['kcalHigh'], 'from_table': table['fromTable'],
                         'items': [(i['name'], i['match'], i['grams'], i['kcal']) for i in table['items']]}
+        row['itemised'] = {'kcal': table['basis']['itemisedKcal'], 'whole_meal_kcal': table['basis']['wholeMealKcal']}
     else:
         row['table'] = None
+        row['itemised'] = None
         row['table_status'] = 'not_food' if table else status
     row['direct'] = {'kcal': direct['kcal'], 'protein_g': direct['proteinG'], 'mass_g': direct['grams']} if direct else None
     return row
@@ -152,6 +155,9 @@ def summarise(rows):
         out[f'{name}_kcal_mean_abs_error_kcal'] = round(statistics.mean(abs(r[name]['kcal'] - r['truth']['kcal']) for r in answered)) if answered else 'n/a'
         out[f'{name}_protein_median_abs_error'] = _median_ci([_abs_pct(r[name]['protein_g'], r['truth']['protein_g']) for r in prot])
         out[f'{name}_weight_median_abs_error'] = _median_ci([_abs_pct(r[name]['mass_g'], r['truth']['mass_g']) for r in answered])
+    itemised = [r for r in rows if r.get('itemised')]
+    out['itemised_kcal_median_abs_error'] = _median_ci([_abs_pct(r['itemised']['kcal'], r['truth']['kcal']) for r in itemised])
+    out['itemised_kcal_within_20pct'] = pct(sum(_abs_pct(r['itemised']['kcal'], r['truth']['kcal']) <= WITHIN for r in itemised), n)
     both = [r for r in rows if r['table'] and r['direct']]
     closer = sum(abs(r['table']['kcal'] - r['truth']['kcal']) < abs(r['direct']['kcal'] - r['truth']['kcal']) for r in both)
     out['table_closer_than_direct'] = pct(closer, len(both))
@@ -179,11 +185,16 @@ def install_scripted_model(cases):
              **({} if i['name'] in food.TABLE else {'per100g': {'kcal': 100 * i['kcal'] / max(1, i['grams']), 'protein': 0, 'carb': 0, 'fat': 0}})}
             for i in sorted(case['ingredients'], key=lambda i: -i['kcal'])[:food.MAX_ITEMS]]})
 
+    def scripted_food_or_whole(messages):
+        if isinstance(messages[0]['content'], list) and messages[0]['content'][0]['text'] == food.WHOLE_MEAL_PROMPT:
+            return scripted_direct(messages)
+        return scripted_food(messages)
+
     def scripted_direct(messages, **kwargs):
         case = by_image[messages[-1]['content'][1]['image_url']['url'].split(',', 1)[1]]
         return json.dumps({'kcal': case['kcal'], 'proteinG': case['protein_g'], 'grams': case['mass_g']})
 
-    service._food_llm = scripted_food
+    service._food_llm = scripted_food_or_whole
     service.chat_completion = scripted_direct
     images = {}
     for case in cases:

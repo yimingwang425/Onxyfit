@@ -1,0 +1,2688 @@
+{
+  "model": "deepseek-flash-thinking-disabled",
+  "base_url": "https://api.deepseek.com",
+  "thinking": "disabled",
+  "ran_at": "2026-12-14 12:14:02",
+  "git_commit": "a9f0550",
+  "cases_file": "food_cases_holdout.json",
+  "limit": null,
+  "prompt_fingerprints": {
+    "food_system": "55a97064dbdf",
+    "direct": "3e4811f0de65"
+  },
+  "calorie_range": [
+    0.5,
+    1.9
+  ],
+  "summary": {
+    "dishes": 60,
+    "table_answered": "100% (60/60; 95% CI 94-100%)",
+    "table_kcal_median_abs_error": "38% (95% CI 28-48%)",
+    "table_kcal_within_20pct": "28% (17/60; 95% CI 19-41%)",
+    "table_kcal_mean_abs_error_kcal": 112,
+    "table_protein_median_abs_error": "37% (95% CI 31-63%)",
+    "table_weight_median_abs_error": "25% (95% CI 19-32%)",
+    "direct_answered": "100% (60/60; 95% CI 94-100%)",
+    "direct_kcal_median_abs_error": "28% (95% CI 24-42%)",
+    "direct_kcal_within_20pct": "32% (19/60; 95% CI 21-44%)",
+    "direct_kcal_mean_abs_error_kcal": 87,
+    "direct_protein_median_abs_error": "43% (95% CI 29-49%)",
+    "direct_weight_median_abs_error": "28% (95% CI 17-34%)",
+    "table_closer_than_direct": "35% (21/60; 95% CI 24-48%)",
+    "main_ingredient_found": "58% (35/60; 95% CI 46-70%)",
+    "calories_from_table_mean": "100%",
+    "range_contains_truth": "73% (44/60; 95% CI 61-83%)",
+    "wrongly_not_food": 0,
+    "valid_run": true,
+    "median_seconds_per_photo": 1.39,
+    "p95_seconds_per_photo": 2.06
+  },
+  "dishes": [
+    {
+      "dish_id": "dish_1564689168",
+      "truth": {
+        "kcal": 352.9,
+        "protein_g": 15.1,
+        "mass_g": 339.0
+      },
+      "main_ingredient": "tofu",
+      "retries": 0,
+      "table_seconds": 1.64,
+      "table": {
+        "kcal": 285,
+        "protein_g": 15.9,
+        "mass_g": 310,
+        "kcal_low": 142,
+        "kcal_high": 541,
+        "from_table": 1.0,
+        "items": [
+          [
+            "tofu",
+            "tofu",
+            90,
+            66
+          ],
+          [
+            "chickpeas",
+            "chickpeas",
+            70,
+            115
+          ],
+          [
+            "mixed greens",
+            "mixed greens",
+            80,
+            22
+          ],
+          [
+            "cucumber",
+            "cucumbers",
+            40,
+            4
+          ],
+          [
+            "red onion",
+            "onions",
+            15,
+            6
+          ],
+          [
+            "salad dressing",
+            "salad dressing",
+            15,
+            72
+          ]
+        ]
+      },
+      "direct": {
+        "kcal": 430.0,
+        "protein_g": 24.0,
+        "mass_g": 380.0
+      }
+    },
+    {
+      "dish_id": "dish_1557937758",
+      "truth": {
+        "kcal": 106.8,
+        "protein_g": 3.5,
+        "mass_g": 128.0
+      },
+      "main_ingredient": "raspberries",
+      "retries": 0,
+      "table_seconds": 1.36,
+      "table": {
+        "kcal": 147,
+        "protein_g": 5.9,
+        "mass_g": 190,
+        "kcal_low": 73,
+        "kcal_high": 278,
+        "from_table": 1.0,
+        "items": [
+          [
+            "scrambled eggs",
+            "scrambled eggs",
+            45,
+            67
+          ],
+          [
+            "sweet potato",
+            "sweet potato",
+            70,
+            53
+          ],
+          [
+            "strawberries",
+            "strawberries",
+            55,
+            18
+          ],
+          [
+            "blackberries",
+            "blackberries",
+            20,
+            9
+          ]
+        ]
+      },
+      "direct": {
+        "kcal": 185.0,
+        "protein_g": 7.0,
+        "mass_g": 190.0
+      }
+    },
+    {
+      "dish_id": "dish_1560456348",
+      "truth": {
+        "kcal": 210.3,
+        "protein_g": 29.9,
+        "mass_g": 149.0
+      },
+      "main_ingredient": "chicken",
+      "retries": 0,
+      "table_seconds": 1.33,
+      "table": {
+        "kcal": 216,
+        "protein_g": 27.9,
+        "mass_g": 185,
+        "kcal_low": 108,
+        "kcal_high": 411,
+        "from_table": 1.0,
+        "items": [
+          [
+            "roast chicken thigh",
+            "chicken thighs",
+            110,
+            195
+          ],
+          [
+            "green beans",
+            "green beans",
+            45,
+            14
+          ],
+          [
+            "arugula",
+            "arugula",
+            30,
+            8
+          ]
+        ]
+      },
+      "direct": {
+        "kcal": 330.0,
+        "protein_g": 27.0,
+        "mass_g": 230.0
+      }
+    },
+    {
+      "dish_id": "dish_1560801883",
+      "truth": {
+        "kcal": 512.1,
+        "protein_g": 42.6,
+        "mass_g": 315.0
+      },
+      "main_ingredient": "pepperoni pizza",
+      "retries": 0,
+      "table_seconds": 1.87,
+      "table": {
+        "kcal": 482,
+        "protein_g": 32.2,
+        "mass_g": 300,
+        "kcal_low": 241,
+        "kcal_high": 915,
+        "from_table": 1.0,
+        "items": [
+          [
+            "pepperoni pizza",
+            "pepperoni pizza",
+            70,
+            197
+          ],
+          [
+            "roast pork",
+            "roast pork",
+            55,
+            160
+          ],
+          [
+            "roasted potatoes",
+            "roasted potatoes",
+            45,
+            63
+          ],
+          [
+            "cauliflower",
+            "cauliflower",
+            25,
+            6
+          ],
+          [
+            "cooked fish",
+            "fish",
+            45,
+            40
+          ],
+          [
+            "cabbage",
+            "cabbage",
+            30,
+            6
+          ],
+          [
+            "mushrooms",
+            "mushroom",
+            20,
+            4
+          ],
+          [
+            "mixed greens",
+            "mixed greens",
+            10,
+            3
+          ]
+        ]
+      },
+      "direct": {
+        "kcal": 520.0,
+        "protein_g": 38.0,
+        "mass_g": 330.0
+      }
+    },
+    {
+      "dish_id": "dish_1565123816",
+      "truth": {
+        "kcal": 250.9,
+        "protein_g": 19.2,
+        "mass_g": 110.0
+      },
+      "main_ingredient": "beef",
+      "retries": 0,
+      "table_seconds": 1.42,
+      "table": {
+        "kcal": 290,
+        "protein_g": 25.4,
+        "mass_g": 140,
+        "kcal_low": 145,
+        "kcal_high": 550,
+        "from_table": 1.0,
+        "items": [
+          [
+            "cheese pizza",
+            "cheese pizza",
+            70,
+            186
+          ],
+          [
+            "roast beef",
+            "roast beef",
+            60,
+            102
+          ],
+          [
+            "lettuce",
+            "lettuce",
+            10,
+            2
+          ]
+        ]
+      },
+      "direct": {
+        "kcal": 310.0,
+        "protein_g": 20.0,
+        "mass_g": 145.0
+      }
+    },
+    {
+      "dish_id": "dish_1565034635",
+      "truth": {
+        "kcal": 124.1,
+        "protein_g": 2.1,
+        "mass_g": 110.0
+      },
+      "main_ingredient": "arugula",
+      "retries": 0,
+      "table_seconds": 1.45,
+      "table": {
+        "kcal": 225,
+        "protein_g": 7.2,
+        "mass_g": 125,
+        "kcal_low": 112,
+        "kcal_high": 427,
+        "from_table": 1.0,
+        "items": [
+          [
+            "mixed greens salad",
+            "mixed greens",
+            90,
+            25
+          ],
+          [
+            "dried fruit and nuts",
+            "mixed nuts",
+            25,
+            152
+          ],
+          [
+            "salad dressing",
+            "salad dressing",
+            10,
+            48
+          ]
+        ]
+      },
+      "direct": {
+        "kcal": 180.0,
+        "protein_g": 6.0,
+        "mass_g": 220.0
+      }
+    },
+    {
+      "dish_id": "dish_1559846688",
+      "truth": {
+        "kcal": 82.8,
+        "protein_g": 1.3,
+        "mass_g": 73.0
+      },
+      "main_ingredient": "arugula",
+      "retries": 0,
+      "table_seconds": 1.41,
+      "table": {
+        "kcal": 132,
+        "protein_g": 4.7,
+        "mass_g": 130,
+        "kcal_low": 66,
+        "kcal_high": 251,
+        "from_table": 1.0,
+        "items": [
+          [
+            "mixed greens",
+            "mixed greens",
+            45,
+            13
+          ],
+          [
+            "roasted vegetables",
+            "mixed vegetables",
+            40,
+            13
+          ],
+          [
+            "red onion",
+            "onions",
+            15,
+            6
+          ],
+          [
+            "white cheese",
+            "feta cheese",
+            20,
+            53
+          ],
+          [
+            "salad dressing",
+            "salad dressing",
+            10,
+            48
+          ]
+        ]
+      },
+      "direct": {
+        "kcal": 180.0,
+        "protein_g": 6.0,
+        "mass_g": 150.0
+      }
+    },
+    {
+      "dish_id": "dish_1559844272",
+      "truth": {
+        "kcal": 462.5,
+        "protein_g": 17.9,
+        "mass_g": 80.0
+      },
+      "main_ingredient": "almonds",
+      "retries": 0,
+      "table_seconds": 1.17,
+      "table": {
+        "kcal": 173,
+        "protein_g": 6.7,
+        "mass_g": 30,
+        "kcal_low": 87,
+        "kcal_high": 330,
+        "from_table": 1.0,
+        "items": [
+          [
+            "almonds",
+            "almonds",
+            30,
+            173
+          ]
+        ]
+      },
+      "direct": {
+        "kcal": 180.0,
+        "protein_g": 6.5,
+        "mass_g": 30.0
+      }
+    },
+    {
+      "dish_id": "dish_1564773847",
+      "truth": {
+        "kcal": 238.0,
+        "protein_g": 17.6,
+        "mass_g": 161.0
+      },
+      "main_ingredient": "salmon",
+      "retries": 0,
+      "table_seconds": 1.17,
+      "table": {
+        "kcal": 106,
+        "protein_g": 13.6,
+        "mass_g": 100,
+        "kcal_low": 53,
+        "kcal_high": 201,
+        "from_table": 1.0,
+        "items": [
+          [
+            "cherry tomatoes",
+            "cherry tomatoes",
+            45,
+            8
+          ],
+          [
+            "salmon",
+            "salmon",
+            55,
+            98
+          ]
+        ]
+      },
+      "direct": {
+        "kcal": 180.0,
+        "protein_g": 16.0,
+        "mass_g": 115.0
+      }
+    },
+    {
+      "dish_id": "dish_1564773942",
+      "truth": {
+        "kcal": 491.9,
+        "protein_g": 52.5,
+        "mass_g": 442.0
+      },
+      "main_ingredient": "pineapple",
+      "retries": 0,
+      "table_seconds": 1.67,
+      "table": {
+        "kcal": 278,
+        "protein_g": 31.8,
+        "mass_g": 330,
+        "kcal_low": 139,
+        "kcal_high": 527,
+        "from_table": 1.0,
+        "items": [
+          [
+            "chicken breast",
+            "chicken breast",
+            90,
+            149
+          ],
+          [
+            "broccoli",
+            "broccoli",
+            60,
+            21
+          ],
+          [
+            "cherry tomatoes",
+            "cherry tomatoes",
+            50,
+            9
+          ],
+          [
+            "yellow squash",
+            "squash",
+            70,
+            14
+          ],
+          [
+            "roasted potato",
+            "roasted potatoes",
+            60,
+            85
+          ]
+        ]
+      },
+      "direct": {
+        "kcal": 330.0,
+        "protein_g": 30.0,
+        "mass_g": 300.0
+      }
+    },
+    {
+      "dish_id": "dish_1562876531",
+      "truth": {
+        "kcal": 66.1,
+        "protein_g": 8.4,
+        "mass_g": 85.0
+      },
+      "main_ingredient": "caesar salad",
+      "retries": 0,
+      "table_seconds": 1.34,
+      "table": {
+        "kcal": 106,
+        "protein_g": 10.4,
+        "mass_g": 120.0,
+        "kcal_low": 53,
+        "kcal_high": 202,
+        "from_table": 1.0,
+        "items": [
+          [
+            "cooked leafy greens",
+            "spinach (cooked)",
+            90,
+            21
+          ],
+          [
+            "chicken",
+            "chicken",
+            25,
+            41
+          ],
+          [
+            "cooking oil",
+            "oil",
+            5.0,
+            44
+          ]
+        ]
+      },
+      "direct": {
+        "kcal": 120.0,
+        "protein_g": 5.0,
+        "mass_g": 110.0
+      }
+    },
+    {
+      "dish_id": "dish_1563565454",
+      "truth": {
+        "kcal": 350.8,
+        "protein_g": 22.2,
+        "mass_g": 322.0
+      },
+      "main_ingredient": "bok choy",
+      "retries": 0,
+      "table_seconds": 1.54,
+      "table": {
+        "kcal": 259,
+        "protein_g": 19.3,
+        "mass_g": 215,
+        "kcal_low": 129,
+        "kcal_high": 492,
+        "from_table": 1.0,
+        "items": [
+          [
+            "mixed greens salad",
+            "mixed greens",
+            70,
+            20
+          ],
+          [
+            "olives",
+            "olives",
+            15,
+            17
+          ],
+          [
+            "grilled chicken",
+            "grilled chicken",
+            70,
+            158
+          ],
+          [
+            "corn on the cob",
+            "corn on the cob",
+            60,
+            64
+          ]
+        ]
+      },
+      "direct": {
+        "kcal": 310.0,
+        "protein_g": 24.0,
+        "mass_g": 300.0
+      }
+    },
+    {
+      "dish_id": "dish_1558545738",
+      "truth": {
+        "kcal": 73.8,
+        "protein_g": 0.4,
+        "mass_g": 142.0
+      },
+      "main_ingredient": "apple",
+      "retries": 0,
+      "table_seconds": 1.35,
+      "table": {
+        "kcal": 94,
+        "protein_g": 0.5,
+        "mass_g": 180,
+        "kcal_low": 47,
+        "kcal_high": 178,
+        "from_table": 1.0,
+        "items": [
+          [
+            "apple",
+            "apple",
+            180,
+            94
+          ]
+        ]
+      },
+      "direct": {
+        "kcal": 95.0,
+        "protein_g": 0.5,
+        "mass_g": 180.0
+      }
+    },
+    {
+      "dish_id": "dish_1566920339",
+      "truth": {
+        "kcal": 449.5,
+        "protein_g": 58.6,
+        "mass_g": 730.0
+      },
+      "main_ingredient": "egg whites",
+      "retries": 0,
+      "table_seconds": 1.16,
+      "table": {
+        "kcal": 335,
+        "protein_g": 18.9,
+        "mass_g": 270,
+        "kcal_low": 167,
+        "kcal_high": 636,
+        "from_table": 1.0,
+        "items": [
+          [
+            "scrambled eggs",
+            "scrambled eggs",
+            180,
+            266
+          ],
+          [
+            "roasted sweet potato",
+            "sweet potato",
+            90,
+            68
+          ]
+        ]
+      },
+      "direct": {
+        "kcal": 420.0,
+        "protein_g": 24.0,
+        "mass_g": 400.0
+      }
+    },
+    {
+      "dish_id": "dish_1563897047",
+      "truth": {
+        "kcal": 66.0,
+        "protein_g": 12.7,
+        "mass_g": 127.0
+      },
+      "main_ingredient": "egg whites",
+      "retries": 0,
+      "table_seconds": 1.1,
+      "table": {
+        "kcal": 284,
+        "protein_g": 8.5,
+        "mass_g": 180,
+        "kcal_low": 142,
+        "kcal_high": 539,
+        "from_table": 1.0,
+        "items": [
+          [
+            "fried rice",
+            "fried rice",
+            180,
+            284
+          ]
+        ]
+      },
+      "direct": {
+        "kcal": 180.0,
+        "protein_g": 8.0,
+        "mass_g": 150.0
+      }
+    },
+    {
+      "dish_id": "dish_1566838286",
+      "truth": {
+        "kcal": 72.5,
+        "protein_g": 0.7,
+        "mass_g": 145.0
+      },
+      "main_ingredient": "pineapple",
+      "retries": 0,
+      "table_seconds": 0.97,
+      "table": {
+        "kcal": 45,
+        "protein_g": 0.5,
+        "mass_g": 90,
+        "kcal_low": 22,
+        "kcal_high": 86,
+        "from_table": 1.0,
+        "items": [
+          [
+            "pineapple",
+            "pineapple",
+            90,
+            45
+          ]
+        ]
+      },
+      "direct": {
+        "kcal": 75.0,
+        "protein_g": 0.8,
+        "mass_g": 150.0
+      }
+    },
+    {
+      "dish_id": "dish_1559850314",
+      "truth": {
+        "kcal": 296.6,
+        "protein_g": 11.0,
+        "mass_g": 100.0
+      },
+      "main_ingredient": "orange",
+      "retries": 0,
+      "table_seconds": 1.16,
+      "table": {
+        "kcal": 182,
+        "protein_g": 6.2,
+        "mass_g": 95,
+        "kcal_low": 91,
+        "kcal_high": 345,
+        "from_table": 1.0,
+        "items": [
+          [
+            "mandarin orange",
+            "mandarin oranges",
+            70,
+            37
+          ],
+          [
+            "almonds",
+            "almonds",
+            25,
+            145
+          ]
+        ]
+      },
+      "direct": {
+        "kcal": 190.0,
+        "protein_g": 6.0,
+        "mass_g": 115.0
+      }
+    },
+    {
+      "dish_id": "dish_1565898331",
+      "truth": {
+        "kcal": 156.0,
+        "protein_g": 18.1,
+        "mass_g": 100.0
+      },
+      "main_ingredient": "salmon",
+      "retries": 0,
+      "table_seconds": 1.23,
+      "table": {
+        "kcal": 64,
+        "protein_g": 3.4,
+        "mass_g": 115,
+        "kcal_low": 32,
+        "kcal_high": 121,
+        "from_table": 1.0,
+        "items": [
+          [
+            "spinach",
+            "spinach (cooked)",
+            60,
+            14
+          ],
+          [
+            "white rice",
+            "white rice",
+            35,
+            46
+          ],
+          [
+            "mushrooms",
+            "mushroom",
+            20,
+            4
+          ]
+        ]
+      },
+      "direct": {
+        "kcal": 110.0,
+        "protein_g": 6.0,
+        "mass_g": 90.0
+      }
+    },
+    {
+      "dish_id": "dish_1563996464",
+      "truth": {
+        "kcal": 100.5,
+        "protein_g": 3.0,
+        "mass_g": 146.0
+      },
+      "main_ingredient": "cauliflower",
+      "retries": 0,
+      "table_seconds": 1.33,
+      "table": {
+        "kcal": 78,
+        "protein_g": 3.5,
+        "mass_g": 168.0,
+        "kcal_low": 39,
+        "kcal_high": 149,
+        "from_table": 1.0,
+        "items": [
+          [
+            "arugula salad",
+            "arugula",
+            70,
+            18
+          ],
+          [
+            "cauliflower",
+            "cauliflower",
+            90,
+            22
+          ],
+          [
+            "salad dressing",
+            "salad dressing",
+            8.0,
+            38
+          ]
+        ]
+      },
+      "direct": {
+        "kcal": 95.0,
+        "protein_g": 5.0,
+        "mass_g": 180.0
+      }
+    },
+    {
+      "dish_id": "dish_1563295044",
+      "truth": {
+        "kcal": 242.0,
+        "protein_g": 7.9,
+        "mass_g": 158.0
+      },
+      "main_ingredient": "pineapple",
+      "retries": 0,
+      "table_seconds": 1.37,
+      "table": {
+        "kcal": 378,
+        "protein_g": 26.6,
+        "mass_g": 240,
+        "kcal_low": 189,
+        "kcal_high": 717,
+        "from_table": 1.0,
+        "items": [
+          [
+            "grilled chicken",
+            "grilled chicken",
+            110,
+            249
+          ],
+          [
+            "roasted potatoes",
+            "roasted potatoes",
+            70,
+            99
+          ],
+          [
+            "pineapple",
+            "pineapple",
+            60,
+            30
+          ]
+        ]
+      },
+      "direct": {
+        "kcal": 430.0,
+        "protein_g": 28.0,
+        "mass_g": 300.0
+      }
+    },
+    {
+      "dish_id": "dish_1564773903",
+      "truth": {
+        "kcal": 316.8,
+        "protein_g": 19.6,
+        "mass_g": 336.0
+      },
+      "main_ingredient": "pineapple",
+      "retries": 0,
+      "table_seconds": 1.38,
+      "table": {
+        "kcal": 116,
+        "protein_g": 13.1,
+        "mass_g": 230,
+        "kcal_low": 58,
+        "kcal_high": 221,
+        "from_table": 1.0,
+        "items": [
+          [
+            "pineapple",
+            "pineapple",
+            70,
+            35
+          ],
+          [
+            "cherry tomatoes",
+            "cherry tomatoes",
+            45,
+            8
+          ],
+          [
+            "broccoli",
+            "broccoli",
+            55,
+            19
+          ],
+          [
+            "cooked fish",
+            "fish",
+            60,
+            54
+          ]
+        ]
+      },
+      "direct": {
+        "kcal": 230.0,
+        "protein_g": 18.0,
+        "mass_g": 250.0
+      }
+    },
+    {
+      "dish_id": "dish_1558375833",
+      "truth": {
+        "kcal": 317.0,
+        "protein_g": 17.8,
+        "mass_g": 92.0
+      },
+      "main_ingredient": "sausage",
+      "retries": 0,
+      "table_seconds": 1.05,
+      "table": {
+        "kcal": 91,
+        "protein_g": 1.2,
+        "mass_g": 120,
+        "kcal_low": 46,
+        "kcal_high": 173,
+        "from_table": 1.0,
+        "items": [
+          [
+            "roasted sweet potato",
+            "sweet potato",
+            120,
+            91
+          ]
+        ]
+      },
+      "direct": {
+        "kcal": 180.0,
+        "protein_g": 3.0,
+        "mass_g": 150.0
+      }
+    },
+    {
+      "dish_id": "dish_1562008936",
+      "truth": {
+        "kcal": 57.6,
+        "protein_g": 4.2,
+        "mass_g": 131.0
+      },
+      "main_ingredient": "caesar salad",
+      "retries": 0,
+      "table_seconds": 1.14,
+      "table": {
+        "kcal": 48,
+        "protein_g": 3.5,
+        "mass_g": 110,
+        "kcal_low": 24,
+        "kcal_high": 92,
+        "from_table": 1.0,
+        "items": [
+          [
+            "Caesar salad",
+            "caesar salad",
+            110,
+            48
+          ]
+        ]
+      },
+      "direct": {
+        "kcal": 180.0,
+        "protein_g": 4.0,
+        "mass_g": 110.0
+      }
+    },
+    {
+      "dish_id": "dish_1563998210",
+      "truth": {
+        "kcal": 148.1,
+        "protein_g": 22.6,
+        "mass_g": 91.0
+      },
+      "main_ingredient": "chicken",
+      "retries": 0,
+      "table_seconds": 1.01,
+      "table": {
+        "kcal": 67,
+        "protein_g": 4.5,
+        "mass_g": 45,
+        "kcal_low": 33,
+        "kcal_high": 127,
+        "from_table": 1.0,
+        "items": [
+          [
+            "scrambled eggs",
+            "scrambled eggs",
+            45,
+            67
+          ]
+        ]
+      },
+      "direct": {
+        "kcal": 180.0,
+        "protein_g": 12.0,
+        "mass_g": 85.0
+      }
+    },
+    {
+      "dish_id": "dish_1564428102",
+      "truth": {
+        "kcal": 133.2,
+        "protein_g": 2.4,
+        "mass_g": 107.0
+      },
+      "main_ingredient": "arugula",
+      "retries": 0,
+      "table_seconds": 1.31,
+      "table": {
+        "kcal": 8,
+        "protein_g": 0.8,
+        "mass_g": 30,
+        "kcal_low": 4,
+        "kcal_high": 14,
+        "from_table": 1.0,
+        "items": [
+          [
+            "arugula",
+            "arugula",
+            30,
+            8
+          ]
+        ]
+      },
+      "direct": {
+        "kcal": 15.0,
+        "protein_g": 1.5,
+        "mass_g": 60.0
+      }
+    },
+    {
+      "dish_id": "dish_1557862783",
+      "truth": {
+        "kcal": 443.0,
+        "protein_g": 50.4,
+        "mass_g": 258.0
+      },
+      "main_ingredient": "steak",
+      "retries": 0,
+      "table_seconds": 1.45,
+      "table": {
+        "kcal": 478,
+        "protein_g": 37.8,
+        "mass_g": 255.0,
+        "kcal_low": 239,
+        "kcal_high": 909,
+        "from_table": 1.0,
+        "items": [
+          [
+            "sausage",
+            "sausage",
+            90,
+            310
+          ],
+          [
+            "cauliflower",
+            "cauliflower",
+            100,
+            25
+          ],
+          [
+            "cooked chicken",
+            "chicken",
+            60,
+            99
+          ],
+          [
+            "cooking oil",
+            "oil",
+            5.0,
+            44
+          ]
+        ]
+      },
+      "direct": {
+        "kcal": 420.0,
+        "protein_g": 28.0,
+        "mass_g": 300.0
+      }
+    },
+    {
+      "dish_id": "dish_1566838351",
+      "truth": {
+        "kcal": 190.0,
+        "protein_g": 2.5,
+        "mass_g": 417.0
+      },
+      "main_ingredient": "pineapple",
+      "retries": 0,
+      "table_seconds": 1.79,
+      "table": {
+        "kcal": 100,
+        "protein_g": 1.9,
+        "mass_g": 240,
+        "kcal_low": 50,
+        "kcal_high": 190,
+        "from_table": 1.0,
+        "items": [
+          [
+            "watermelon",
+            "watermelon",
+            90,
+            27
+          ],
+          [
+            "pineapple",
+            "pineapple",
+            70,
+            35
+          ],
+          [
+            "blackberries",
+            "blackberries",
+            45,
+            19
+          ],
+          [
+            "raspberries",
+            "raspberries",
+            35,
+            19
+          ]
+        ]
+      },
+      "direct": {
+        "kcal": 150.0,
+        "protein_g": 2.0,
+        "mass_g": 300.0
+      }
+    },
+    {
+      "dish_id": "dish_1563909580",
+      "truth": {
+        "kcal": 544.3,
+        "protein_g": 18.5,
+        "mass_g": 361.0
+      },
+      "main_ingredient": "fried rice",
+      "retries": 0,
+      "table_seconds": 1.4,
+      "table": {
+        "kcal": 536,
+        "protein_g": 20.7,
+        "mass_g": 420,
+        "kcal_low": 268,
+        "kcal_high": 1018,
+        "from_table": 1.0,
+        "items": [
+          [
+            "green beans",
+            "green beans",
+            110,
+            34
+          ],
+          [
+            "spinach salad",
+            "spinach (raw)",
+            60,
+            14
+          ],
+          [
+            "yellow rice",
+            "white rice",
+            130,
+            169
+          ],
+          [
+            "cheese pizza",
+            "cheese pizza",
+            120,
+            319
+          ]
+        ]
+      },
+      "direct": {
+        "kcal": 520.0,
+        "protein_g": 22.0,
+        "mass_g": 480.0
+      }
+    },
+    {
+      "dish_id": "dish_1558031133",
+      "truth": {
+        "kcal": 136.5,
+        "protein_g": 1.8,
+        "mass_g": 110.0
+      },
+      "main_ingredient": "yam",
+      "retries": 0,
+      "table_seconds": 1.53,
+      "table": {
+        "kcal": 68,
+        "protein_g": 0.9,
+        "mass_g": 90,
+        "kcal_low": 34,
+        "kcal_high": 130,
+        "from_table": 1.0,
+        "items": [
+          [
+            "roasted sweet potato",
+            "sweet potato",
+            90,
+            68
+          ]
+        ]
+      },
+      "direct": {
+        "kcal": 110.0,
+        "protein_g": 1.5,
+        "mass_g": 100.0
+      }
+    },
+    {
+      "dish_id": "dish_1561405389",
+      "truth": {
+        "kcal": 266.0,
+        "protein_g": 35.0,
+        "mass_g": 223.0
+      },
+      "main_ingredient": "chicken",
+      "retries": 0,
+      "table_seconds": 1.43,
+      "table": {
+        "kcal": 260,
+        "protein_g": 36.9,
+        "mass_g": 225,
+        "kcal_low": 130,
+        "kcal_high": 495,
+        "from_table": 1.0,
+        "items": [
+          [
+            "grilled chicken breast",
+            "chicken breast",
+            110,
+            182
+          ],
+          [
+            "broccoli",
+            "broccoli",
+            45,
+            16
+          ],
+          [
+            "arugula salad",
+            "arugula",
+            60,
+            15
+          ],
+          [
+            "salad dressing",
+            "salad dressing",
+            10,
+            48
+          ]
+        ]
+      },
+      "direct": {
+        "kcal": 260.0,
+        "protein_g": 24.0,
+        "mass_g": 230.0
+      }
+    },
+    {
+      "dish_id": "dish_1558030182",
+      "truth": {
+        "kcal": 67.8,
+        "protein_g": 1.8,
+        "mass_g": 88.0
+      },
+      "main_ingredient": "potatoes",
+      "retries": 0,
+      "table_seconds": 1.45,
+      "table": {
+        "kcal": 99,
+        "protein_g": 1.5,
+        "mass_g": 70,
+        "kcal_low": 49,
+        "kcal_high": 188,
+        "from_table": 1.0,
+        "items": [
+          [
+            "roasted potatoes",
+            "roasted potatoes",
+            70,
+            99
+          ]
+        ]
+      },
+      "direct": {
+        "kcal": 110.0,
+        "protein_g": 1.5,
+        "mass_g": 90.0
+      }
+    },
+    {
+      "dish_id": "dish_1562786103",
+      "truth": {
+        "kcal": 93.1,
+        "protein_g": 2.3,
+        "mass_g": 57.0
+      },
+      "main_ingredient": "frozen yogurt",
+      "retries": 0,
+      "table_seconds": 1.51,
+      "table": {
+        "kcal": 268,
+        "protein_g": 4.9,
+        "mass_g": 120,
+        "kcal_low": 134,
+        "kcal_high": 509,
+        "from_table": 1.0,
+        "items": [
+          [
+            "chocolate soft serve ice cream",
+            "soft serve ice creams",
+            120,
+            268
+          ]
+        ]
+      },
+      "direct": {
+        "kcal": 180.0,
+        "protein_g": 4.0,
+        "mass_g": 120.0
+      }
+    },
+    {
+      "dish_id": "dish_1560445004",
+      "truth": {
+        "kcal": 339.6,
+        "protein_g": 14.7,
+        "mass_g": 290.0
+      },
+      "main_ingredient": "watermelon",
+      "retries": 0,
+      "table_seconds": 1.75,
+      "table": {
+        "kcal": 443,
+        "protein_g": 25.9,
+        "mass_g": 380,
+        "kcal_low": 221,
+        "kcal_high": 841,
+        "from_table": 1.0,
+        "items": [
+          [
+            "bacon",
+            "bacon",
+            45,
+            243
+          ],
+          [
+            "scrambled eggs",
+            "scrambled eggs",
+            70,
+            104
+          ],
+          [
+            "pineapple",
+            "pineapple",
+            60,
+            30
+          ],
+          [
+            "watermelon",
+            "watermelon",
+            90,
+            27
+          ],
+          [
+            "honeydew melon",
+            "honeydew melons",
+            45,
+            16
+          ],
+          [
+            "mixed vegetables",
+            "mixed vegetables",
+            70,
+            22
+          ]
+        ]
+      },
+      "direct": {
+        "kcal": 430.0,
+        "protein_g": 24.0,
+        "mass_g": 400.0
+      }
+    },
+    {
+      "dish_id": "dish_1563208412",
+      "truth": {
+        "kcal": 62.4,
+        "protein_g": 5.5,
+        "mass_g": 39.0
+      },
+      "main_ingredient": "chicken apple sausage",
+      "retries": 0,
+      "table_seconds": 1.16,
+      "table": {
+        "kcal": 369,
+        "protein_g": 3.8,
+        "mass_g": 75,
+        "kcal_low": 184,
+        "kcal_high": 701,
+        "from_table": 1.0,
+        "items": [
+          [
+            "cookies",
+            "cookies",
+            75,
+            369
+          ]
+        ]
+      },
+      "direct": {
+        "kcal": 250.0,
+        "protein_g": 8.0,
+        "mass_g": 75.0
+      }
+    },
+    {
+      "dish_id": "dish_1566589967",
+      "truth": {
+        "kcal": 381.7,
+        "protein_g": 46.9,
+        "mass_g": 322.0
+      },
+      "main_ingredient": "tofu",
+      "retries": 0,
+      "table_seconds": 1.22,
+      "table": {
+        "kcal": 486,
+        "protein_g": 25.8,
+        "mass_g": 260,
+        "kcal_low": 243,
+        "kcal_high": 924,
+        "from_table": 1.0,
+        "items": [
+          [
+            "shredded chicken salad",
+            "chicken salad",
+            110,
+            250
+          ],
+          [
+            "fried rice",
+            "fried rice",
+            150,
+            237
+          ]
+        ]
+      },
+      "direct": {
+        "kcal": 420.0,
+        "protein_g": 24.0,
+        "mass_g": 300.0
+      }
+    },
+    {
+      "dish_id": "dish_1566502505",
+      "truth": {
+        "kcal": 454.5,
+        "protein_g": 31.9,
+        "mass_g": 275.0
+      },
+      "main_ingredient": "pork",
+      "retries": 0,
+      "table_seconds": 1.5,
+      "table": {
+        "kcal": 278,
+        "protein_g": 26.9,
+        "mass_g": 225,
+        "kcal_low": 139,
+        "kcal_high": 528,
+        "from_table": 1.0,
+        "items": [
+          [
+            "sliced pork",
+            "pork",
+            90,
+            214
+          ],
+          [
+            "spinach",
+            "spinach (raw)",
+            60,
+            14
+          ],
+          [
+            "corn on the cob",
+            "corn on the cob",
+            35,
+            37
+          ],
+          [
+            "cooked vegetables",
+            "mixed vegetables",
+            40,
+            13
+          ]
+        ]
+      },
+      "direct": {
+        "kcal": 310.0,
+        "protein_g": 24.0,
+        "mass_g": 260.0
+      }
+    },
+    {
+      "dish_id": "dish_1564427455",
+      "truth": {
+        "kcal": 354.3,
+        "protein_g": 31.2,
+        "mass_g": 218.0
+      },
+      "main_ingredient": "grilled chicken",
+      "retries": 0,
+      "table_seconds": 1.61,
+      "table": {
+        "kcal": 211,
+        "protein_g": 9.2,
+        "mass_g": 165,
+        "kcal_low": 106,
+        "kcal_high": 401,
+        "from_table": 1.0,
+        "items": [
+          [
+            "cherry tomatoes",
+            "cherry tomatoes",
+            70,
+            13
+          ],
+          [
+            "feta cheese",
+            "feta cheese",
+            60,
+            158
+          ],
+          [
+            "olives",
+            "olives",
+            35,
+            40
+          ]
+        ]
+      },
+      "direct": {
+        "kcal": 260.0,
+        "protein_g": 15.0,
+        "mass_g": 200.0
+      }
+    },
+    {
+      "dish_id": "dish_1558461607",
+      "truth": {
+        "kcal": 87.6,
+        "protein_g": 0.9,
+        "mass_g": 127.0
+      },
+      "main_ingredient": "grapes",
+      "retries": 0,
+      "table_seconds": 1.12,
+      "table": {
+        "kcal": 62,
+        "protein_g": 0.6,
+        "mass_g": 90,
+        "kcal_low": 31,
+        "kcal_high": 118,
+        "from_table": 1.0,
+        "items": [
+          [
+            "grapes",
+            "grapes",
+            90,
+            62
+          ]
+        ]
+      },
+      "direct": {
+        "kcal": 45.0,
+        "protein_g": 0.5,
+        "mass_g": 70.0
+      }
+    },
+    {
+      "dish_id": "dish_1558641253",
+      "truth": {
+        "kcal": 116.7,
+        "protein_g": 3.4,
+        "mass_g": 110.0
+      },
+      "main_ingredient": "corn on the cob",
+      "retries": 0,
+      "table_seconds": 1.34,
+      "table": {
+        "kcal": 95,
+        "protein_g": 2.8,
+        "mass_g": 90,
+        "kcal_low": 48,
+        "kcal_high": 181,
+        "from_table": 1.0,
+        "items": [
+          [
+            "corn on the cob",
+            "corn on the cob",
+            90,
+            95
+          ]
+        ]
+      },
+      "direct": {
+        "kcal": 110.0,
+        "protein_g": 3.5,
+        "mass_g": 100.0
+      }
+    },
+    {
+      "dish_id": "dish_1558113941",
+      "truth": {
+        "kcal": 296.9,
+        "protein_g": 11.8,
+        "mass_g": 78.0
+      },
+      "main_ingredient": "almonds",
+      "retries": 0,
+      "table_seconds": 2.16,
+      "table": {
+        "kcal": 186,
+        "protein_g": 8.0,
+        "mass_g": 78.0,
+        "kcal_low": 93,
+        "kcal_high": 353,
+        "from_table": 1.0,
+        "items": [
+          [
+            "almonds",
+            "almonds",
+            30,
+            173
+          ],
+          [
+            "spinach",
+            "spinach (raw)",
+            40,
+            9
+          ],
+          [
+            "carrot",
+            "carrot",
+            8.0,
+            3
+          ]
+        ]
+      },
+      "direct": {
+        "kcal": 250.0,
+        "protein_g": 10.0,
+        "mass_g": 65.0
+      }
+    },
+    {
+      "dish_id": "dish_1560367952",
+      "truth": {
+        "kcal": 414.7,
+        "protein_g": 24.9,
+        "mass_g": 221.0
+      },
+      "main_ingredient": "pizza",
+      "retries": 0,
+      "table_seconds": 1.45,
+      "table": {
+        "kcal": 348,
+        "protein_g": 34.2,
+        "mass_g": 245,
+        "kcal_low": 174,
+        "kcal_high": 661,
+        "from_table": 1.0,
+        "items": [
+          [
+            "spinach",
+            "spinach (raw)",
+            70,
+            16
+          ],
+          [
+            "grilled chicken",
+            "grilled chicken",
+            110,
+            249
+          ],
+          [
+            "tomato",
+            "tomatoes",
+            40,
+            14
+          ],
+          [
+            "mozzarella cheese",
+            "mozzarella cheese",
+            25,
+            69
+          ]
+        ]
+      },
+      "direct": {
+        "kcal": 420.0,
+        "protein_g": 32.0,
+        "mass_g": 280.0
+      }
+    },
+    {
+      "dish_id": "dish_1562691032",
+      "truth": {
+        "kcal": 419.7,
+        "protein_g": 17.9,
+        "mass_g": 415.0
+      },
+      "main_ingredient": "scrambled eggs",
+      "retries": 0,
+      "table_seconds": 1.69,
+      "table": {
+        "kcal": 420,
+        "protein_g": 18.8,
+        "mass_g": 410,
+        "kcal_low": 210,
+        "kcal_high": 798,
+        "from_table": 1.0,
+        "items": [
+          [
+            "scrambled eggs",
+            "scrambled eggs",
+            150,
+            222
+          ],
+          [
+            "roasted potatoes",
+            "roasted potatoes",
+            90,
+            127
+          ],
+          [
+            "broccoli",
+            "broccoli",
+            50,
+            18
+          ],
+          [
+            "strawberries",
+            "strawberries",
+            45,
+            15
+          ],
+          [
+            "pineapple",
+            "pineapple",
+            60,
+            30
+          ],
+          [
+            "blueberries",
+            "blueberries",
+            15,
+            9
+          ]
+        ]
+      },
+      "direct": {
+        "kcal": 430.0,
+        "protein_g": 22.0,
+        "mass_g": 400.0
+      }
+    },
+    {
+      "dish_id": "dish_1558373008",
+      "truth": {
+        "kcal": 251.6,
+        "protein_g": 14.1,
+        "mass_g": 73.0
+      },
+      "main_ingredient": "sausage",
+      "retries": 0,
+      "table_seconds": 1.08,
+      "table": {
+        "kcal": 84,
+        "protein_g": 1.1,
+        "mass_g": 110,
+        "kcal_low": 42,
+        "kcal_high": 159,
+        "from_table": 1.0,
+        "items": [
+          [
+            "roasted sweet potato wedges",
+            "sweet potato",
+            110,
+            84
+          ]
+        ]
+      },
+      "direct": {
+        "kcal": 180.0,
+        "protein_g": 3.0,
+        "mass_g": 120.0
+      }
+    },
+    {
+      "dish_id": "dish_1562009934",
+      "truth": {
+        "kcal": 434.9,
+        "protein_g": 12.7,
+        "mass_g": 369.0
+      },
+      "main_ingredient": "quinoa",
+      "retries": 0,
+      "table_seconds": 1.74,
+      "table": {
+        "kcal": 673,
+        "protein_g": 44.0,
+        "mass_g": 435,
+        "kcal_low": 336,
+        "kcal_high": 1278,
+        "from_table": 1.0,
+        "items": [
+          [
+            "grilled chicken",
+            "grilled chicken",
+            150,
+            339
+          ],
+          [
+            "brown rice",
+            "brown rice",
+            140,
+            155
+          ],
+          [
+            "mixed greens salad",
+            "mixed greens",
+            90,
+            25
+          ],
+          [
+            "chickpeas",
+            "chickpeas",
+            25,
+            41
+          ],
+          [
+            "feta cheese",
+            "feta cheese",
+            15,
+            40
+          ],
+          [
+            "salad dressing",
+            "salad dressing",
+            15,
+            72
+          ]
+        ]
+      },
+      "direct": {
+        "kcal": 620.0,
+        "protein_g": 42.0,
+        "mass_g": 520.0
+      }
+    },
+    {
+      "dish_id": "dish_1558372948",
+      "truth": {
+        "kcal": 687.9,
+        "protein_g": 26.7,
+        "mass_g": 119.0
+      },
+      "main_ingredient": "almonds",
+      "retries": 0,
+      "table_seconds": 1.12,
+      "table": {
+        "kcal": 202,
+        "protein_g": 7.8,
+        "mass_g": 35,
+        "kcal_low": 101,
+        "kcal_high": 384,
+        "from_table": 1.0,
+        "items": [
+          [
+            "almonds",
+            "almonds",
+            35,
+            202
+          ]
+        ]
+      },
+      "direct": {
+        "kcal": 170.0,
+        "protein_g": 6.0,
+        "mass_g": 30.0
+      }
+    },
+    {
+      "dish_id": "dish_1566316726",
+      "truth": {
+        "kcal": 409.5,
+        "protein_g": 57.5,
+        "mass_g": 685.0
+      },
+      "main_ingredient": "egg whites",
+      "retries": 0,
+      "table_seconds": 1.19,
+      "table": {
+        "kcal": 393,
+        "protein_g": 19.9,
+        "mass_g": 270,
+        "kcal_low": 197,
+        "kcal_high": 747,
+        "from_table": 1.0,
+        "items": [
+          [
+            "scrambled eggs",
+            "scrambled eggs",
+            180,
+            266
+          ],
+          [
+            "roasted potatoes",
+            "roasted potatoes",
+            90,
+            127
+          ]
+        ]
+      },
+      "direct": {
+        "kcal": 430.0,
+        "protein_g": 30.0,
+        "mass_g": 330.0
+      }
+    },
+    {
+      "dish_id": "dish_1561393741",
+      "truth": {
+        "kcal": 188.8,
+        "protein_g": 12.8,
+        "mass_g": 165.0
+      },
+      "main_ingredient": "scrambled eggs",
+      "retries": 0,
+      "table_seconds": 1.4,
+      "table": {
+        "kcal": 125,
+        "protein_g": 8.4,
+        "mass_g": 130,
+        "kcal_low": 62,
+        "kcal_high": 237,
+        "from_table": 1.0,
+        "items": [
+          [
+            "scrambled eggs",
+            "scrambled eggs",
+            70,
+            104
+          ],
+          [
+            "broccoli",
+            "broccoli",
+            60,
+            21
+          ]
+        ]
+      },
+      "direct": {
+        "kcal": 170.0,
+        "protein_g": 13.0,
+        "mass_g": 150.0
+      }
+    },
+    {
+      "dish_id": "dish_1558630207",
+      "truth": {
+        "kcal": 670.6,
+        "protein_g": 26.0,
+        "mass_g": 116.0
+      },
+      "main_ingredient": "almonds",
+      "retries": 0,
+      "table_seconds": 1.05,
+      "table": {
+        "kcal": 202,
+        "protein_g": 7.8,
+        "mass_g": 35,
+        "kcal_low": 101,
+        "kcal_high": 384,
+        "from_table": 1.0,
+        "items": [
+          [
+            "almonds",
+            "almonds",
+            35,
+            202
+          ]
+        ]
+      },
+      "direct": {
+        "kcal": 170.0,
+        "protein_g": 6.0,
+        "mass_g": 30.0
+      }
+    },
+    {
+      "dish_id": "dish_1563996485",
+      "truth": {
+        "kcal": 178.0,
+        "protein_g": 4.2,
+        "mass_g": 201.0
+      },
+      "main_ingredient": "cauliflower",
+      "retries": 0,
+      "table_seconds": 2.15,
+      "table": {
+        "kcal": 159,
+        "protein_g": 3.9,
+        "mass_g": 188.0,
+        "kcal_low": 79,
+        "kcal_high": 302,
+        "from_table": 1.0,
+        "items": [
+          [
+            "arugula",
+            "arugula",
+            45,
+            11
+          ],
+          [
+            "cauliflower",
+            "cauliflower",
+            70,
+            18
+          ],
+          [
+            "roasted potatoes",
+            "roasted potatoes",
+            65,
+            92
+          ],
+          [
+            "salad dressing",
+            "salad dressing",
+            8.0,
+            38
+          ]
+        ]
+      },
+      "direct": {
+        "kcal": 180.0,
+        "protein_g": 6.0,
+        "mass_g": 220.0
+      }
+    },
+    {
+      "dish_id": "dish_1566328745",
+      "truth": {
+        "kcal": 282.0,
+        "protein_g": 52.1,
+        "mass_g": 203.0
+      },
+      "main_ingredient": "chicken",
+      "retries": 0,
+      "table_seconds": 1.33,
+      "table": {
+        "kcal": 226,
+        "protein_g": 41.0,
+        "mass_g": 190,
+        "kcal_low": 113,
+        "kcal_high": 429,
+        "from_table": 1.0,
+        "items": [
+          [
+            "chicken breast",
+            "chicken breast",
+            130,
+            215
+          ],
+          [
+            "cherry tomatoes",
+            "cherry tomatoes",
+            60,
+            11
+          ]
+        ]
+      },
+      "direct": {
+        "kcal": 250.0,
+        "protein_g": 35.0,
+        "mass_g": 200.0
+      }
+    },
+    {
+      "dish_id": "dish_1567785709",
+      "truth": {
+        "kcal": 131.3,
+        "protein_g": 1.0,
+        "mass_g": 138.0
+      },
+      "main_ingredient": "berries",
+      "retries": 0,
+      "table_seconds": 1.66,
+      "table": {
+        "kcal": 73,
+        "protein_g": 1.7,
+        "mass_g": 183.0,
+        "kcal_low": 37,
+        "kcal_high": 139,
+        "from_table": 1.0,
+        "items": [
+          [
+            "pineapple",
+            "pineapple",
+            45,
+            22
+          ],
+          [
+            "strawberries",
+            "strawberries",
+            55,
+            18
+          ],
+          [
+            "blueberries",
+            "blueberries",
+            25,
+            14
+          ],
+          [
+            "mixed greens",
+            "mixed greens",
+            35,
+            10
+          ],
+          [
+            "shredded carrot",
+            "carrot",
+            15,
+            6
+          ],
+          [
+            "lime wedge",
+            "lime",
+            8.0,
+            2
+          ]
+        ]
+      },
+      "direct": {
+        "kcal": 95.0,
+        "protein_g": 2.5,
+        "mass_g": 180.0
+      }
+    },
+    {
+      "dish_id": "dish_1567007783",
+      "truth": {
+        "kcal": 50.0,
+        "protein_g": 0.9,
+        "mass_g": 106.0
+      },
+      "main_ingredient": "berries",
+      "retries": 0,
+      "table_seconds": 1.75,
+      "table": {
+        "kcal": 50,
+        "protein_g": 1.0,
+        "mass_g": 130,
+        "kcal_low": 25,
+        "kcal_high": 94,
+        "from_table": 1.0,
+        "items": [
+          [
+            "strawberries",
+            "strawberries",
+            45,
+            15
+          ],
+          [
+            "blueberries",
+            "blueberries",
+            25,
+            14
+          ],
+          [
+            "cantaloupe",
+            "cantaloupe",
+            60,
+            20
+          ]
+        ]
+      },
+      "direct": {
+        "kcal": 95.0,
+        "protein_g": 1.5,
+        "mass_g": 200.0
+      }
+    },
+    {
+      "dish_id": "dish_1565118782",
+      "truth": {
+        "kcal": 557.5,
+        "protein_g": 43.7,
+        "mass_g": 353.0
+      },
+      "main_ingredient": "beef",
+      "retries": 0,
+      "table_seconds": 1.75,
+      "table": {
+        "kcal": 538,
+        "protein_g": 34.1,
+        "mass_g": 298.0,
+        "kcal_low": 269,
+        "kcal_high": 1022,
+        "from_table": 1.0,
+        "items": [
+          [
+            "arugula salad with quinoa",
+            "salads",
+            110,
+            168
+          ],
+          [
+            "cooked pork",
+            "pork",
+            120,
+            286
+          ],
+          [
+            "sautéed greens",
+            "spinach (cooked)",
+            60,
+            14
+          ],
+          [
+            "cooking oil",
+            "oil",
+            8.0,
+            71
+          ]
+        ]
+      },
+      "direct": {
+        "kcal": 520.0,
+        "protein_g": 38.0,
+        "mass_g": 380.0
+      }
+    },
+    {
+      "dish_id": "dish_1565894910",
+      "truth": {
+        "kcal": 537.1,
+        "protein_g": 18.2,
+        "mass_g": 179.0
+      },
+      "main_ingredient": "pizza",
+      "retries": 0,
+      "table_seconds": 1.27,
+      "table": {
+        "kcal": 757,
+        "protein_g": 26.4,
+        "mass_g": 255,
+        "kcal_low": 379,
+        "kcal_high": 1439,
+        "from_table": 1.0,
+        "items": [
+          [
+            "cheese pizza",
+            "cheese pizza",
+            220,
+            585
+          ],
+          [
+            "chocolate cookie",
+            "cookies",
+            35,
+            172
+          ]
+        ]
+      },
+      "direct": {
+        "kcal": 760.0,
+        "protein_g": 34.0,
+        "mass_g": 330.0
+      }
+    },
+    {
+      "dish_id": "dish_1565123881",
+      "truth": {
+        "kcal": 406.8,
+        "protein_g": 30.1,
+        "mass_g": 515.0
+      },
+      "main_ingredient": "caesar salad",
+      "retries": 0,
+      "table_seconds": 1.51,
+      "table": {
+        "kcal": 1075,
+        "protein_g": 67.1,
+        "mass_g": 510,
+        "kcal_low": 537,
+        "kcal_high": 2042,
+        "from_table": 1.0,
+        "items": [
+          [
+            "chicken salad",
+            "chicken salad",
+            220,
+            499
+          ],
+          [
+            "flatbread",
+            "flatbread",
+            70,
+            192
+          ],
+          [
+            "roast pork",
+            "roast pork",
+            90,
+            263
+          ],
+          [
+            "roasted potatoes",
+            "roasted potatoes",
+            80,
+            113
+          ],
+          [
+            "zucchini",
+            "zucchini",
+            50,
+            8
+          ]
+        ]
+      },
+      "direct": {
+        "kcal": 620.0,
+        "protein_g": 32.0,
+        "mass_g": 520.0
+      }
+    },
+    {
+      "dish_id": "dish_1558641320",
+      "truth": {
+        "kcal": 211.6,
+        "protein_g": 4.5,
+        "mass_g": 336.0
+      },
+      "main_ingredient": "apple",
+      "retries": 0,
+      "table_seconds": 1.44,
+      "table": {
+        "kcal": 225,
+        "protein_g": 4.7,
+        "mass_g": 410,
+        "kcal_low": 112,
+        "kcal_high": 427,
+        "from_table": 1.0,
+        "items": [
+          [
+            "apple",
+            "apple",
+            170,
+            88
+          ],
+          [
+            "carrot slices",
+            "carrot",
+            60,
+            25
+          ],
+          [
+            "corn on the cob",
+            "corn on the cob",
+            90,
+            95
+          ],
+          [
+            "cherry tomatoes",
+            "cherry tomatoes",
+            90,
+            16
+          ]
+        ]
+      },
+      "direct": {
+        "kcal": 300.0,
+        "protein_g": 6.0,
+        "mass_g": 500.0
+      }
+    },
+    {
+      "dish_id": "dish_1560456326",
+      "truth": {
+        "kcal": 206.9,
+        "protein_g": 29.7,
+        "mass_g": 138.0
+      },
+      "main_ingredient": "chicken",
+      "retries": 0,
+      "table_seconds": 1.22,
+      "table": {
+        "kcal": 273,
+        "protein_g": 36.6,
+        "mass_g": 180,
+        "kcal_low": 137,
+        "kcal_high": 519,
+        "from_table": 1.0,
+        "items": [
+          [
+            "roast chicken leg quarter",
+            "chicken thighs",
+            150,
+            266
+          ],
+          [
+            "arugula",
+            "arugula",
+            30,
+            8
+          ]
+        ]
+      },
+      "direct": {
+        "kcal": 260.0,
+        "protein_g": 24.0,
+        "mass_g": 180.0
+      }
+    },
+    {
+      "dish_id": "dish_1566502472",
+      "truth": {
+        "kcal": 132.9,
+        "protein_g": 3.4,
+        "mass_g": 119.0
+      },
+      "main_ingredient": "corn on the cob",
+      "retries": 0,
+      "table_seconds": 1.46,
+      "table": {
+        "kcal": 96,
+        "protein_g": 3.8,
+        "mass_g": 133.0,
+        "kcal_low": 48,
+        "kcal_high": 183,
+        "from_table": 1.0,
+        "items": [
+          [
+            "spinach salad",
+            "spinach (raw)",
+            90,
+            21
+          ],
+          [
+            "corn on the cob",
+            "corn on the cob",
+            35,
+            37
+          ],
+          [
+            "salad dressing",
+            "salad dressing",
+            8.0,
+            38
+          ]
+        ]
+      },
+      "direct": {
+        "kcal": 95.0,
+        "protein_g": 4.0,
+        "mass_g": 160.0
+      }
+    },
+    {
+      "dish_id": "dish_1557862345",
+      "truth": {
+        "kcal": 103.9,
+        "protein_g": 19.5,
+        "mass_g": 63.0
+      },
+      "main_ingredient": "chicken",
+      "retries": 0,
+      "table_seconds": 1.04,
+      "table": {
+        "kcal": 210,
+        "protein_g": 9.9,
+        "mass_g": 90,
+        "kcal_low": 105,
+        "kcal_high": 398,
+        "from_table": 1.0,
+        "items": [
+          [
+            "sandwich",
+            "sandwiches",
+            90,
+            210
+          ]
+        ]
+      },
+      "direct": {
+        "kcal": 180.0,
+        "protein_g": 12.0,
+        "mass_g": 90.0
+      }
+    },
+    {
+      "dish_id": "dish_1563295016",
+      "truth": {
+        "kcal": 127.9,
+        "protein_g": 7.0,
+        "mass_g": 79.0
+      },
+      "main_ingredient": "pineapple",
+      "retries": 0,
+      "table_seconds": 2.06,
+      "table": {
+        "kcal": 192,
+        "protein_g": 11.4,
+        "mass_g": 90,
+        "kcal_low": 96,
+        "kcal_high": 365,
+        "from_table": 1.0,
+        "items": [
+          [
+            "bacon",
+            "bacon",
+            30,
+            162
+          ],
+          [
+            "pineapple",
+            "pineapple",
+            60,
+            30
+          ]
+        ]
+      },
+      "direct": {
+        "kcal": 190.0,
+        "protein_g": 12.0,
+        "mass_g": 95.0
+      }
+    }
+  ],
+  "telemetry": {
+    "food_direct_baseline": {
+      "llm_calls": {
+        "total": 60,
+        "outcomes": {
+          "ok": 60
+        },
+        "latency_ms_p50": 855,
+        "latency_ms_p95": 1198,
+        "input_tokens": 16380,
+        "cache_hit_rate": 0.0,
+        "output_tokens": 1160,
+        "cost_usd": 0.006306
+      },
+      "generations": {
+        "total": 60,
+        "status": {
+          "ok": 60
+        },
+        "success_rate": 1.0,
+        "first_attempt_success_rate": 0.0,
+        "mean_llm_calls": 1,
+        "latency_ms_p50": 856,
+        "latency_ms_p95": 1198,
+        "rejections": {}
+      }
+    },
+    "food_estimate": {
+      "llm_calls": {
+        "total": 60,
+        "outcomes": {
+          "ok": 60
+        },
+        "latency_ms_p50": 1394,
+        "latency_ms_p95": 1873,
+        "input_tokens": 145980,
+        "cache_hit_rate": 0.8418,
+        "output_tokens": 12042,
+        "cost_usd": 0.022118
+      },
+      "generations": {
+        "total": 60,
+        "status": {
+          "ok": 60
+        },
+        "success_rate": 1.0,
+        "first_attempt_success_rate": 1.0,
+        "mean_llm_calls": 1,
+        "latency_ms_p50": 1396,
+        "latency_ms_p95": 1874,
+        "rejections": {}
+      }
+    }
+  }
+}

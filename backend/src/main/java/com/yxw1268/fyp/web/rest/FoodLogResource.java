@@ -1,0 +1,63 @@
+package com.yxw1268.fyp.web.rest;
+
+import com.yxw1268.fyp.security.SecurityUtils;
+import com.yxw1268.fyp.service.FoodLogService;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Map;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
+
+/**
+ * Food logging: read a photo or a description into a draft, save the checked draft, log the
+ * planned meal in one tap, and see or edit a day's log.
+ */
+@RestController
+@RequestMapping("/api/food-log")
+public class FoodLogResource {
+
+    private final FoodLogService foodLogService;
+
+    public FoodLogResource(FoodLogService foodLogService) {
+        this.foodLogService = foodLogService;
+    }
+
+    /** image: base64 JPEG, not stored. */
+    public record EstimateVM(String image, String text, String lang) {}
+
+    public record SaveVM(LocalDate localDate, String slot, String source, String title, List<Map<String, Object>> items, Double fromTable) {}
+
+    public record PlannedVM(LocalDate localDate, String slot) {}
+
+    @PostMapping("/estimate")
+    public Map<String, Object> estimate(@RequestBody EstimateVM body) {
+        return foodLogService.estimate(login(), body.image(), body.text(), body.lang());
+    }
+
+    @PostMapping
+    public FoodLogService.Entry save(@RequestBody SaveVM body) {
+        return foodLogService.save(login(), body.localDate(), body.slot(), body.source(), body.title(), body.items(), body.fromTable());
+    }
+
+    @PostMapping("/planned")
+    public FoodLogService.Entry planned(@RequestBody PlannedVM body) {
+        return foodLogService.logPlanned(login(), body.localDate(), body.slot());
+    }
+
+    @GetMapping
+    public FoodLogService.Day day(@RequestParam(name = "date", required = false) LocalDate date) {
+        return foodLogService.day(login(), date);
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> delete(@PathVariable("id") Long id) {
+        foodLogService.delete(login(), id);
+        return ResponseEntity.noContent().build();
+    }
+
+    private static String login() {
+        return SecurityUtils.getCurrentUserLogin().orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED));
+    }
+}

@@ -1,0 +1,551 @@
+name,kcal_per_100g,protein_per_100g,carb_per_100g,fat_per_100g
+cottage cheese,98.0,11.0,3.4,4.3
+strawberries,33.0,0.7,8.0,0.3
+garden salad,64.6,6.1,3.2,3.4
+bacon,541.0,37.0,1.4,42.0
+potatoes,77.0,2.0,17.0,0.1
+caesar salad,44.0,3.2,4.3,2.1
+cauliflower,25.0,1.8,5.0,0.3
+scrambled eggs,148.0,10.0,1.6,11.0
+wild rice,119.0,5.0,25.0,0.4
+steak,271.0,25.0,0.0,19.0
+cheese pizza,265.9,11.2,33.5,9.4
+olives,115.0,0.8,6.3,10.7
+berries,57.0,0.7,14.0,0.3
+asparagus,20.4,2.2,3.9,0.1
+hash browns,326.0,2.6,32.0,22.0
+brussels sprouts,43.0,3.4,9.0,0.3
+pasta salad,201.5,5.9,17.3,11.9
+turkey,189.0,29.0,0.1,7.0
+bread,265.4,13.5,42.3,4.2
+duck,337.0,19.0,0.0,28.0
+squash,20.5,0.9,3.4,0.3
+guacamole,200.0,2.9,8.6,17.1
+brown rice,111.0,2.6,23.0,0.9
+artic char,154.0,20.0,0.0,8.1
+beef,250.0,26.0,0.0,15.0
+white rice,130.0,2.7,28.0,0.3
+broccoli,35.0,2.4,7.0,0.4
+chicken,165.0,31.0,0.0,3.6
+mixed greens,28.0,2.2,5.3,0.4
+lettuce,15.0,1.4,2.9,0.2
+cucumbers,10.0,1.0,2.0,0.0
+tomatoes,34.0,0.7,6.8,0.7
+bell peppers,40.0,2.0,9.0,0.2
+celery,16.0,0.7,3.4,0.2
+blue cheese,353.0,21.0,2.3,29.0
+spinach (raw),23.0,2.9,3.6,0.4
+cantaloupe,34.0,0.8,8.0,0.2
+pineapple,50.0,0.5,13.0,0.1
+sausage,344.6,19.3,4.2,27.3
+raspberries,53.0,1.2,12.0,0.7
+blackberries,43.0,1.4,9.2,0.5
+avocado,160.0,2.0,9.0,15.0
+green beans,31.0,1.8,7.0,0.1
+bean sprouts,30.0,3.0,5.9,0.2
+carrot,41.0,0.9,10.0,0.2
+mushroom,22.0,3.1,3.3,0.3
+corn,96.0,3.4,21.0,1.5
+ham,145.0,21.0,1.5,6.0
+fish,90.0,18.4,0.0,13.0
+tofu,73.0,8.0,1.9,4.8
+shrimp,99.0,24.0,0.2,0.3
+cheese,402.0,25.0,1.3,33.0
+nuts,607.0,20.0,21.0,54.0
+apple,52.0,0.3,14.0,0.2
+banana,89.0,1.1,23.0,0.3
+kiwi,61.0,1.1,15.0,0.5
+lemon,29.0,1.1,9.0,0.3
+orange,47.0,0.9,12.0,0.1
+oatmeal,68.0,2.4,12.0,1.4
+tortilla,218.0,6.0,45.0,2.9
+potato chips,536.0,7.0,53.0,35.0
+noodles,138.0,4.5,25.0,2.1
+bean(seed),140.0,9.0,24.0,0.6
+alcohol,43.1,0.5,3.6,0.0
+grape juice,67.0,0.6,17.0,0.4
+ground beef,332.1,14.2,0.0,29.5
+syrup,260.0,0.0,67.0,0.1
+grapefruits,42.0,0.8,11.0,0.1
+fruit punch,45.0,0.0,12.5,0.0
+figs,275.0,2.5,65.0,0.0
+macaroni and cheese,164.0,7.0,23.0,5.0
+kale,49.0,3.3,9.0,0.7
+radishes,16.0,0.7,3.4,0.1
+pasta,131.6,5.1,24.8,1.1
+refried beans,91.8,5.2,15.2,1.2
+brisket,155.2,21.0,0.0,7.2
+almonds,578.1,22.4,22.7,49.5
+protein powder,400.0,80.0,10.0,3.3
+okra,32.8,1.9,7.2,0.2
+turkey bacon,379.7,29.1,3.1,28.1
+pickles,11.0,0.3,2.3,0.2
+pecans,690.0,9.0,14.0,72.0
+muenster cheese,367.5,23.9,1.1,29.6
+brie cheese,333.4,21.0,0.5,28.0
+apple juice,46.0,0.1,11.0,0.1
+raisin bran,314.0,8.0,77.0,2.7
+coleslaw,152.3,1.0,14.8,9.7
+margarine,717.0,0.2,0.7,81.0
+spaghetti,158.0,6.0,31.0,0.9
+ground pork,393.0,23.0,1.4,33.0
+herring,85.9,4.7,3.2,5.9
+wine,85.0,0.1,2.6,0.0
+alfalfa,29.0,4.0,3.8,0.7
+onions,40.0,1.1,9.0,0.1
+artichokes,47.0,3.3,11.0,0.2
+mussels,171.8,23.8,7.0,4.5
+falafel,334.1,13.3,30.7,17.8
+multigrain bread,285.7,4.1,49.0,9.2
+marshmallows,318.0,1.8,81.0,0.2
+oats,389.0,16.9,66.3,6.9
+leeks,61.0,1.5,14.0,0.3
+snow peas,81.0,5.0,14.0,0.4
+pretzels,380.3,10.1,80.4,2.6
+strudels,318.2,5.0,50.0,10.8
+grilled chicken,226.2,22.6,0.1,14.9
+half and half,130.0,3.0,4.3,12.0
+mixed nuts,606.9,20.6,21.1,53.5
+spring rolls,154.3,16.2,4.3,8.0
+french toast,229.2,7.8,24.8,10.9
+barbecue sauce,172.0,0.8,41.0,0.6
+clams,148.0,25.5,5.1,2.0
+honeydew melons,36.0,0.5,9.0,0.1
+ketchup,112.0,1.3,26.0,0.2
+polenta,370.0,7.0,79.0,1.8
+lemonade,40.0,0.1,10.0,0.0
+mayonnaise,680.0,1.0,0.6,75.0
+tacos,226.0,8.8,20.1,13.0
+eggnog,87.8,4.6,8.0,4.2
+tabouli,85.0,2.1,10.7,4.5
+gelatin,61.8,1.2,14.1,0.0
+watermelon,30.0,0.6,7.6,0.2
+garlic,149.0,6.4,33.0,0.5
+crawfish,77.0,16.0,0.0,1.0
+walnuts,653.3,15.1,13.9,64.2
+octopus,163.7,29.7,4.4,2.1
+mustard,61.3,3.7,6.0,3.3
+pastries,550.8,7.2,45.2,38.4
+egg whites,52.0,10.0,0.7,0.2
+raisins,299.0,3.1,79.0,0.5
+rye bread,258.6,8.6,48.2,3.2
+dark chocolate,575.0,6.0,27.0,46.0
+croissants,406.2,8.0,45.9,21.2
+shallots,20.0,1.5,3.3,0.2
+biscuits,352.5,7.0,44.7,16.2
+tilapia,128.8,26.1,0.0,2.7
+poached eggs,142.5,12.5,0.8,9.2
+succotash,99.0,5.0,20.0,1.0
+seafood,204.4,28.5,1.8,8.1
+egg rolls,196.6,10.2,28.7,4.5
+caesar dressing,44.1,3.2,4.3,2.1
+tuna salad,187.0,16.2,9.2,9.2
+india pale ale beer,55.6,0.3,1.7,0.0
+veal,172.0,24.4,0.0,7.6
+sorbet,124.0,1.9,26.7,0.5
+bison,179.0,25.0,0.0,8.0
+scallops,105.9,20.0,5.9,0.6
+turkey breast,189.1,28.8,0.0,7.1
+parmesan cheese,430.7,38.4,4.2,28.6
+sushi,143.0,4.3,29.9,0.4
+swordfish,171.8,23.4,0.0,7.9
+agave nectar,310.0,0.1,76.0,0.5
+cabbage,21.0,1.3,3.2,0.5
+bulgur,342.0,12.0,76.0,1.3
+brown sugar,380.0,0.1,98.0,0.0
+chicken thighs,177.2,23.9,0.0,8.3
+paella,183.4,10.4,14.1,9.1
+colby cheese,394.0,24.3,2.5,31.3
+gumbo,86.7,4.1,9.8,3.3
+apple cider,46.2,0.1,11.3,0.1
+chow mein,461.1,10.8,67.6,18.4
+olive oil,884.0,0.0,0.0,100.0
+parsnips,75.0,1.2,18.0,0.3
+kidney beans,333.0,24.0,60.0,0.8
+chowders,99.0,3.1,7.6,6.2
+skim milk,34.0,3.4,4.9,0.1
+grapefruit juice,38.9,0.5,9.1,0.1
+tamales,152.8,6.2,18.1,6.0
+lasagna,135.0,7.2,15.4,5.0
+whole wheat bread,246.8,13.0,42.1,3.3
+gravy,79.1,2.0,5.2,5.9
+almond butter,608.6,20.9,18.7,55.5
+cherry pie,269.4,2.8,38.7,12.2
+chestnuts,130.8,2.1,28.1,1.4
+bread crumbs,395.0,13.2,71.3,5.1
+apple pie,236.7,1.8,34.5,11.0
+french dressing,453.2,0.7,15.6,44.2
+tempeh,192.9,18.8,9.3,10.9
+pies,236.7,1.9,34.5,11.1
+eggs,155.5,12.5,1.2,10.5
+rice noodles,109.0,0.9,25.0,0.2
+milk shakes,112.1,3.9,18.0,2.9
+soy yogurt,101.4,3.7,17.3,1.9
+chips,536.3,7.0,52.9,35.0
+ravioli,77.1,2.5,13.8,1.5
+collards,31.3,3.0,5.3,0.6
+green peas,77.4,5.0,13.6,0.4
+chickpeas,164.0,9.0,27.0,2.6
+carrot cake,415.3,5.0,78.6,9.9
+vinegar,0.0,0.0,0.0,0.0
+hamburgers,295.0,16.8,24.1,14.1
+cheesecake,321.0,5.7,25.3,22.3
+yam,124.1,1.6,29.4,0.2
+hot dogs,290.2,9.8,4.2,25.5
+fried rice,157.7,4.7,29.9,2.2
+wafers,433.4,6.8,72.6,14.4
+cod,84.7,18.9,0.0,0.5
+salads,152.3,1.0,14.8,9.7
+breadsticks,408.3,12.3,69.1,9.2
+swiss cheese,379.9,27.6,5.2,28.2
+buttermilk,40.2,3.3,4.8,0.9
+blueberries,57.2,0.7,14.4,0.3
+enchiladas,168.1,6.1,15.8,9.2
+chili,40.0,1.8,8.9,0.4
+pork chops,230.8,23.9,0.0,14.1
+corn on the cob,106.1,3.1,22.0,2.4
+muffins,377.0,4.6,53.3,15.9
+fried chicken,246.1,30.4,1.9,11.8
+ice cream cones,418.9,7.9,79.0,7.1
+pastrami,145.8,21.6,0.4,5.8
+chocolate milk,83.1,3.2,10.2,3.4
+plums,45.7,0.7,11.5,0.3
+burgers,295.0,16.8,24.1,14.1
+pears,57.2,0.4,15.2,0.1
+seeds,558.2,30.9,10.8,49.2
+squid,175.1,17.8,8.1,7.0
+tostadas,148.0,7.1,13.2,7.8
+lamb,294.1,24.7,0.0,21.1
+brazil nuts,657.4,14.2,12.1,66.3
+macaroni,372.5,12.7,75.4,1.5
+pita bread,275.0,8.8,55.8,1.1
+vegetable oil,886.4,0.0,0.0,100.0
+pine nuts,664.6,13.2,12.6,68.5
+macadamia nuts,718.8,7.9,13.9,75.0
+potato salad,142.9,2.8,11.1,8.0
+veggie burgers,177.1,15.9,14.1,6.1
+pasta sauce,29.2,1.3,6.9,0.2
+calamari,175.1,17.8,8.1,7.0
+cornmeal,370.0,7.0,79.3,1.8
+bologna,245.2,15.1,0.7,20.6
+frostings,421.7,0.0,68.6,16.3
+oysters,198.9,8.8,11.7,12.8
+vodka,230.6,0.0,0.0,0.0
+smoothies,38.3,1.3,8.4,0.0
+pecan pie,412.3,4.9,52.5,21.8
+roast beef,169.8,29.1,0.0,5.9
+hot chocolate,77.0,3.5,10.9,2.3
+hominy,72.1,1.5,14.3,0.9
+custard,117.5,4.0,17.2,4.0
+smoked salmon,117.3,18.4,0.0,4.3
+scones,352.5,7.0,44.7,16.2
+tortellini,307.2,13.8,47.0,7.2
+mozzarella cheese,277.6,28.0,3.2,17.1
+chicken breast,165.2,31.1,0.0,3.6
+wheat bread,246.8,13.0,42.1,3.3
+baked beans,152.9,5.7,21.6,5.0
+blueberry pie,245.6,2.7,33.0,11.9
+hard boiled eggs,155.5,12.5,1.2,10.5
+cashews,553.4,17.8,30.9,43.2
+rolls,308.9,10.7,52.1,6.5
+tortilla chips,464.2,8.6,73.7,15.3
+broth,264.0,16.5,18.5,14.7
+tahini,595.6,17.0,21.1,53.5
+mashed potatoes,90.7,1.7,15.1,2.9
+nougat,399.0,3.4,92.4,1.6
+fish oil,903.3,0.0,0.0,101.0
+brownies,466.1,6.2,49.8,28.8
+popcorn,374.5,11.0,74.0,4.3
+corned beef,250.8,17.9,0.5,19.0
+iced tea,37.3,0.0,9.3,0.1
+pumpkins,25.9,1.0,6.5,0.1
+yogurt,58.9,10.0,3.6,0.4
+mousse,224.9,4.1,16.0,16.0
+bagels,250.0,10.1,49.0,1.5
+sardines,203.1,24.3,0.0,11.1
+pot pies,198.2,4.9,18.9,11.3
+coconuts,353.7,3.3,15.2,33.3
+soft serve ice creams,223.4,4.1,22.2,13.0
+onion rings,410.6,3.9,43.8,25.3
+cocoa,223.7,19.8,57.3,13.5
+peaches,39.3,0.9,9.5,0.3
+cupcakes,305.5,4.2,67.2,3.6
+sandwiches,232.9,11.0,17.9,13.0
+trail mix,462.0,13.9,45.4,28.6
+frozen yogurt,163.3,4.1,24.5,5.9
+chocolate cake,370.7,5.2,53.4,15.0
+chimichangas,244.1,11.2,24.9,11.2
+beer,43.1,0.5,3.6,0.0
+omelets,154.0,10.4,0.6,11.7
+souffle,169.1,7.9,6.0,13.0
+edamame,122.0,11.0,9.8,5.1
+energy drinks,45.9,0.3,12.0,0.1
+salad dressing,479.9,0.8,16.5,46.7
+ribs,351.3,22.7,0.0,28.1
+trout,140.9,20.1,0.0,6.0
+romano cheese,387.4,31.8,3.6,27.3
+toast,313.1,13.0,55.5,4.2
+empanadas,335.5,11.1,31.2,18.0
+ranch dressing,483.7,1.0,6.8,50.5
+cheddar cheese,401.9,24.8,1.3,33.0
+salt,0.0,0.0,0.0,0.0
+spreads,235.7,7.9,12.0,17.1
+sandwich cookies,469.7,5.6,70.4,20.2
+granola,469.3,10.0,64.7,20.4
+provolone cheese,351.9,25.3,2.2,26.6
+sundaes,179.9,3.7,30.2,5.3
+pepperoni,493.6,23.1,0.0,43.8
+focaccia,249.6,8.9,35.5,7.9
+soy milk,53.4,3.3,6.1,1.7
+egg yolks,322.8,15.9,3.6,26.7
+english muffins,235.5,7.8,45.8,1.8
+pie crust,236.7,1.8,34.5,11.0
+chocolate chip cookies,487.4,5.8,56.9,28.1
+puddings,119.7,3.2,19.8,3.2
+fudge,411.4,2.4,76.2,10.3
+croutons,408.1,12.0,72.3,6.7
+stuffing,385.4,11.0,76.7,3.5
+lamb chops,294.1,24.7,0.0,21.1
+rum,231.3,0.0,0.0,0.0
+corn chips,518.0,6.0,63.2,28.1
+granola bars,471.2,10.0,65.3,20.0
+pepper,40.0,2.0,9.3,0.2
+peanut butter,589.5,25.1,19.4,50.3
+sourdough bread,288.9,11.9,56.2,1.8
+corn dogs,262.9,9.9,32.0,10.9
+roast chicken,223.7,23.5,0.0,13.0
+flounder,70.3,12.4,0.0,1.9
+flour,364.1,10.2,76.0,1.0
+feta cheese,264.1,13.8,4.2,21.1
+black beans,132.0,8.9,23.7,0.5
+water,0.0,0.0,0.0,0.0
+garlic bread,350.1,8.2,42.1,16.7
+salami,334.7,22.0,2.4,26.0
+chocolate,546.1,4.9,60.7,31.4
+nectarines,44.2,1.1,10.7,0.3
+chicken soup,35.5,2.5,3.4,1.2
+root beer,41.5,0.0,10.8,0.0
+sugar,388.0,0.0,100.0,0.0
+pate nutrition,318.2,14.1,1.5,28.1
+haddock,90.4,20.0,0.0,0.6
+pancakes,226.6,6.3,28.4,9.6
+salmon,178.0,24.0,0.0,8.0
+potato bread,265.8,12.8,46.9,3.1
+white bread,264.9,9.1,48.9,3.2
+eggplant,24.8,1.0,5.9,0.2
+peanuts,567.5,25.3,16.1,49.2
+waffles,290.3,7.9,32.7,14.3
+vinaigrette,465.5,0.0,2.6,51.8
+grits,59.0,1.4,13.0,0.2
+lo mein,122.0,4.8,20.0,2.4
+cream,336.3,2.8,2.7,36.6
+turnips,21.7,0.7,5.1,0.1
+cranberry juice,45.3,0.3,11.1,0.1
+peach,38.8,0.9,9.5,0.3
+roast pork,291.8,23.5,0.0,21.2
+turnover,178.1,1.5,25.6,8.1
+baby carrots,41.0,0.9,10.0,0.2
+egg salad,212.0,8.1,2.4,18.4
+mangos,60.6,0.8,15.0,0.4
+miso soup,24.5,2.4,1.5,1.2
+mackerel,262.0,24.0,0.0,18.0
+calzones,308.0,16.0,13.0,21.0
+burritos,180.0,7.0,23.0,6.8
+soy nuts,449.0,43.0,29.0,22.0
+crackers,510.0,6.6,61.0,26.0
+french fries,312.0,3.4,41.0,15.0
+lentils,114.0,9.0,20.0,0.4
+mixed vegetables,32.0,1.7,6.9,0.3
+honey,304.0,0.3,82.0,0.0
+risotto,122.0,4.3,16.0,3.9
+roast turkey,189.0,29.0,0.1,7.4
+ice creams,207.0,3.5,24.0,11.0
+meatloaf,181.0,15.0,7.7,9.9
+sunflower seeds,546.0,19.0,15.0,50.0
+quiche,371.0,13.0,9.9,31.0
+sauerkraut,19.0,0.9,4.3,0.1
+lime,30.0,0.7,10.5,0.2
+donuts,421.0,6.1,48.0,23.0
+fritters,276.0,4.6,20.0,20.0
+mahi mahi,109.0,24.0,0.0,0.9
+dumplings,230.0,6.2,39.0,5.4
+chilaquiles,195.0,8.9,12.0,12.0
+snapper,128.0,26.0,0.0,1.7
+peas,84.0,5.4,16.0,0.2
+fruit salad,59.0,0.8,15.0,0.3
+naan,291.0,9.6,50.0,5.7
+quinoa,120.0,4.4,21.0,1.9
+catfish,144.0,18.0,0.0,7.2
+lima beans,115.0,7.8,21.0,0.4
+pizza,266.0,11.0,33.0,9.7
+gouda cheese,356.0,25.0,2.2,27.0
+cheeseburgers,269.0,15.0,20.0,14.0
+italian dressing,231.0,0.4,11.9,20.5
+coffee,0.0,0.0,0.0,0.0
+curries,104.0,12.0,3.2,4.6
+eel,236.0,24.0,0.0,15.0
+candies,394.0,0.0,98.0,0.2
+fried eggs,196.0,14.0,0.8,15.0
+chicken drumsticks,184.0,24.0,0.0,9.0
+margarita,100.0,0.1,9.9,0.0
+cobbler,199.0,2.0,35.0,6.3
+pepperoni pizza,282.0,12.0,32.0,12.0
+teriyaki sauce,89.0,5.9,16.0,0.0
+gorgonzola cheese,353.0,21.0,2.3,29.0
+string cheese,300.0,22.0,2.2,22.0
+wheat beer,43.0,0.5,3.6,0.0
+gyros,185.0,12.0,11.0,10.0
+champagne,82.0,0.1,2.6,0.0
+raisin bread,274.0,7.9,52.0,4.4
+cornbread,266.0,6.7,44.0,7.1
+wraps,325.0,8.7,56.0,7.1
+tuna,130.0,29.0,0.0,0.6
+fruit cocktail,73.0,0.4,19.0,0.1
+potato skins,340.0,13.0,15.0,26.0
+seaweed,38.0,2.4,8.4,0.3
+sherbet,144.0,1.1,30.0,2.0
+horseradish,48.0,1.2,11.0,0.7
+jambalaya,156.0,7.1,15.0,7.4
+greek salad,113.0,3.2,4.7,9.4
+goulash,107.0,7.6,10.0,3.9
+stews,106.0,11.0,8.2,3.2
+havarti cheese,371.0,23.0,2.8,30.0
+pilaf,159.2,2.5,25.6,4.9
+chutney,120.0,5.0,10.0,8.0
+cereal,376.0,12.0,73.0,6.7
+ground chicken,189.0,23.0,0.0,11.0
+fajitas,200.0,14.0,18.0,7.9
+chicken wings,328.0,17.0,9.8,24.0
+hard cider,56.0,0.0,5.9,0.0
+ice pop,79.0,0.0,19.0,0.2
+ground turkey,258.0,25.0,0.0,17.0
+crab,83.0,18.0,0.0,0.7
+prunes,240.0,2.2,64.0,0.4
+goat cheese,264.0,19.0,0.0,21.0
+tomato soup,35.0,0.7,7.4,0.2
+muesli,352.0,11.0,76.0,3.3
+white wine,82.0,0.1,2.6,0.0
+gnocchi,201.0,6.0,41.0,1.2
+apricots,48.0,1.4,11.0,0.4
+licorice,350.0,2.6,80.0,2.3
+red potatoes,89.0,2.3,20.0,0.1
+roasted potatoes,141.0,2.1,18.0,6.8
+sour cream,198.0,2.4,4.6,19.0
+jerky,410.0,33.0,11.0,26.0
+coffee creamer,132.0,1.0,11.2,9.9
+sweet potato,76.0,1.0,18.0,0.0
+chicken nuggets,307.0,16.0,15.0,20.0
+anchovies,210.0,29.0,0.0,9.7
+grapes,69.0,0.7,18.0,0.2
+butter,717.0,0.8,0.1,81.0
+hummus,166.0,7.9,14.0,9.6
+crispbread,366.0,7.9,82.0,1.3
+dates,282.0,2.5,75.0,0.4
+papayas,43.0,0.5,11.0,0.3
+stout beer,45.0,0.2,1.5,0.0
+nutrition bars,400.0,38.0,40.0,9.8
+jalapenos,29.0,0.9,6.5,0.4
+cappuccino,42.0,2.6,4.2,1.6
+buns,279.0,9.8,50.0,3.9
+taco shells,476.0,6.4,63.0,22.0
+maple syrup,260.0,0.1,65.0,0.1
+rice cakes,388.5,8.2,81.0,2.8
+cookies,492.0,5.1,65.0,25.0
+barley,123.0,2.3,28.0,0.4
+sun dried tomatoes,258.0,14.0,56.0,3.0
+cereal bars,342.0,5.9,78.0,0.9
+nectar,31.6,6.6,8.2,0.0
+samosas,262.0,3.5,24.0,17.0
+pork,238.0,26.0,0.0,14.0
+beets,44.0,1.7,10.0,0.2
+baked potatoes,93.0,2.5,21.0,0.1
+american cheese,312.0,17.0,8.8,23.0
+pistachios,569.0,21.0,28.0,46.0
+relish,130.0,0.4,35.0,0.5
+camembert cheese,300.0,20.0,0.5,24.0
+carp,128.0,26.0,0.0,2.7
+cherry tomatoes,18.0,0.9,3.9,0.2
+couscous,112.0,3.8,23.0,0.2
+cranberries,46.0,0.5,12.0,0.1
+quesadillas,368.0,16.0,24.0,23.0
+salsa,29.0,1.5,6.6,0.2
+almond milk,23.0,0.4,3.2,1.0
+light beer,29.0,0.2,1.6,0.0
+sweet rolls,273.0,8.6,46.0,6.3
+challah,287.0,9.5,48.0,6.0
+ice cream soda,51.0,0.0,13.0,0.0
+flatbread,275.0,9.1,56.0,1.2
+rice,130.0,2.7,28.0,0.3
+water chestnuts,30.0,0.9,6.8,0.1
+chicken salad,227.0,17.0,2.9,16.0
+zucchini,15.0,1.1,2.7,0.4
+cakes,391.0,3.0,56.0,18.0
+crepes,165.0,5.9,16.0,8.3
+mexican cheese,358.0,24.0,1.8,29.0
+lobster,143.0,26.0,3.1,1.9
+tea,1.0,0.0,0.3,0.0
+nachos,224.0,12.0,4.8,17.0
+taco salad,157.0,7.0,14.0,8.5
+lager,43.0,0.5,3.6,0.0
+jams,278.0,0.4,69.0,0.1
+cream cheese,350.0,6.2,5.5,34.0
+capers,23.0,2.4,4.9,0.9
+halibut,111.0,23.0,0.0,1.6
+orange juice,47.0,0.7,11.0,0.1
+latte,44.0,2.9,4.4,1.7
+taquitos,286.0,9.3,34.0,13.0
+cherries,63.0,1.1,16.0,0.2
+milk,51.0,3.5,5.0,1.9
+applesauce,68.0,0.2,17.0,0.2
+vegetable juice,22.0,0.9,3.9,0.3
+meatballs,286.0,14.0,8.1,22.0
+pinto beans,143.0,9.0,26.0,0.7
+mandarin oranges,53.0,0.8,13.0,0.3
+soy sauce,53.0,8.1,4.9,0.6
+tempura,105.0,6.5,11.0,3.9
+chicken apple sausage,160.0,14.0,3.0,10.0
+spinach (cooked),23.0,3.0,4.0,0.0
+kimchi,30.0,1.6,5.7,0.1
+millet,119.0,3.5,23.7,1.0
+wheat berry,91.0,4.2,19.1,0.5
+arugula,25.0,2.6,3.7,0.7
+rosemary,131.0,2.9,20.0,5.7
+chard,19.0,1.8,3.7,0.2
+thyme,101.0,6.0,24.0,1.7
+oregano,270.0,9.0,69.0,4.0
+lemon juice,17.0,0.4,5.6,0.0
+basil,24.0,4.0,2.0,0.0
+tatsoi,22.0,2.2,3.9,0.3
+cilantro,22.8,2.2,3.7,0.5
+parsley,37.1,2.9,6.4,0.8
+bok choy,13.0,1.5,2.2,0.2
+mustard greens,27.0,2.9,4.7,0.4
+chive,30.0,3.3,4.4,0.7
+celery root,42.0,1.5,9.2,0.3
+chayote squash,24.0,0.6,5.1,0.5
+endive,17.0,1.3,3.4,0.2
+pumpkin seeds,446.0,19.0,54.0,19.0
+pesto,562.0,12.1,8.0,54.9
+orzo,225.0,7.9,45.8,0.9
+country rice,152.0,3.9,31.6,6.8
+green onions,32.0,1.8,7.0,0.2
+banana with peel,55.6,0.7,14.4,0.2
+orange with peel,29.4,0.6,7.5,0.1
+jicama,38.0,0.7,9.0,0.1
+nopales,16.0,1.4,3.3,0.1
+ginger,80.0,1.8,18.0,0.8
+tomatillo,32.0,1.0,6.0,1.0
+white beans,139.0,9.7,25.1,0.4
+chia seeds,486.0,17.0,42.0,31.0
+corn starch,380.0,0.3,91.4,0.1
+greek yogurt,59.0,10.0,3.6,0.4
+balsamic vinegar,88.0,0.5,17.0,0.0
+corn nuts,436.0,9.0,72.0,14.0
+coconut milk,230.0,2.3,6.0,24.0
+pizza dough,235.5,5.4,41.7,4.7
+fennel,31.0,1.2,7.0,0.2
+pizza sauce,29.0,1.3,7.0,0.2
+pomegranate,83.0,1.7,19.0,1.2
+nut cheese,210.0,25.6,4.0,10.1
+soy sausage,202.0,16.0,6.3,14.4
+oil,886.4,0.0,0.0,100.0

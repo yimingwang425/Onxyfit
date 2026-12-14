@@ -1,0 +1,274 @@
+package com.yxw1268.fyp.web.rest;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.yxw1268.fyp.IntegrationTest;
+import com.yxw1268.fyp.domain.FoodLog;
+import com.yxw1268.fyp.domain.User;
+import com.yxw1268.fyp.domain.UserProfile;
+import com.yxw1268.fyp.domain.enumeration.ActivityLevel;
+import com.yxw1268.fyp.domain.enumeration.DietPref;
+import com.yxw1268.fyp.domain.enumeration.Goal;
+import com.yxw1268.fyp.domain.enumeration.MetabolicProfile;
+import com.yxw1268.fyp.repository.FoodLogRepository;
+import com.yxw1268.fyp.repository.PlanRepository;
+import com.yxw1268.fyp.repository.UserProfileRepository;
+import com.yxw1268.fyp.repository.UserRepository;
+import com.yxw1268.fyp.security.AuthoritiesConstants;
+import com.yxw1268.fyp.service.MlServiceClient;
+import com.yxw1268.fyp.service.UserService;
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import org.apache.commons.lang3.RandomStringUtils;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.test.web.servlet.request.RequestPostProcessor;
+import org.springframework.web.client.HttpClientErrorException;
+
+/** Food logging: drafts from photos and words, saving, the planned meal in one tap, and a day's totals. */
+@AutoConfigureMockMvc
+@IntegrationTest
+class FoodLogIT {
+
+    private static final LocalDate TODAY = LocalDate.now(ZoneOffset.UTC);
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @Autowired
+    private ObjectMapper om;
+
+    @Autowired
+    private UserRepository userRepository;
+
+    @Autowired
+    private UserProfileRepository userProfileRepository;
+
+    @Autowired
+    private PlanRepository planRepository;
+
+    @Autowired
+    private FoodLogRepository foodLogRepository;
+
+    @Autowired
+    private UserService userService;
+
+    @MockBean
+    private MlServiceClient mlServiceClient;
+
+    private final List<String> createdLogins = new ArrayList<>();
+
+    @AfterEach
+    void cleanup() {
+        for (String login : createdLogins) {
+            userProfileRepository
+                .findOneByUserLogin(login)
+                .ifPresent(profile -> {
+                    foodLogRepository.deleteAll(foodLogRepository.findAll().stream().filter(f -> f.getProfile().getId().equals(profile.getId())).toList());
+                    planRepository.deleteAll(planRepository.findAll().stream().filter(p -> p.getProfile().getId().equals(profile.getId())).toList());
+                    userProfileRepository.delete(profile);
+                });
+            userService.deleteUser(login);
+        }
+        createdLogins.clear();
+    }
+
+    private User newUser(boolean withPlan) throws Exception {
+        String email = RandomStringUtils.randomAlphabetic(10).toLowerCase() + "@example.com";
+        User u = new User();
+        u.setLogin(email);
+        u.setEmail(email);
+        u.setFirstName("Sam");
+        u.setPassword(RandomStringUtils.randomAlphanumeric(60));
+        u.setActivated(true);
+        u.setLangKey("en");
+        u = userRepository.saveAndFlush(u);
+        createdLogins.add(email);
+        UserProfile profile = new UserProfile()
+            .age(30)
+            .heightCm(new BigDecimal(170))
+            .weightKg(new BigDecimal(70))
+            .activityLevel(ActivityLevel.MODERATE)
+            .goal(Goal.MAINTAIN)
+            .dietPref(DietPref.BALANCED)
+            .metabolicProfile(MetabolicProfile.PROFILE_1)
+            .createdAt(Instant.now());
+        profile.setUser(u);
+        userProfileRepository.saveAndFlush(profile);
+        if (withPlan) {
+            when(mlServiceClient.mealPlan(any())).thenReturn(Map.of("weeklyMealPlan", week(), "status", "ok"));
+            mockMvc.perform(post("/api/plans/generate").with(as(u))).andExpect(status().isOk());
+        }
+        return u;
+    }
+
+    private static Map<String, Object> week() {
+        Map<String, Object> week = new HashMap<>();
+        for (int day = 0; day < 7; day++) {
+            Map<String, Object> lunch = Map.of(
+                "name",
+                "Rice Bowl " + day,
+                "calories",
+                650,
+                "macros",
+                Map.of("p", 40, "c", 80, "f", 15),
+                "ingredients",
+                List.of("rice"),
+                "recipe",
+                List.of("cook")
+            );
+            Map<String, Object> other = Map.of("name", "Oats", "calories", 400, "macros", Map.of("p", 20, "c", 60, "f", 10), "ingredients", List.of("oats"), "recipe", List.of("mix"));
+            week.put(String.valueOf(day), Map.of("breakfast", other, "lunch", lunch, "dinner", other, "snack", other));
+        }
+        return week;
+    }
+
+    private static RequestPostProcessor as(User u) {
+        return user(u.getLogin()).authorities(() -> AuthoritiesConstants.USER);
+    }
+
+    private ResultActions send(User u, String path, Object body) throws Exception {
+        return mockMvc.perform(post(path).contentType(MediaType.APPLICATION_JSON).content(om.writeValueAsBytes(body)).with(as(u)));
+    }
+
+    private JsonNode json(ResultActions result) throws Exception {
+        return om.readTree(result.andReturn().getResponse().getContentAsString());
+    }
+
+    private static Map<String, Object> item(String name, double grams, int kcal, double protein, String source) {
+        Map<String, Object> item = new LinkedHashMap<>();
+        item.put("name", name);
+        item.put("grams", grams);
+        item.put("kcal", kcal);
+        item.put("proteinG", protein);
+        item.put("carbG", 10.0);
+        item.put("fatG", 5.0);
+        item.put("source", source);
+        return item;
+    }
+
+    private static Map<String, Object> saveBody(Object... items) {
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("localDate", TODAY.toString());
+        body.put("slot", "lunch");
+        body.put("source", "PHOTO");
+        body.put("items", List.of(items));
+        body.put("fromTable", 0.9);
+        return body;
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void aPhotoBecomesADraftAndNothingIsSavedUntilTheUserSavesIt() throws Exception {
+        User sam = newUser(false);
+        Map<String, Object> draft = new LinkedHashMap<>();
+        draft.put("isFood", true);
+        draft.put("items", List.of(item("Rice", 200, 260, 5.4, "table")));
+        draft.put("totals", Map.of("kcal", 260));
+        draft.put("traceId", "t-1");
+        when(mlServiceClient.foodEstimate(any(), anyString())).thenReturn(draft);
+
+        JsonNode got = json(send(sam, "/api/food-log/estimate", Map.of("image", "/9j/AAAA", "lang", "zh")).andExpect(status().isOk()));
+        assertThat(got.get("items").get(0).get("name").asText()).isEqualTo("Rice");
+        ArgumentCaptor<Map<String, Object>> request = ArgumentCaptor.forClass(Map.class);
+        verify(mlServiceClient).foodEstimate(request.capture(), anyString());
+        assertThat(request.getValue()).containsEntry("image", "/9j/AAAA").containsEntry("lang", "zh");
+        assertThat(foodLogRepository.findAll().stream().filter(f -> f.getProfile().getUser().getLogin().equals(sam.getLogin()))).isEmpty();
+    }
+
+    @Test
+    void anEstimateNeedsAPhotoOrWordsAndExplainsFailures() throws Exception {
+        User sam = newUser(false);
+        send(sam, "/api/food-log/estimate", Map.of("text", "  ")).andExpect(status().isBadRequest());
+        verify(mlServiceClient, never()).foodEstimate(any(), anyString());
+
+        when(mlServiceClient.foodEstimate(any(), anyString())).thenThrow(HttpClientErrorException.create(HttpStatus.UNPROCESSABLE_ENTITY, "x", null, null, null));
+        send(sam, "/api/food-log/estimate", Map.of("text", "the usual")).andExpect(status().isUnprocessableEntity());
+
+        doThrow(new IllegalStateException("down")).when(mlServiceClient).foodEstimate(any(), anyString());
+        send(sam, "/api/food-log/estimate", Map.of("text", "an apple")).andExpect(status().isServiceUnavailable());
+    }
+
+    @Test
+    void savedEntriesAddUpAgainstTheDaysTarget() throws Exception {
+        User sam = newUser(true);
+        JsonNode saved = json(
+            send(sam, "/api/food-log", saveBody(item("Chicken", 150, 248, 46.5, "table"), item("Rice", 200, 260, 5.4, "table"))).andExpect(status().isOk())
+        );
+        assertThat(saved.get("kcal").asInt()).isEqualTo(508);
+        assertThat(saved.get("title").asText()).isEqualTo("Chicken, Rice");
+        send(sam, "/api/food-log", saveBody(item("Apple", 180, 94, 0.5, "table"))).andExpect(status().isOk());
+
+        JsonNode day = json(mockMvc.perform(get("/api/food-log?date=" + TODAY).with(as(sam))).andExpect(status().isOk()));
+        assertThat(day.get("entries")).hasSize(2);
+        assertThat(day.get("eaten").get("kcal").asInt()).isEqualTo(602);
+        assertThat(day.get("eaten").get("proteinG").asDouble()).isEqualTo(52.4);
+        assertThat(day.get("target").get("kcal").asInt()).isPositive();
+    }
+
+    @Test
+    void thePlannedMealIsLoggedWithThePlansOwnNumbers() throws Exception {
+        User sam = newUser(true);
+        JsonNode entry = json(send(sam, "/api/food-log/planned", Map.of("localDate", TODAY.toString(), "slot", "lunch")).andExpect(status().isOk()));
+        assertThat(entry.get("source").asText()).isEqualTo(FoodLog.PLAN);
+        assertThat(entry.get("kcal").asInt()).isEqualTo(650);
+        assertThat(entry.get("proteinG").asDouble()).isEqualTo(40.0);
+        assertThat(entry.get("title").asText()).startsWith("Rice Bowl");
+        send(newUser(false), "/api/food-log/planned", Map.of("localDate", TODAY.toString(), "slot", "lunch")).andExpect(status().isNotFound());
+        send(sam, "/api/food-log/planned", Map.of("localDate", TODAY.toString(), "slot", "brunch")).andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void badEntriesAreRefused() throws Exception {
+        User sam = newUser(false);
+        send(sam, "/api/food-log", saveBody()).andExpect(status().isBadRequest());
+        send(sam, "/api/food-log", saveBody(item("", 100, 100, 1, "table"))).andExpect(status().isBadRequest());
+        send(sam, "/api/food-log", saveBody(item("Rice", 5000, 100, 1, "table"))).andExpect(status().isBadRequest());
+        send(sam, "/api/food-log", saveBody(item("Rice", 100, 99999, 1, "table"))).andExpect(status().isBadRequest());
+        Map<String, Object> wrongSource = saveBody(item("Rice", 100, 130, 2.7, "table"));
+        wrongSource.put("source", "PLAN");
+        send(sam, "/api/food-log", wrongSource).andExpect(status().isBadRequest());
+        Map<String, Object> longAgo = saveBody(item("Rice", 100, 130, 2.7, "table"));
+        longAgo.put("localDate", TODAY.minusDays(30).toString());
+        send(sam, "/api/food-log", longAgo).andExpect(status().isBadRequest());
+        Map<String, Object> badSlot = saveBody(item("Rice", 100, 130, 2.7, "table"));
+        badSlot.put("slot", "brunch");
+        send(sam, "/api/food-log", badSlot).andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void onlyTheOwnerCanDeleteAnEntry() throws Exception {
+        User sam = newUser(false);
+        User other = newUser(false);
+        long id = json(send(sam, "/api/food-log", saveBody(item("Rice", 100, 130, 2.7, "table")))).get("id").asLong();
+        mockMvc.perform(delete("/api/food-log/" + id).with(as(other))).andExpect(status().isNotFound());
+        mockMvc.perform(delete("/api/food-log/" + id).with(as(sam))).andExpect(status().isNoContent());
+        assertThat(foodLogRepository.findById(id)).isEmpty();
+    }
+}

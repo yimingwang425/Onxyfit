@@ -38,6 +38,8 @@ import com.yxw1268.fyp.security.AuthoritiesConstants;
 import com.yxw1268.fyp.service.MlServiceClient;
 import com.yxw1268.fyp.service.UserService;
 import com.yxw1268.fyp.service.coach.CoachService;
+import com.yxw1268.fyp.domain.FoodLog;
+import com.yxw1268.fyp.repository.FoodLogRepository;
 import com.yxw1268.fyp.service.plan.TrainingCatalog;
 import com.yxw1268.fyp.service.coach.CoachTools;
 import java.math.BigDecimal;
@@ -121,6 +123,9 @@ class CoachIT {
     @MockBean
     private MlServiceClient mlServiceClient;
 
+    @Autowired
+    private FoodLogRepository foodLogRepository;
+
     private final List<String> createdLogins = new ArrayList<>();
 
     @AfterEach
@@ -129,7 +134,10 @@ class CoachIT {
             userProfileRepository
                 .findOneByUserLogin(login)
                 .ifPresent(profile -> {
-                    transactionTemplate.executeWithoutResult(s -> coachService.deleteAllOf(profile.getId()));
+                    transactionTemplate.executeWithoutResult(s -> {
+                        coachService.deleteAllOf(profile.getId());
+                        foodLogRepository.deleteAllByProfileId(profile.getId());
+                    });
                     aiFeedbackRepository.deleteAll(aiFeedbackRepository.findAll().stream().filter(f -> f.getProfile().getId().equals(profile.getId())).toList());
                     progressLogRepository.deleteAll(progressLogRepository.findAll().stream().filter(l -> l.getProfile().getId().equals(profile.getId())).toList());
                     planRepository.deleteAll(planRepository.findAll().stream().filter(p -> p.getProfile().getId().equals(profile.getId())).toList());
@@ -638,6 +646,7 @@ class CoachIT {
         log.setCreatedAt(Instant.now());
         progressLogRepository.save(log);
         when(mlServiceClient.mealSwap(any())).thenReturn(Map.of("meal", meal("Stir-fry", 690), "status", "ok"));
+        when(mlServiceClient.foodEstimate(any(), anyString())).thenReturn(noodleDraft());
 
         Map<String, Map<String, Object>> args = new LinkedHashMap<>();
         args.put("get_progress", Map.of("periodDays", 30));
@@ -645,6 +654,7 @@ class CoachIT {
         args.put("open_page", Map.of("target", "progress"));
         args.put("log_checkin", Map.of("date", TODAY.toString(), "weightKg", 80.2));
         args.put("remember", Map.of("category", "GOAL", "text", "Run 10k"));
+        args.put("log_food", Map.of("text", "a bowl of beef noodles", "date", TODAY.toString(), "slot", "lunch"));
         args.put("swap_meal", Map.of("day", 3, "slot", "dinner", "request", ""));
         args.put("set_week_constraint", Map.of("maxSessions", 2));
         args.put("update_preferences", Map.of("addDislikes", List.of("cilantro")));
@@ -659,7 +669,7 @@ class CoachIT {
                     Map<String, Object> result = coachTools.execute(tool, args.getOrDefault(tool, Map.of()), p, TODAY, "trace-contract-1", true).result();
                     assertSameShape(tool, fixture.get("tools").get(tool), om.valueToTree(result));
                 });
-            for (String tool : List.of("log_checkin", "remember")) {
+            for (String tool : List.of("log_checkin", "log_food", "remember")) {
                 Map<String, Object> result = coachTools.execute(tool, args.get(tool), p, TODAY, "trace-contract-1", true).result();
                 assertSameShape("writes." + tool, fixture.get("writes").get(tool), om.valueToTree(result));
             }
@@ -672,6 +682,74 @@ class CoachIT {
             Map<String, Object> unusual = coachTools.execute("log_checkin", Map.of("date", TODAY.toString(), "weightKg", 300.0), p, TODAY, "t", true).result();
             assertSameShape("proposals.log_checkin", fixture.get("proposals").get("log_checkin"), om.valueToTree(unusual));
         });
+    }
+
+    private static Map<String, Object> noodleDraft() {
+        Map<String, Object> draft = new LinkedHashMap<>();
+        draft.put("isFood", true);
+        draft.put(
+            "items",
+            List.of(
+                Map.of("name", "Beef noodle soup", "grams", 550, "kcal", 610, "proteinG", 34.0, "carbG", 80.0, "fatG", 18.0, "source", "estimate"),
+                Map.of("name", "Bok choy", "grams", 60, "kcal", 8, "proteinG", 0.9, "carbG", 1.3, "fatG", 0.1, "source", "table")
+            )
+        );
+        draft.put("totals", Map.of("kcal", 618, "proteinG", 34.9));
+        draft.put("fromTable", 0.013);
+        draft.put("note", "");
+        draft.put("traceId", "food-trace-1");
+        return draft;
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void foodTheUserMentionsIsLoggedAndCanBeUndone() throws Exception {
+        User alex = userWithPlan();
+        when(mlServiceClient.foodEstimate(any(), anyString())).thenReturn(noodleDraft());
+        model(calls("log_food", Map.of("text", "一碗牛肉面", "date", TODAY.toString(), "slot", "lunch")), reply("answer", "记下了。"));
+        JsonNode action = say(alex, "中午吃了一碗牛肉面").get("actions").get(0);
+
+        assertThat(action.get("tool").asText()).isEqualTo("log_food");
+        assertThat(action.get("status").asText()).isEqualTo("APPLIED");
+        assertThat(action.get("undoable").asBoolean()).isTrue();
+        assertThat(action.get("title").asText()).isEqualTo("Logged: Beef noodle soup, Bok choy");
+        List<FoodLog> logs = foodLogRepository.findByProfileIdAndLogDateOrderByCreatedAtAscIdAsc(profileOf(alex).getId(), TODAY);
+        assertThat(logs).singleElement().satisfies(l -> {
+            assertThat(l.getKcal()).isEqualTo(618);
+            assertThat(l.getSlot()).isEqualTo("lunch");
+            assertThat(l.getSource()).isEqualTo(FoodLog.COACH);
+        });
+        // the model's words went to the food service, which gives the numbers
+        ArgumentCaptor<Map<String, Object>> request = ArgumentCaptor.forClass(Map.class);
+        verify(mlServiceClient).foodEstimate(request.capture(), anyString());
+        assertThat(request.getValue()).containsEntry("text", "一碗牛肉面");
+
+        // the next step sees what was eaten today
+        model(calls("get_today", Map.of()), reply("answer", "So far 618 kcal."));
+        say(alex, "how much have I eaten?");
+        List<Map<String, Object>> sent = sentSteps();
+        Map<String, Object> today = (Map<String, Object>) ((Map<String, Object>) ((List<Map<String, Object>>) sent.get(sent.size() - 1).get("steps")).get(0).get("results")).get("c0");
+        assertThat((Map<String, Object>) today.get("eaten")).containsEntry("kcal", 618);
+
+        JsonNode undone = act(alex, action.get("id").asLong(), "undo");
+        assertThat(undone.get("ok").asBoolean()).isTrue();
+        assertThat(foodLogRepository.findByProfileIdAndLogDateOrderByCreatedAtAscIdAsc(profileOf(alex).getId(), TODAY)).isEmpty();
+        assertThat(feedbackOf(alex)).anySatisfy(f -> assertThat(f.getFeature()).isEqualTo(AiFeature.FOOD_LOG));
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void foodThatCannotBeReadIsAnErrorForTheModelNotAFailedTurn() throws Exception {
+        User alex = userWithPlan();
+        when(mlServiceClient.foodEstimate(any(), anyString())).thenThrow(
+            org.springframework.web.client.HttpClientErrorException.create(org.springframework.http.HttpStatus.UNPROCESSABLE_ENTITY, "x", null, null, null)
+        );
+        model(calls("log_food", Map.of("text", "the usual", "date", TODAY.toString())), reply("clarify", "What did you have?"));
+        JsonNode reply = say(alex, "had the usual");
+        assertThat(reply.get("kind").asText()).isEqualTo("clarify");
+        Map<String, Object> result = (Map<String, Object>) ((Map<String, Object>) ((List<Map<String, Object>>) sentSteps().get(1).get("steps")).get(0).get("results")).get("c0");
+        assertThat((String) result.get("error")).contains("could not be worked out");
+        assertThat(foodLogRepository.findByProfileIdAndLogDateOrderByCreatedAtAscIdAsc(profileOf(alex).getId(), TODAY)).isEmpty();
     }
 
     /** Keys whose children are data (meal slots, mood names), not part of the shape. */

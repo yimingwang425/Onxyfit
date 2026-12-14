@@ -106,3 +106,27 @@ def test_coach_step_reports_an_unreachable_model(client, monkeypatch):
 def test_coach_step_rejects_bad_bodies(client, payload):
     response = client.post('/api/coach/step', json=payload, headers={'X-Internal-Token': 'test-token'})
     assert response.status_code == 400
+
+
+def test_food_estimate_returns_a_draft(client, monkeypatch):
+    monkeypatch.setattr(service, 'chat_completion', lambda *a, **k: json.dumps(
+        {'isFood': True, 'note': '', 'items': [{'name': 'Rice', 'match': 'white rice', 'grams': 200, 'confidence': 'high'}]}))
+    response = client.post('/api/food/estimate', json={'image': 'data:image/jpeg;base64,/9j/AAAA', 'lang': 'en'}, headers=HEADERS)
+    assert response.status_code == 200
+    body = response.get_json()
+    assert body['isFood'] is True and body['items'][0]['source'] == 'table' and body['totals']['kcal'] > 0
+
+
+@pytest.mark.parametrize('payload, status', [
+    ({}, 400), ({'text': '  '}, 400), ({'image': 123}, 400), ({'image': 'not base64!'}, 400),
+    ({'image': 'A' * (service.MAX_IMAGE_B64 + 4)}, 413),
+])
+def test_food_estimate_rejects_bad_input(client, payload, status):
+    assert client.post('/api/food/estimate', json=payload, headers=HEADERS).status_code == status
+
+
+def test_food_estimate_separates_an_unreachable_model_from_a_useless_answer(client, monkeypatch):
+    monkeypatch.setattr(service, 'chat_completion', lambda *a, **k: None)
+    assert client.post('/api/food/estimate', json={'text': 'an apple'}, headers=HEADERS).status_code == 503
+    monkeypatch.setattr(service, 'chat_completion', lambda *a, **k: 'no idea')
+    assert client.post('/api/food/estimate', json={'text': 'an apple'}, headers=HEADERS).status_code == 422

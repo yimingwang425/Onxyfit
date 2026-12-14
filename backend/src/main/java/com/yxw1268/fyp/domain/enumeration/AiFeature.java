@@ -18,4 +18,6 @@ public enum AiFeature {
     CHECKIN,
     /** A note the coach kept, or forgot, about the user. */
     MEMORY,
+    /** Food read from a photo or a description (in the log screen or by the coach). */
+    FOOD_LOG,
 }

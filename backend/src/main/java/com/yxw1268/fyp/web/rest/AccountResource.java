@@ -8,6 +8,7 @@ import com.yxw1268.fyp.repository.PlanRepository;
 import com.yxw1268.fyp.repository.ProgressLogRepository;
 import com.yxw1268.fyp.repository.OtpRecordRepository;
 import com.yxw1268.fyp.security.SecurityUtils;
+import com.yxw1268.fyp.service.FoodLogService;
 import com.yxw1268.fyp.service.coach.CoachService;
 import com.yxw1268.fyp.service.MailService;
 import com.yxw1268.fyp.service.MlServiceWarmUp;
@@ -59,6 +60,8 @@ public class AccountResource {
     private final AiFeedbackRepository aiFeedbackRepository;
     private final CoachService coachService;
 
+    private final FoodLogService foodLogService;
+
     public AccountResource(
         UserRepository userRepository,
         UserService userService,
@@ -70,7 +73,8 @@ public class AccountResource {
         OtpService otpService,
         MlServiceWarmUp mlServiceWarmUp,
         AiFeedbackRepository aiFeedbackRepository,
-        CoachService coachService
+        CoachService coachService,
+        FoodLogService foodLogService
     ) {
         this.userRepository = userRepository;
         this.userService = userService;
@@ -83,6 +87,7 @@ public class AccountResource {
         this.mlServiceWarmUp = mlServiceWarmUp;
         this.aiFeedbackRepository = aiFeedbackRepository;
         this.coachService = coachService;
+        this.foodLogService = foodLogService;
     }
 
     /**
@@ -193,6 +198,7 @@ public class AccountResource {
             Long profileId = profile.getId();
             aiFeedbackRepository.deleteAllByProfileId(profileId);
             coachService.deleteAllOf(profileId);
+            foodLogService.deleteAllOf(profileId);
             progressLogRepository.deleteAllByProfileId(profileId);
             planRepository.deleteAllByProfileId(profileId);
             userProfileRepository.delete(profile);

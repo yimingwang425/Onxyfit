@@ -93,6 +93,14 @@ def tool_result(name, args):
         previous = FIXTURE['tools']['get_progress']['latestWeightKg']
         result['changeKg'] = round(args['weightKg'] - previous, 1) if 'weightKg' in args else None
         return result
+    if name == 'log_food':
+        result = json.loads(json.dumps(FIXTURE['writes']['log_food']))
+        name_said = args['text']
+        result['items'][0].pop('_about', None)
+        result['items'][0]['name'] = name_said
+        result['eaten']['entries'][1]['title'] = name_said
+        result.update(date=args['date'], slot=args.get('slot'))
+        return result
     return dict(FIXTURE['writes'][name])
 
 
@@ -233,6 +241,8 @@ def install_scripted_model():
             args.setdefault('text', '一件事' if coach.detect_lang(user) == 'zh' else 'A fact')
         if name == 'swap_meal':
             args.setdefault('slot', 'dinner')
+        if name == 'log_food':
+            args.setdefault('text', user)
         return args
 
     def scripted(messages, tools, tool_choice):

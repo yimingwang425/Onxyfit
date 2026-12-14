@@ -26,6 +26,8 @@ jobs:
           python evals/run_evals.py --self-test
           python evals/run_coach_evals.py --self-test
           python evals/run_coach_evals.py --self-test --cases coach_cases_holdout.json
+          python evals/run_food_evals.py --self-test
+          python evals/run_food_evals.py --self-test --cases food_cases_holdout.json
         env:
           TELEMETRY_LOG: '0'
 

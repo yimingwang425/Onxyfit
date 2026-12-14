@@ -29,7 +29,8 @@
         "dinner": {"name": "Turkey Chilli with Rice", "calories": 690},
         "snack": {"name": "Apple and Cottage Cheese + Banana and Rice Cakes", "calories": 360}
       },
-      "checkin": {"weightKg": null, "workoutDone": false, "mood": null}
+      "checkin": {"weightKg": null, "workoutDone": false, "mood": null},
+      "eaten": {"kcal": 570, "proteinG": 32.0, "targetKcal": 2310, "targetProteinG": 152, "entries": [{"slot": "breakfast", "title": "Greek Yogurt Oat Bowl", "kcal": 570}]}
     },
     "get_week_plan": {
       "weekStart": "2026-12-13",
@@ -91,6 +92,7 @@
   "writes": {
     "_about": "What the backend returns for writes it applies at once (with Undo). Writes that need the user's confirmation end the turn with a proposal instead, and the model does not see a result.",
     "log_checkin": {"applied": true, "date": "2026-12-14", "weightKg": 80.2, "workoutDone": null, "mood": null, "previousWeightKg": 80.6, "changeKg": -0.4, "checkinStreakDays": 7},
+    "log_food": {"applied": true, "date": "2026-12-14", "slot": "lunch", "items": [{"_about": "the eval puts the user's words here", "name": "Beef noodle soup", "grams": 550, "kcal": 610, "proteinG": 34.0, "estimated": false}], "kcal": 610, "proteinG": 34.0, "eaten": {"kcal": 1180, "proteinG": 66.0, "targetKcal": 2310, "targetProteinG": 152, "entries": [{"slot": "breakfast", "title": "Greek Yogurt Oat Bowl", "kcal": 570}, {"slot": "lunch", "title": "Beef noodle soup", "kcal": 610}]}},
     "remember": {"applied": true, "noteId": 57},
     "forget": {"applied": true}
   },

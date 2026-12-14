@@ -381,7 +381,11 @@ public class CoachService {
         try {
             aiFeedbackService.recordUndo(
                 profile,
-                "log_checkin".equals(action.getTool()) ? AiFeature.CHECKIN : AiFeature.MEMORY,
+                switch (action.getTool()) {
+                    case "log_checkin" -> AiFeature.CHECKIN;
+                    case "log_food" -> AiFeature.FOOD_LOG;
+                    default -> AiFeature.MEMORY;
+                },
                 action.getTool(),
                 String.valueOf(action.getId()),
                 action.getTraceId()

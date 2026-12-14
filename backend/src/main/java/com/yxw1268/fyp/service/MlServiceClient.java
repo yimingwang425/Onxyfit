@@ -32,6 +32,8 @@ public class MlServiceClient {
     private final RestTemplate swapTemplate = restTemplate(10_000, 75_000);
     private final RestTemplate quickTemplate = restTemplate(10_000, 25_000);
     private final RestTemplate coachTemplate = restTemplate(10_000, 45_000);
+    // A photo can take a retry of a 40 s model call
+    private final RestTemplate foodTemplate = restTemplate(10_000, 90_000);
 
     private final String baseUrl;
     private final String token;
@@ -55,6 +57,14 @@ public class MlServiceClient {
      */
     public Map<String, Object> coachStep(Map<String, Object> request, String traceId) {
         return post(coachTemplate, "/api/coach/step", request, traceId);
+    }
+
+    /**
+     * Read a meal from a photo and/or a description: {"isFood", "items", "totals", "fromTable", "note"}.
+     * Throws HttpClientErrorException with 422 when the model gave no usable answer.
+     */
+    public Map<String, Object> foodEstimate(Map<String, Object> request, String traceId) {
+        return post(foodTemplate, "/api/food/estimate", request, traceId);
     }
 
     /** Ask for one meal to replace another. */

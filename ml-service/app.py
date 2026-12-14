@@ -9,6 +9,7 @@ import unicodedata
 import requests
 
 import coach
+import food
 import telemetry
 
 app = Flask(__name__)
@@ -1071,6 +1072,47 @@ def coach_step():
         if result is None:
             gen.finish('unavailable')
             return jsonify({"error": "unavailable"}), 503
+    return jsonify(result)
+
+
+MAX_IMAGE_B64 = 3_000_000   # about 2.2 MB of JPEG; the app sends about 200 KB
+_BASE64 = re.compile(r'^[A-Za-z0-9+/]+={0,2}$')
+
+
+def _food_llm(messages):
+    return chat_completion(messages, max_tokens=1200, temperature=0.1, timeout=40, json_mode=True, rate_limit_wait=10)
+
+
+@app.route('/api/food/estimate', methods=['POST'])
+def food_estimate():
+    """
+    A draft food log from a photo and/or a description. Nothing is stored here, and the photo is
+    never logged. Body: {"image": base64 JPEG (or a data URL), "text": str, "lang": "en" | "zh"}.
+    """
+    body = request.get_json(silent=True)
+    if not isinstance(body, dict):
+        return jsonify({"error": "invalid body"}), 400
+    image = body.get('image')
+    text = body.get('text')
+    if image is not None:
+        if not isinstance(image, str):
+            return jsonify({"error": "image must be base64"}), 400
+        image = re.sub(r'^data:image/[a-z]+;base64,', '', image.strip())
+        if len(image) > MAX_IMAGE_B64:
+            return jsonify({"error": "image too large"}), 413
+        if not image or not _BASE64.match(image):
+            return jsonify({"error": "image must be base64"}), 400
+    text = text.strip()[:300] if isinstance(text, str) and text.strip() else None
+    if image is None and text is None:
+        return jsonify({"error": "image or text is required"}), 400
+    with telemetry.generation('food_estimate') as gen:
+        result, status = food.estimate(_food_llm, image, text, body.get('lang'), gen)
+        if result is None:
+            gen.finish(status)
+            if status == 'unavailable':
+                return jsonify({"error": "unavailable"}), 503
+            return jsonify({"error": "no usable answer"}), 422
+        gen.finish('ok', label='food' if result['isFood'] else 'not_food', source='photo' if image else 'text')
     return jsonify(result)
 
 

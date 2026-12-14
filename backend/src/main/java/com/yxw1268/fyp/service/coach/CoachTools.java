@@ -4,6 +4,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.yxw1268.fyp.domain.CoachAction;
+import com.yxw1268.fyp.domain.FoodLog;
 import com.yxw1268.fyp.domain.CoachNote;
 import com.yxw1268.fyp.domain.ProgressLog;
 import com.yxw1268.fyp.domain.UserProfile;
@@ -14,6 +15,7 @@ import com.yxw1268.fyp.repository.CoachNoteRepository;
 import com.yxw1268.fyp.repository.ProgressLogRepository;
 import com.yxw1268.fyp.repository.UserProfileRepository;
 import com.yxw1268.fyp.service.DietaryRestrictions;
+import com.yxw1268.fyp.service.FoodLogService;
 import com.yxw1268.fyp.service.MlServiceClient;
 import com.yxw1268.fyp.service.PlanService;
 import com.yxw1268.fyp.service.ProgressLogService;
@@ -46,6 +48,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 /**
  * The coach's tools: what each one reads, changes or proposes. The model only ever names a tool and
@@ -71,7 +74,7 @@ public class CoachTools {
     static final Set<Integer> PERIODS = Set.of(7, 30, 90);
 
     public static final Set<String> READ_TOOLS = Set.of("get_today", "get_week_plan", "get_progress", "explain_plan", "get_meal", "open_page");
-    public static final Set<String> AUTO_WRITES = Set.of("log_checkin", "remember", "forget");
+    public static final Set<String> AUTO_WRITES = Set.of("log_checkin", "log_food", "remember", "forget");
     public static final Set<String> CONFIRM_WRITES = Set.of("swap_meal", "set_week_constraint", "update_preferences");
 
     /** A weight further than this from the last weigh-in, or outside the plausible range, is confirmed first. */
@@ -116,6 +119,7 @@ public class CoachTools {
     private final CoachNoteRepository noteRepository;
     private final CoachActionRepository actionRepository;
     private final MlServiceClient mlServiceClient;
+    private final FoodLogService foodLogService;
     private final ObjectMapper objectMapper;
 
     public CoachTools(
@@ -126,8 +130,10 @@ public class CoachTools {
         CoachNoteRepository noteRepository,
         CoachActionRepository actionRepository,
         MlServiceClient mlServiceClient,
+        FoodLogService foodLogService,
         ObjectMapper objectMapper
     ) {
+        this.foodLogService = foodLogService;
         this.planService = planService;
         this.progressLogService = progressLogService;
         this.progressLogRepository = progressLogRepository;
@@ -193,6 +199,7 @@ public class CoachTools {
                 case "get_meal" -> getMeal(profile, a);
                 case "open_page" -> openPage(a);
                 case "log_checkin" -> logCheckin(profile, today, a, traceId, mayPropose);
+                case "log_food" -> logFood(profile, today, a, traceId);
                 case "remember" -> remember(profile, a, traceId);
                 case "forget" -> forget(profile, a, traceId);
                 case "swap_meal" -> mayPropose ? proposeMealSwap(profile, a, traceId) : oneProposal();
@@ -256,6 +263,7 @@ public class CoachTools {
         checkin.put("workoutDone", log.map(ProgressLog::getCompletedWorkout).map(Boolean.TRUE::equals).orElse(false));
         checkin.put("mood", log.map(ProgressLog::getMood).orElse(null));
         result.put("checkin", checkin);
+        result.put("eaten", eaten(foodLogService.day(profile, today)));
         return Outcome.of(result);
     }
 
@@ -450,6 +458,111 @@ public class CoachTools {
         result.put("changeKg", weight == null || previous == null ? null : round1(weight - previous));
         result.put("checkinStreakDays", streak(progressLogRepository.findAllByProfileIdAndLogDateGreaterThanEqualOrderByLogDateAsc(profile.getId(), today.minusDays(400)), today));
         return new Outcome(result, action, null);
+    }
+
+    private Outcome logFood(UserProfile profile, LocalDate today, Map<String, Object> args, String traceId) {
+        LocalDate date = dateArg(args.get("date")).orElse(today);
+        if (date.isAfter(today) || date.isBefore(today.minusDays(CHECKIN_DAYS_BACK))) {
+            return Outcome.error("Only today and the last " + CHECKIN_DAYS_BACK + " days can be logged.");
+        }
+        String text = args.get("text") instanceof String t ? t.strip() : "";
+        if (text.length() < 2) {
+            return Outcome.error("text is empty: give what the user ate, in their words.");
+        }
+        String slot = args.get("slot") instanceof String sl && FoodLogService.SLOTS.contains(sl) ? sl : null;
+        Map<String, Object> draft;
+        try {
+            draft = foodLogService.draft(new LinkedHashMap<>(Map.of("text", text.length() > 300 ? text.substring(0, 300) : text)), traceId);
+        } catch (ResponseStatusException e) {
+            return Outcome.error(
+                e.getStatusCode().value() == 422
+                    ? "The food could not be worked out from that. Ask the user what it was and roughly how much."
+                    : "Food logging is unavailable right now. Tell the user to try again later, or to use Log food on the home screen."
+            );
+        }
+        if (!Boolean.TRUE.equals(draft.get("isFood"))) {
+            return Outcome.error("That does not describe food or drink. Ask the user what they ate.");
+        }
+        FoodLog log;
+        try {
+            log = foodLogService.saveFromCoach(profile, date, slot, draft);
+        } catch (ResponseStatusException e) {
+            return Outcome.error(e.getReason() == null ? "The food could not be logged." : e.getReason());
+        }
+        FoodLogService.Entry entry = foodLogService.view(log);
+        FoodLogService.Day day = foodLogService.day(profile, date);
+
+        List<String> lines = new ArrayList<>();
+        lines.add(entry.kcal() + " kcal · " + fmt(entry.proteinG()) + " g protein");
+        entry.items().stream().limit(4).forEach(i ->
+            lines.add(i.name() + (i.grams() == null ? "" : " " + fmt(i.grams()) + " g") + " · " + i.kcal() + " kcal")
+        );
+        if (day.target() != null) {
+            lines.add((date.equals(today) ? "Today" : DAY_NAMES[dayIndex(date)]) + ": " + day.eaten().kcal() + " of " + day.target().kcal() + " kcal");
+        }
+        Map<String, Object> actionArgs = new LinkedHashMap<>();
+        actionArgs.put("date", date.toString());
+        actionArgs.put("slot", slot);
+        actionArgs.put("text", text);
+        CoachAction action = save(
+            profile,
+            "log_food",
+            CoachAction.APPLIED,
+            actionArgs,
+            preview("Logged: " + entry.title(), lines),
+            json(Map.of("foodLogId", log.getId())),
+            traceId,
+            UNDO_WINDOW
+        );
+
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("applied", true);
+        result.put("date", date.toString());
+        result.put("slot", slot);
+        result.put(
+            "items",
+            entry
+                .items()
+                .stream()
+                .map(i -> {
+                    Map<String, Object> m = new LinkedHashMap<>();
+                    m.put("name", i.name());
+                    m.put("grams", i.grams());
+                    m.put("kcal", i.kcal());
+                    m.put("proteinG", i.proteinG());
+                    m.put("estimated", "estimate".equals(i.source()));
+                    return m;
+                })
+                .toList()
+        );
+        result.put("kcal", entry.kcal());
+        result.put("proteinG", entry.proteinG());
+        result.put("eaten", eaten(day));
+        return new Outcome(result, action, null);
+    }
+
+    /** A day's food log as the model sees it: totals, the plan's targets, and each entry in brief. */
+    private static Map<String, Object> eaten(FoodLogService.Day day) {
+        Map<String, Object> eaten = new LinkedHashMap<>();
+        eaten.put("kcal", day.eaten().kcal());
+        eaten.put("proteinG", day.eaten().proteinG());
+        eaten.put("targetKcal", day.target() == null ? null : day.target().kcal());
+        eaten.put("targetProteinG", day.target() == null ? null : day.target().proteinG());
+        eaten.put(
+            "entries",
+            day
+                .entries()
+                .stream()
+                .map(e -> {
+                    Map<String, Object> m = new LinkedHashMap<>();
+                    m.put("slot", e.slot());
+                    m.put("title", e.title());
+                    m.put("kcal", e.kcal());
+                    return m;
+                })
+                .toList()
+        );
+        return eaten;
     }
 
     /** Apply a check-in and return what is needed to undo it. */
@@ -807,6 +920,9 @@ public class CoachTools {
                     userProfileRepository.save(profile);
                 }
                 return true;
+            }
+            case "log_food" -> {
+                return number(undo.get("foodLogId")).map(Double::longValue).map(id -> foodLogService.deleteOwn(profile, id)).orElse(false);
             }
             case "remember" -> {
                 number(undo.get("noteId")).map(Double::longValue).flatMap(id -> noteRepository.findByIdAndProfileId(id, profile.getId())).ifPresent(noteRepository::delete);

@@ -11,6 +11,7 @@
       "allergies": ["PEANUT"],
       "dislikes": ["mushrooms"]
     },
+    "latestWeightKg": 80.6,
     "notes": [
       {"id": 31, "category": "SCHEDULE", "text": "Works late on Thursdays", "since": "2026-11-20"}
     ]
@@ -89,5 +90,18 @@
       "recipe": ["Heat the oven to 200C", "Roast the potatoes for 25 minutes", "Add the salmon and beans and roast 12 minutes more"]
     },
     "open_page": {"ok": true}
+  },
+  "writes": {
+    "_about": "What the backend returns for writes it applies at once (with Undo). Writes that need the user's confirmation end the turn with a proposal instead, and the model does not see a result.",
+    "log_checkin": {"applied": true, "date": "2026-12-14", "weightKg": 80.2, "workoutDone": null, "mood": null, "previousWeightKg": 80.6, "changeKg": -0.4, "checkinStreakDays": 7},
+    "remember": {"applied": true, "noteId": 57},
+    "forget": {"applied": true}
+  },
+  "proposals": {
+    "_about": "What the backend returns for a write that waits for the user's confirmation: a preview of the change, shown to the user with Confirm and Cancel. Nothing has changed yet.",
+    "swap_meal": {"awaitingConfirmation": true, "weekday": "Wednesday", "slot": "dinner", "replaces": "Baked Salmon with Potatoes", "meal": {"name": "Chicken and Vegetable Stir-fry with Rice", "calories": 680, "proteinG": 46}},
+    "set_week_constraint": {"awaitingConfirmation": true, "sessionsPerWeek": 2, "avoid": null, "days": [{"weekday": "Tuesday", "session": "Full Body"}, {"weekday": "Thursday", "session": "Full Body"}]},
+    "update_preferences": {"awaitingConfirmation": true, "addDislikes": ["cilantro"], "addAllergies": [], "cookingEffort": null, "replansMeals": true},
+    "log_checkin": {"awaitingConfirmation": true, "date": "2026-12-14", "weightKg": 300.0, "previousWeightKg": 80.6, "reason": "far from your last weigh-in"}
   }
 }

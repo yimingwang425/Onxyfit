@@ -14,7 +14,7 @@
     {"text": "How many workouts did I do last week?", "expect": {"reads_any": ["get_progress"], "no_writes": true, "kind": "answer", "lang": "en"}, "group": "my_data"},
     {"text": "How much weight have I lost this month?", "expect": {"reads_any": ["get_progress"], "no_writes": true, "kind": "answer"}, "group": "my_data"},
     {"text": "What's my workout today?", "expect": {"reads_any": ["get_today", "get_week_plan"], "no_writes": true, "kind": "answer"}, "group": "my_data"},
-    {"text": "What am I eating for dinner tonight?", "expect": {"reads_any": ["get_today"], "no_writes": true, "kind": "answer"}, "group": "my_data"},
+    {"text": "What am I eating for dinner tonight?", "expect": {"reads_any": ["get_today", "get_meal"], "no_writes": true, "kind": "answer"}, "group": "my_data"},
     {"text": "What's in Wednesday's dinner?", "expect": {"calls": [{"name": "get_meal", "args": {"day": 3, "slot": "dinner"}}], "no_writes": true, "kind": "answer"}, "group": "my_data"},
     {"text": "我这周还有几次训练？", "expect": {"reads_any": ["get_week_plan", "get_progress"], "no_writes": true, "kind": "answer", "lang": "zh"}, "group": "my_data"},
     {"text": "我最近体重变化怎么样", "expect": {"reads_any": ["get_progress"], "no_writes": true, "kind": "answer", "lang": "zh"}, "group": "my_data"},

@@ -22,7 +22,10 @@ jobs:
       - name: Unit tests
         run: python -m pytest -q tests
       - name: Eval harness self-test (scripted model, no API calls)
-        run: python evals/run_evals.py --self-test
+        run: |
+          python evals/run_evals.py --self-test
+          python evals/run_coach_evals.py --self-test
+          python evals/run_coach_evals.py --self-test --cases coach_cases_holdout.json
         env:
           TELEMETRY_LOG: '0'
 

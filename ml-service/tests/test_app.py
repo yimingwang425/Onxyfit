@@ -81,3 +81,28 @@ def test_a_meal_plan_that_breaks_an_allergy_is_rejected_and_counted(monkeypatch)
     gens = telemetry.metrics.snapshot()['tasks']['meal_plan']['generations']
     assert gens['rejections'] == {'restrictions': 1}
     assert gens['first_attempt_success_rate'] == 0.0
+
+
+def _coach_call(name, **args):
+    return {'id': 'c1', 'type': 'function', 'function': {'name': name, 'arguments': json.dumps(args)}}
+
+
+def test_coach_step_returns_the_next_step(client, monkeypatch):
+    monkeypatch.setattr(service, 'llm_message', lambda *a, **k: {'content': None, 'tool_calls': [_coach_call('get_today')]})
+    response = client.post('/api/coach/step', json={'context': {'today': '2026-12-14'}, 'message': "What's my workout today?"},
+                           headers={'X-Internal-Token': 'test-token'})
+    assert response.status_code == 200
+    assert response.get_json() == {'type': 'tool_calls', 'calls': [{'id': 'c1', 'name': 'get_today', 'arguments': {}}], 'lang': 'en'}
+    assert service.telemetry.metrics.snapshot()['tasks']['coach_step']['generations']['total'] == 1
+
+
+def test_coach_step_reports_an_unreachable_model(client, monkeypatch):
+    monkeypatch.setattr(service, 'llm_message', lambda *a, **k: None)
+    response = client.post('/api/coach/step', json={'message': 'hi'}, headers={'X-Internal-Token': 'test-token'})
+    assert response.status_code == 503
+
+
+@pytest.mark.parametrize('payload', [{}, {'message': ' '}, {'message': 'hi', 'steps': 'x'}, {'message': 'hi', 'steps': [{}] * 7}])
+def test_coach_step_rejects_bad_bodies(client, payload):
+    response = client.post('/api/coach/step', json=payload, headers={'X-Internal-Token': 'test-token'})
+    assert response.status_code == 400

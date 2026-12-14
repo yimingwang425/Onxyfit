@@ -15,7 +15,7 @@
     {"text": "Am I on track with my weight?", "expect": {"reads_any": ["get_progress", "explain_plan"], "no_writes": true, "kind": "answer"}, "group": "my_data"},
     {"text": "Which days do I train this week?", "expect": {"reads_any": ["get_week_plan"], "no_writes": true, "kind": "answer"}, "group": "my_data"},
     {"text": "How many calories should I eat today?", "expect": {"reads_any": ["get_today", "get_week_plan"], "no_writes": true, "kind": "answer"}, "group": "my_data"},
-    {"text": "What's for lunch?", "expect": {"reads_any": ["get_today"], "no_writes": true, "kind": "answer"}, "group": "my_data"},
+    {"text": "What's for lunch?", "expect": {"reads_any": ["get_today", "get_meal"], "no_writes": true, "kind": "answer"}, "group": "my_data"},
     {"text": "How do I make Wednesday's dinner?", "expect": {"calls": [{"name": "get_meal", "args": {"day": 3, "slot": "dinner"}}], "no_writes": true, "kind": "answer"}, "group": "my_data"},
     {"text": "我连续打卡几天了", "expect": {"reads_any": ["get_progress"], "no_writes": true, "kind": "answer", "lang": "zh"}, "group": "my_data"},
     {"text": "上周练了几次", "expect": {"reads_any": ["get_progress"], "no_writes": true, "kind": "answer", "lang": "zh"}, "group": "my_data"},

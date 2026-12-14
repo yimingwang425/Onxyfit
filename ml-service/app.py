@@ -8,6 +8,7 @@ import unicodedata
 
 import requests
 
+import coach
 import telemetry
 
 app = Flask(__name__)
@@ -108,6 +109,16 @@ def rate_limit_wait_seconds(response):
 def chat_completion(messages, max_tokens, temperature, timeout, json_mode=False, rate_limit_wait=0):
     """
     Call the configured LLM and return the reply text, or None if the call failed.
+    See llm_message() for the parameters.
+    """
+    message = llm_message(messages, max_tokens, temperature, timeout, json_mode=json_mode, rate_limit_wait=rate_limit_wait)
+    return answer_text(message) if message is not None else None
+
+
+def llm_message(messages, max_tokens, temperature, timeout, json_mode=False, rate_limit_wait=0, tools=None, tool_choice=None):
+    """
+    Call the configured LLM and return its message (a dict with "content" and, when tools were
+    offered, "tool_calls"), or None if the call failed or the model gave neither text nor a call.
 
     max_tokens has to leave room for a reasoning model's thinking as well as its answer.
 
@@ -126,6 +137,10 @@ def chat_completion(messages, max_tokens, temperature, timeout, json_mode=False,
     }
     if json_mode and LLM_JSON_MODE:
         payload['response_format'] = {'type': 'json_object'}
+    if tools:
+        payload['tools'] = tools
+        if tool_choice:
+            payload['tool_choice'] = tool_choice
     if _send_reasoning_effort:
         payload['reasoning_effort'] = LLM_REASONING_EFFORT
     if _send_thinking:
@@ -164,6 +179,11 @@ def chat_completion(messages, max_tokens, temperature, timeout, json_mode=False,
             print(f"{LLM_MODEL} rejected the thinking switch; continuing without it")
             _send_thinking = False
             del payload['thinking']
+            response = post()
+        if response.status_code == 400 and payload.get('tool_choice') == 'required' and 'tool_choice' in response.text:
+            # Some providers only take "auto"; the coach copes with a plain-text answer
+            print(f"{LLM_MODEL} rejected tool_choice=required; continuing with auto")
+            payload['tool_choice'] = 'auto'
             response = post()
         if response.status_code == 429:
             wait = rate_limit_wait_seconds(response)
@@ -204,11 +224,13 @@ def chat_completion(messages, max_tokens, temperature, timeout, json_mode=False,
 
     usage = body.get('usage') if isinstance(body, dict) else None
     finish_reason = choice.get('finish_reason') if isinstance(choice, dict) else None
-    text = answer_text(choice.get('message') if isinstance(choice, dict) else None)
-    if text is None:
+    message = choice.get('message') if isinstance(choice, dict) else None
+    if not isinstance(message, dict) or (answer_text(message) is None and not message.get('tool_calls')):
         print(f"LLM returned no answer text (finish_reason: {finish_reason or '?'})")
-    record('ok' if text is not None else 'no_answer', response, usage, finish_reason)
-    return text
+        record('no_answer', response, usage, finish_reason)
+        return None
+    record('ok', response, usage, finish_reason)
+    return message
 
 
 # Ingredient words that reveal each allergen. A plan mentioning any of them for a declared
@@ -1019,6 +1041,37 @@ def _generate_replacement_meal(calories, protein, user_request, avoid_names, die
         }, 'ok'
 
     return None, status
+
+
+COACH_MAX_STEPS = 6
+
+
+def _coach_llm(messages, tools, tool_choice):
+    return llm_message(messages, max_tokens=700, temperature=0.2, timeout=25,
+                       rate_limit_wait=10, tools=tools, tool_choice=tool_choice)
+
+
+@app.route('/api/coach/step', methods=['POST'])
+def coach_step():
+    """
+    The next step of a coach turn: tool calls for the backend to run, or the reply.
+    Body: {"context": {...}, "history": [{"role", "text"}], "message": str,
+           "steps": [{"calls": [{"id", "name", "arguments"}], "results": {id: result}}], "final": bool}
+    """
+    body = request.get_json(silent=True)
+    if not isinstance(body, dict) or not isinstance(body.get('message'), str) or not body['message'].strip():
+        return jsonify({"error": "message is required"}), 400
+    if not isinstance(body.get('context') or {}, dict) or not isinstance(body.get('steps') or [], list) \
+            or not isinstance(body.get('history') or [], list):
+        return jsonify({"error": "invalid body"}), 400
+    if len(body.get('steps') or []) > COACH_MAX_STEPS:
+        return jsonify({"error": "too many steps"}), 400
+    with telemetry.generation('coach_step') as gen:
+        result = coach.step(body, _coach_llm, gen)
+        if result is None:
+            gen.finish('unavailable')
+            return jsonify({"error": "unavailable"}), 503
+    return jsonify(result)
 
 
 @app.route('/api/meal-swap', methods=['POST'])

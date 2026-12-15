@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 
-import { PlanService } from './plan.service.js';
+import { PlanService } from './plan.service';
 
 describe('PlanServiceTs', () => {
   let service: PlanService;

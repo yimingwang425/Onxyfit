@@ -21,6 +21,7 @@ import { AuthService } from '../../services/auth';
 import { PasswordResetService } from '../../services/password-reset';
 import { AlertController } from '@ionic/angular';
 import { ALLERGY_DISCLAIMER, HEALTH_DISCLAIMER } from '../../services/dietary';
+import { I18n, LangSetting, TPipe } from '../../i18n/i18n.service';
 
 @Component({
   selector: 'app-settings',
@@ -39,7 +40,8 @@ import { ALLERGY_DISCLAIMER, HEALTH_DISCLAIMER } from '../../services/dietary';
     IonButton,
     IonButtons,
     IonBackButton,
-    IonIcon
+    IonIcon,
+    TPipe
   ],
   templateUrl: './settings.page.html',
   styleUrls: ['./settings.page.scss']
@@ -50,9 +52,30 @@ export class SettingsPage {
     private router: Router,
     private auth: AuthService,
     private passwordResetService: PasswordResetService,
-    private alertCtrl: AlertController
+    private alertCtrl: AlertController,
+    private i18n: I18n
   ) {
     addIcons({ chevronForward });
+  }
+
+  languageLabel(): string {
+    const labels: Record<LangSetting, string> = { system: 'settings.langSystem', en: 'settings.langEn', zh: 'settings.langZh' };
+    return this.i18n.t(labels[this.i18n.setting()]);
+  }
+
+  /** The app follows the phone's language unless the user picks one here. */
+  async chooseLanguage() {
+    const current = this.i18n.setting();
+    const option = (value: LangSetting, key: string) => ({ type: 'radio' as const, label: this.i18n.t(key), value, checked: current === value });
+    const alert = await this.alertCtrl.create({
+      header: this.i18n.t('settings.language'),
+      inputs: [option('system', 'settings.langSystem'), option('en', 'settings.langEn'), option('zh', 'settings.langZh')],
+      buttons: [
+        { text: this.i18n.t('common.cancel'), role: 'cancel' },
+        { text: this.i18n.t('common.ok'), handler: (value: LangSetting) => this.i18n.set(value) },
+      ],
+    });
+    await alert.present();
   }
 
   async showHealthDisclaimer() {

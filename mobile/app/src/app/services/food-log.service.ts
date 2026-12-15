@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { langFor } from '../i18n/i18n.service';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
@@ -119,9 +120,11 @@ export function slotForNow(date: Date = new Date()): MealSlot {
   return 'snack';
 }
 
-/** The language food names should come back in: the phone's, Chinese or English. */
+/** The language food names should come back in: the app's, Chinese or English. */
 export function foodLang(): 'zh' | 'en' {
-  return (navigator.language || '').toLowerCase().startsWith('zh') ? 'zh' : 'en';
+  const chosen = localStorage.getItem('lang');
+  if (chosen === 'zh' || chosen === 'en') return chosen;
+  return langFor(navigator.languages?.length ? navigator.languages : [navigator.language]);
 }
 
 /**

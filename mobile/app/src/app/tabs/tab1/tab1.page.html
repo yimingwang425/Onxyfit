@@ -1,208 +1,153 @@
 <ion-content [fullscreen]="true">
-  <div style="padding:calc(var(--ion-safe-area-top) + 10px) 24px 40px 24px; text-align:left;">
-    <div style="margin-bottom:24px;">
-      <h2 style="font-size:1.1rem; font-weight:500; color:#666; margin:0 0 4px 0; text-align:left;">{{ greeting }},</h2>
-      <h1 style="font-size:2rem; font-weight:700; color:#000; margin:0; line-height:1.2; letter-spacing:-0.02em; text-align:left; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{{ username }}</h1>
-    </div>
-  
-    <div class="report-card" [routerLink]="['/progress']">
-      <div class="report-title">{{ weeklyReport ? 'Your week' : 'Welcome' }}</div>
-      <p *ngIf="weeklyReport">{{ weeklyReport }}</p>
-      <p *ngIf="!weeklyReport && hasPlan">
-        Your plan is ready. Check in your weight and workouts below: every Sunday your next plan adapts to what you actually did, and a short report appears here.
-      </p>
-      <p *ngIf="!weeklyReport && !hasPlan">
-        Open <strong>Eat</strong> or <strong>Train</strong> to get your first plan.
-      </p>
-      <button
-        type="button"
-        class="report-action"
-        *ngIf="recoveryWeek"
-        [disabled]="restoringVolume"
-        (click)="$event.stopPropagation(); keepUsualVolume()"
-      >
-        {{ restoringVolume ? 'Updating…' : 'Keep my usual training volume' }}
-      </button>
-      <span class="report-link" *ngIf="hasPlan">See your progress</span>
-    </div>
-
-    <div class="nudge-card" *ngIf="nudge as n">
-      <div class="nudge-head">
-        <ion-icon name="chatbubble-ellipses-outline"></ion-icon>
-        <p>{{ n.text }}</p>
-        <button type="button" class="nudge-close" aria-label="Dismiss" (click)="dismissNudge()">×</button>
+  <div class="page">
+    <header class="top">
+      <div class="top-text">
+        <span class="date">{{ todayLabel }}</span>
+        <h1>{{ greeting }}</h1>
       </div>
-      <div class="nudge-replies">
-        <button type="button" *ngFor="let s of n.suggestions" (click)="answerNudge(s)">{{ s }}</button>
-      </div>
-    </div>
+      <button type="button" class="avatar" [routerLink]="['/tabs/tab4']" [attr.aria-label]="'home.profile' | t">{{ initial }}</button>
+    </header>
 
-    <button type="button" class="assistant-entry" [routerLink]="['/coach']">
+    <div class="ask" role="button" tabindex="0" (click)="openCoach()" (keydown.enter)="openCoach()">
       <ion-icon name="chatbubble-ellipses-outline"></ion-icon>
-      <span>
-        <strong>Coach</strong>
-        <small>Log by saying it, ask about your plan, or change a meal or this week's training</small>
-      </span>
-    </button>
-
-    <div class="food-card" [routerLink]="['/food']">
-      <div class="food-head">
-        <span class="food-title"><ion-icon name="restaurant-outline"></ion-icon> Food today</span>
-        <span class="food-add"><ion-icon name="camera-outline"></ion-icon> Log</span>
-      </div>
-      <ng-container *ngIf="foodToday as f">
-        <div class="food-line">
-          <span><strong>{{ f.eaten.kcal | number }}</strong><ng-container *ngIf="f.target"> / {{ f.target.kcal | number }}</ng-container> kcal</span>
-          <span><strong>{{ f.eaten.proteinG | number: '1.0-0' }}</strong><ng-container *ngIf="f.target"> / {{ f.target.proteinG | number: '1.0-0' }}</ng-container> g protein</span>
-        </div>
-        <div class="food-bar" *ngIf="f.target"><span [style.width.%]="foodPercent(f.eaten.kcal, f.target.kcal)"></span></div>
-        <small *ngIf="f.entries.length === 0">Snap a photo, describe it, or tap a planned meal.</small>
-      </ng-container>
-      <small *ngIf="!foodToday">Snap a photo, describe it, or tap a planned meal.</small>
+      <span>{{ 'home.ask' | t }}</span>
+      <button type="button" class="ask-cam" [attr.aria-label]="'home.photo' | t" (click)="$event.stopPropagation(); openFood()">
+        <ion-icon name="camera-outline"></ion-icon>
+      </button>
     </div>
 
-    <div class="reasons-card" *ngIf="planReasons.length > 0">
-      <div class="reasons-title">How this plan was built</div>
-      <ul>
-        <li *ngFor="let reason of planReasons">{{ reason }}</li>
-      </ul>
-    </div>
-
-    <div class="twin-cards">
-      <div class="mini-card" (click)="openWeeklyDetail()">
-        <div class="mini-header">
-          <ion-icon name="trending-up-outline"></ion-icon>
-          <span>Weekly</span>
-        </div>
-        <div *ngIf="progressData.total > 0" class="mini-body">
-          <span class="big-num">{{ progressData.completed }}<small>/{{ progressData.total }}</small></span>
-          <span class="mini-label">workouts</span>
-        </div>
-        <div *ngIf="progressData.total === 0" class="mini-body empty">
-          <ion-icon name="calendar-outline" class="empty-icon"></ion-icon>
-          <span class="mini-label">Tap <strong>Eat</strong> or <strong>Train</strong></span>
-        </div>
-      </div>
-
-      <div class="mini-card" (click)="openWeightDetail()">
-        <div class="mini-header">
-          <ion-icon name="analytics-outline"></ion-icon>
-          <span>Weight</span>
-        </div>
-        <div *ngIf="weightHistory.length > 0" class="mini-body">
-          <canvas #sparklineCanvas style="width:100%; height:40px; margin-bottom:8px;"></canvas>
-          <span class="big-num">{{ currentWeight }}<small>kg</small></span>
-        </div>
-        <div *ngIf="weightHistory.length === 0" class="mini-body empty">
-          <ion-icon name="scale-outline" class="empty-icon"></ion-icon>
-          <span class="mini-label">Log your weight below</span>
-        </div>
+    <div class="nudge" *ngIf="nudge as n">
+      <p>{{ n.text }}</p>
+      <div class="nudge-actions">
+        <button type="button" *ngFor="let s of n.suggestions" (click)="answerNudge(s)">{{ s }}</button>
+        <button type="button" class="quiet" (click)="dismissNudge()">{{ 'home.dismiss' | t }}</button>
       </div>
     </div>
 
-    <div style="font-size:1.1rem; font-weight:800; margin:0 0 16px 0; text-align:left;">Track Today</div>
-
-    <div class="track-grid">
-      <div class="track-card" (click)="toggleWorkoutDone()">
-        <div class="track-top">
-          <div class="track-icon workout"><ion-icon name="barbell-outline"></ion-icon></div>
-          <button class="add-btn" (click)="$event.stopPropagation(); toggleWorkoutDone()"><ion-icon name="add"></ion-icon></button>
+    <section>
+      <h2>{{ 'home.upNext' | t }}</h2>
+      <div class="list">
+        <div class="row" *ngIf="hasPlan && todayIsTrainingDay" [routerLink]="['/tabs/tab3']">
+          <span class="tile"><ion-icon name="barbell-outline"></ion-icon></span>
+          <span class="row-text">
+            <strong>{{ sessionTitle }}</strong>
+            <small *ngIf="!workoutDoneToday">{{ 'home.sessionMeta' | t: { n: exerciseCount, min: sessionMinutes } }}</small>
+            <small *ngIf="workoutDoneToday" class="good">{{ 'home.workoutDone' | t }}</small>
+          </span>
+          <button type="button" class="pill" *ngIf="!workoutDoneToday">{{ 'home.start' | t }}</button>
+          <ion-icon *ngIf="workoutDoneToday" name="checkmark-circle" class="done-mark"></ion-icon>
         </div>
-        <span class="track-value" *ngIf="workoutDoneToday">Done</span>
-        <span class="track-value placeholder" *ngIf="!workoutDoneToday">{{ todayIsTrainingDay ? 'Not done yet' : 'Rest day' }}</span>
-        <span class="track-label">Workout</span>
+        <div class="row" *ngIf="hasPlan && !todayIsTrainingDay">
+          <span class="tile"><ion-icon name="moon-outline"></ion-icon></span>
+          <span class="row-text">
+            <strong>{{ 'home.restDay' | t }}</strong>
+            <small>{{ 'home.restDayNote' | t }}</small>
+          </span>
+        </div>
+        <div class="row" *ngIf="nextMeal as m" [routerLink]="['/food']">
+          <span class="tile"><ion-icon name="restaurant-outline"></ion-icon></span>
+          <span class="row-text">
+            <strong>{{ m.name }}</strong>
+            <small>{{ 'slot.' + m.slot | t }} · {{ m.kcal | number }} kcal</small>
+          </span>
+          <button type="button" class="pill" [disabled]="loggingMeal" (click)="$event.stopPropagation(); logMeal(m.slot)">{{ 'home.ateIt' | t }}</button>
+        </div>
+        <div class="row" *ngIf="!hasPlan" [routerLink]="['/tabs/tab2']">
+          <span class="tile"><ion-icon name="sparkles-outline"></ion-icon></span>
+          <span class="row-text">
+            <strong>{{ 'home.getPlan' | t }}</strong>
+            <small>{{ 'home.getPlanNote' | t }}</small>
+          </span>
+          <ion-icon name="chevron-forward" class="chev"></ion-icon>
+        </div>
       </div>
-
-      <div class="track-card" (click)="logWeight()">
-        <div class="track-top">
-          <div class="track-icon weight"><ion-icon name="scale-outline"></ion-icon></div>
-          <button class="add-btn" (click)="$event.stopPropagation(); logWeight()"><ion-icon name="add"></ion-icon></button>
+      <div class="feel">
+        <span>{{ 'home.feel' | t }}</span>
+        <div class="seg">
+          <button type="button" *ngFor="let m of moods" [class.on]="currentMood === m" (click)="setMood(m)">{{ 'mood.' + m | t }}</button>
         </div>
-        <span class="track-value" *ngIf="weightLoggedToday">{{ currentWeight }}<small> kg</small></span>
-        <span class="track-value placeholder" *ngIf="!weightLoggedToday">Not logged</span>
-        <span class="track-label">Weight</span>
       </div>
+    </section>
 
-      <div class="track-card" (click)="logMood()">
-        <div class="track-top">
-          <div class="track-icon mood"><ion-icon name="happy-outline"></ion-icon></div>
-          <button class="add-btn" (click)="$event.stopPropagation(); logMood()"><ion-icon name="add"></ion-icon></button>
-        </div>
-        <span class="track-value" *ngIf="currentMood">{{ moodEmoji }} {{ currentMood }}</span>
-        <span class="track-value placeholder" *ngIf="!currentMood">Not logged</span>
-        <span class="track-label">Mood</span>
-      </div>
-
-      <div class="track-card" (click)="logWater()">
-        <div class="track-top">
-          <div class="track-icon water"><ion-icon name="water-outline"></ion-icon></div>
-          <button class="add-btn" (click)="$event.stopPropagation(); logWater()"><ion-icon name="add"></ion-icon></button>
-        </div>
-        <span class="track-value">{{ currentWater }}<small> / {{ waterTarget }}</small></span>
-        <div class="water-dots">
-          <span *ngFor="let dot of waterDots; let i = index"
-                class="dot" [class.filled]="i < currentWater"></span>
-        </div>
-        <span class="track-label">Glasses{{ todayIsTrainingDay ? ' · training day' : '' }}</span>
-      </div>
+    <div class="tiles">
+      <button type="button" class="qa" [routerLink]="['/food']"><span><ion-icon name="camera-outline"></ion-icon></span>{{ 'home.qaFood' | t }}</button>
+      <button type="button" class="qa" (click)="logWeight()"><span><ion-icon name="scale-outline"></ion-icon></span>{{ 'home.qaWeight' | t }}</button>
+      <button type="button" class="qa" (click)="toggleWorkoutDone()" [disabled]="!hasPlan"><span><ion-icon [name]="workoutDoneToday ? 'checkmark-circle' : 'barbell-outline'"></ion-icon></span>{{ (workoutDoneToday ? 'home.qaTrained' : 'home.qaTrain') | t }}</button>
+      <button type="button" class="qa" [routerLink]="['/shopping']" [disabled]="!hasPlan"><span><ion-icon name="cart-outline"></ion-icon></span>{{ 'home.qaShop' | t }}</button>
     </div>
+
+    <section *ngIf="foodToday as f">
+      <div class="sec-head">
+        <h2>{{ 'home.foodToday' | t }}</h2>
+        <a [routerLink]="['/food']">{{ 'home.details' | t }}</a>
+      </div>
+      <div class="card">
+        <div class="stats">
+          <div class="stat">
+            <span class="stat-label">{{ 'home.calories' | t }}</span>
+            <span class="stat-value"><b>{{ f.eaten.kcal | number }}</b><ng-container *ngIf="f.target"> / {{ f.target.kcal | number }}</ng-container></span>
+            <div class="bar" *ngIf="f.target"><i [style.width.%]="percent(f.eaten.kcal, f.target.kcal)"></i></div>
+          </div>
+          <div class="stat">
+            <span class="stat-label">{{ 'home.protein' | t }}</span>
+            <span class="stat-value"><b>{{ f.eaten.proteinG | number: '1.0-0' }}</b><ng-container *ngIf="f.target"> / {{ f.target.proteinG | number: '1.0-0' }} g</ng-container></span>
+            <div class="bar" *ngIf="f.target"><i [style.width.%]="percent(f.eaten.proteinG, f.target.proteinG)"></i></div>
+          </div>
+        </div>
+        <div class="meal" *ngFor="let m of todaysMeals" [routerLink]="['/food']">
+          <span class="meal-slot">{{ 'slot.' + m.slot | t }}</span>
+          <span class="meal-name">{{ m.name }}</span>
+          <span class="meal-end good" *ngIf="m.logged"><ion-icon name="checkmark"></ion-icon></span>
+          <span class="meal-end" *ngIf="!m.logged">{{ m.kcal | number }}</span>
+        </div>
+      </div>
+    </section>
+
+    <section *ngIf="hasPlan">
+      <div class="sec-head">
+        <h2>{{ 'home.thisWeek' | t }}</h2>
+        <a [routerLink]="['/progress']">{{ 'home.progress' | t }}</a>
+      </div>
+      <div class="card week" [routerLink]="['/progress']">
+        <div class="half">
+          <span class="stat-label">{{ 'home.workouts' | t }}</span>
+          <span class="big">{{ progressData.completed }}<small>/{{ progressData.total }}</small></span>
+          <div class="dots">
+            <span *ngFor="let d of weekDays; let i = index" class="dot"
+                  [class.train]="d.training" [class.done]="d.done" [class.today]="i === weekDayToday">{{ d.label }}</span>
+          </div>
+        </div>
+        <div class="half">
+          <span class="stat-label">{{ 'home.weight' | t }}</span>
+          <span class="big" *ngIf="currentWeight">{{ currentWeight }}<small> kg</small></span>
+          <span class="big muted" *ngIf="!currentWeight">—</span>
+          <canvas #sparklineCanvas class="spark"></canvas>
+        </div>
+      </div>
+      <div class="report" *ngIf="weeklyReport" [routerLink]="['/progress']">
+        <p>{{ weeklyReport }}</p>
+        <ion-icon name="chevron-forward" class="chev"></ion-icon>
+      </div>
+      <button type="button" class="text-btn" *ngIf="recoveryWeek" [disabled]="restoringVolume" (click)="keepUsualVolume()">
+        {{ (restoringVolume ? 'home.updating' : 'home.keepVolume') | t }}
+      </button>
+    </section>
   </div>
 </ion-content>
-
-<div class="overlay-backdrop" *ngIf="showWeeklyOverlay" (click)="showWeeklyOverlay = false">
-  <div class="overlay-panel" (click)="$event.stopPropagation()">
-    <div class="overlay-handle"></div>
-    <h2>Weekly Progress</h2>
-    <div *ngIf="progressData.total > 0" class="overlay-chart-area">
-      <canvas #weeklyChartCanvas></canvas>
-      <div class="overlay-stat"><strong>{{ progressData.completed }}</strong> of {{ progressData.total }} workouts</div>
-      <div class="day-row">
-        <div *ngFor="let d of weekDayLabels; let i = index" class="day-chip"
-             [class.done]="weekDayDone[i]" [class.today]="weekDayToday === i">{{ d }}</div>
-      </div>
-    </div>
-    <div *ngIf="progressData.total === 0" class="overlay-empty">
-      <ion-icon name="calendar-outline"></ion-icon>
-      <p>Generate a plan from <strong>Eat</strong> or <strong>Train</strong> tab first.</p>
-    </div>
-    <button class="overlay-close" (click)="showWeeklyOverlay = false">Close</button>
-  </div>
-</div>
-
-<div class="overlay-backdrop" *ngIf="showWeightOverlay" (click)="showWeightOverlay = false">
-  <div class="overlay-panel" (click)="$event.stopPropagation()">
-    <div class="overlay-handle"></div>
-    <h2>Weight Trend</h2>
-    <div *ngIf="weightHistory.length > 0" class="overlay-chart-area">
-      <canvas #weightChartCanvas style="width:100%; height:140px;"></canvas>
-      <div class="weight-list">
-        <div *ngFor="let entry of weightHistoryReversed" class="weight-row">
-          <span class="wl-date">{{ entry.date }}</span>
-          <span class="wl-value">{{ entry.weight }} kg</span>
-        </div>
-      </div>
-    </div>
-    <div *ngIf="weightHistory.length === 0" class="overlay-empty">
-      <ion-icon name="scale-outline"></ion-icon>
-      <p>Weight trend will appear here once data is available.</p>
-    </div>
-    <button class="overlay-close" (click)="showWeightOverlay = false">Close</button>
-  </div>
-</div>
 
 <div class="overlay-backdrop" *ngIf="showCoachIntro" (click)="closeCoachIntro()">
   <div class="overlay-panel" (click)="$event.stopPropagation()">
     <div class="overlay-handle"></div>
-    <h2>Meet your coach</h2>
-    <p class="intro-text">It knows your plan and your progress. Talk to it in your own words, in any language:</p>
+    <h2>{{ 'intro.title' | t }}</h2>
+    <p class="intro-text">{{ 'intro.text' | t }}</p>
     <ul class="intro-list">
-      <li *ngFor="let a of coachAbilities">
-        <strong>{{ a.title }}</strong>
-        <span>"{{ a.example }}"</span>
+      <li *ngFor="let i of abilities">
+        <strong>{{ 'ability.' + i + '.title' | t }}</strong>
+        <span>"{{ 'ability.' + i + '.example' | t }}"</span>
       </li>
     </ul>
-    <p class="intro-text small">Check-ins are saved straight away and can be undone. Changes to meals and training only happen when you confirm.</p>
-    <button class="overlay-close" [routerLink]="['/coach']" (click)="closeCoachIntro()">Try it</button>
-    <button class="intro-later" (click)="closeCoachIntro()">Later</button>
+    <p class="intro-text small">{{ 'intro.safety' | t }}</p>
+    <button class="overlay-close" [routerLink]="['/coach']" (click)="closeCoachIntro()">{{ 'intro.try' | t }}</button>
+    <button class="intro-later" (click)="closeCoachIntro()">{{ 'intro.later' | t }}</button>
   </div>
 </div>

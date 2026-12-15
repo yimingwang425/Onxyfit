@@ -34,6 +34,15 @@
       </ion-item>
     </ion-list>
 
+    <div class="section-title">{{ 'settings.preferences' | t }}</div>
+    <ion-list lines="none" class="premium-list">
+      <ion-item button detail="false" class="setting-item" (click)="chooseLanguage()">
+        <ion-label>{{ 'settings.language' | t }}</ion-label>
+        <span slot="end" class="setting-value">{{ languageLabel() }}</span>
+        <ion-icon slot="end" name="chevron-forward" class="arrow-icon"></ion-icon>
+      </ion-item>
+    </ion-list>
+
     <div class="section-title">About</div>
 
     <ion-list lines="none" class="premium-list">

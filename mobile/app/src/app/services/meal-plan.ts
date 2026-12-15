@@ -158,7 +158,7 @@ export class MealPlanService {
    * Build a DailyPlan for a specific day of the week
    * Looks up that day's meals from the weekly meal plan
    */
-  private buildPlanFromAI(aiPlan: AIPlan, dayOfWeek: number): DailyPlan {
+  buildPlanFromAI(aiPlan: AIPlan, dayOfWeek: number): DailyPlan {
 
     // get the weekly meal plan object
     let weeklyMealPlan: any = null;

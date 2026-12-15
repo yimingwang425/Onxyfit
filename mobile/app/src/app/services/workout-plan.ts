@@ -313,7 +313,7 @@ export class WorkoutPlanService {
    * The session of a day of the week. The plan's own schedule is used when it has one (it reflects
    * anything the user asked for this week); older plans fall back to the schedule of their type.
    */
-  private sessionOf(aiPlan: AIPlan, dayOfWeek: number): { title: string; session: string } {
+  sessionOf(aiPlan: AIPlan, dayOfWeek: number): { title: string; session: string } {
     const session = aiPlan.details?.days?.[dayOfWeek]?.session;
     if (session && this.sessionTitles[session]) {
       return { title: this.sessionTitles[session], session };
@@ -322,7 +322,7 @@ export class WorkoutPlanService {
     return schedule[dayOfWeek];
   }
 
-  private buildPlanFromAI(aiPlan: AIPlan, dayOfWeek: number): DailyWorkoutPlan {
+  buildPlanFromAI(aiPlan: AIPlan, dayOfWeek: number): DailyWorkoutPlan {
     const dayInfo = this.sessionOf(aiPlan, dayOfWeek);
 
     if (dayInfo.session === 'Rest') {

@@ -1,4 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 @import "@ionic/angular/css/core.css";
 @import "@ionic/angular/css/normalize.css";
 @import "@ionic/angular/css/structure.css";
@@ -10,7 +9,35 @@
 @import "@ionic/angular/css/flex-utils.css";
 
 :root {
-  --ion-font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Helvetica Neue", Roboto, sans-serif;
+  // The phone's own font: SF Pro and PingFang on iOS, Roboto and Noto on Android. No web font, which
+  // would be slow to load, and from Google not at all in mainland China.
+  --ion-font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue",
+    "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", sans-serif;
+
+  // Type scale, after iOS: caption 12, footnote 13, subhead 15, body 16, headline 17, title 20 / 22 / 28.
+  --fs-caption: 12px;
+  --fs-footnote: 13px;
+  --fs-subhead: 15px;
+  --fs-body: 16px;
+  --fs-headline: 17px;
+  --fs-title3: 20px;
+  --fs-title2: 22px;
+  --fs-title1: 28px;
+
+  // Colours: black on white, greys for everything secondary, green only for "done".
+  --ink: #000000;
+  --ink-2: #5e5e5e;
+  --ink-3: #a6a6a6;
+  --bg: #ffffff;
+  --fill: #f3f3f3;
+  --fill-pressed: #e8e8e8;
+  --line: #e2e2e2;
+  --good: #05944f;
+
+  --radius-s: 10px;
+  --radius-m: 12px;
+  --radius-l: 16px;
+  --tab-bar-height: calc(50px + var(--ion-safe-area-bottom, 0px));
 
   --ion-color-primary: #000000;
   --ion-color-primary-rgb: 0, 0, 0;
@@ -31,7 +58,11 @@
 body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  letter-spacing: -0.02em;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
 }
 
 ion-header {

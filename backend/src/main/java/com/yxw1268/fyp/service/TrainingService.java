@@ -68,6 +68,7 @@ public class TrainingService {
      *
      * @param load weight, reps or time: what is logged for it
      * @param low the bottom of the rep range, or of the seconds range for timed exercises
+     * @param step the smallest real change of load, in the user's unit; null without a load
      * @param weightKg suggested load (per dumbbell when perHand), null without one
      * @param reason why the suggestion is what it is, a code the app words: see {@link Progression}
      * @param done the sets logged today
@@ -86,6 +87,7 @@ public class TrainingService {
         int low,
         int high,
         int restSeconds,
+        Double step,
         Double weightKg,
         Integer reps,
         Integer seconds,
@@ -270,23 +272,23 @@ public class TrainingService {
         boolean completed = completedOn(profile, date);
         List<WorkoutSet> today = setRepository.findByProfileIdAndLogDateOrderByIdAsc(profile.getId(), date);
         if (details.isEmpty() || details.orElseThrow().days() == null) {
-            return new DayView(date, dayIndex(date), ProgramBuilder.REST, false, false, 0, unit, completed, extras(List.of(), today));
+            return new DayView(date, dayIndex(date), ProgramBuilder.REST, false, false, 0, unit, completed, extras(List.of(), today, setup.lb()));
         }
         PlanDetails plan = details.orElseThrow();
         String[] schedule = schedule(plan);
         int index = dayIndex(date);
         String type = schedule[index];
         if (!ProgramBuilder.isSession(type)) {
-            return new DayView(date, index, type, false, plan.recoveryWeek(), 0, unit, completed, extras(List.of(), today));
+            return new DayView(date, index, type, false, plan.recoveryWeek(), 0, unit, completed, extras(List.of(), today, setup.lb()));
         }
         List<Planned> planned = ProgramBuilder.session(type, ProgramBuilder.occurrence(schedule, index), setup, intensity(profile));
         Map<String, List<LoggedSet>> history = history(profile, ids(planned), date, HISTORY_DAYS);
         List<ExerciseView> exercises = new ArrayList<>();
         for (Planned p : planned) {
             Target target = Progression.next(p, history.getOrDefault(p.exercise().id(), List.of()), setup, plan.recoveryWeek());
-            exercises.add(view(p, target, done(today, p.exercise().id()), true));
+            exercises.add(view(p, target, done(today, p.exercise().id()), true, setup.lb()));
         }
-        exercises.addAll(extras(exercises, today));
+        exercises.addAll(extras(exercises, today, setup.lb()));
         return new DayView(date, index, type, true, plan.recoveryWeek(), ProgramBuilder.minutes(planned), unit, completed, exercises);
     }
 
@@ -612,7 +614,7 @@ public class TrainingService {
     }
 
     /** Exercises logged today that the plan doesn't have, e.g. done instead of a planned one. */
-    private static List<ExerciseView> extras(List<ExerciseView> planned, List<WorkoutSet> today) {
+    private static List<ExerciseView> extras(List<ExerciseView> planned, List<WorkoutSet> today, boolean lb) {
         Set<String> known = new HashSet<>();
         planned.forEach(x -> known.add(x.id()));
         List<ExerciseView> extra = new ArrayList<>();
@@ -634,6 +636,7 @@ public class TrainingService {
                             0,
                             0,
                             90,
+                            e.weighted() ? Progression.step(e, lb) : null,
                             null,
                             null,
                             null,
@@ -650,7 +653,7 @@ public class TrainingService {
         return extra;
     }
 
-    private static ExerciseView view(Planned p, Target t, List<SetView> done, boolean planned) {
+    private static ExerciseView view(Planned p, Target t, List<SetView> done, boolean planned, boolean lb) {
         Exercise e = p.exercise();
         return new ExerciseView(
             e.id(),
@@ -665,6 +668,7 @@ public class TrainingService {
             p.low(),
             p.high(),
             p.restSeconds(),
+            e.weighted() ? Progression.step(e, lb) : null,
             t.weightKg(),
             t.reps(),
             t.seconds(),

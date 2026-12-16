@@ -1,0 +1,153 @@
+<ion-content [fullscreen]="true" [scrollY]="!restLeft && !alternatives">
+  <div class="center" *ngIf="loading"><ion-spinner name="crescent"></ion-spinner></div>
+  <div class="center column" *ngIf="error">
+    <p>{{ 'train.loadError' | t }}</p>
+    <button type="button" class="link" (click)="done()">{{ 'wo.leave' | t }}</button>
+  </div>
+
+  <!-- the workout -->
+  <div class="screen" *ngIf="day && current as e">
+    <ng-container *ngIf="!summary">
+      <header class="bar">
+        <button type="button" class="icon" (click)="close()" aria-label="close"><ion-icon name="close"></ion-icon></button>
+        <div class="progress"><span [style.width.%]="totalSets ? (100 * doneSets) / totalSets : 0"></span></div>
+        <button type="button" class="link" [disabled]="finishing || !doneSets" (click)="finish()">{{ 'wo.finish' | t }}</button>
+      </header>
+
+      <div class="body">
+        <div class="ex-nav">
+          <button type="button" class="icon small" [disabled]="index === 0" (click)="go(index - 1)" [attr.aria-label]="'wo.prev' | t"><ion-icon name="chevron-back"></ion-icon></button>
+          <span>{{ 'wo.exerciseOf' | t: { n: index + 1, total: day.exercises.length } }}</span>
+          <button type="button" class="icon small" [disabled]="!nextExercise" (click)="go(index + 1)" [attr.aria-label]="'wo.nextEx' | t"><ion-icon name="chevron-forward"></ion-icon></button>
+        </div>
+
+        <h1>{{ text.name(e.name) }}</h1>
+        <p class="plan">{{ text.plan(e, unit) }}</p>
+        <p class="meta" *ngIf="text.last(e, unit) as last">{{ 'wo.last' | t: { last: last } }}</p>
+        <p class="why" *ngIf="text.reason(e, unit) as why">{{ why }}</p>
+
+        <div class="tools">
+          <button type="button" class="chip" (click)="showCues = !showCues"><ion-icon name="information-circle-outline"></ion-icon>{{ 'wo.cues' | t }}</button>
+          <button type="button" class="chip" (click)="openSwap()"><ion-icon name="swap-horizontal"></ion-icon>{{ 'wo.swap' | t }}</button>
+        </div>
+        <p class="cues" *ngIf="showCues">{{ text.name(e.cues) }}</p>
+
+        <div class="sets" *ngIf="e.done.length">
+          <button type="button" *ngFor="let s of e.done" class="set" [class.editing]="editing === s.setIndex" (click)="edit(s.setIndex)">
+            <span class="n">{{ s.setIndex + 1 }}</span>
+            <span *ngIf="e.load === 'time'">{{ s.seconds }} {{ 'wo.sec' | t }}</span>
+            <span *ngIf="e.load !== 'time'"><ng-container *ngIf="s.weightKg != null">{{ load2(s.weightKg) }} × </ng-container>{{ s.reps }}</span>
+            <ion-icon name="checkmark"></ion-icon>
+          </button>
+        </div>
+
+        <!-- entering a set -->
+        <div class="entry" *ngIf="!exerciseDone">
+          <span class="set-of">{{ (editing === null ? 'wo.setOf' : 'wo.setOf') | t: { n: setNumber, total: e.sets } }}</span>
+          <div class="steppers">
+            <div class="stepper" *ngIf="e.load === 'weight'">
+              <button type="button" (click)="step('weight', -1)" aria-label="-"><ion-icon name="remove"></ion-icon></button>
+              <label>
+                <input type="number" inputmode="decimal" [value]="weight" (change)="weight = +$any($event.target).value" />
+                <small>{{ unit }}{{ e.perHand ? ' · ' + ('train.perHand' | t) : '' }}</small>
+              </label>
+              <button type="button" (click)="step('weight', 1)" aria-label="+"><ion-icon name="add"></ion-icon></button>
+            </div>
+            <div class="stepper" *ngIf="e.load !== 'time'">
+              <button type="button" (click)="step('reps', -1)" aria-label="-"><ion-icon name="remove"></ion-icon></button>
+              <label>
+                <input type="number" inputmode="numeric" [value]="reps" (change)="reps = +$any($event.target).value" />
+                <small>{{ 'wo.reps' | t }}{{ e.perSide ? ' · ' + ('train.perSide' | t) : '' }}</small>
+              </label>
+              <button type="button" (click)="step('reps', 1)" aria-label="+"><ion-icon name="add"></ion-icon></button>
+            </div>
+            <div class="stepper" *ngIf="e.load === 'time'">
+              <button type="button" (click)="step('seconds', -1)" aria-label="-"><ion-icon name="remove"></ion-icon></button>
+              <label>
+                <input type="number" inputmode="numeric" [value]="seconds" (change)="seconds = +$any($event.target).value" />
+                <small>{{ 'wo.sec' | t }}{{ e.perSide ? ' · ' + ('train.perSide' | t) : '' }}</small>
+              </label>
+              <button type="button" (click)="step('seconds', 1)" aria-label="+"><ion-icon name="add"></ion-icon></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="all-done" *ngIf="exerciseDone">
+          <strong><ion-icon name="checkmark"></ion-icon>{{ 'wo.allDone' | t }}</strong>
+          <button type="button" class="link" (click)="addSet()">{{ 'wo.addSet' | t }}</button>
+        </div>
+      </div>
+
+      <footer class="foot">
+        <button type="button" class="primary" *ngIf="!exerciseDone" [disabled]="saving" (click)="logSet()">{{ 'wo.doneSet' | t }}</button>
+        <button type="button" class="primary" *ngIf="exerciseDone && nextExercise" (click)="go(index + 1)">{{ 'wo.upNext' | t: { name: text.name(nextExercise.name) } }}</button>
+        <button type="button" class="primary" *ngIf="exerciseDone && !nextExercise" [disabled]="finishing" (click)="finish()">{{ 'wo.finish' | t }}</button>
+      </footer>
+    </ng-container>
+
+    <!-- summary -->
+    <div class="summary" *ngIf="summary as s">
+      <div class="badge"><ion-icon name="checkmark"></ion-icon></div>
+      <h1>{{ 'sum.title' | t }}</h1>
+      <p class="plan">{{ 'sum.stats' | t: { sets: s.sets, volume: volume, unit: unit } }}</p>
+
+      <section *ngIf="s.records.length">
+        <h2><ion-icon name="trophy-outline"></ion-icon>{{ 'sum.records' | t }}</h2>
+        <div class="line" *ngFor="let r of s.records">
+          <span>{{ text.name(r.name) }}</span>
+          <strong>{{ load2(r.weightKg) }} {{ unit }} × {{ r.reps }}</strong>
+        </div>
+      </section>
+
+      <section *ngIf="s.levelUps.length">
+        <h2><ion-icon name="trending-up"></ion-icon>{{ 'sum.levelUps' | t }}</h2>
+        <p class="line" *ngFor="let l of s.levelUps">{{ 'sum.levelUp' | t: { from: text.name(l.from), to: text.name(l.to) } }}</p>
+      </section>
+
+      <section *ngIf="s.nextTime.length">
+        <h2>{{ 'sum.next' | t }}</h2>
+        <div class="line" *ngFor="let n of s.nextTime">
+          <span>{{ text.name(n.name) }}</span>
+          <strong>{{ nextTarget(n) }}</strong>
+        </div>
+      </section>
+
+      <footer class="foot static">
+        <button type="button" class="primary" (click)="done()">{{ 'sum.close' | t }}</button>
+      </footer>
+    </div>
+  </div>
+
+  <!-- rest between sets -->
+  <div class="sheet-backdrop" *ngIf="restLeft > 0">
+    <div class="sheet rest">
+      <span class="eyebrow">{{ 'wo.rest' | t }}</span>
+      <div class="clock">{{ restLabel }}</div>
+      <p class="meta" *ngIf="current as e">
+        <ng-container *ngIf="!exerciseDone">{{ text.name(e.name) }} · {{ 'wo.setOf' | t: { n: setNumber, total: e.sets } }}</ng-container>
+        <ng-container *ngIf="exerciseDone && nextExercise">{{ 'wo.upNext' | t: { name: text.name(nextExercise.name) } }}</ng-container>
+      </p>
+      <div class="row-buttons">
+        <button type="button" class="secondary" (click)="extendRest()">{{ 'wo.plus30' | t }}</button>
+        <button type="button" class="primary" (click)="endRest()">{{ 'wo.skip' | t }}</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- swap -->
+  <div class="sheet-backdrop" *ngIf="alternatives" (click)="alternatives = null">
+    <div class="sheet" (click)="$event.stopPropagation()">
+      <h2>{{ 'wo.swapTitle' | t }}</h2>
+      <p class="meta">{{ 'wo.swapNote' | t }}</p>
+      <div class="center" *ngIf="swapping"><ion-spinner name="crescent"></ion-spinner></div>
+      <p class="meta" *ngIf="!swapping && !alternatives.length">{{ 'wo.noAlternatives' | t }}</p>
+      <div class="alt-list" *ngIf="!swapping">
+        <button type="button" class="alt" *ngFor="let a of alternatives" (click)="swapTo(a)">
+          <span>{{ text.name(a.name) }}</span>
+          <small *ngIf="a.harder">{{ 'wo.harder' | t }}</small>
+        </button>
+      </div>
+      <button type="button" class="secondary wide" (click)="alternatives = null">{{ 'common.cancel' | t }}</button>
+    </div>
+  </div>
+</ion-content>

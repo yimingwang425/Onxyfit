@@ -18,6 +18,16 @@ export const routes: Routes = [
     loadComponent: () => import('./food/food-log.page').then(m => m.FoodLogPage)
   },
   {
+    path: 'workout',
+    canActivate: [AuthGuard],
+    loadComponent: () => import('./training/workout/workout.page').then(m => m.WorkoutPage)
+  },
+  {
+    path: 'training/setup',
+    canActivate: [AuthGuard],
+    loadComponent: () => import('./training/setup/training-setup.page').then(m => m.TrainingSetupPage)
+  },
+  {
     path: 'shopping',
     canActivate: [AuthGuard],
     loadComponent: () => import('./shopping/shopping-list.page').then(m => m.ShoppingListPage)

@@ -1,0 +1,61 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-buttons slot="start"><ion-back-button defaultHref="/tabs/tab3" text=""></ion-back-button></ion-buttons>
+    <ion-title>{{ 'setup.title' | t }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="page" *ngIf="!loading; else spinner">
+    <section>
+      <h3>{{ 'setup.where' | t }}</h3>
+      <div class="chips">
+        <button type="button" *ngFor="let p of places" [class.on]="place === p" (click)="choosePlace(p)">{{ 'setup.' + p | t }}</button>
+      </div>
+      <div class="chips small" *ngIf="place === 'custom'">
+        <button type="button" *ngFor="let e of equipment" [class.on]="chosen.has(e)" (click)="toggle(chosen, e)">{{ 'eq.' + e | t }}</button>
+      </div>
+    </section>
+
+    <section>
+      <h3>{{ 'setup.days' | t }}</h3>
+      <div class="seg">
+        <button type="button" *ngFor="let d of dayOptions" [class.on]="days === d" (click)="days = d">{{ d }}</button>
+      </div>
+    </section>
+
+    <section>
+      <h3>{{ 'setup.minutes' | t }}</h3>
+      <div class="seg">
+        <button type="button" *ngFor="let m of minuteOptions" [class.on]="minutes === m" (click)="minutes = m">{{ m }}</button>
+      </div>
+      <p class="note">{{ 'setup.min' | t: { n: minutes } }}</p>
+    </section>
+
+    <section>
+      <h3>{{ 'setup.experience' | t }}</h3>
+      <div class="seg">
+        <button type="button" *ngFor="let x of [1, 2, 3]" [class.on]="experience === x" (click)="experience = x">{{ 'setup.exp' + x | t }}</button>
+      </div>
+    </section>
+
+    <section>
+      <h3>{{ 'setup.injuries' | t }}</h3>
+      <div class="chips small">
+        <button type="button" *ngFor="let j of joints" [class.on]="injuries.has(j)" (click)="toggle(injuries, j)">{{ 'joint.' + j | t }}</button>
+      </div>
+      <p class="note">{{ 'setup.injuriesNote' | t }}</p>
+    </section>
+
+    <section>
+      <h3>{{ 'setup.unit' | t }}</h3>
+      <div class="seg narrow">
+        <button type="button" [class.on]="unit === 'kg'" (click)="unit = 'kg'">kg</button>
+        <button type="button" [class.on]="unit === 'lb'" (click)="unit = 'lb'">lb</button>
+      </div>
+    </section>
+
+    <button type="button" class="save" [disabled]="saving" (click)="save()">{{ 'setup.save' | t }}</button>
+  </div>
+  <ng-template #spinner><div class="center"><ion-spinner name="crescent"></ion-spinner></div></ng-template>
+</ion-content>

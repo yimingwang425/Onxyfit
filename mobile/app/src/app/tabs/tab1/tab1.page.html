@@ -34,7 +34,7 @@
             <small *ngIf="!workoutDoneToday">{{ 'home.sessionMeta' | t: { n: exerciseCount, min: sessionMinutes } }}</small>
             <small *ngIf="workoutDoneToday" class="good">{{ 'home.workoutDone' | t }}</small>
           </span>
-          <button type="button" class="pill" *ngIf="!workoutDoneToday">{{ 'home.start' | t }}</button>
+          <button type="button" class="pill" *ngIf="!workoutDoneToday" (click)="$event.stopPropagation(); startWorkout()">{{ 'home.start' | t }}</button>
           <ion-icon *ngIf="workoutDoneToday" name="checkmark-circle" class="done-mark"></ion-icon>
         </div>
         <div class="row" *ngIf="hasPlan && !todayIsTrainingDay">

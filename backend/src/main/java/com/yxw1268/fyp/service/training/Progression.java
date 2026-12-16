@@ -189,6 +189,12 @@ public final class Progression {
         return share * body * sex * experience * age;
     }
 
+    /** The smallest real change of load for an exercise, in the user's unit (kg or lb), for the app's steppers. */
+    public static double step(Exercise e, boolean lb) {
+        Implement implement = Implement.of(e);
+        return lb ? implement.stepLb : implement.stepKg;
+    }
+
     /** Estimated one-repetition maximum (Epley), to compare sessions with different loads and reps. */
     public static double e1rm(double weightKg, int reps) {
         return reps <= 1 ? weightKg : weightKg * (1 + reps / 30.0);

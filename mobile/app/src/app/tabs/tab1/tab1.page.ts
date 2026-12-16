@@ -23,7 +23,7 @@ import { CheckIn, Mood, ProgressService, localDateString } from '../../services/
 import { CoachNudge, CoachService } from '../../services/coach.service';
 import { FoodDay, FoodLogService, MealSlot, slotForNow } from '../../services/food-log.service';
 import { MealPlanService } from '../../services/meal-plan';
-import { WorkoutPlanService } from '../../services/workout-plan';
+import { TrainingService } from '../../services/training.service';
 import { I18n, TPipe } from '../../i18n/i18n.service';
 
 /** A planned meal of today, and whether it has been dealt with (logged, or logged as skipped). */
@@ -36,9 +36,6 @@ interface TodayMeal {
 
 /** The day's meals in the order they are eaten. */
 const MEAL_ORDER: MealSlot[] = ['breakfast', 'lunch', 'snack', 'dinner'];
-/** Rough minutes a working set takes with its rest, and for warming up and cooling down. */
-const MINUTES_PER_SET = 2.5;
-const MINUTES_AROUND_SESSION = 10;
 
 @Component({
   selector: 'app-tab1',
@@ -101,7 +98,7 @@ export class Tab1Page {
     private coachService: CoachService,
     private foodLog: FoodLogService,
     private meals: MealPlanService,
-    private workouts: WorkoutPlanService,
+    private training: TrainingService,
     private i18n: I18n,
     private router: Router
   ) {
@@ -136,6 +133,25 @@ export class Tab1Page {
     this.loadPlanAndCheckIns();
     this.loadNudge();
     this.loadFoodToday();
+    this.loadTrainingToday();
+  }
+
+  /** Today's session as the training engine has it: what it is, how long, and whether it's done. */
+  private loadTrainingToday() {
+    this.training.day().subscribe({
+      next: (day) => {
+        this.todayIsTrainingDay = day.training;
+        this.sessionTitle = this.i18n.t('session.' + day.session);
+        this.exerciseCount = day.exercises.length;
+        this.sessionMinutes = day.minutes;
+        if (day.completed) this.workoutDoneToday = true;
+      },
+      error: () => {},
+    });
+  }
+
+  startWorkout() {
+    this.router.navigate(['/workout']);
   }
 
   ionViewDidEnter() {
@@ -186,13 +202,8 @@ export class Tab1Page {
     this.weeklyReport = plan?.weeklyReport ?? '';
     const dow = new Date().getDay();
     this.todayIsTrainingDay = this.trainingDays()[dow] ?? false;
-    if (plan && this.todayIsTrainingDay) {
-      const session = this.workouts.sessionOf(plan, dow).session;
-      const day = this.workouts.buildPlanFromAI(plan, dow);
-      const sets = day.exercises.reduce((sum, e) => sum + (e.sets || 0), 0);
-      this.sessionTitle = this.i18n.t('session.' + session);
-      this.exerciseCount = day.exercises.length;
-      this.sessionMinutes = Math.round((sets * MINUTES_PER_SET + MINUTES_AROUND_SESSION) / 5) * 5;
+    if (plan && this.todayIsTrainingDay && !this.sessionTitle) {
+      this.sessionTitle = this.i18n.t('session.' + (plan.details?.days?.[dow]?.session ?? 'FullBody'));
     }
     this.todaysMeals =
       plan?.mealPlanJson

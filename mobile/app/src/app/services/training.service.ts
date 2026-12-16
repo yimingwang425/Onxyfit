@@ -1,0 +1,170 @@
+import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { environment } from '../../environments/environment';
+import { localDateString } from './progress.service';
+
+/** Text in both languages, as the exercise library has it. */
+export type Bilingual = { en: string; zh: string };
+
+export type LoadKind = 'weight' | 'reps' | 'time';
+
+export interface SetDone {
+  setIndex: number;
+  weightKg: number | null;
+  reps: number | null;
+  seconds: number | null;
+}
+
+/** One exercise of a session with what to do today; loads always in kg, on the user's own grid. */
+export interface TrainingExercise {
+  id: string;
+  name: Bilingual;
+  cues: Bilingual;
+  pattern: string;
+  role: 'MAIN' | 'SECONDARY' | 'ACCESSORY';
+  load: LoadKind;
+  perHand: boolean;
+  perSide: boolean;
+  sets: number;
+  low: number;
+  high: number;
+  restSeconds: number;
+  /** The smallest real change of load, in the user's unit; null without a load. */
+  step: number | null;
+  weightKg: number | null;
+  reps: number | null;
+  seconds: number | null;
+  /** Why the suggestion is what it is: start, calibrate, increase, add_reps, repeat, deload, hold, level_up, at_top, add_time, start_reps. */
+  reason: string | null;
+  params: Record<string, any>;
+  levelUp: string | null;
+  done: SetDone[];
+  planned: boolean;
+}
+
+export interface TrainingDay {
+  date: string;
+  day: number;
+  session: string;
+  training: boolean;
+  recoveryWeek: boolean;
+  minutes: number;
+  unit: 'kg' | 'lb';
+  completed: boolean;
+  exercises: TrainingExercise[];
+}
+
+export interface TrainingWeekDay {
+  date: string;
+  day: number;
+  session: string;
+  training: boolean;
+  minutes: number;
+  exercises: Bilingual[];
+  completed: boolean;
+}
+
+export interface TrainingSetup {
+  configured: boolean;
+  days: number;
+  minutes: number;
+  equipment: string[];
+  experience: number;
+  injuries: string[];
+  unit: 'kg' | 'lb';
+}
+
+export interface TrainingWeek {
+  start: string;
+  sessions: number;
+  completed: number;
+  days: TrainingWeekDay[];
+  setup: TrainingSetup;
+}
+
+export interface Alternative {
+  id: string;
+  name: Bilingual;
+  equipment: string[];
+  level: number;
+  load: LoadKind;
+  harder: boolean;
+}
+
+export interface TrainingSummary {
+  date: string;
+  exercises: number;
+  sets: number;
+  reps: number;
+  volumeKg: number;
+  records: { exerciseId: string; name: Bilingual; weightKg: number; reps: number; e1rmKg: number; previousE1rmKg: number | null }[];
+  levelUps: { exerciseId: string; from: Bilingual; nextId: string; to: Bilingual }[];
+  nextTime: { exerciseId: string; name: Bilingual; weightKg: number | null; reps: number | null; seconds: number | null; reason: string }[];
+}
+
+export const EQUIPMENT = ['dumbbells', 'bench', 'barbell', 'rack', 'kettlebell', 'pullup_bar', 'band', 'cable', 'machine'] as const;
+export const JOINTS = ['knee', 'lower_back', 'shoulder', 'wrist', 'elbow'] as const;
+/** A full gym, a home with dumbbells and a bench, or the floor: most people are one of these. */
+export const EQUIPMENT_PRESETS: Record<'gym' | 'home' | 'none', string[]> = {
+  gym: [...EQUIPMENT],
+  home: ['dumbbells', 'bench', 'band', 'pullup_bar'],
+  none: [],
+};
+
+const LB = 0.45359237;
+
+/** A load for display: kg as it is, or pounds rounded to the plate grid it was made on. */
+export function displayLoad(kg: number | null | undefined, unit: 'kg' | 'lb'): string {
+  if (kg == null) return '';
+  if (unit === 'lb') return String(Math.round(kg / LB));
+  return String(Math.round(kg * 100) / 100);
+}
+
+/** What the user typed, back to kilograms. */
+export function toKg(value: number, unit: 'kg' | 'lb'): number {
+  return unit === 'lb' ? Math.round(value * LB * 1000) / 1000 : value;
+}
+
+@Injectable({ providedIn: 'root' })
+export class TrainingService {
+  private readonly endpoint = `${environment.apiUrl}/training`;
+
+  constructor(private http: HttpClient) {}
+
+  day(date = localDateString()): Observable<TrainingDay> {
+    return this.http.get<TrainingDay>(`${this.endpoint}/day`, { params: { date } });
+  }
+
+  week(date = localDateString()): Observable<TrainingWeek> {
+    return this.http.get<TrainingWeek>(`${this.endpoint}/week`, { params: { date } });
+  }
+
+  logSet(exerciseId: string, setIndex: number, done: { weightKg?: number | null; reps?: number | null; seconds?: number | null }, date = localDateString()) {
+    return this.http.post<SetDone>(`${this.endpoint}/sets`, { localDate: date, exerciseId, setIndex, ...done });
+  }
+
+  deleteSet(exerciseId: string, setIndex: number, date = localDateString()) {
+    return this.http.delete<void>(`${this.endpoint}/sets`, { params: { date, exerciseId, setIndex } });
+  }
+
+  finish(date = localDateString()): Observable<TrainingSummary> {
+    return this.http.post<TrainingSummary>(`${this.endpoint}/finish`, { localDate: date });
+  }
+
+  alternatives(exerciseId: string): Observable<Alternative[]> {
+    return this.http.get<Alternative[]>(`${this.endpoint}/alternatives`, { params: { exerciseId } });
+  }
+
+  swap(from: string, to: string, date = localDateString()): Observable<TrainingDay> {
+    return this.http.post<TrainingDay>(`${this.endpoint}/swap`, { localDate: date, from, to });
+  }
+
+  setup(): Observable<TrainingSetup> {
+    return this.http.get<TrainingSetup>(`${this.endpoint}/setup`);
+  }
+
+  saveSetup(setup: Partial<Omit<TrainingSetup, 'configured'>>): Observable<TrainingSetup> {
+    return this.http.put<TrainingSetup>(`${this.endpoint}/setup`, setup);
+  }
+}

@@ -1,178 +1,99 @@
-<ion-header class="ion-no-border">
-  <ion-toolbar>
-    <ion-title class="page-title">Workout</ion-title>
-  </ion-toolbar>
-  
-  <ion-toolbar>
-    <ion-segment [(ngModel)]="currentSegment" (ionChange)="segmentChanged($event)" class="custom-segment">
-      <ion-segment-button value="today">
-        <ion-label>Today</ion-label>
-      </ion-segment-button>
-      <ion-segment-button value="week">
-        <ion-label>This Week</ion-label>
-      </ion-segment-button>
-    </ion-segment>
-  </ion-toolbar>
-</ion-header>
-
 <ion-content [fullscreen]="true">
-  
-  <div *ngIf="(currentSegment === 'today' && isLoadingToday) || (currentSegment === 'week' && isLoadingWeek)" class="loading-wrapper">
-    <ion-spinner name="crescent"></ion-spinner>
-    <p class="loading-hint">The model is generating your plan based on your profile, please don't leave this page...</p>
-  </div>
+  <ion-refresher slot="fixed" (ionRefresh)="refresh($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
 
-  <div class="load-error" *ngIf="loadError && !isLoadingToday && !isLoadingWeek">
-    <p>Your plan couldn't be loaded. Check your connection and try again.</p>
-    <button type="button" (click)="loadData()">Try again</button>
-  </div>
+  <div class="page">
+    <header class="top">
+      <h1>{{ 'train.title' | t }}</h1>
+      <button type="button" class="ghost" [routerLink]="['/training/setup']">
+        <ion-icon name="options-outline"></ion-icon>{{ 'train.setup' | t }}
+      </button>
+    </header>
 
-  <div [ngSwitch]="currentSegment" class="content-container">
+    <div class="center" *ngIf="loading"><ion-spinner name="crescent"></ion-spinner></div>
 
-    <div *ngSwitchCase="'today'" class="fade-in">
-      <div *ngIf="!isLoadingToday && todaysPlan">
-        
-        <div *ngIf="todaysPlan.isRestDay" class="rest-day-state">
-          <ion-icon name="moon-outline"></ion-icon>
-          <h3>Rest Day</h3>
-          <p>Recover and prepare for tomorrow.</p>
+    <div class="notice" *ngIf="error">
+      <p>{{ 'train.loadError' | t }}</p>
+      <button type="button" class="pill" (click)="load()">{{ 'train.retry' | t }}</button>
+    </div>
+
+    <ng-container *ngIf="!loading && !error && week && today">
+      <!-- the week: a letter and a mark per day -->
+      <div class="week">
+        <div class="day" *ngFor="let d of week.days" [class.today]="d.day === todayIndex">
+          <span class="letter">{{ weekdayLetter(d) }}</span>
+          <span class="mark" [class.training]="d.training" [class.done]="d.completed">
+            <ion-icon *ngIf="d.completed" name="checkmark-circle"></ion-icon>
+          </span>
         </div>
-        
-        <div *ngIf="!todaysPlan.isRestDay">
-          <div class="session-header">
-            <span class="sub-label">Today's Session</span>
-          </div>
+      </div>
+      <p class="week-note" *ngIf="week.sessions">{{ 'train.weekDone' | t: { done: week.completed, n: week.sessions } }}</p>
 
-          <div class="ease-note" *ngIf="easeOffered && !workoutDone && easeChoice === null">
-            <p>You said you're feeling tired or stressed today. Would you like a lighter session, with one set less per exercise? It counts just the same.</p>
-            <div class="ease-actions">
-              <button type="button" class="primary" (click)="chooseEase('lighter')">Lighter today</button>
-              <button type="button" (click)="chooseEase('full')">Keep as planned</button>
-            </div>
-          </div>
-          <div class="ease-note" *ngIf="easeOffered && easeChoice === 'lighter'">
-            <p>Lighter session: one set less per exercise.</p>
-            <button type="button" class="ease-undo" *ngIf="!workoutDone" (click)="chooseEase('full')">Do the full session instead</button>
-          </div>
-          <div class="ease-note quiet" *ngIf="easeOffered && easeChoice === 'full' && !workoutDone">
-            <button type="button" class="ease-undo" (click)="chooseEase('lighter')">Switch to a lighter session</button>
-          </div>
+      <div class="notice" *ngIf="noPlan">
+        <p>{{ 'train.noPlan' | t }}</p>
+        <button type="button" class="pill" [routerLink]="['/tabs/tab2']">{{ 'home.getPlan' | t }}</button>
+      </div>
 
-          <div class="section-block">
-            <div class="block-title">Warm Up</div>
-            <div class="exercise-item" (click)="openWorkoutDetails(todaysPlan.warmUp)">
-              <div class="ex-content">
-                <span class="ex-name">{{ todaysPlan.warmUp?.name }}</span>
-                <span class="ex-meta">{{ todaysPlan.warmUp?.reps }}</span>
-              </div>
-              <ion-icon name="play-circle-outline"></ion-icon>
-            </div>
-          </div>
-          
-          <div class="section-block">
-            <div class="block-title">Main Circuit</div>
-            <div 
-              class="exercise-item" 
-              *ngFor="let ex of todaysPlan.exercises; let i = index" 
-              (click)="openWorkoutDetails(ex)"
-            >
-              <div class="ex-number">{{ i + 1 }}</div>
-              <div class="ex-content">
-                <span class="ex-name">{{ ex.name }}</span>
-                <span class="ex-meta">{{ setsToday(ex) }} sets × {{ ex.reps }} reps</span>
-              </div>
-              <ion-icon name="play-circle-outline"></ion-icon>
-            </div>
-          </div>
+      <div class="notice" *ngIf="!week.setup.configured && !noPlan">
+        <strong>{{ 'train.setupTitle' | t }}</strong>
+        <p>{{ 'train.setupNote' | t }}</p>
+        <button type="button" class="pill" [routerLink]="['/training/setup']">{{ 'train.setupCta' | t }}</button>
+      </div>
 
-          <div class="section-block">
-            <div class="block-title">Cool Down</div>
-            <div class="exercise-item" (click)="openWorkoutDetails(todaysPlan.coolDown)">
-              <div class="ex-content">
-                <span class="ex-name">{{ todaysPlan.coolDown?.name }}</span>
-                <span class="ex-meta">{{ todaysPlan.coolDown?.reps }}</span>
-              </div>
-              <ion-icon name="play-circle-outline"></ion-icon>
-            </div>
-          </div>
-
-          <button type="button" class="done-btn" [class.done]="workoutDone" [disabled]="savingWorkout" (click)="toggleWorkoutDone()">
-            <ion-icon [name]="workoutDone ? 'checkmark-circle' : 'checkmark-circle-outline'"></ion-icon>
-            <span>{{ workoutDone ? 'Workout done' : 'Mark workout as done' }}</span>
+      <!-- today -->
+      <section *ngIf="today.training">
+        <div class="session">
+          <span class="eyebrow">{{ 'train.today' | t }}</span>
+          <h2>{{ sessionName(today.session) }}</h2>
+          <small>{{ 'train.meta' | t: { n: today.exercises.length, min: today.minutes } }}</small>
+          <small class="recovery" *ngIf="today.recoveryWeek">{{ 'train.recovery' | t }}</small>
+          <button type="button" class="primary" *ngIf="!today.completed" (click)="start()">
+            <ion-icon name="play"></ion-icon>{{ (loggedSets ? 'train.resume' : 'train.start') | t }}
           </button>
-          <p class="done-hint">
-            {{ workoutDone ? 'Tap again to undo.' : 'Checking in lets next week\'s plan adapt to what you actually do.' }}
-          </p>
-
+          <button type="button" class="secondary" *ngIf="today.completed" (click)="start()">
+            <ion-icon name="checkmark-circle" class="good"></ion-icon>{{ 'train.doneToday' | t }}
+          </button>
         </div>
-      </div>
-    </div>
 
-    <div *ngSwitchCase="'week'" class="fade-in">
-      <div *ngIf="!isLoadingWeek && weeklyPlan.length > 0">
-        
-        <div class="day-selector">
-          <div 
-            class="day-pill" 
-            *ngFor="let day of weeklyPlan; let i = index"
-            [class.active]="selectedDayIndex === i"
-            (click)="selectDay(i)"
-          >
-            <span class="day-text">{{ day.dayShort }}</span>
+        <div class="list">
+          <div class="row" *ngFor="let e of today.exercises; let i = index" (click)="start()">
+            <span class="num">{{ i + 1 }}</span>
+            <span class="row-text">
+              <strong>{{ text.name(e.name) }}</strong>
+              <small>{{ text.plan(e, today.unit) }}</small>
+              <small class="why" *ngIf="text.reason(e, today.unit) as why">{{ why }}</small>
+            </span>
+            <ion-icon *ngIf="e.done.length >= e.sets" name="checkmark-circle" class="done-mark"></ion-icon>
+            <span class="count" *ngIf="e.done.length && e.done.length < e.sets">{{ e.done.length }}/{{ e.sets }}</span>
           </div>
         </div>
-        
-        <div *ngIf="selectedDayPlan && !selectedDayPlan.isRestDay" class="focus-card">
-          <span class="focus-label">Focus</span>
-          <h2 class="focus-title">{{ selectedDayTitle }}</h2>
-        </div>
+      </section>
 
-        <div *ngIf="selectedDayPlan?.isRestDay" class="rest-day-state small">
-          <ion-icon name="moon-outline"></ion-icon>
-          <h3>Rest Day</h3>
-          <p>Recover and prepare for tomorrow.</p>
+      <section *ngIf="!today.training && !noPlan">
+        <div class="row rest">
+          <span class="tile"><ion-icon name="moon-outline"></ion-icon></span>
+          <span class="row-text">
+            <strong>{{ 'train.restDay' | t }}</strong>
+            <small *ngIf="nextSession as n">{{ 'train.nextSession' | t: { session: sessionName(n.session), day: dayName(n) } }}</small>
+            <small *ngIf="!nextSession">{{ 'train.restNote' | t }}</small>
+          </span>
         </div>
-        
-        <div *ngIf="selectedDayPlan && !selectedDayPlan.isRestDay" class="plan-list">
-          
-          <div class="section-block">
-            <div class="block-title">Warm Up</div>
-            <div class="exercise-item" (click)="openWorkoutDetails(selectedDayPlan.warmUp)">
-              <div class="ex-content">
-                <span class="ex-name">{{ selectedDayPlan.warmUp?.name }}</span>
-                <span class="ex-meta">{{ selectedDayPlan.warmUp?.reps }}</span>
-              </div>
-              <ion-icon name="chevron-forward" class="arrow-mini"></ion-icon>
-            </div>
-          </div>
-          
-          <div class="section-block">
-            <div class="block-title">Main Circuit</div>
-            <div class="exercise-item" *ngFor="let ex of selectedDayPlan.exercises" (click)="openWorkoutDetails(ex)">
-              <div class="ex-content">
-                <span class="ex-name">{{ ex.name }}</span>
-                <span class="ex-meta">{{ ex.sets }} × {{ ex.reps }}</span>
-              </div>
-              <ion-icon name="chevron-forward" class="arrow-mini"></ion-icon>
-            </div>
-          </div>
+      </section>
 
-          <div class="section-block">
-            <div class="block-title">Cool Down</div>
-            <div class="exercise-item" (click)="openWorkoutDetails(selectedDayPlan.coolDown)">
-              <div class="ex-content">
-                <span class="ex-name">{{ selectedDayPlan.coolDown?.name }}</span>
-                <span class="ex-meta">{{ selectedDayPlan.coolDown?.reps }}</span>
-              </div>
-              <ion-icon name="chevron-forward" class="arrow-mini"></ion-icon>
-            </div>
+      <!-- the rest of the week -->
+      <section *ngIf="laterDays.length">
+        <h2 class="sub">{{ 'home.thisWeek' | t }}</h2>
+        <div class="list">
+          <div class="row" *ngFor="let d of laterDays">
+            <span class="tile day-tile">{{ dayName(d) }}</span>
+            <span class="row-text">
+              <strong>{{ sessionName(d.session) }}</strong>
+              <small>{{ 'train.meta' | t: { n: d.exercises.length, min: d.minutes } }}</small>
+            </span>
           </div>
         </div>
-
-      </div>
-    </div>
-
-    <p class="disclaimer-note">{{ disclaimer }}</p>
-
+      </section>
+    </ng-container>
   </div>
 </ion-content>

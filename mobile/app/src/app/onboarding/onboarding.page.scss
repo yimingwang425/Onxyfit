@@ -1,0 +1,141 @@
+// One question per screen, the same calm style as the rest of the app.
+
+.screen {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: calc(var(--ion-safe-area-top) + 6px) 20px 0;
+}
+.bar { display: flex; align-items: center; gap: 12px; height: 44px; }
+.icon {
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 50%;
+  background: var(--fill);
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+  ion-icon { font-size: 20px; }
+}
+.progress {
+  flex: 1;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--fill);
+  overflow: hidden;
+  span { display: block; height: 100%; background: var(--ink); transition: width 0.25s ease; }
+}
+.count { font-size: var(--fs-footnote); font-weight: 600; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+
+.body { flex: 1; padding: 18px 0 130px; }
+h1 { margin: 0 0 6px; font-size: var(--fs-title1); font-weight: 700; letter-spacing: -0.01em; line-height: 1.2; }
+.lead { margin: 0 0 18px; font-size: var(--fs-subhead); color: var(--ink-2); line-height: 1.4; }
+h1 + .options, h1 + .field { margin-top: 18px; }
+
+.options { display: flex; flex-direction: column; gap: 8px; }
+.option {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 14px 16px;
+  border: 1.5px solid transparent;
+  border-radius: var(--radius-m);
+  background: var(--fill);
+  color: var(--ink);
+  text-align: left;
+  strong { font-size: var(--fs-body); font-weight: 600; }
+  small { font-size: var(--fs-footnote); color: var(--ink-2); }
+  &.on { border-color: var(--ink); background: var(--bg); }
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 18px;
+  > span { font-size: var(--fs-footnote); font-weight: 600; color: var(--ink-2); }
+}
+input {
+  width: 100%;
+  height: 48px;
+  padding: 0 14px;
+  border: none;
+  border-radius: var(--radius-m);
+  background: var(--fill);
+  color: var(--ink);
+  font-size: var(--fs-body);
+  font-family: inherit;
+  outline: none;
+  &:focus { box-shadow: inset 0 0 0 1.5px var(--ink); }
+  -moz-appearance: textfield;
+  &::-webkit-outer-spin-button, &::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+}
+.grid { display: grid; grid-template-columns: 1fr 1fr; column-gap: 10px; .field:first-child { grid-column: 1 / -1; } }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+
+.seg {
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 10px;
+  background: var(--fill);
+  button {
+    flex: 1;
+    height: 36px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--ink-2);
+    font-size: var(--fs-footnote);
+    font-weight: 600;
+    white-space: nowrap;
+    &.on { background: var(--bg); color: var(--ink); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12); }
+  }
+  &.units { width: 170px; margin-bottom: 18px; }
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  button {
+    height: 38px;
+    padding: 0 16px;
+    border: none;
+    border-radius: 999px;
+    background: var(--fill);
+    color: var(--ink);
+    font-size: var(--fs-subhead);
+    font-weight: 500;
+    &.on { background: var(--ink); color: var(--bg); }
+  }
+  &.small button { height: 32px; padding: 0 12px; font-size: var(--fs-footnote); }
+}
+.note { display: block; margin: 0; font-size: var(--fs-caption); color: var(--ink-3); line-height: 1.4; }
+
+.foot {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 12px 20px calc(var(--ion-safe-area-bottom) + 14px);
+  background: linear-gradient(to top, var(--bg) 75%, rgba(255, 255, 255, 0));
+}
+.error { margin: 0 0 8px; font-size: var(--fs-footnote); color: #d92d20; text-align: center; }
+.primary {
+  width: 100%;
+  height: 54px;
+  border: none;
+  border-radius: var(--radius-m);
+  background: var(--ink);
+  color: var(--bg);
+  font-size: var(--fs-headline);
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  ion-spinner { color: var(--bg); }
+  &:disabled { opacity: 0.35; }
+}

@@ -1,0 +1,157 @@
+<ion-content [fullscreen]="true">
+  <div class="screen">
+    <header class="bar">
+      <button type="button" class="icon" [style.visibility]="step > 0 ? 'visible' : 'hidden'" (click)="back()" [attr.aria-label]="'ob.back' | t">
+        <ion-icon name="chevron-back"></ion-icon>
+      </button>
+      <div class="progress"><span [style.width.%]="(100 * (step + 1)) / steps.length"></span></div>
+      <span class="count">{{ step + 1 }}/{{ steps.length }}</span>
+    </header>
+
+    <div class="body" [ngSwitch]="current">
+      <!-- goal -->
+      <ng-container *ngSwitchCase="'goal'">
+        <h1>{{ 'ob.goalTitle' | t }}</h1>
+        <div class="options">
+          <button type="button" *ngFor="let g of goals" class="option" [class.on]="goal === g" (click)="goal = g">
+            <strong>{{ 'ob.goal.' + g | t }}</strong>
+            <small>{{ 'ob.goalNote.' + g | t }}</small>
+          </button>
+        </div>
+      </ng-container>
+
+      <!-- body -->
+      <ng-container *ngSwitchCase="'body'">
+        <h1>{{ 'ob.bodyTitle' | t }}</h1>
+        <p class="lead">{{ 'ob.bodyNote' | t }}</p>
+
+        <label class="field">
+          <span>{{ 'ob.name' | t }}</span>
+          <input type="text" [(ngModel)]="name" maxlength="30" autocapitalize="words" />
+        </label>
+
+        <div class="field">
+          <span>{{ 'ob.sex' | t }}</span>
+          <div class="seg">
+            <button type="button" [class.on]="sex === 'PROFILE_1'" (click)="sex = 'PROFILE_1'">{{ 'ob.male' | t }}</button>
+            <button type="button" [class.on]="sex === 'PROFILE_2'" (click)="sex = 'PROFILE_2'">{{ 'ob.female' | t }}</button>
+          </div>
+        </div>
+
+        <div class="seg units">
+          <button type="button" [class.on]="!imperial" (click)="setImperial(false)">kg · cm</button>
+          <button type="button" [class.on]="imperial" (click)="setImperial(true)">lb · ft</button>
+        </div>
+
+        <div class="grid">
+          <label class="field">
+            <span>{{ 'ob.age' | t }}</span>
+            <input type="number" inputmode="numeric" [(ngModel)]="age" min="13" max="100" />
+          </label>
+          <label class="field" *ngIf="!imperial">
+            <span>{{ 'ob.height' | t }} (cm)</span>
+            <input type="number" inputmode="numeric" [(ngModel)]="heightCm" />
+          </label>
+          <div class="field" *ngIf="imperial">
+            <span>{{ 'ob.height' | t }}</span>
+            <div class="pair">
+              <input type="number" inputmode="numeric" [(ngModel)]="feet" placeholder="ft" />
+              <input type="number" inputmode="numeric" [(ngModel)]="inches" placeholder="in" />
+            </div>
+          </div>
+          <label class="field">
+            <span>{{ 'ob.weight' | t }} ({{ imperial ? 'lb' : 'kg' }})</span>
+            <input type="number" inputmode="decimal" [(ngModel)]="weight" />
+          </label>
+        </div>
+      </ng-container>
+
+      <!-- activity -->
+      <ng-container *ngSwitchCase="'activity'">
+        <h1>{{ 'ob.activityTitle' | t }}</h1>
+        <p class="lead">{{ 'ob.activityNote' | t }}</p>
+        <div class="options">
+          <button type="button" *ngFor="let a of activities" class="option" [class.on]="activity === a" (click)="activity = a">
+            <strong>{{ 'ob.act.' + a | t }}</strong>
+            <small>{{ 'ob.actNote.' + a | t }}</small>
+          </button>
+        </div>
+      </ng-container>
+
+      <!-- training -->
+      <ng-container *ngSwitchCase="'training'">
+        <h1>{{ 'ob.trainTitle' | t }}</h1>
+        <div class="field">
+          <span>{{ 'setup.where' | t }}</span>
+          <div class="chips">
+            <button type="button" *ngFor="let p of places" [class.on]="place === p" (click)="place = p">{{ 'setup.' + p | t }}</button>
+          </div>
+        </div>
+        <div class="field">
+          <span>{{ 'setup.days' | t }}</span>
+          <div class="seg">
+            <button type="button" *ngFor="let d of dayOptions" [class.on]="days === d" (click)="days = d">{{ d }}</button>
+          </div>
+        </div>
+        <div class="field">
+          <span>{{ 'setup.minutes' | t }}</span>
+          <div class="seg">
+            <button type="button" *ngFor="let m of minuteOptions" [class.on]="minutes === m" (click)="minutes = m">{{ m }}</button>
+          </div>
+        </div>
+        <div class="field">
+          <span>{{ 'setup.experience' | t }}</span>
+          <div class="seg">
+            <button type="button" *ngFor="let x of [1, 2, 3]" [class.on]="experience === x" (click)="experience = x">{{ 'setup.exp' + x | t }}</button>
+          </div>
+        </div>
+      </ng-container>
+
+      <!-- joints -->
+      <ng-container *ngSwitchCase="'joints'">
+        <h1>{{ 'setup.injuries' | t }}</h1>
+        <p class="lead">{{ 'setup.injuriesNote' | t }}</p>
+        <div class="chips">
+          <button type="button" *ngFor="let j of joints" [class.on]="injuries.has(j)" (click)="toggle(injuries, j)">{{ 'joint.' + j | t }}</button>
+        </div>
+      </ng-container>
+
+      <!-- food -->
+      <ng-container *ngSwitchCase="'food'">
+        <h1>{{ 'ob.foodTitle' | t }}</h1>
+        <div class="field">
+          <span>{{ 'ob.diet' | t }}</span>
+          <div class="chips">
+            <button type="button" *ngFor="let d of diets" [class.on]="dietPref === d" (click)="dietPref = d">{{ 'diet.' + d | t }}</button>
+          </div>
+        </div>
+        <div class="field">
+          <span>{{ 'ob.cooking' | t }}</span>
+          <div class="seg">
+            <button type="button" *ngFor="let c of cooking" [class.on]="cookingEffort === c" (click)="cookingEffort = c">{{ 'cook.' + c | t }}</button>
+          </div>
+        </div>
+        <div class="field">
+          <span>{{ 'ob.allergies' | t }}</span>
+          <div class="chips small">
+            <button type="button" *ngFor="let a of allergens" [class.on]="allergies.has(a)" (click)="toggle(allergies, a)">{{ 'allergen.' + a | t }}</button>
+          </div>
+          <small class="note">{{ 'ob.allergyNote' | t }}</small>
+        </div>
+        <label class="field">
+          <span>{{ 'ob.dislikes' | t }}</span>
+          <input type="text" [(ngModel)]="dislikes" maxlength="200" [placeholder]="'ob.dislikesHint' | t" />
+        </label>
+        <p class="note">{{ 'ob.disclaimer' | t }}</p>
+      </ng-container>
+    </div>
+
+    <footer class="foot">
+      <p class="error" *ngIf="error">{{ error }}</p>
+      <button type="button" class="primary" [disabled]="!canContinue || saving" (click)="next()">
+        <ion-spinner *ngIf="saving" name="crescent"></ion-spinner>
+        <ng-container *ngIf="!saving">{{ (step === steps.length - 1 ? 'ob.finish' : 'ob.continue') | t }}</ng-container>
+      </button>
+    </footer>
+  </div>
+</ion-content>

@@ -227,6 +227,30 @@ class TrainingIT {
     }
 
     @Test
+    void strengthIsTrendedLiftByLift() throws Exception {
+        User u = newUser();
+        LocalDate first = TODAY.minusDays(6);
+        LocalDate second = TODAY.minusDays(2);
+        for (int i = 0; i < 3; i++) {
+            logSet(u, first, "goblet_squat", i, 20.0, 10).andExpect(status().isOk());
+            logSet(u, second, "goblet_squat", i, 22.0, 10).andExpect(status().isOk());
+        }
+        // once only: not a trend yet; bodyweight: nothing to trend
+        logSet(u, second, "db_curl", 0, 10.0, 12).andExpect(status().isOk());
+        logSet(u, second, "push_up", 0, null, 15).andExpect(status().isOk());
+
+        JsonNode progress = read(u, "/api/training/progress?date=" + TODAY + "&days=28");
+        assertThat(progress.get("sessions").asInt()).isEqualTo(2);
+        assertThat(progress.get("sets").asInt()).isEqualTo(8);
+        assertThat(progress.get("lifts")).hasSize(1);
+        JsonNode squat = progress.get("lifts").get(0);
+        assertThat(squat.get("exerciseId").asText()).isEqualTo("goblet_squat");
+        assertThat(squat.get("points")).hasSize(2);
+        assertThat(squat.get("points").get(0).get("e1rmKg").asDouble()).isEqualTo(26.7);
+        assertThat(squat.get("changePct").asDouble()).isEqualTo(10.0);
+    }
+
+    @Test
     void badInputIsRefused() throws Exception {
         User u = newUser();
         putJson(u, "/api/training/setup", Map.of("equipment", List.of("spaceship"))).andExpect(status().isBadRequest());

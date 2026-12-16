@@ -19,6 +19,8 @@ export type UserProfileDto = {
   allergies?: string;
   /** Comma-separated foods to keep out of the meal plan */
   foodDislikes?: string;
+  /** The app's language, for what the server writes: en or zh. */
+  locale?: string;
   createdAt?: string;
   user?: any;
 };

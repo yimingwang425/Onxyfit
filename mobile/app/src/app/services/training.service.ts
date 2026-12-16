@@ -103,6 +103,21 @@ export interface TrainingSummary {
   nextTime: { exerciseId: string; name: Bilingual; weightKg: number | null; reps: number | null; seconds: number | null; reason: string }[];
 }
 
+export interface LiftTrend {
+  exerciseId: string;
+  name: Bilingual;
+  points: { date: string; e1rmKg: number }[];
+  changePct: number;
+}
+
+export interface StrengthProgress {
+  days: number;
+  sessions: number;
+  sets: number;
+  unit: 'kg' | 'lb';
+  lifts: LiftTrend[];
+}
+
 export const EQUIPMENT = ['dumbbells', 'bench', 'barbell', 'rack', 'kettlebell', 'pullup_bar', 'band', 'cable', 'machine'] as const;
 export const JOINTS = ['knee', 'lower_back', 'shoulder', 'wrist', 'elbow'] as const;
 /** A full gym, a home with dumbbells and a bench, or the floor: most people are one of these. */
@@ -158,6 +173,10 @@ export class TrainingService {
 
   swap(from: string, to: string, date = localDateString()): Observable<TrainingDay> {
     return this.http.post<TrainingDay>(`${this.endpoint}/swap`, { localDate: date, from, to });
+  }
+
+  progress(days = 84, date = localDateString()): Observable<StrengthProgress> {
+    return this.http.get<StrengthProgress>(`${this.endpoint}/progress`, { params: { date, days } });
   }
 
   setup(): Observable<TrainingSetup> {

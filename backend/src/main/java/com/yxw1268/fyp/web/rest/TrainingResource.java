@@ -68,6 +68,14 @@ public class TrainingResource {
         return trainingService.swap(login(), body.localDate(), body.from(), body.to());
     }
 
+    @GetMapping("/progress")
+    public TrainingService.StrengthProgress progress(
+        @RequestParam(name = "date", required = false) LocalDate date,
+        @RequestParam(name = "days", defaultValue = "84") int days
+    ) {
+        return trainingService.progress(login(), date, days);
+    }
+
     @GetMapping("/setup")
     public TrainingService.SetupView setup() {
         return trainingService.setup(login());

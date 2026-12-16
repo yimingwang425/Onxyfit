@@ -59,6 +59,22 @@ public class TrainingService {
     static final int RECORD_DAYS = 365;
     static final int MAX_SETS = 12;
 
+    /** One day's best estimated one-rep max of a lift. */
+    public record StrengthPoint(LocalDate date, double e1rmKg) {}
+
+    /**
+     * How a lift is going: the best estimated one-rep max of each session.
+     *
+     * @param changePct change from the first session shown to the latest, in percent
+     */
+    public record LiftTrend(String exerciseId, Map<String, String> name, List<StrengthPoint> points, double changePct) {}
+
+    /**
+     * @param sessions days with at least one set logged, in the period
+     * @param sets sets logged in the period
+     */
+    public record StrengthProgress(int days, int sessions, int sets, String unit, List<LiftTrend> lifts) {}
+
     // ------------------------------------------------------------------ views
 
     public record SetView(int setIndex, Double weightKg, Integer reps, Integer seconds) {}
@@ -463,6 +479,46 @@ public class TrainingService {
             saveSwaps(profile, newSwaps);
         }
         return new Summary(date, ids.size(), sets, reps, Math.round(volume), records, levelUps, next);
+    }
+
+    // ------------------------------------------------------------------ progress
+
+    static final int MAX_LIFTS_SHOWN = 6;
+
+    /**
+     * Strength over the last weeks, lift by lift: the weighted exercises done on at least two
+     * days, most often done first. Bodyweight and timed exercises have no load to trend.
+     */
+    @Transactional(readOnly = true)
+    public StrengthProgress progress(String login, LocalDate clientDate, int days) {
+        UserProfile profile = profile(login);
+        LocalDate today = date(clientDate);
+        int span = Math.max(7, Math.min(365, days));
+        List<WorkoutSet> sets = setRepository.findByProfileIdAndLogDateBetweenOrderByLogDateAscIdAsc(profile.getId(), today.minusDays(span - 1L), today);
+        Map<String, java.util.TreeMap<LocalDate, Double>> best = new HashMap<>();
+        for (WorkoutSet s : sets) {
+            Exercise e = ExerciseLibrary.find(s.getExerciseId()).orElse(null);
+            if (e == null || !e.weighted() || s.getWeightKg() == null || s.getWeightKg() <= 0 || s.getReps() == null || s.getReps() <= 0) {
+                continue;
+            }
+            double e1rm = Progression.e1rm(s.getWeightKg(), s.getReps());
+            best.computeIfAbsent(e.id(), k -> new java.util.TreeMap<>()).merge(s.getLogDate(), e1rm, Math::max);
+        }
+        List<LiftTrend> lifts = best
+            .entrySet()
+            .stream()
+            .filter(en -> en.getValue().size() >= 2)
+            .sorted((a, b) -> b.getValue().size() != a.getValue().size() ? b.getValue().size() - a.getValue().size() : a.getKey().compareTo(b.getKey()))
+            .limit(MAX_LIFTS_SHOWN)
+            .map(en -> {
+                List<StrengthPoint> points = en.getValue().entrySet().stream().map(p -> new StrengthPoint(p.getKey(), round1(p.getValue()))).toList();
+                double first = en.getValue().firstEntry().getValue();
+                double last = en.getValue().lastEntry().getValue();
+                return new LiftTrend(en.getKey(), ExerciseLibrary.get(en.getKey()).name(), points, round1(100 * (last - first) / first));
+            })
+            .toList();
+        int sessions = (int) sets.stream().map(WorkoutSet::getLogDate).distinct().count();
+        return new StrengthProgress(span, sessions, sets.size(), setupOf(profile).lb() ? "lb" : "kg", lifts);
     }
 
     // ------------------------------------------------------------------ swaps

@@ -26,6 +26,7 @@ import { eyeOutline, eyeOffOutline } from 'ionicons/icons';
 import { NavController, LoadingController, AlertController } from '@ionic/angular';
 
 import { PasswordResetService } from '../../services/password-reset'; 
+import { UserProfileService } from '../../services/user-profile';
 
 @Component({
   selector: 'app-login-password',
@@ -55,7 +56,8 @@ export class LoginPasswordPage implements OnInit {
     private navCtrl: NavController,
     private alertController: AlertController,
     private loadingCtrl: LoadingController,
-    private passwordResetService: PasswordResetService
+    private passwordResetService: PasswordResetService,
+    private profiles: UserProfileService
   ) {
     addIcons({ eyeOutline, eyeOffOutline });
     
@@ -111,7 +113,14 @@ export class LoginPasswordPage implements OnInit {
         this.loading = false;
         localStorage.setItem('registered_email', this.email as string);
         this.auth.tempLoginEmail = null; 
-        this.navCtrl.navigateRoot('/tabs/tab1', { replaceUrl: true });
+        // without a profile yet (registered but never set up), set it up first
+        this.profiles.getProfileData().subscribe({
+          next: (data: any) => {
+            const hasProfile = Array.isArray(data) && data.length > 0;
+            this.navCtrl.navigateRoot(hasProfile ? '/tabs/tab1' : '/onboarding', { replaceUrl: true });
+          },
+          error: () => this.navCtrl.navigateRoot('/tabs/tab1', { replaceUrl: true }),
+        });
       },
       error: (err: any) => {
         this.loading = false;

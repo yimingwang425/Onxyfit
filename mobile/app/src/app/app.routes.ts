@@ -18,6 +18,13 @@ export const routes: Routes = [
     loadComponent: () => import('./food/food-log.page').then(m => m.FoodLogPage)
   },
   {
+    path: 'onboarding',
+    canActivate: [AuthGuard],
+    loadComponent: () => import('./onboarding/onboarding.page').then(m => m.OnboardingPage)
+  },
+  // the old step-by-step profile setup
+  { path: 'auth/setup-name', redirectTo: 'onboarding' },
+  {
     path: 'workout',
     canActivate: [AuthGuard],
     loadComponent: () => import('./training/workout/workout.page').then(m => m.WorkoutPage)
@@ -34,11 +41,7 @@ export const routes: Routes = [
   },
   // the coach's old name, for links and bookmarks from before
   { path: 'assistant', redirectTo: 'coach' },
-  {
-    path: 'progress',
-    canActivate: [AuthGuard],
-    loadComponent: () => import('./progress/progress.page').then(m => m.ProgressPage)
-  },
+  { path: 'progress', redirectTo: 'tabs/progress' },
   {
     path: '',
     loadChildren: () => import('./tabs/tabs.routes').then((m) => m.routes),
@@ -101,38 +104,6 @@ export const routes: Routes = [
       {
         path: 'password-reset-set',
         loadComponent: () => import('./auth/password-reset-set/password-reset-set.page').then( m => m.PasswordResetSetPage)
-      },
-      {
-        path: 'setup-name',
-        loadComponent: () => import('./auth/setup-name/setup-name.component').then( m => m.SetupNamePage)
-      },
-      {
-        path: 'setup-age',
-        loadComponent: () => import('./auth/setup-age/setup-age.component').then( m => m.SetupAgePage)
-      },
-      {
-        path: 'setup-height',
-        loadComponent: () => import('./auth/setup-height/setup-height.component').then( m => m.SetupHeightPage)
-      },
-      {
-        path: 'setup-weight',
-        loadComponent: () => import('./auth/setup-weight/setup-weight.component').then( m => m.SetupWeightPage)
-      },
-      {
-        path: 'setup-activity',
-        loadComponent: () => import('./auth/setup-activity/setup-activity.component').then( m => m.SetupActivityPage)
-      },
-      {
-        path: 'setup-goal',
-        loadComponent: () => import('./auth/setup-goal/setup-goal.component').then( m => m.SetupGoalPage)
-      },
-      {
-        path: 'setup-diet',
-        loadComponent: () => import('./auth/setup-diet/setup-diet.component').then( m => m.SetupDietPage)
-      },
-      {
-        path: 'setup-metabolic',
-        loadComponent: () => import('./auth/setup-metabolic/setup-metabolic.component').then( m => m.SetupMetabolicPage)
       },
       {
         path: 'notification',

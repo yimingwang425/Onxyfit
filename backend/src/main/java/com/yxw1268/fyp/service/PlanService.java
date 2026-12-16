@@ -384,6 +384,19 @@ public class PlanService {
         return Optional.of(rebuildInPlace(plan, PlanEngine.build(toInput(profile), state, details.weekConstraint())));
     }
 
+    /**
+     * Rework the current plan's training after the user changed their training days: same week,
+     * same adaptive state, same week-only constraint, same meals.
+     */
+    public Optional<PlanDTO> refreshTraining(UserProfile profile) {
+        Optional<Plan> current = planRepository.findFirstByProfileIdOrderByCreatedAtDesc(profile.getId());
+        PlanDetails details = current.map(this::readDetails).orElse(null);
+        if (details == null) {
+            return Optional.empty();
+        }
+        return Optional.of(rebuildInPlace(current.orElseThrow(), PlanEngine.build(toInput(profile), stateOf(details), details.weekConstraint())));
+    }
+
     /** Give an existing plan new targets and training; it keeps its id, its place in the weekly cycle and its meals. */
     private PlanDTO rebuildInPlace(Plan plan, PlanTargets targets) {
         plan.setCaloriesKcal(targets.caloriesKcal());
@@ -472,7 +485,8 @@ public class PlanService {
             profile.getMetabolicProfile() == MetabolicProfile.PROFILE_1,
             profile.getActivityLevel(),
             profile.getGoal(),
-            profile.getDietPref()
+            profile.getDietPref(),
+            profile.getTrainingDays()
         );
     }
 

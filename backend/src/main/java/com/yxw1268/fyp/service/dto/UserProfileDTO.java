@@ -55,6 +55,41 @@ public class UserProfileDTO implements Serializable {
     @Size(max = 500)
     private String foodDislikes;
 
+    /** Training days a week, 2-6; null until set up. */
+    @Min(2)
+    @Max(6)
+    private Integer trainingDays;
+
+    /** How long a session may take, in minutes; null until set up. */
+    @Min(15)
+    @Max(120)
+    private Integer sessionMinutes;
+
+    /** Comma-separated equipment codes from the exercise library; empty for bodyweight only, null until set up. */
+    @Size(max = 200)
+    private String equipment;
+
+    /** 1 new to training, 2 trains regularly, 3 experienced; null until set up. */
+    @Min(1)
+    @Max(3)
+    private Integer experience;
+
+    /** Comma-separated joints that hurt (knee, lower_back, shoulder, wrist, elbow). */
+    @Size(max = 100)
+    private String injuries;
+
+    /** Exercises the user replaced, as a JSON object from the replaced exercise's id to its replacement's. */
+    @Size(max = 2000)
+    private String exerciseSwaps;
+
+    /** kg or lb, for loads; null means kg. */
+    @Size(max = 8)
+    private String unitSystem;
+
+    /** The app's language (en, zh), for content written on the server; null means English. */
+    @Size(max = 8)
+    private String locale;
+
     @NotNull
     private UserDTO user;
 
@@ -144,6 +179,70 @@ public class UserProfileDTO implements Serializable {
 
     public void setFoodDislikes(String foodDislikes) {
         this.foodDislikes = foodDislikes;
+    }
+
+    public Integer getTrainingDays() {
+        return trainingDays;
+    }
+
+    public void setTrainingDays(Integer trainingDays) {
+        this.trainingDays = trainingDays;
+    }
+
+    public Integer getSessionMinutes() {
+        return sessionMinutes;
+    }
+
+    public void setSessionMinutes(Integer sessionMinutes) {
+        this.sessionMinutes = sessionMinutes;
+    }
+
+    public String getEquipment() {
+        return equipment;
+    }
+
+    public void setEquipment(String equipment) {
+        this.equipment = equipment;
+    }
+
+    public Integer getExperience() {
+        return experience;
+    }
+
+    public void setExperience(Integer experience) {
+        this.experience = experience;
+    }
+
+    public String getInjuries() {
+        return injuries;
+    }
+
+    public void setInjuries(String injuries) {
+        this.injuries = injuries;
+    }
+
+    public String getExerciseSwaps() {
+        return exerciseSwaps;
+    }
+
+    public void setExerciseSwaps(String exerciseSwaps) {
+        this.exerciseSwaps = exerciseSwaps;
+    }
+
+    public String getUnitSystem() {
+        return unitSystem;
+    }
+
+    public void setUnitSystem(String unitSystem) {
+        this.unitSystem = unitSystem;
+    }
+
+    public String getLocale() {
+        return locale;
+    }
+
+    public void setLocale(String locale) {
+        this.locale = locale;
     }
 
     public Instant getCreatedAt() {

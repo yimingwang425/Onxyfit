@@ -21,7 +21,7 @@
     "get_today": {
       "date": "2026-12-14",
       "weekday": "Monday",
-      "session": {"name": "Push", "training": true, "exercises": [{"name": "Bench Press", "sets": 5, "reps": "8-10"}, {"name": "Overhead Press", "sets": 4, "reps": "8-10"}, {"name": "Push-ups", "sets": 4, "reps": "10-12"}, {"name": "Tricep Dips", "sets": 4, "reps": "10-12"}]},
+      "session": {"name": "Push", "training": true, "exercises": [{"name": "Dumbbell Bench Press", "sets": 3, "reps": "8-12", "weightKg": 22.0}, {"name": "Seated Dumbbell Shoulder Press", "sets": 3, "reps": "8-12", "weightKg": 14.0}, {"name": "Incline Dumbbell Press", "sets": 3, "reps": "8-12", "weightKg": 18.0}, {"name": "Dumbbell Lateral Raise", "sets": 2, "reps": "12-20", "weightKg": 6.0}, {"name": "Cable Triceps Pushdown", "sets": 2, "reps": "10-15", "weightKg": 20.0}, {"name": "Plank", "sets": 2, "seconds": "20-60"}]},
       "targets": {"calories": 2310, "proteinG": 152, "carbsG": 248, "fatG": 70},
       "meals": {
         "breakfast": {"name": "Greek Yogurt Oat Bowl", "calories": 570},
@@ -39,11 +39,11 @@
       "weekConstraint": null,
       "days": [
         {"weekday": "Sunday", "date": "2026-12-13", "session": "Rest", "calories": 1950, "proteinG": 152, "exercises": []},
-        {"weekday": "Monday", "date": "2026-12-14", "session": "Push", "calories": 2310, "proteinG": 152, "exercises": ["Bench Press", "Overhead Press", "Push-ups", "Tricep Dips"]},
-        {"weekday": "Tuesday", "date": "2026-12-15", "session": "Pull", "calories": 2310, "proteinG": 152, "exercises": ["Barbell Row", "Pull-ups", "Dumbbell Bicep Curl"]},
-        {"weekday": "Wednesday", "date": "2026-12-16", "session": "Legs", "calories": 2310, "proteinG": 152, "exercises": ["Squat", "Deadlift", "Walking Lunges", "Calf Raises"]},
-        {"weekday": "Thursday", "date": "2026-12-17", "session": "Push", "calories": 2310, "proteinG": 152, "exercises": ["Bench Press", "Overhead Press", "Push-ups", "Tricep Dips"]},
-        {"weekday": "Friday", "date": "2026-12-18", "session": "Pull", "calories": 2310, "proteinG": 152, "exercises": ["Barbell Row", "Pull-ups", "Dumbbell Bicep Curl"]},
+        {"weekday": "Monday", "date": "2026-12-14", "session": "Push", "calories": 2310, "proteinG": 152, "exercises": ["Dumbbell Bench Press", "Seated Dumbbell Shoulder Press", "Incline Dumbbell Press", "Dumbbell Lateral Raise", "Cable Triceps Pushdown", "Plank"]},
+        {"weekday": "Tuesday", "date": "2026-12-15", "session": "Pull", "calories": 2310, "proteinG": 152, "exercises": ["Lat Pulldown", "Seated Cable Row", "Bent-Over Dumbbell Row", "Face Pull", "Dumbbell Curl", "Hammer Curl"]},
+        {"weekday": "Wednesday", "date": "2026-12-16", "session": "Legs", "calories": 2310, "proteinG": 152, "exercises": ["Leg Press", "Single-Leg Romanian Deadlift", "Dumbbell Reverse Lunge", "Lying Leg Curl", "Standing Calf Raise", "Plank"]},
+        {"weekday": "Thursday", "date": "2026-12-17", "session": "Push", "calories": 2310, "proteinG": 152, "exercises": ["Dumbbell Bench Press", "Seated Dumbbell Shoulder Press", "Incline Dumbbell Press", "Dumbbell Lateral Raise", "Cable Triceps Pushdown", "Plank"]},
+        {"weekday": "Friday", "date": "2026-12-18", "session": "Pull", "calories": 2310, "proteinG": 152, "exercises": ["Lat Pulldown", "Seated Cable Row", "Bent-Over Dumbbell Row", "Face Pull", "Dumbbell Curl", "Hammer Curl"]},
         {"weekday": "Saturday", "date": "2026-12-19", "session": "Rest", "calories": 1950, "proteinG": 152, "exercises": []}
       ]
     },

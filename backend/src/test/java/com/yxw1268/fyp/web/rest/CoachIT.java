@@ -40,7 +40,6 @@ import com.yxw1268.fyp.service.UserService;
 import com.yxw1268.fyp.service.coach.CoachService;
 import com.yxw1268.fyp.domain.FoodLog;
 import com.yxw1268.fyp.repository.FoodLogRepository;
-import com.yxw1268.fyp.service.plan.TrainingCatalog;
 import com.yxw1268.fyp.service.coach.CoachTools;
 import java.math.BigDecimal;
 import java.nio.file.Files;
@@ -802,17 +801,6 @@ class CoachIT {
     }
 
     /** Keys whose children are data (meal slots, mood names), not part of the shape. */
-    @Test
-    void sessionsListTheSameExercisesAsTheApp() throws Exception {
-        String app = Files.readString(Path.of("..", "mobile", "app", "src", "app", "services", "workout-plan.ts"));
-        for (String name : TrainingCatalog.allNames()) {
-            assertThat(app).as("the app also has " + name).contains("name: '" + name + "'");
-        }
-        assertThat(TrainingCatalog.exercises("Push", 0.5)).extracting(TrainingCatalog.Exercise::sets).containsExactly(5, 4, 4, 4);
-        assertThat(TrainingCatalog.exercises("Push", 0)).extracting(TrainingCatalog.Exercise::sets).containsExactly(4, 3, 3, 3);
-        assertThat(TrainingCatalog.exercises("Rest", 0.5)).isEmpty();
-    }
-
     private static final Set<String> DATA_KEYED = Set.of("meals", "moods");
 
     private static void assertSameShape(String where, JsonNode expected, JsonNode actual) {

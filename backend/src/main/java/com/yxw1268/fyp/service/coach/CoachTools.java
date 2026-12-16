@@ -19,6 +19,7 @@ import com.yxw1268.fyp.service.FoodLogService;
 import com.yxw1268.fyp.service.MlServiceClient;
 import com.yxw1268.fyp.service.PlanRepairService;
 import com.yxw1268.fyp.service.PlanService;
+import com.yxw1268.fyp.service.TrainingService;
 import com.yxw1268.fyp.service.ProgressLogService;
 import com.yxw1268.fyp.service.dto.PlanDTO;
 import com.yxw1268.fyp.service.plan.DayTarget;
@@ -26,7 +27,6 @@ import com.yxw1268.fyp.service.plan.LogEntry;
 import com.yxw1268.fyp.service.plan.PlanDetails;
 import com.yxw1268.fyp.service.plan.PlanEngine;
 import com.yxw1268.fyp.service.plan.PlanTargets;
-import com.yxw1268.fyp.service.plan.TrainingCatalog;
 import com.yxw1268.fyp.service.plan.WeekConstraint;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -121,6 +121,7 @@ public class CoachTools {
     private final CoachActionRepository actionRepository;
     private final MlServiceClient mlServiceClient;
     private final FoodLogService foodLogService;
+    private final TrainingService trainingService;
     private final PlanRepairService planRepairService;
     private final ObjectMapper objectMapper;
 
@@ -134,8 +135,10 @@ public class CoachTools {
         MlServiceClient mlServiceClient,
         FoodLogService foodLogService,
         PlanRepairService planRepairService,
+        TrainingService trainingService,
         ObjectMapper objectMapper
     ) {
+        this.trainingService = trainingService;
         this.foodLogService = foodLogService;
         this.planRepairService = planRepairService;
         this.planService = planService;
@@ -236,17 +239,11 @@ public class CoachTools {
         result.put("date", today.toString());
         result.put("weekday", DAY_NAMES[index]);
         if (day != null) {
-            double intensity = intensityOf(profile);
             Map<String, Object> session = new LinkedHashMap<>();
             session.put("name", day.session());
             session.put("training", day.training());
-            session.put(
-                "exercises",
-                TrainingCatalog.exercises(day.session(), intensity)
-                    .stream()
-                    .map(e -> Map.of("name", e.name(), "sets", e.sets(), "reps", e.reps()))
-                    .toList()
-            );
+            // what the training engine has for today, with the suggested load from the user's own log
+            session.put("exercises", day.training() ? trainingService.exercisesForCoach(profile, today, false) : List.of());
             result.put("session", session);
             result.put("targets", targets(day));
         }
@@ -272,14 +269,6 @@ public class CoachTools {
         return Outcome.of(result);
     }
 
-    private double intensityOf(UserProfile profile) {
-        return planService
-            .currentPlan(profile)
-            .map(PlanDTO::getWorkoutIntensity)
-            .map(BigDecimal::doubleValue)
-            .orElse(0.5);
-    }
-
     private Outcome getWeekPlan(UserProfile profile, LocalDate today) {
         Optional<PlanDetails> detailsOpt = planService.currentDetails(profile);
         if (detailsOpt.isEmpty()) {
@@ -287,14 +276,14 @@ public class CoachTools {
         }
         PlanDetails details = detailsOpt.orElseThrow();
         LocalDate start = weekStart(today);
-        double intensity = intensityOf(profile);
+        String[] schedule = TrainingService.schedule(details);
         List<Map<String, Object>> days = new ArrayList<>();
         for (DayTarget d : details.days()) {
             Map<String, Object> day = new LinkedHashMap<>();
             day.put("weekday", DAY_NAMES[d.day()]);
             day.put("date", start.plusDays(d.day()).toString());
             day.put("session", d.session());
-            day.put("exercises", TrainingCatalog.exercises(d.session(), intensity).stream().map(TrainingCatalog.Exercise::name).toList());
+            day.put("exercises", trainingService.exerciseNames(profile, schedule, d.day(), false));
             day.put("calories", d.calories());
             day.put("proteinG", d.proteinG());
             days.add(day);

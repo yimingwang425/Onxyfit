@@ -1,0 +1,84 @@
+package com.yxw1268.fyp.web.rest;
+
+import com.yxw1268.fyp.security.SecurityUtils;
+import com.yxw1268.fyp.service.TrainingService;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Map;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
+
+/**
+ * Training: today's session with suggested loads, the week, logging sets, swapping exercises,
+ * finishing a session, and what the user trains with.
+ */
+@RestController
+@RequestMapping("/api/training")
+public class TrainingResource {
+
+    private final TrainingService trainingService;
+
+    public TrainingResource(TrainingService trainingService) {
+        this.trainingService = trainingService;
+    }
+
+    @GetMapping("/day")
+    public TrainingService.DayView day(@RequestParam(name = "date", required = false) LocalDate date) {
+        return trainingService.day(login(), date);
+    }
+
+    @GetMapping("/week")
+    public TrainingService.Week week(@RequestParam(name = "date", required = false) LocalDate date) {
+        return trainingService.week(login(), date);
+    }
+
+    @PostMapping("/sets")
+    public TrainingService.SetView logSet(@RequestBody TrainingService.SetRequest body) {
+        return trainingService.logSet(login(), body);
+    }
+
+    @DeleteMapping("/sets")
+    public ResponseEntity<Void> deleteSet(
+        @RequestParam(name = "date", required = false) LocalDate date,
+        @RequestParam("exerciseId") String exerciseId,
+        @RequestParam("setIndex") int setIndex
+    ) {
+        trainingService.deleteSet(login(), date, exerciseId, setIndex);
+        return ResponseEntity.noContent().build();
+    }
+
+    public record DateVM(LocalDate localDate) {}
+
+    @PostMapping("/finish")
+    public TrainingService.Summary finish(@RequestBody DateVM body) {
+        return trainingService.finish(login(), body.localDate());
+    }
+
+    @GetMapping("/alternatives")
+    public List<Map<String, Object>> alternatives(@RequestParam("exerciseId") String exerciseId) {
+        return trainingService.alternatives(login(), exerciseId);
+    }
+
+    public record SwapVM(LocalDate localDate, String from, String to) {}
+
+    @PostMapping("/swap")
+    public TrainingService.DayView swap(@RequestBody SwapVM body) {
+        return trainingService.swap(login(), body.localDate(), body.from(), body.to());
+    }
+
+    @GetMapping("/setup")
+    public TrainingService.SetupView setup() {
+        return trainingService.setup(login());
+    }
+
+    @PutMapping("/setup")
+    public TrainingService.SetupView updateSetup(@RequestBody TrainingService.SetupRequest body) {
+        return trainingService.updateSetup(login(), body);
+    }
+
+    private static String login() {
+        return SecurityUtils.getCurrentUserLogin().orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED));
+    }
+}

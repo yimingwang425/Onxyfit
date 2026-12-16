@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        Training: every set the user logs, which the next session's suggested loads come from, and
+        what they train with. Null training columns mean "not set up yet": defaults are used.
+        Sets are deleted with the account.
+    -->
+    <changeSet id="20261216000000-1" author="yxw1268">
+        <createTable tableName="workout_set">
+            <column name="id" type="bigint">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="profile_id" type="bigint">
+                <constraints nullable="false"/>
+            </column>
+            <column name="log_date" type="date">
+                <constraints nullable="false"/>
+            </column>
+            <column name="exercise_id" type="varchar(40)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="set_index" type="integer">
+                <constraints nullable="false"/>
+            </column>
+            <column name="weight_kg" type="double"/>
+            <column name="reps" type="integer"/>
+            <column name="seconds" type="integer"/>
+            <column name="created_at" type="${datetimeType}">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <addForeignKeyConstraint baseColumnNames="profile_id" baseTableName="workout_set"
+                                 constraintName="fk_workout_set__profile_id"
+                                 referencedColumnNames="id" referencedTableName="user_profile"/>
+        <addUniqueConstraint tableName="workout_set" columnNames="profile_id, log_date, exercise_id, set_index"
+                             constraintName="ux_workout_set__one_per_index"/>
+        <createIndex tableName="workout_set" indexName="idx_workout_set_profile_exercise">
+            <column name="profile_id"/>
+            <column name="exercise_id"/>
+            <column name="log_date"/>
+        </createIndex>
+    </changeSet>
+
+    <changeSet id="20261216000000-2" author="yxw1268">
+        <addColumn tableName="user_profile">
+            <column name="training_days" type="integer"/>
+            <column name="session_minutes" type="integer"/>
+            <column name="equipment" type="varchar(200)"/>
+            <column name="experience" type="integer"/>
+            <column name="injuries" type="varchar(100)"/>
+            <column name="exercise_swaps" type="varchar(2000)"/>
+            <column name="unit_system" type="varchar(8)"/>
+            <column name="locale" type="varchar(8)"/>
+        </addColumn>
+    </changeSet>
+</databaseChangeLog>

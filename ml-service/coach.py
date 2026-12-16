@@ -77,7 +77,7 @@ _DAY = {'type': 'string', 'description': 'English weekday name of the current pl
 _SLOT = {'type': 'string', 'enum': SLOTS}
 
 TOOLS = [
-    _fn('get_today', "Today's workout (session and its exercises with sets and reps), calorie and macro targets, planned meals, what the user has logged eating today, and today's check-in so far."),
+    _fn('get_today', "Today's workout (session and its exercises with sets, reps and the suggested load in kg from the user's own log), calorie and macro targets, planned meals, what the user has logged eating today, and today's check-in so far."),
     _fn('get_week_plan', "This week's plan day by day (Sunday to Saturday): session, its exercises and calories for each day, sessions per week, any constraint in force."),
     _fn('get_progress', 'Weigh-ins, weight change and trend, workouts done this week, last week and in the period, moods, check-in streak.',
         {'periodDays': {'type': 'integer', 'enum': PERIODS, 'description': 'How far back to look. 7 for "this week", 30 for "this month", 90 for longer.'}}),

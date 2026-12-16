@@ -3,6 +3,8 @@ package com.yxw1268.fyp.service.plan;
 import com.yxw1268.fyp.domain.enumeration.DietPref;
 import com.yxw1268.fyp.domain.enumeration.Goal;
 import com.yxw1268.fyp.domain.enumeration.WorkoutType;
+import com.yxw1268.fyp.service.training.ProgramBuilder;
+import com.yxw1268.fyp.service.training.TrainingSetup;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -57,7 +59,7 @@ public final class PlanEngine {
 
     private static final String REST = "Rest";
 
-    // Index 0 = Sunday. These must stay in step with the session routines in the app.
+    // Index 0 = Sunday. For users who haven't chosen their training days; chosen days use ProgramBuilder's schedules.
     private static final String[][] SCHEDULES = {
         { REST, "FullBody", REST, "FullBody", REST, "FullBody", REST },
         { REST, "Upper", "Lower", "Upper", "Lower", REST, REST },
@@ -111,7 +113,18 @@ public final class PlanEngine {
         }
         int offset = clamp(state.trainingOffset(), MIN_TRAINING_OFFSET, 0);
         int level = Math.max(0, baseLevel + offset);
-        String[] schedule = applyConstraint(SCHEDULES[level], constraint, reasons);
+        String[] base = SCHEDULES[level];
+        WorkoutType workoutType = WORKOUT_TYPES[level];
+        boolean belowLightest = baseLevel + offset < 0;
+        if (input.trainingDays() != null) {
+            // the days the user chose; missed sessions take days off, down to two
+            int chosen = clamp(input.trainingDays(), TrainingSetup.MIN_DAYS, TrainingSetup.MAX_DAYS);
+            int days = Math.max(TrainingSetup.MIN_DAYS, chosen + offset);
+            base = ProgramBuilder.schedule(days);
+            workoutType = days <= 3 ? WorkoutType.FBW : days == 4 ? WorkoutType.UPPER_LOWER : WorkoutType.PPL;
+            belowLightest = chosen + offset < TrainingSetup.MIN_DAYS;
+        }
+        String[] schedule = applyConstraint(base, constraint, reasons);
         int sessions = (int) java.util.Arrays.stream(schedule).filter(s -> !REST.equals(s)).count();
 
         // nutrition -> training: energy availability sets how much volume can be recovered from
@@ -126,7 +139,7 @@ public final class PlanEngine {
         if (input.age() >= 50) {
             intensity -= 0.1;
         }
-        if (baseLevel + offset < 0) {
+        if (belowLightest) {
             intensity -= 0.2;
         }
         if (state.recoveryWeek()) {
@@ -220,7 +233,7 @@ public final class PlanEngine {
             round1(protein),
             round1(carbsTotal / 7),
             round1(fat),
-            WORKOUT_TYPES[level],
+            workoutType,
             Math.round(intensity * 100) / 100.0,
             details
         );

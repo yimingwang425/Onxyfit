@@ -9,6 +9,7 @@ import com.yxw1268.fyp.repository.ProgressLogRepository;
 import com.yxw1268.fyp.repository.OtpRecordRepository;
 import com.yxw1268.fyp.security.SecurityUtils;
 import com.yxw1268.fyp.service.FoodLogService;
+import com.yxw1268.fyp.service.TrainingService;
 import com.yxw1268.fyp.service.coach.CoachService;
 import com.yxw1268.fyp.service.MailService;
 import com.yxw1268.fyp.service.MlServiceWarmUp;
@@ -61,6 +62,7 @@ public class AccountResource {
     private final CoachService coachService;
 
     private final FoodLogService foodLogService;
+    private final TrainingService trainingService;
 
     public AccountResource(
         UserRepository userRepository,
@@ -74,7 +76,8 @@ public class AccountResource {
         MlServiceWarmUp mlServiceWarmUp,
         AiFeedbackRepository aiFeedbackRepository,
         CoachService coachService,
-        FoodLogService foodLogService
+        FoodLogService foodLogService,
+        TrainingService trainingService
     ) {
         this.userRepository = userRepository;
         this.userService = userService;
@@ -88,6 +91,7 @@ public class AccountResource {
         this.aiFeedbackRepository = aiFeedbackRepository;
         this.coachService = coachService;
         this.foodLogService = foodLogService;
+        this.trainingService = trainingService;
     }
 
     /**
@@ -184,7 +188,7 @@ public class AccountResource {
 
     /**
      * {@code DELETE /account} : delete the current user's account and all associated data.
-     * Deletion sequence: AiFeedback → ProgressLog → Plan → UserProfile → OtpRecord → User
+     * Deletion sequence: AiFeedback → coach → FoodLog → WorkoutSet → ProgressLog → Plan → UserProfile → OtpRecord → User
      */
     @DeleteMapping("/account")
     @Transactional
@@ -199,6 +203,7 @@ public class AccountResource {
             aiFeedbackRepository.deleteAllByProfileId(profileId);
             coachService.deleteAllOf(profileId);
             foodLogService.deleteAllOf(profileId);
+            trainingService.deleteAllOf(profileId);
             progressLogRepository.deleteAllByProfileId(profileId);
             planRepository.deleteAllByProfileId(profileId);
             userProfileRepository.delete(profile);

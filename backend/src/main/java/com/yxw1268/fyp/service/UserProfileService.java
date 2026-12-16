@@ -51,9 +51,27 @@ public class UserProfileService {
      */
     public UserProfileDTO update(UserProfileDTO userProfileDTO) {
         LOG.debug("Request to update UserProfile : {}", userProfileDTO);
-        UserProfile userProfile = userProfileMapper.toEntity(userProfileDTO);
-        userProfile = userProfileRepository.save(userProfile);
+        UserProfile updated = userProfileMapper.toEntity(userProfileDTO);
+        if (userProfileDTO.getId() != null) {
+            userProfileRepository.findById(userProfileDTO.getId()).ifPresent(existing -> keepTrainingSettings(existing, updated));
+        }
+        UserProfile userProfile = userProfileRepository.save(updated);
         return userProfileMapper.toDto(userProfile);
+    }
+
+    /**
+     * The training settings and language are written by the app's own screens; an update of the
+     * rest of the profile that leaves them out keeps them rather than clearing them.
+     */
+    private static void keepTrainingSettings(UserProfile existing, UserProfile updated) {
+        if (updated.getTrainingDays() == null) updated.setTrainingDays(existing.getTrainingDays());
+        if (updated.getSessionMinutes() == null) updated.setSessionMinutes(existing.getSessionMinutes());
+        if (updated.getEquipment() == null) updated.setEquipment(existing.getEquipment());
+        if (updated.getExperience() == null) updated.setExperience(existing.getExperience());
+        if (updated.getInjuries() == null) updated.setInjuries(existing.getInjuries());
+        if (updated.getExerciseSwaps() == null) updated.setExerciseSwaps(existing.getExerciseSwaps());
+        if (updated.getUnitSystem() == null) updated.setUnitSystem(existing.getUnitSystem());
+        if (updated.getLocale() == null) updated.setLocale(existing.getLocale());
     }
 
     /**

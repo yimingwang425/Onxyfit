@@ -3,7 +3,7 @@
     <ion-buttons slot="start">
       <ion-back-button *ngIf="returnFrom" defaultHref="/tabs/tab4"></ion-back-button>
     </ion-buttons>
-    <ion-title>Edit Profile</ion-title> 
+    <ion-title>{{ 'settings.personal' | t }}</ion-title> 
   </ion-toolbar>
 </ion-header>
 
@@ -11,92 +11,92 @@
   <form [formGroup]="form" (ngSubmit)="submit()">
 
     <ion-item lines="full">
-      <ion-label position="stacked">Display Name</ion-label>
-      <ion-input type="text" formControlName="displayName" placeholder="e.g. Alex" autocapitalize="words"></ion-input>
+      <ion-label position="stacked">{{ 'ps.name' | t }}</ion-label>
+      <ion-input type="text" formControlName="displayName" [placeholder]="'ps.namePh' | t" autocapitalize="words"></ion-input>
     </ion-item>
 
     <ion-item lines="full">
-      <ion-label position="stacked">Age</ion-label>
-      <ion-input type="number" formControlName="age" placeholder="e.g. 25"></ion-input>
+      <ion-label position="stacked">{{ 'ob.age' | t }}</ion-label>
+      <ion-input type="number" formControlName="age" placeholder="25"></ion-input>
     </ion-item>
     <div *ngIf="f['age'].invalid && f['age'].touched" class="manual-error">
-      <ion-text *ngIf="f['age'].errors?.['required']">Age is required.</ion-text>
-      <ion-text *ngIf="f['age'].errors?.['min']">Age must be at least 10.</ion-text>
-      <ion-text *ngIf="f['age'].errors?.['max']">Age must be 100 or less.</ion-text>
+      <ion-text *ngIf="f['age'].errors?.['required']">{{ 'ps.ageReq' | t }}</ion-text>
+      <ion-text *ngIf="f['age'].errors?.['min']">{{ 'ps.ageMin' | t }}</ion-text>
+      <ion-text *ngIf="f['age'].errors?.['max']">{{ 'ps.ageMax' | t }}</ion-text>
     </div>
 
     <ion-item lines="full">
-      <ion-label position="stacked">Height (cm)</ion-label>
-      <ion-input type="number" formControlName="heightCm" placeholder="e.g. 175"></ion-input>
+      <ion-label position="stacked">{{ 'ps.height' | t }}</ion-label>
+      <ion-input type="number" formControlName="heightCm" placeholder="175"></ion-input>
     </ion-item>
     <div *ngIf="f['heightCm'].invalid && f['heightCm'].touched" class="manual-error">
-      <ion-text *ngIf="f['heightCm'].errors?.['required']">Height is required.</ion-text>
-      <ion-text *ngIf="f['heightCm'].errors?.['min']">Height must be at least 80 cm.</ion-text>
-      <ion-text *ngIf="f['heightCm'].errors?.['max']">Height must be 380 cm or less.</ion-text>
+      <ion-text *ngIf="f['heightCm'].errors?.['required']">{{ 'ps.heightReq' | t }}</ion-text>
+      <ion-text *ngIf="f['heightCm'].errors?.['min']">{{ 'ps.heightMin' | t }}</ion-text>
+      <ion-text *ngIf="f['heightCm'].errors?.['max']">{{ 'ps.heightMax' | t }}</ion-text>
     </div>
 
     <ion-item lines="full">
-      <ion-label position="stacked">Weight (kg)</ion-label>
-      <ion-input type="number" formControlName="weightKg" placeholder="e.g. 70"></ion-input>
+      <ion-label position="stacked">{{ 'ps.weight' | t }}</ion-label>
+      <ion-input type="number" formControlName="weightKg" placeholder="70"></ion-input>
     </ion-item>
     <div *ngIf="f['weightKg'].invalid && f['weightKg'].touched" class="manual-error">
-      <ion-text *ngIf="f['weightKg'].errors?.['required']">Weight is required.</ion-text>
-      <ion-text *ngIf="f['weightKg'].errors?.['min']">Weight must be at least 10 kg.</ion-text>
+      <ion-text *ngIf="f['weightKg'].errors?.['required']">{{ 'ps.weightReq' | t }}</ion-text>
+      <ion-text *ngIf="f['weightKg'].errors?.['min']">{{ 'ps.weightMin' | t }}</ion-text>
     </div>
 
     <ion-item lines="full">
-      <ion-label position="stacked">Activity level</ion-label>
-      <ion-select formControlName="activityLevel" placeholder="Select">
-        <ion-select-option *ngFor="let o of activityOptions" [value]="o.value">{{ o.label }}</ion-select-option>
+      <ion-label position="stacked">{{ 'pf.activity' | t }}</ion-label>
+      <ion-select formControlName="activityLevel" [placeholder]="'ps.select' | t">
+        <ion-select-option *ngFor="let o of activityOptions" [value]="o">{{ 'ob.act.' + o | t }}</ion-select-option>
       </ion-select>
     </ion-item>
     <div *ngIf="f['activityLevel'].invalid && f['activityLevel'].touched" class="manual-error">
-      <ion-text>Please select an activity level.</ion-text>
+      <ion-text>{{ 'ps.pick' | t }}</ion-text>
     </div>
 
     <ion-item lines="full">
-      <ion-label position="stacked">Goal</ion-label>
-      <ion-select formControlName="goal" placeholder="Select">
-        <ion-select-option *ngFor="let o of goalOptions" [value]="o.value">{{ o.label }}</ion-select-option>
+      <ion-label position="stacked">{{ 'pf.goal' | t }}</ion-label>
+      <ion-select formControlName="goal" [placeholder]="'ps.select' | t">
+        <ion-select-option *ngFor="let o of goalOptions" [value]="o">{{ 'ob.goal.' + o | t }}</ion-select-option>
       </ion-select>
     </ion-item>
     <div *ngIf="f['goal'].invalid && f['goal'].touched" class="manual-error">
-      <ion-text>Please select a goal.</ion-text>
+      <ion-text>{{ 'ps.pick' | t }}</ion-text>
     </div>
 
     <ion-item lines="full">
-      <ion-label position="stacked">Diet preference</ion-label>
-      <ion-select formControlName="dietPref" placeholder="Select">
-        <ion-select-option *ngFor="let o of dietOptions" [value]="o.value">{{ o.label }}</ion-select-option>
+      <ion-label position="stacked">{{ 'pf.diet' | t }}</ion-label>
+      <ion-select formControlName="dietPref" [placeholder]="'ps.select' | t">
+        <ion-select-option *ngFor="let o of dietOptions" [value]="o">{{ 'diet.' + o | t }}</ion-select-option>
       </ion-select>
     </ion-item>
     <div *ngIf="f['dietPref'].invalid && f['dietPref'].touched" class="manual-error">
-      <ion-text>Please select a diet preference.</ion-text>
+      <ion-text>{{ 'ps.pick' | t }}</ion-text>
     </div>
 
     <ion-item lines="full">
-      <ion-label position="stacked">Cooking</ion-label>
+      <ion-label position="stacked">{{ 'ps.cooking' | t }}</ion-label>
       <ion-select formControlName="cookingEffort">
-        <ion-select-option *ngFor="let o of cookingOptions" [value]="o.value">{{ o.label }} ({{ o.hint }})</ion-select-option>
+        <ion-select-option *ngFor="let o of cookingOptions" [value]="o.value">{{ 'ps.cookOpt' | t: { label: ('cook.' + o.value | t), hint: ('cookHint.' + o.value | t) } }}</ion-select-option>
       </ion-select>
     </ion-item>
 
     <ion-item lines="full">
-      <ion-label position="stacked">Food allergies</ion-label>
-      <ion-select formControlName="allergies" [multiple]="true" placeholder="None">
-        <ion-select-option *ngFor="let o of allergenOptions" [value]="o.value">{{ o.label }}</ion-select-option>
+      <ion-label position="stacked">{{ 'ps.allergies' | t }}</ion-label>
+      <ion-select formControlName="allergies" [multiple]="true" [placeholder]="'pf.noneShort' | t">
+        <ion-select-option *ngFor="let o of allergenOptions" [value]="o.value">{{ 'allergen.' + o.value | t }}</ion-select-option>
       </ion-select>
     </ion-item>
 
     <ion-item lines="full">
-      <ion-label position="stacked">Foods to avoid (optional)</ion-label>
-      <ion-input type="text" formControlName="foodDislikes" maxlength="200" placeholder="e.g. mushrooms, cilantro"></ion-input>
+      <ion-label position="stacked">{{ 'ps.avoid' | t }}</ion-label>
+      <ion-input type="text" formControlName="foodDislikes" maxlength="200" [placeholder]="'ps.avoidPh' | t"></ion-input>
     </ion-item>
-    <ion-note class="allergy-note">{{ allergyDisclaimer }} Changing these creates a new meal plan.</ion-note>
+    <ion-note class="allergy-note">{{ 'disclaimer.allergy' | t }} {{ 'ps.replan' | t }}</ion-note>
 
     <ion-item lines="none">
       <ion-label position="stacked">
-        Biological Sex
+        {{ 'ob.sex' | t }}
         <ion-button 
           fill="clear" 
           size="small" 
@@ -107,19 +107,19 @@
         </ion-button>
       </ion-label>
       
-      <ion-select formControlName="metabolicProfile" placeholder="Select">
+      <ion-select formControlName="metabolicProfile" [placeholder]="'ps.select' | t">
         <ion-select-option *ngFor="let o of metabolicOptions" [value]="o.value">
-          {{ o.label }}
+          {{ o.label | t }}
         </ion-select-option>
       </ion-select>
     </ion-item>
     
     <div *ngIf="f['metabolicProfile'].invalid && f['metabolicProfile'].touched" class="manual-error">
-      <ion-text>Please select a profile.</ion-text>
+      <ion-text>{{ 'ps.pick' | t }}</ion-text>
     </div>
 
     <ion-button expand="block" type="submit" [disabled]="loading">
-      <span *ngIf="!loading">Save Changes</span>
+      <span *ngIf="!loading">{{ 'ps.save' | t }}</span>
       <ion-spinner *ngIf="loading" slot="end"></ion-spinner>
     </ion-button>
 

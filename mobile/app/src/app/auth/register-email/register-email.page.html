@@ -3,14 +3,14 @@
     <ion-buttons slot="start">
       <ion-back-button defaultHref="/auth/welcome"></ion-back-button>
     </ion-buttons>
-    <ion-title>Register</ion-title>
+    <ion-title>{{ 'auth.register' | t }}</ion-title>
   </ion-toolbar>
 </ion-header>
 
 <ion-content>
   <div class="wizard-container">
     <div class="prompt-area">
-      <h2>Please Enter Your Email</h2>
+      <h2>{{ 'auth.enterEmail' | t }}</h2>
 
       <form [formGroup]="form">
         <ion-item>
@@ -24,8 +24,8 @@
         </ion-item>
 
         <div *ngIf="form.controls['email']?.invalid && form.controls['email']?.touched" class="error-text">
-          <ion-text *ngIf="form.controls['email']?.errors?.['required']">Email address is required.</ion-text>
-          <ion-text *ngIf="form.controls['email']?.errors?.['email']">Please enter a valid email address.</ion-text>
+          <ion-text *ngIf="form.controls['email']?.errors?.['required']">{{ 'auth.emailRequired' | t }}</ion-text>
+          <ion-text *ngIf="form.controls['email']?.errors?.['email']">{{ 'auth.emailInvalid' | t }}</ion-text>
         </div>
 
         <div *ngIf="error" class="error-text">
@@ -39,7 +39,7 @@
     </div>
 
     <div class="button-area">
-      <ion-button expand="block" (click)="sendOtp()" [disabled]="loading || form.invalid">Next</ion-button>
+      <ion-button expand="block" (click)="sendOtp()" [disabled]="loading || form.invalid">{{ 'auth.next' | t }}</ion-button>
     </div>
   </div>
 </ion-content>

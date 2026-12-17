@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { I18n, TPipe } from '../../i18n/i18n.service';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -33,7 +34,7 @@ function passwordsMatchValidator(form: FormGroup) {
   selector: 'app-password-reset-set',
   templateUrl: './password-reset-set.page.html',
   standalone: true,
-  imports: [
+  imports: [TPipe, 
     CommonModule,
     FormsModule,
     ReactiveFormsModule,
@@ -56,6 +57,7 @@ function passwordsMatchValidator(form: FormGroup) {
   styleUrls: ['./password-reset-set.page.scss']
 })
 export class PasswordResetSetPage {
+  readonly i18n = inject(I18n);
   setPasswordForm: FormGroup;
   isLoading = false;
   errorMessage: string | null = null;
@@ -90,7 +92,7 @@ export class PasswordResetSetPage {
   submitNewPassword() {
     if (this.setPasswordForm.invalid) {
        if (this.setPasswordForm.errors?.['mismatch']) {
-        this.errorMessage = 'The two passwords entered do not match.';
+        this.errorMessage = this.i18n.t('auth.mismatch');
       }
       return;
     }
@@ -106,7 +108,7 @@ export class PasswordResetSetPage {
       },
       error: (err) => {
         this.isLoading = false;
-        this.errorMessage = err.message || 'Reset failed. Please try again.';
+        this.errorMessage = (this.i18n.lang() === 'en' && err.message) || this.i18n.t('auth.resetFailed');
       },
     });
   }

@@ -3,7 +3,7 @@
     <ion-buttons slot="start">
       <ion-back-button defaultHref="/auth/settings" color="dark"></ion-back-button>
     </ion-buttons>
-    <ion-title class="page-title">Delete Account</ion-title>
+    <ion-title class="page-title">{{ 'settings.delete' | t }}</ion-title>
   </ion-toolbar>
 </ion-header>
 
@@ -12,15 +12,14 @@
 
     <div class="warning-icon">❗️</div>
 
-    <h2 class="title">This action is irreversible</h2>
+    <h2 class="title">{{ 'del.title' | t }}</h2>
 
     <p class="description">
-      Deleting your account will permanently remove all your personal data, 
-      meal plans, workout plans, and progress logs. This cannot be undone.
+      {{ 'del.body' | t }}
     </p>
 
     <div class="confirm-section">
-      <p class="confirm-label">Type <strong>DELETE</strong> to confirm</p>
+      <p class="confirm-label">{{ 'del.type' | t }}</p>
       <ion-item lines="none" class="confirm-input-wrapper">
         <ion-input
           [(ngModel)]="confirmText"
@@ -37,7 +36,7 @@
       (click)="onDelete()"
       class="delete-btn"
     >
-      {{ isDeleting ? 'Deleting...' : 'Delete my account' }}
+      {{ (isDeleting ? 'del.deleting' : 'del.button') | t }}
     </ion-button>
 
   </div>

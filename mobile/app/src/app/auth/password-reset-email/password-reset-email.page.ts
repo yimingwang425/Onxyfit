@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { I18n, TPipe } from '../../i18n/i18n.service';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -25,7 +26,7 @@ import { PasswordResetService } from '../../services/password-reset';
   selector: 'app-password-reset-email',
   templateUrl: './password-reset-email.page.html',
   standalone: true,
-  imports: [
+  imports: [TPipe, 
     CommonModule,
     FormsModule,
     ReactiveFormsModule,
@@ -48,6 +49,7 @@ import { PasswordResetService } from '../../services/password-reset';
   styleUrls: ['./password-reset-email.page.scss']
 })
 export class PasswordResetEmailPage {
+  readonly i18n = inject(I18n);
   resetForm: FormGroup;
   isLoading = false;
   errorMessage: string | null = null;
@@ -79,7 +81,7 @@ export class PasswordResetEmailPage {
       },
       error: (err) => {
         this.isLoading = false;
-        this.errorMessage = err.message || 'Failed to send OTP. Please try again.';
+        this.errorMessage = (this.i18n.lang() === 'en' && err.message) || this.i18n.t('auth.sendFailed');
       },
     });
   }

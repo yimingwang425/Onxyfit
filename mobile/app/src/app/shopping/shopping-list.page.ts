@@ -7,6 +7,7 @@ import { addIcons } from 'ionicons';
 import { copyOutline, checkmarkOutline } from 'ionicons/icons';
 import { PlanService } from '../services/plan.service';
 import { buildShoppingList, ShoppingAisle } from '../services/shopping-list';
+import { I18n, TPipe } from '../i18n/i18n.service';
 
 /**
  * What to buy for the next few days of the plan, added up across meals and grouped by aisle.
@@ -15,33 +16,28 @@ import { buildShoppingList, ShoppingAisle } from '../services/shopping-list';
 @Component({
   selector: 'app-shopping-list',
   standalone: true,
-  imports: [CommonModule, IonHeader, IonToolbar, IonTitle, IonContent, IonButtons, IonBackButton, IonIcon, IonSpinner],
+  imports: [CommonModule, TPipe, IonHeader, IonToolbar, IonTitle, IonContent, IonButtons, IonBackButton, IonIcon, IonSpinner],
   template: `
     <ion-header class="ion-no-border">
       <ion-toolbar>
         <ion-buttons slot="start"><ion-back-button defaultHref="/tabs/tab2" color="dark"></ion-back-button></ion-buttons>
-        <ion-title>Shopping list</ion-title>
+        <ion-title>{{ 'eat.shopping' | t }}</ion-title>
       </ion-toolbar>
     </ion-header>
     <ion-content>
       <div class="page">
-        <div class="range" role="radiogroup" aria-label="How many days">
+        <div class="range" role="radiogroup" [attr.aria-label]="'shop.days' | t">
           <button type="button" *ngFor="let d of [3, 7]" role="radio" [attr.aria-checked]="days === d"
-                  [class.active]="days === d" (click)="setDays(d)">Next {{ d }} days</button>
+                  [class.active]="days === d" (click)="setDays(d)">{{ 'shop.next' | t: { n: d } }}</button>
         </div>
 
         <div class="center" *ngIf="loading"><ion-spinner name="dots"></ion-spinner></div>
-        <p class="muted" *ngIf="!loading && aisles.length === 0 && extra.length === 0">
-          No meal plan yet. Open <strong>Eat</strong> to get one, and its shopping list appears here.
-        </p>
+        <p class="muted" *ngIf="!loading && aisles.length === 0 && extra.length === 0">{{ 'shop.none' | t }}</p>
 
         <ng-container *ngIf="aisles.length > 0">
-          <p class="muted small">
-            For {{ meals }} meals. Leftovers are counted: each dinner is cooked with the next day's lunch.
-            Meat, fish, rice, pasta and beans are listed raw, in the amount that cooks up to the plan.
-          </p>
+          <p class="muted small">{{ 'shop.note' | t: { n: meals } }}</p>
           <section class="aisle" *ngFor="let a of aisles">
-            <h3>{{ a.aisle }}</h3>
+            <h3>{{ 'aisle.' + a.aisle | t }}</h3>
             <button type="button" class="item" *ngFor="let i of a.items" [class.done]="ticked.has(i.key)" (click)="toggle(i.key)">
               <span class="box"><ion-icon *ngIf="ticked.has(i.key)" name="checkmark-outline"></ion-icon></span>
               <span class="name">{{ i.name }}</span>
@@ -51,14 +47,14 @@ import { buildShoppingList, ShoppingAisle } from '../services/shopping-list';
         </ng-container>
 
         <section class="aisle" *ngIf="extra.length > 0">
-          <h3>From older meals</h3>
-          <p class="muted small">These meals were planned before amounts were added up, so they are listed as written.</p>
+          <h3>{{ 'shop.older' | t }}</h3>
+          <p class="muted small">{{ 'shop.olderNote' | t }}</p>
           <div class="item plain" *ngFor="let line of extra"><span class="name">{{ line }}</span></div>
         </section>
 
         <button type="button" class="copy" *ngIf="aisles.length > 0" (click)="copy()">
           <ion-icon [name]="copied ? 'checkmark-outline' : 'copy-outline'"></ion-icon>
-          {{ copied ? 'Copied' : 'Copy as text' }}
+          {{ (copied ? 'shop.copied' : 'shop.copy') | t }}
         </button>
       </div>
     </ion-content>
@@ -102,7 +98,10 @@ export class ShoppingListPage {
   copied = false;
   private planKey = '';
 
-  constructor(private plans: PlanService) {
+  constructor(
+    private plans: PlanService,
+    private i18n: I18n
+  ) {
     addIcons({ copyOutline, checkmarkOutline });
   }
 
@@ -129,7 +128,7 @@ export class ShoppingListPage {
     } catch {
       week = null;
     }
-    const list = buildShoppingList(week, new Date().getDay(), this.days);
+    const list = buildShoppingList(week, new Date().getDay(), this.days, this.i18n.lang());
     this.aisles = list.aisles;
     this.extra = list.unstructured;
     this.meals = list.meals;
@@ -148,7 +147,7 @@ export class ShoppingListPage {
 
   async copy() {
     const text = this.aisles
-      .map((a) => `${a.aisle}\n` + a.items.map((i) => `- ${i.name}: ${i.amount}`).join('\n'))
+      .map((a) => `${this.i18n.t('aisle.' + a.aisle)}\n` + a.items.map((i) => `- ${i.name}: ${i.amount}`).join('\n'))
       .join('\n\n');
     try {
       await navigator.clipboard.writeText(text);

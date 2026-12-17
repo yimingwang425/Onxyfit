@@ -5,10 +5,8 @@
       <div class="icon-area warning">
         <ion-icon name="alert-circle-outline"></ion-icon>
       </div>
-      <h2>Profile Incomplete</h2>
-      <p class="desc">
-        To generate an accurate plan, our AI needs the following information:
-      </p>
+      <h2>{{ 'pf.incomplete' | t }}</h2>
+      <p class="desc">{{ 'pf.needs' | t }}</p>
       
       <div class="info-box warning-box">
         <p *ngFor="let field of missingFields">• {{ field }}</p>
@@ -16,7 +14,7 @@
 
       <div class="button-area">
         <ion-button expand="block" class="btn-primary" (click)="action('complete')">
-          Complete Profile
+          {{ 'pf.complete' | t }}
         </ion-button>
       </div>
     </div>
@@ -25,24 +23,22 @@
       <div class="icon-area success">
         <ion-icon name="checkmark-circle-outline"></ion-icon>
       </div>
-      <h2>Confirm Your Profile</h2>
-      <p class="desc">
-        Our AI Coach updates your plan every Sunday night. Please confirm your details are correct:
-      </p>
+      <h2>{{ 'pf.confirmTitle' | t }}</h2>
+      <p class="desc">{{ 'pf.confirmDesc' | t }}</p>
 
       <div class="info-box">
         <pre>{{ summary }}</pre>
       </div>
 
-      <p class="disclaimer-text">{{ disclaimer }} By continuing you confirm you have read and understood this.</p>
+      <p class="disclaimer-text">{{ 'disclaimer.health' | t }} {{ 'disclaimer.allergy' | t }} {{ 'pf.understood' | t }}</p>
 
       <div class="button-area vertical">
         <ion-button expand="block" class="btn-primary" (click)="action('confirm')">
-          Confirm & Start
+          {{ 'pf.start' | t }}
         </ion-button>
         <ion-button expand="block" fill="clear" class="btn-secondary" (click)="action('edit')">
           <ion-icon slot="start" name="create-outline"></ion-icon>
-          Edit Profile
+          {{ 'pf.edit' | t }}
         </ion-button>
       </div>
     </div>

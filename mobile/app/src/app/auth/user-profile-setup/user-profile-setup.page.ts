@@ -1,4 +1,5 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
+import { I18n, TPipe } from '../../i18n/i18n.service';
 import {
   IonHeader, 
   IonToolbar, 
@@ -25,7 +26,7 @@ import { Router, ActivatedRoute } from '@angular/router';
 import { UserProfileService } from '../../services/user-profile';
 import { AuthService } from '../../services/auth';
 import { PlanService } from '../../services/plan.service';
-import { ALLERGEN_OPTIONS, ALLERGY_DISCLAIMER, COOKING_EFFORT_OPTIONS, parseAllergies } from '../../services/dietary';
+import { ALLERGEN_OPTIONS, COOKING_EFFORT_OPTIONS, parseAllergies } from '../../services/dietary';
 import { addIcons } from 'ionicons';
 import { informationCircleOutline } from 'ionicons/icons';
 import { firstValueFrom } from 'rxjs';
@@ -35,7 +36,7 @@ import { firstValueFrom } from 'rxjs';
   templateUrl: './user-profile-setup.page.html',
   styleUrls: ['./user-profile-setup.page.scss'],
   standalone: true,
-  imports: [
+  imports: [TPipe, 
     IonIcon, 
     IonHeader, 
     IonToolbar, 
@@ -57,6 +58,7 @@ import { firstValueFrom } from 'rxjs';
   ]
 })
 export class UserProfileSetupPage implements OnInit {
+  readonly i18n = inject(I18n);
   form = this.fb.group({
     displayName: [''],
     age: [null as number | null, [Validators.required, Validators.min(10), Validators.max(100)]],
@@ -77,34 +79,16 @@ export class UserProfileSetupPage implements OnInit {
 
   private fullProfile: any = {};
 
-  activityOptions = [
-    { value: 'SEDENTARY', label: 'Sedentary' },
-    { value: 'LIGHT', label: 'Light' },
-    { value: 'MODERATE', label: 'Moderate' },
-    { value: 'ACTIVE', label: 'Active' },
-    { value: 'VERY_ACTIVE', label: 'Very active' }
-  ];
-
-  goalOptions = [
-    { value: 'LOSE', label: 'Lose' },
-    { value: 'MAINTAIN', label: 'Maintain' },
-    { value: 'GAIN', label: 'Gain' }
-  ];
-
-  dietOptions = [
-    { value: 'BALANCED', label: 'Balanced' },
-    { value: 'HIGH_PROTEIN', label: 'High protein' },
-    { value: 'VEGETARIAN', label: 'Vegetarian' },
-    { value: 'NO_PREFERENCE', label: 'No preference' }
-  ];
+  readonly activityOptions = ['SEDENTARY', 'LIGHT', 'MODERATE', 'ACTIVE', 'VERY_ACTIVE'];
+  readonly goalOptions = ['LOSE', 'MAINTAIN', 'GAIN'];
+  readonly dietOptions = ['BALANCED', 'HIGH_PROTEIN', 'VEGETARIAN', 'NO_PREFERENCE'];
 
   cookingOptions = COOKING_EFFORT_OPTIONS;
   allergenOptions = ALLERGEN_OPTIONS;
-  allergyDisclaimer = ALLERGY_DISCLAIMER;
 
   metabolicOptions = [
-    { value: 'PROFILE_1', label: 'Male' },
-    { value: 'PROFILE_2', label: 'Female' }
+    { value: 'PROFILE_1', label: 'ob.male' },
+    { value: 'PROFILE_2', label: 'ob.female' }
   ];
 
   constructor(
@@ -181,11 +165,10 @@ export class UserProfileSetupPage implements OnInit {
   }
 
   async openMetabolicInfo() {
-    const msg = `We use the Harris-Benedict Formula to calculate your body metabolic rate.\n\nThe calculation formulas differ for male and female.\n\nStored as Profile 1/2 in our database.`;
     const alert = await this.alertCtrl.create({
-      header: 'Biological Sex & Calculation',
-      message: msg,
-      buttons: ['OK']
+      header: this.i18n.t('ps.sexTitle'),
+      message: this.i18n.t('ps.sexMsg'),
+      buttons: [this.i18n.t('common.ok')]
     });
     await alert.present();
   }
@@ -254,7 +237,7 @@ export class UserProfileSetupPage implements OnInit {
 
     } catch (err: any) {
       console.error('Save failed:', err);
-      this.error = 'Failed to save profile. Please try again.';
+      this.error = this.i18n.t('ps.saveFailed');
     } finally {
       this.loading = false;
     }

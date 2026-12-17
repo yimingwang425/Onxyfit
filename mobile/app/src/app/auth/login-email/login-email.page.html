@@ -3,7 +3,7 @@
     <ion-buttons slot="start">
       <ion-back-button defaultHref="/auth/welcome"></ion-back-button>
     </ion-buttons>
-    <ion-title>Log in</ion-title>
+    <ion-title>{{ 'auth.login' | t }}</ion-title>
   </ion-toolbar>
 </ion-header>
 
@@ -11,7 +11,7 @@
   <div class="wizard-container">
     <div class="prompt-area">
       
-      <h2>Please Enter Your Email</h2>
+      <h2>{{ 'auth.enterEmail' | t }}</h2>
 
       <form [formGroup]="form" (ngSubmit)="next()">
         <ion-item>
@@ -35,7 +35,7 @@
     </div>
 
     <div class="button-area">
-      <ion-button expand="block" (click)="next()" [disabled]="loading || form.invalid">Next</ion-button>
+      <ion-button expand="block" (click)="next()" [disabled]="loading || form.invalid">{{ 'auth.next' | t }}</ion-button>
     </div>
   </div>
 </ion-content>

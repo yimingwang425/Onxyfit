@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { I18n, TPipe } from '../../i18n/i18n.service';
 import { CommonModule } from '@angular/common';
 import {
   IonHeader, IonToolbar, IonTitle, IonContent,
@@ -16,7 +17,7 @@ import { eyeOutline, eyeOffOutline } from 'ionicons/icons';
   templateUrl: './register-password.page.html',
   styleUrls: ['../auth-shared.scss'],
   standalone: true,
-  imports: [
+  imports: [TPipe, 
     CommonModule,
     IonHeader, IonToolbar, IonTitle, IonContent,
     IonItem, IonLabel, IonInput, IonButton, IonText,
@@ -25,6 +26,7 @@ import { eyeOutline, eyeOffOutline } from 'ionicons/icons';
   ]
 })
 export class RegisterPasswordPage {
+  readonly i18n = inject(I18n);
   form = this.fb.group({
     password: ['', [Validators.required, Validators.minLength(8)]]
   });
@@ -47,7 +49,7 @@ export class RegisterPasswordPage {
   next() {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
-      this.error = 'Password must be at least 8 characters.';
+      this.error = this.i18n.t('auth.min8Error');
       return;
     }
     this.registerService.tempPassword = this.form.value.password || '';

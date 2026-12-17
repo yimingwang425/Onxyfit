@@ -8,6 +8,7 @@ import com.yxw1268.fyp.domain.UserProfile;
 import com.yxw1268.fyp.repository.FoodLogRepository;
 import com.yxw1268.fyp.repository.UserProfileRepository;
 import com.yxw1268.fyp.service.plan.DayTarget;
+import com.yxw1268.fyp.service.plan.Lang;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
@@ -275,12 +276,14 @@ public class FoodLogService {
             .stream()
             .filter(l -> FoodLog.SKIPPED.equals(l.getSource()) && s.equals(l.getSlot()))
             .findFirst()
-            .orElseGet(() -> store(profile, date, s, FoodLog.SKIPPED, "Skipped", List.of(), null));
+            .orElseGet(() -> store(profile, date, s, FoodLog.SKIPPED, Lang.of(profile.getLocale()).pick("Skipped", "没吃"), List.of(), null));
     }
 
     private FoodLog storePlanned(UserProfile profile, LocalDate date, String s, Map<String, Object> meal) {
-        String name = (String) meal.get("name");
-        List<Item> items = plannedFoods(meal.get("foods"));
+        boolean zh = Lang.of(profile.getLocale()) == Lang.ZH;
+        // logged in the user's language: the Chinese name and foods when the plan has them
+        String name = zh && meal.get("name_zh") instanceof String nameZh && !nameZh.isBlank() ? nameZh : (String) meal.get("name");
+        List<Item> items = plannedFoods(meal.get("foods"), zh);
         if (items.isEmpty()) {
             // a plan from before meals were built from the food table: one item with the meal's numbers
             Map<?, ?> macros = meal.get("macros") instanceof Map<?, ?> m ? m : Map.of();
@@ -301,14 +304,19 @@ public class FoodLogService {
 
     /** The foods of a planned meal, each with its weight and its numbers from the food table; empty if it has none. */
     static List<Item> plannedFoods(Object foods) {
+        return plannedFoods(foods, false);
+    }
+
+    static List<Item> plannedFoods(Object foods, boolean zh) {
         List<Item> items = new ArrayList<>();
         if (!(foods instanceof List<?> list) || list.size() > MAX_ITEMS) {
             return items;
         }
         for (Object o : list) {
-            if (!(o instanceof Map<?, ?> f) || !(f.get("food") instanceof String food) || !(f.get("grams") instanceof Number grams)) {
+            if (!(o instanceof Map<?, ?> f) || !(f.get("food") instanceof String english) || !(f.get("grams") instanceof Number grams)) {
                 return new ArrayList<>();
             }
+            String food = zh && f.get("zh") instanceof String chinese && !chinese.isBlank() ? chinese : english;
             items.add(
                 new Item(
                     food.length() > 60 ? food.substring(0, 60) : food,

@@ -3,7 +3,7 @@
     <ion-buttons slot="start">
       <ion-back-button defaultHref="/auth/settings"></ion-back-button>
     </ion-buttons>
-    <ion-title>Change Email</ion-title>
+    <ion-title>{{ 'settings.changeEmail' | t }}</ion-title>
   </ion-toolbar>
 </ion-header>
 
@@ -11,25 +11,25 @@
   
   <div class="wizard-container" *ngIf="step === 1">
     <div class="prompt-area">
-      <h2>Enter New Email</h2>
+      <h2>{{ 'ce.enter' | t }}</h2>
       <form [formGroup]="formEmail" (ngSubmit)="sendOtp()">
         <ion-item>
           <ion-input 
             type="email" 
             formControlName="newEmail" 
-            placeholder="e.g. new@example.com"
+            placeholder="new@example.com"
           ></ion-input>
         </ion-item>
       </form>
       
-      <div class="note">We will send a one-time code to this email for verification.</div>
+      <div class="note">{{ 'ce.note' | t }}</div>
       
       <div *ngIf="error" class="error-text">{{ error }}</div>
     </div>
 
     <div class="button-area">
       <ion-button expand="block" (click)="sendOtp()" [disabled]="loading">
-        <span *ngIf="!loading">Send code</span>
+        <span *ngIf="!loading">{{ 'auth.sendCode' | t }}</span>
         <ion-spinner *ngIf="loading" slot="end"></ion-spinner>
       </ion-button>
     </div>
@@ -37,21 +37,21 @@
 
   <div class="wizard-container" *ngIf="step === 2">
     <div class="prompt-area">
-      <h2>Verify Email</h2>
+      <h2>{{ 'auth.verifyEmail' | t }}</h2>
       <form [formGroup]="formOtp" (ngSubmit)="verifyOtp()">
         <ion-item>
           <ion-input 
             type="text" 
             formControlName="otp" 
             maxlength="6" 
-            placeholder="6-digit code"
+            [placeholder]="'auth.code6' | t"
           ></ion-input>
         </ion-item>
       </form>
 
       <div class="note">
-        <span *ngIf="resendSeconds > 0">Resend available in {{ resendSeconds }}s</span>
-        <span *ngIf="resendSeconds === 0"><a (click)="resend()" style="cursor:pointer; text-decoration:underline;">Resend code</a></span>
+        <span *ngIf="resendSeconds > 0">{{ 'ce.resendIn' | t: { s: resendSeconds } }}</span>
+        <span *ngIf="resendSeconds === 0"><a (click)="resend()" style="cursor:pointer; text-decoration:underline;">{{ 'ce.resend' | t }}</a></span>
       </div>
 
       <div *ngIf="error" class="error-text">{{ error }}</div>
@@ -59,10 +59,10 @@
 
     <div class="button-area">
       <ion-button expand="block" (click)="verifyOtp()" [disabled]="loading">
-        <span *ngIf="!loading">Verify & save</span>
+        <span *ngIf="!loading">{{ 'ce.save' | t }}</span>
         <ion-spinner *ngIf="loading" slot="end"></ion-spinner>
       </ion-button>
-      <ion-button expand="block" fill="clear" (click)="cancel()">Cancel</ion-button>
+      <ion-button expand="block" fill="clear" (click)="cancel()">{{ 'common.cancel' | t }}</ion-button>
     </div>
   </div>
 

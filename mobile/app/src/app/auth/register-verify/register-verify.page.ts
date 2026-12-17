@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { I18n, TPipe } from '../../i18n/i18n.service';
 import {
   IonHeader,
   IonToolbar,
@@ -23,7 +24,7 @@ import { RegisterService } from '../../services/register';
   selector: 'app-register-verify',
   templateUrl: './register-verify.page.html',
   standalone: true,
-  imports: [
+  imports: [TPipe, 
     IonHeader,
     IonToolbar,
     IonTitle,
@@ -42,6 +43,7 @@ import { RegisterService } from '../../services/register';
   styleUrls: ['../auth-shared.scss']
 })
 export class RegisterVerifyPage {
+  readonly i18n = inject(I18n);
   form = this.fb.group({
     otp: ['', [Validators.required, Validators.minLength(6), Validators.maxLength(10)]]
   });
@@ -66,7 +68,7 @@ export class RegisterVerifyPage {
     this.error = '';
     if (this.form.invalid) {
       this.form.markAllAsTouched();
-      this.error = 'Please enter the verification code you have received.';
+      this.error = this.i18n.t('auth.codeRequired');
       return;
     }
 
@@ -74,14 +76,14 @@ export class RegisterVerifyPage {
     const otp = (typeof otpRaw === 'string' ? otpRaw.trim() : '');
 
     if (!otp) {
-      this.error = 'Please enter the verification code';
+      this.error = this.i18n.t('auth.codeRequired');
       return;
     }
 
     const email = this.currentEmail || this.reg.email$.value || '';
 
     if (!email) {
-      this.error = 'The email address has not yet been entered. Please return to the previous page to enter your email address.';
+      this.error = this.i18n.t('auth.noEmail');
       return;
     }
 
@@ -95,12 +97,12 @@ export class RegisterVerifyPage {
         }
         await this.router.navigateByUrl('/auth/register-password');
       } else {
-        this.error = 'The verification code is incorrect. Please try again.';
+        this.error = this.i18n.t('auth.codeWrong');
       }
     } catch (err: any) {
       console.error('verifyOtp error', err);
       this.loading = false;
-      this.error = err?.error?.error ?? err?.message ?? 'Verification code failed. Please try again.';
+      this.error = (this.i18n.lang() === 'en' && (err?.error?.error ?? err?.message)) || this.i18n.t('auth.verifyFailed');
     }
   }
 

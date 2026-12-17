@@ -86,10 +86,6 @@ export class SettingsPage {
     await alert.present();
   }
 
-  goToNotifications() {
-    this.router.navigate(['/auth/notification']).catch(()=>{});
-  }
-
   changeEmail() {
     this.router.navigate(['/auth/change-email']).catch(()=>{});
   }

@@ -86,10 +86,6 @@ export const routes: Routes = [
         loadComponent: () => import('./auth/change-email/change-email.page').then(m => m.ChangeEmailPage)
       },
       {
-        path: 'profile',
-        loadComponent: () => import('./auth/profile/profile.page').then( m => m.ProfilePage)
-      },
-      {
         path: 'settings',
         loadComponent: () => import('./auth/settings/settings.page').then( m => m.SettingsPage)
       },
@@ -104,10 +100,6 @@ export const routes: Routes = [
       {
         path: 'password-reset-set',
         loadComponent: () => import('./auth/password-reset-set/password-reset-set.page').then( m => m.PasswordResetSetPage)
-      },
-      {
-        path: 'notification',
-        loadComponent: () => import('./auth/notification/notification.page').then( m => m.NotificationPage)
       },
       {
         path: 'delete-account',

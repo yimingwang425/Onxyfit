@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { I18n, TPipe } from '../../i18n/i18n.service';
 import {
   IonHeader,
   IonToolbar,
@@ -25,7 +26,7 @@ import { environment } from '../../../environments/environment';
   selector: 'app-register-email',
   templateUrl: './register-email.page.html',
   standalone: true,
-  imports: [
+  imports: [TPipe, 
     IonHeader,
     IonToolbar,
     IonTitle,
@@ -44,6 +45,7 @@ import { environment } from '../../../environments/environment';
   styleUrls: ['../auth-shared.scss']
 })
 export class RegisterEmailPage {
+  readonly i18n = inject(I18n);
   form = this.fb.group({
     email: ['', [
       Validators.required, 
@@ -65,7 +67,7 @@ export class RegisterEmailPage {
     this.error = '';
     if (this.form.invalid) {
       this.form.markAllAsTouched();
-      this.error = 'Please enter a valid email address.';
+      this.error = this.i18n.t('auth.emailInvalid');
       return;
     }
 
@@ -73,7 +75,7 @@ export class RegisterEmailPage {
     const email = (typeof emailRaw === 'string' ? emailRaw.trim() : '');
 
     if (!email) {
-      this.error = 'Please enter a valid email address.';
+      this.error = this.i18n.t('auth.emailInvalid');
       return;
     }
 
@@ -85,14 +87,14 @@ export class RegisterEmailPage {
       );
       if (res?.exists) {
         this.loading = false;
-        this.error = 'This email is already registered. Please log in.';
+        this.error = this.i18n.t('auth.alreadyRegistered');
         return;
       }
     } catch (err: any) {
       // 409 = email already exists
       if (err.status === 409) {
         this.loading = false;
-        this.error = 'This email is already registered. Please log in.';
+        this.error = this.i18n.t('auth.alreadyRegistered');
         return;
       }
     }
@@ -104,7 +106,7 @@ export class RegisterEmailPage {
     } catch (err: any) {
       console.error('sendOtp error', err);
       this.loading = false;
-      this.error = err?.error?.error ?? err?.message ?? 'Failed to send verification code. Please try again.';
+      this.error = (this.i18n.lang() === 'en' && (err?.error?.error ?? err?.message)) || this.i18n.t('auth.sendFailed');
     }
   }
 }

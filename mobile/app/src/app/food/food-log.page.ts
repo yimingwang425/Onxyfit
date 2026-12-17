@@ -21,6 +21,7 @@ import { MealNamePipe } from '../i18n/meal-text';
 
 interface PlannedMeal {
   name: string;
+  name_zh?: string;
   calories: number;
 }
 
@@ -136,7 +137,7 @@ export class FoodLogPage {
           for (const s of SLOTS) {
             const m = meals?.[s.value];
             if (m?.name && typeof m.calories === 'number') {
-              this.planned[s.value] = { name: m.name, calories: Math.round(m.calories) };
+              this.planned[s.value] = { name: m.name, name_zh: m.name_zh, calories: Math.round(m.calories) };
             }
           }
         } catch {
@@ -152,7 +153,7 @@ export class FoodLogPage {
 
   get alreadyLoggedPlanned(): boolean {
     const meal = this.plannedForSlot;
-    return !!meal && !!this.day?.entries.some((e) => e.source === 'PLAN' && e.slot === this.slot && e.title === meal.name);
+    return !!meal && !!this.day?.entries.some((e) => e.source === 'PLAN' && e.slot === this.slot && (e.title === meal.name || e.title === meal.name_zh));
   }
 
   entriesOf(slot: MealSlot | null): FoodEntry[] {

@@ -6,17 +6,17 @@
 
     <div class="bottom-container">
       <div class="hero-text">
-        <h1>Shape<br>Your<br>Future</h1>
-        <p>Personalized workouts & meal plans driven by AI.</p>
+        <h1>{{ 'wel.l1' | t }}<br>{{ 'wel.l2' | t }}<br>{{ 'wel.l3' | t }}</h1>
+        <p>{{ 'wel.sub' | t }}</p>
       </div>
 
       <div class="actions">
         <ion-button expand="block" class="btn-primary" [routerLink]="['/auth/register-email']">
-          Get Started
+          {{ 'wel.start' | t }}
         </ion-button>
         
         <ion-button expand="block" fill="clear" class="btn-secondary" [routerLink]="['/auth/login-email']">
-          I have an account
+          {{ 'wel.have' | t }}
         </ion-button>
       </div>
     </div>

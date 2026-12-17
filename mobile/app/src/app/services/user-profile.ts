@@ -4,7 +4,6 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable, of } from 'rxjs';
 import { delay, tap } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
-import { allergyLabels } from './dietary';
 
 export type UserProfileDto = {
   id?: number;
@@ -38,13 +37,14 @@ export class UserProfileService {
     'age', 'heightCm', 'weightKg', 'activityLevel', 'goal', 'dietPref'
   ];
 
+  /** Each required field's label key. */
   private fieldLabels: Record<string, string> = {
-    age: 'Age',
-    heightCm: 'Height',
-    weightKg: 'Weight',
-    activityLevel: 'Activity Level',
-    goal: 'Goal',
-    dietPref: 'Diet Preference'
+    age: 'ob.age',
+    heightCm: 'ob.height',
+    weightKg: 'ob.weight',
+    activityLevel: 'pf.activity',
+    goal: 'pf.goal',
+    dietPref: 'pf.diet',
   };
 
   private readonly i18n = inject(I18n);
@@ -122,40 +122,43 @@ export class UserProfileService {
     const target = profile || this.getProfile();
     
     if (!target) {
-      return Object.values(this.fieldLabels);
+      return Object.values(this.fieldLabels).map(k => this.i18n.t(k));
     }
 
     const missing: string[] = [];
     this.requiredFields.forEach(key => {
       const val = target[key];
       if (val === null || val === undefined || val === '') {
-        missing.push(this.fieldLabels[key as string]);
+        missing.push(this.i18n.t(this.fieldLabels[key as string]));
       }
     });
     
     return missing;
   }
 
+  /** The profile as "Label: value" lines, in the app's language. */
   getSummaryString(profile?: any): string {
     const target = profile || this.getProfile();
-    if (!target) return 'No information available';
-
-    const age = target.age;
-    const height = target.heightCm;
-    const weight = target.weightKg;
-    const act = target.activityLevel;
-    const goal = target.goal;
-    const diet = target.dietPref;
-
-    return `
-      Age: ${age || '-'}
-      Height: ${height || '-'} cm
-      Weight: ${weight || '-'} kg
-      Activity: ${act || '-'}
-      Goal: ${goal || '-'}
-      Diet: ${diet || '-'}
-      Allergies: ${allergyLabels(target.allergies) || 'None'}
-      Avoid: ${target.foodDislikes || '-'}
-    `;
+    if (!target) return this.i18n.t('pf.none');
+    const t = (k: string) => this.i18n.t(k);
+    const allergies = (target.allergies ? String(target.allergies).split(',') : [])
+      .map((a: string) => a.trim())
+      .filter((a: string) => a)
+      .map((a: string) => t('allergen.' + a))
+      .join(this.i18n.lang() === 'zh' ? '、' : ', ');
+    const sep = this.i18n.lang() === 'zh' ? '：' : ': ';
+    return [
+      [t('ob.age'), target.age || '-'],
+      [t('ob.height'), target.heightCm ? `${target.heightCm} cm` : '-'],
+      [t('ob.weight'), target.weightKg ? `${target.weightKg} kg` : '-'],
+      [t('pf.activity'), target.activityLevel ? t('ob.act.' + target.activityLevel) : '-'],
+      [t('pf.goal'), target.goal ? t('ob.goal.' + target.goal) : '-'],
+      [t('pf.diet'), target.dietPref ? t('diet.' + target.dietPref) : '-'],
+      [t('pf.allergies'), allergies || t('pf.noneShort')],
+      [t('pf.avoid'), target.foodDislikes || '-'],
+    ]
+      .map(([label, value]) => label + sep + value)
+      .join('\n');
   }
+
 }

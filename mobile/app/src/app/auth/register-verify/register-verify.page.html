@@ -3,20 +3,20 @@
     <ion-buttons slot="start">
       <ion-back-button defaultHref="/auth/register-email"></ion-back-button>
     </ion-buttons>
-    <ion-title>Verify</ion-title>
+    <ion-title>{{ 'auth.verify' | t }}</ion-title>
   </ion-toolbar>
 </ion-header>
 
 <ion-content>
   <div class="wizard-container">
     <div class="prompt-area">
-      <h2>Verify Your Email</h2>
+      <h2>{{ 'auth.verifyEmail' | t }}</h2>
       
       <p *ngIf="currentEmail" style="color: #666; margin-bottom: 24px;">
-        The verification code will be sent to: <strong>{{ currentEmail }}</strong>
+        {{ 'auth.codeSentTo' | t }} <strong>{{ currentEmail }}</strong>
       </p>
       <p *ngIf="!currentEmail" style="color: #666; margin-bottom: 24px;">
-        If you do not see the email address field, please return to the previous page.
+        {{ 'auth.noEmail' | t }}
       </p>
 
       <form [formGroup]="form">
@@ -25,12 +25,12 @@
             formControlName="otp" 
             inputmode="numeric" 
             autocomplete="one-time-code"
-            placeholder="Enter verification code"
+            [placeholder]="'auth.codePlaceholder' | t"
           ></ion-input>
         </ion-item>
 
         <div *ngIf="form.controls['otp']?.invalid && form.controls['otp']?.touched" class="error-text">
-          <ion-text *ngIf="form.controls['otp']?.errors?.['required']">Code is required.</ion-text>
+          <ion-text *ngIf="form.controls['otp']?.errors?.['required']">{{ 'auth.codeRequired' | t }}</ion-text>
         </div>
 
         <div *ngIf="error" class="error-text">
@@ -44,9 +44,9 @@
     </div>
 
     <div class="button-area">
-      <ion-button fill="clear" expand="block" (click)="editEmail()" class="ion-margin-bottom">Change email address</ion-button>
+      <ion-button fill="clear" expand="block" (click)="editEmail()" class="ion-margin-bottom">{{ 'auth.changeEmail' | t }}</ion-button>
       
-      <ion-button expand="block" (click)="verifyOtp()" [disabled]="loading || form.invalid">Verify and proceed</ion-button>
+      <ion-button expand="block" (click)="verifyOtp()" [disabled]="loading || form.invalid">{{ 'auth.verifyGo' | t }}</ion-button>
     </div>
   </div>
 </ion-content>

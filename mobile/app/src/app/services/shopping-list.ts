@@ -46,9 +46,13 @@ export function plural(unit: string, n: number): string {
   return unit + 's';
 }
 
-export function formatAmount(grams: number, piece?: number, unit?: string): string {
+/** Chinese measure words for the units foods are bought by; anything else is counted as 个. */
+const ZH_UNITS: Record<string, string> = { slice: '片', slices: '片', sheets: '张', tortilla: '张', leaf: '片', leaves: '片', fillet: '块', piece: '块', bar: '根' };
+
+export function formatAmount(grams: number, piece?: number, unit?: string, lang: 'en' | 'zh' = 'en'): string {
   if (piece && piece > 0) {
     const n = Math.max(1, Math.ceil(grams / piece - 0.15));
+    if (lang === 'zh') return `${n} ${ZH_UNITS[unit ?? ''] ?? '个'}（${Math.round(n * piece)} g）`;
     return `${n}${unit ? ' ' + plural(unit, n) : ''} (${Math.round(n * piece)} g)`;
   }
   if (grams >= 1000) return `${(Math.round(grams / 100) / 10).toFixed(1)} kg`;
@@ -62,7 +66,7 @@ export function formatAmount(grams: number, piece?: number, unit?: string): stri
  * bought with that dinner: so today's leftover lunch is left out (it was cooked yesterday) and
  * the last dinner's leftovers for the day after are counted (it is cooked double).
  */
-export function buildShoppingList(week: any, fromDow: number, days: number): ShoppingList {
+export function buildShoppingList(week: any, fromDow: number, days: number, lang: 'en' | 'zh' = 'en'): ShoppingList {
   const totals = new Map<string, { buy: PlanFoodBuy; grams: number }>();
   const unstructured = new Set<string>();
   let meals = 0;
@@ -100,12 +104,14 @@ export function buildShoppingList(week: any, fromDow: number, days: number): Sho
   for (const [name, { buy, grams }] of totals) {
     const aisle = buy.aisle || 'other';
     const items = byAisle.get(aisle) ?? [];
-    items.push({ key: name, name, grams, amount: formatAmount(grams, buy.piece, buy.unit) });
+    // the English name stays the key, so what was ticked survives a change of language
+    const shown = lang === 'zh' && buy.zh ? buy.zh : name;
+    items.push({ key: name, name: shown, grams, amount: formatAmount(grams, buy.piece, buy.unit, lang) });
     byAisle.set(aisle, items);
   }
   const rank = (a: string) => (AISLE_ORDER.indexOf(a) === -1 ? AISLE_ORDER.length : AISLE_ORDER.indexOf(a));
   const aisles = [...byAisle.entries()]
     .sort(([a], [b]) => rank(a) - rank(b))
-    .map(([aisle, items]) => ({ aisle: aisle.charAt(0).toUpperCase() + aisle.slice(1), items: items.sort((x, y) => x.name.localeCompare(y.name)) }));
+    .map(([aisle, items]) => ({ aisle, items: items.sort((x, y) => x.name.localeCompare(y.name, lang === 'zh' ? 'zh-CN' : 'en')) }));
   return { aisles, unstructured: [...unstructured], meals };
 }

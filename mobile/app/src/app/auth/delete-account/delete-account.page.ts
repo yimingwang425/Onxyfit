@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { I18n, TPipe } from '../../i18n/i18n.service';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import {
@@ -20,7 +21,7 @@ import { environment } from '../../../environments/environment';
 @Component({
   selector: 'app-delete-account',
   standalone: true,
-  imports: [IonIcon, IonLabel, IonList, 
+  imports: [TPipe, IonIcon, IonLabel, IonList, 
     CommonModule,
     FormsModule,
     IonHeader,
@@ -37,6 +38,7 @@ import { environment } from '../../../environments/environment';
   styleUrls: ['./delete-account.page.scss']
 })
 export class DeleteAccountPage {
+  readonly i18n = inject(I18n);
 
   confirmText = '';
   isDeleting = false;
@@ -58,12 +60,12 @@ export class DeleteAccountPage {
     if (!this.canDelete || this.isDeleting) return;
 
     const alert = await this.alertCtrl.create({
-      header: 'Are you sure?',
-      message: 'This action is permanent. All your data, plans, and progress will be deleted and cannot be recovered.',
+      header: this.i18n.t('del.sure'),
+      message: this.i18n.t('del.sureMsg'),
       buttons: [
-        { text: 'Cancel', role: 'cancel' },
+        { text: this.i18n.t('common.cancel'), role: 'cancel' },
         {
-          text: 'Delete',
+          text: this.i18n.t('del.delete'),
           role: 'destructive',
           handler: () => this.executeDelete()
         }
@@ -82,8 +84,8 @@ export class DeleteAccountPage {
     } catch (err) {
       this.isDeleting = false;
       const errorAlert = await this.alertCtrl.create({
-        header: 'Error',
-        message: 'Failed to delete account. Please try again later.',
+        header: this.i18n.t('del.error'),
+        message: this.i18n.t('del.failed'),
         buttons: ['OK']
       });
       await errorAlert.present();

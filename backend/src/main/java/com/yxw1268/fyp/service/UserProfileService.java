@@ -70,6 +70,7 @@ public class UserProfileService {
         if (updated.getExperience() == null) updated.setExperience(existing.getExperience());
         if (updated.getInjuries() == null) updated.setInjuries(existing.getInjuries());
         if (updated.getExerciseSwaps() == null) updated.setExerciseSwaps(existing.getExerciseSwaps());
+        if (updated.getExerciseSettings() == null) updated.setExerciseSettings(existing.getExerciseSettings());
         if (updated.getUnitSystem() == null) updated.setUnitSystem(existing.getUnitSystem());
         if (updated.getLocale() == null) updated.setLocale(existing.getLocale());
     }

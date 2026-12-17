@@ -73,12 +73,24 @@ public class FoodLogService {
         Instant createdAt
     ) {}
 
-    /** A day's log: entries, what they add up to, and the plan's targets for that day (null without a plan). */
-    public record Day(LocalDate date, List<Entry> entries, Totals eaten, Totals target) {}
+    /**
+     * A day's log: entries, what they add up to, and the plan's targets for that day (null without
+     * a plan). The targets follow what the user does: a planned training day they skip has a rest
+     * day's targets, a rest day they train on a training day's.
+     *
+     * @param training whether the targets are a training day's
+     * @param dayReason why: see {@link TrainingService.DayKind}
+     */
+    public record Day(LocalDate date, List<Entry> entries, Totals eaten, Totals target, boolean training, String dayReason) {
+        public Day(LocalDate date, List<Entry> entries, Totals eaten, Totals target) {
+            this(date, entries, eaten, target, false, TrainingService.DayKind.PLANNED);
+        }
+    }
 
     private final FoodLogRepository repository;
     private final UserProfileRepository userProfileRepository;
     private final PlanService planService;
+    private final TrainingService trainingService;
     private final MlServiceClient mlServiceClient;
     private final ObjectMapper objectMapper;
     private final Map<String, AtomicInteger> estimatesToday = new ConcurrentHashMap<>();
@@ -88,12 +100,14 @@ public class FoodLogService {
         FoodLogRepository repository,
         UserProfileRepository userProfileRepository,
         PlanService planService,
+        TrainingService trainingService,
         MlServiceClient mlServiceClient,
         ObjectMapper objectMapper
     ) {
         this.repository = repository;
         this.userProfileRepository = userProfileRepository;
         this.planService = planService;
+        this.trainingService = trainingService;
         this.mlServiceClient = mlServiceClient;
         this.objectMapper = objectMapper;
     }
@@ -356,12 +370,13 @@ public class FoodLogService {
     @Transactional(readOnly = true)
     public Day day(UserProfile profile, LocalDate date) {
         List<Entry> entries = repository.findByProfileIdAndLogDateOrderByCreatedAtAscIdAsc(profile.getId(), date).stream().map(this::view).toList();
+        TrainingService.DayKind kind = trainingService.dayKind(profile, date);
         Totals target = planService
             .currentDetails(profile)
-            .flatMap(d -> d.days().stream().filter(t -> t.day() == date.getDayOfWeek().getValue() % 7).findFirst())
+            .flatMap(d -> TrainingService.targetFor(d, date.getDayOfWeek().getValue() % 7, kind.training()))
             .map(FoodLogService::totals)
             .orElse(null);
-        return new Day(date, entries, sum(entries), target);
+        return new Day(date, entries, sum(entries), target, kind.training(), kind.why());
     }
 
     public void delete(String login, Long id) {

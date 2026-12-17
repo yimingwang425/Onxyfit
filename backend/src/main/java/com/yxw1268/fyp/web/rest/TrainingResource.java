@@ -2,6 +2,7 @@ package com.yxw1268.fyp.web.rest;
 
 import com.yxw1268.fyp.security.SecurityUtils;
 import com.yxw1268.fyp.service.TrainingService;
+import com.yxw1268.fyp.service.training.ExerciseGuides;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
@@ -56,9 +57,30 @@ public class TrainingResource {
         return trainingService.finish(login(), body.localDate());
     }
 
+    @GetMapping("/guides")
+    public Map<String, ExerciseGuides.Guide> guides(@RequestParam(name = "ids", required = false) List<String> ids) {
+        return trainingService.guides(ids);
+    }
+
+    @PutMapping("/settings/{exerciseId}")
+    public Map<String, String> saveSettings(@PathVariable("exerciseId") String exerciseId, @RequestBody Map<String, String> body) {
+        return trainingService.saveSettings(login(), exerciseId, body);
+    }
+
     @GetMapping("/alternatives")
-    public List<Map<String, Object>> alternatives(@RequestParam("exerciseId") String exerciseId) {
-        return trainingService.alternatives(login(), exerciseId);
+    public List<Map<String, Object>> alternatives(
+        @RequestParam("exerciseId") String exerciseId,
+        @RequestParam(name = "avoid", required = false) String avoid
+    ) {
+        return trainingService.alternatives(login(), exerciseId, avoid);
+    }
+
+    public record SkipVM(LocalDate localDate, Boolean skipped) {}
+
+    /** Not training today after all (skipped true), or training again (false): today's food targets follow. */
+    @PostMapping("/skip")
+    public TrainingService.DayView skip(@RequestBody SkipVM body) {
+        return trainingService.skip(login(), body.localDate(), !Boolean.FALSE.equals(body.skipped()));
     }
 
     public record SwapVM(LocalDate localDate, String from, String to) {}

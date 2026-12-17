@@ -38,6 +38,10 @@ public class ProgressLog implements Serializable {
     @Column(name = "completed_workout", nullable = false)
     private Boolean completedWorkout;
 
+    /** The user said they are not training today, although the plan has a session. */
+    @Column(name = "workout_skipped")
+    private Boolean workoutSkipped;
+
     @Min(value = 0)
     @Max(value = 15000)
     @Column(name = "calories_intake")
@@ -113,6 +117,14 @@ public class ProgressLog implements Serializable {
 
     public void setWeightKg(BigDecimal weightKg) {
         this.weightKg = weightKg;
+    }
+
+    public Boolean getWorkoutSkipped() {
+        return workoutSkipped;
+    }
+
+    public void setWorkoutSkipped(Boolean workoutSkipped) {
+        this.workoutSkipped = workoutSkipped;
     }
 
     public Boolean getCompletedWorkout() {

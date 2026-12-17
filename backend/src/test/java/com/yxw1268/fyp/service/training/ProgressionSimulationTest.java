@@ -128,6 +128,54 @@ class ProgressionSimulationTest {
         assertThat(t.levelUp()).isEqualTo("push_up");
     }
 
+    @Test
+    void aSetThatHurtHoldsEverythingAndTooLittleFoodHoldsOnlyTheLoad() {
+        TrainingSetup setup = new TrainingSetup(3, 60, ExerciseLibrary.GYM, 2, Set.of(), Map.of(), true, 75, 30, false);
+        Planned bench = ProgramBuilder.plan(ExerciseLibrary.get("bench_press"), Role.MAIN, setup, 0.5);
+
+        // at the top of the range, but the last set hurt: same load, same reps
+        List<LoggedSet> hurt = new ArrayList<>(atTop(bench, 60.0));
+        LoggedSet last = hurt.remove(hurt.size() - 1);
+        hurt.add(new LoggedSet(last.date(), last.setIndex(), last.weightKg(), last.reps(), null, true));
+        Target held = Progression.next(bench, hurt, setup, false, false);
+        assertThat(held.reason()).isEqualTo(Progression.PAIN_HOLD);
+        assertThat(held.weightKg()).isEqualTo(60.0);
+        assertThat(held.reps()).isEqualTo(bench.high());
+
+        // inside the range with pain: no extra rep either
+        List<LoggedSet> midHurt = new ArrayList<>();
+        for (int i = 0; i < bench.sets(); i++) midHurt.add(new LoggedSet(START, i, 60.0, bench.low(), null, i == 0));
+        midHurt.addAll(0, atTop(bench, 55.0).subList(0, bench.sets()));
+        Target noRep = Progression.next(bench, midHurt, setup, false, false);
+        assertThat(noRep.reason()).isEqualTo(Progression.PAIN_HOLD);
+        assertThat(noRep.reps()).isEqualTo(bench.low());
+
+        // a session without pain afterwards lets it move again
+        assertThat(Progression.next(bench, atTop(bench, 60.0), setup, false, false).weightKg()).isGreaterThan(60.0);
+
+        // under-fed: no heavier load...
+        Target fuel = Progression.next(bench, atTop(bench, 60.0), setup, false, true);
+        assertThat(fuel.reason()).isEqualTo(Progression.FUEL_HOLD);
+        assertThat(fuel.weightKg()).isEqualTo(60.0);
+        // ...but one more rep inside the range is fine, and a lighter suggestion is never held up
+        List<LoggedSet> inRange = new ArrayList<>(atTop(bench, 55.0).subList(0, bench.sets()));
+        for (int i = 0; i < bench.sets(); i++) inRange.add(new LoggedSet(START, i, 60.0, bench.low(), null));
+        assertThat(Progression.next(bench, inRange, setup, false, true).reason()).isEqualTo(Progression.ADD_REPS);
+        List<LoggedSet> missed = new ArrayList<>();
+        for (int i = 0; i < bench.sets(); i++) missed.add(new LoggedSet(START.minusDays(3), i, 60.0, bench.low() - 2, null));
+        for (int i = 0; i < bench.sets(); i++) missed.add(new LoggedSet(START, i, 60.0, bench.low() - 2, null));
+        assertThat(Progression.next(bench, missed, setup, false, true).reason()).isEqualTo(Progression.DELOAD);
+
+        // a bodyweight exercise is not moved on to its harder version while under-fed
+        TrainingSetup home = new TrainingSetup(3, 60, Set.of(), 1, Set.of(), Map.of(), true, 75, 30, false);
+        Planned incline = ProgramBuilder.plan(ExerciseLibrary.get("incline_push_up"), Role.MAIN, home, 0.5);
+        List<LoggedSet> mastered = new ArrayList<>();
+        for (int i = 0; i < incline.sets(); i++) mastered.add(new LoggedSet(START, i, null, incline.high(), null));
+        Target stay = Progression.next(incline, mastered, home, false, true);
+        assertThat(stay.reason()).isEqualTo(Progression.FUEL_HOLD);
+        assertThat(stay.levelUp()).isNull();
+    }
+
     /** A session with every set at the top of the range, after an earlier one (so not the first). */
     private static List<LoggedSet> atTop(Planned p, double load) {
         List<LoggedSet> sets = new ArrayList<>();

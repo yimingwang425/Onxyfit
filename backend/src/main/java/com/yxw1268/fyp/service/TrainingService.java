@@ -6,12 +6,17 @@ import com.yxw1268.fyp.domain.UserProfile;
 import com.yxw1268.fyp.domain.WorkoutSet;
 import com.yxw1268.fyp.domain.enumeration.ActivityLevel;
 import com.yxw1268.fyp.domain.enumeration.MetabolicProfile;
+import com.yxw1268.fyp.domain.FoodLog;
+import com.yxw1268.fyp.domain.ProgressLog;
+import com.yxw1268.fyp.repository.FoodLogRepository;
+import com.yxw1268.fyp.repository.ProgressLogRepository;
 import com.yxw1268.fyp.repository.UserProfileRepository;
 import com.yxw1268.fyp.repository.WorkoutSetRepository;
 import com.yxw1268.fyp.service.dto.PlanDTO;
 import com.yxw1268.fyp.service.plan.DayTarget;
 import com.yxw1268.fyp.service.plan.PlanDetails;
 import com.yxw1268.fyp.service.training.Exercise;
+import com.yxw1268.fyp.service.training.ExerciseGuides;
 import com.yxw1268.fyp.service.training.ExerciseLibrary;
 import com.yxw1268.fyp.service.training.ProgramBuilder;
 import com.yxw1268.fyp.service.training.ProgramBuilder.Planned;
@@ -77,7 +82,7 @@ public class TrainingService {
 
     // ------------------------------------------------------------------ views
 
-    public record SetView(int setIndex, Double weightKg, Integer reps, Integer seconds) {}
+    public record SetView(int setIndex, Double weightKg, Integer reps, Integer seconds, String feel) {}
 
     /**
      * One exercise of a session, with what to do today.
@@ -89,6 +94,7 @@ public class TrainingService {
      * @param reason why the suggestion is what it is, a code the app words: see {@link Progression}
      * @param done the sets logged today
      * @param planned false for an exercise the user logged that today's plan doesn't have
+     * @param settings how the user set it up last time (seat height, grip...), possibly empty
      */
     public record ExerciseView(
         String id,
@@ -111,7 +117,8 @@ public class TrainingService {
         Map<String, Object> params,
         String levelUp,
         List<SetView> done,
-        boolean planned
+        boolean planned,
+        Map<String, String> settings
     ) {}
 
     /**
@@ -128,8 +135,42 @@ public class TrainingService {
         int minutes,
         String unit,
         boolean completed,
-        List<ExerciseView> exercises
+        List<ExerciseView> exercises,
+        String dayReason,
+        Integer fuelKcal,
+        Fuel underFed
     ) {}
+
+    /**
+     * What kind of day it is for food: a training day or a rest day, and why.
+     *
+     * @param planned whether the plan has a session today
+     * @param why "planned": as the plan says; "skipped": the user isn't training on a planned
+     *     day; "extra": the user trained on a day the plan has as rest
+     */
+    public record DayKind(boolean planned, boolean training, String why) {
+        public static final String PLANNED = "planned";
+        public static final String SKIPPED = "skipped";
+        public static final String EXTRA = "extra";
+    }
+
+    /**
+     * Too little food lately to ask for a heavier load today.
+     *
+     * @param kind "kcal": the last two days were both under {@link #UNDERFED_SHARE} of target;
+     *     "protein": the last three days averaged under {@link #LOW_PROTEIN_G_PER_KG}
+     * @param eatenKcal what was eaten yesterday, for "kcal"
+     * @param targetKcal yesterday's target, for "kcal"
+     * @param proteinPerKg the average protein per kg of body weight, for "protein"
+     */
+    public record Fuel(String kind, Integer eatenKcal, Integer targetKcal, Double proteinPerKg) {}
+
+    /** Under this share of the day's calorie target, two days running, is too little to push. */
+    static final double UNDERFED_SHARE = 0.65;
+    /** Around the protein that keeps muscle while dieting; below it for three days, no heavier loads. */
+    static final double LOW_PROTEIN_G_PER_KG = 1.2;
+    /** Fewer entries than this and a day's log says too little about what was eaten. */
+    static final int MIN_ENTRIES_FOR_A_DAY = 2;
 
     public record WeekDay(LocalDate date, int day, String session, boolean training, int minutes, List<Map<String, String>> exercises, boolean completed) {}
 
@@ -147,7 +188,12 @@ public class TrainingService {
 
     public record SetupRequest(Integer days, Integer minutes, List<String> equipment, Integer experience, List<String> injuries, String unit) {}
 
-    public record SetRequest(LocalDate localDate, String exerciseId, Integer setIndex, Double weightKg, Integer reps, Integer seconds) {}
+    /** @param feel how the set felt (see {@link WorkoutSet#getFeel()}); null leaves what was said before */
+    public record SetRequest(LocalDate localDate, String exerciseId, Integer setIndex, Double weightKg, Integer reps, Integer seconds, String feel) {
+        public SetRequest(LocalDate localDate, String exerciseId, Integer setIndex, Double weightKg, Integer reps, Integer seconds) {
+            this(localDate, exerciseId, setIndex, weightKg, reps, seconds, null);
+        }
+    }
 
     public record Record(String exerciseId, Map<String, String> name, double weightKg, int reps, double e1rmKg, Double previousE1rmKg) {}
 
@@ -172,6 +218,8 @@ public class TrainingService {
     private final WorkoutSetRepository setRepository;
     private final PlanService planService;
     private final ProgressLogService progressLogService;
+    private final ProgressLogRepository progressLogRepository;
+    private final FoodLogRepository foodLogRepository;
     private final ObjectMapper objectMapper;
 
     public TrainingService(
@@ -179,12 +227,16 @@ public class TrainingService {
         WorkoutSetRepository setRepository,
         PlanService planService,
         ProgressLogService progressLogService,
+        ProgressLogRepository progressLogRepository,
+        FoodLogRepository foodLogRepository,
         ObjectMapper objectMapper
     ) {
         this.userProfileRepository = userProfileRepository;
         this.setRepository = setRepository;
         this.planService = planService;
         this.progressLogService = progressLogService;
+        this.progressLogRepository = progressLogRepository;
+        this.foodLogRepository = foodLogRepository;
         this.objectMapper = objectMapper;
     }
 
@@ -287,25 +339,181 @@ public class TrainingService {
         String unit = setup.lb() ? "lb" : "kg";
         boolean completed = completedOn(profile, date);
         List<WorkoutSet> today = setRepository.findByProfileIdAndLogDateOrderByIdAsc(profile.getId(), date);
+        Map<String, Map<String, String>> settings = settingsOf(profile);
         if (details.isEmpty() || details.orElseThrow().days() == null) {
-            return new DayView(date, dayIndex(date), ProgramBuilder.REST, false, false, 0, unit, completed, extras(List.of(), today, setup.lb()));
+            return new DayView(
+                date,
+                dayIndex(date),
+                ProgramBuilder.REST,
+                false,
+                false,
+                0,
+                unit,
+                completed,
+                extras(List.of(), today, setup.lb(), settings),
+                DayKind.PLANNED,
+                null,
+                null
+            );
         }
         PlanDetails plan = details.orElseThrow();
         String[] schedule = schedule(plan);
         int index = dayIndex(date);
         String type = schedule[index];
+        DayKind kind = dayKind(profile, date, plan);
+        Integer fuelKcal = fuelKcal(plan);
         if (!ProgramBuilder.isSession(type)) {
-            return new DayView(date, index, type, false, plan.recoveryWeek(), 0, unit, completed, extras(List.of(), today, setup.lb()));
+            return new DayView(
+                date,
+                index,
+                type,
+                false,
+                plan.recoveryWeek(),
+                0,
+                unit,
+                completed,
+                extras(List.of(), today, setup.lb(), settings),
+                kind.why(),
+                fuelKcal,
+                null
+            );
         }
+        Fuel fuel = underFed(profile, date, plan);
         List<Planned> planned = ProgramBuilder.session(type, ProgramBuilder.occurrence(schedule, index), setup, intensity(profile));
         Map<String, List<LoggedSet>> history = history(profile, ids(planned), date, HISTORY_DAYS);
         List<ExerciseView> exercises = new ArrayList<>();
         for (Planned p : planned) {
-            Target target = Progression.next(p, history.getOrDefault(p.exercise().id(), List.of()), setup, plan.recoveryWeek());
-            exercises.add(view(p, target, done(today, p.exercise().id()), true, setup.lb()));
+            Target target = Progression.next(p, history.getOrDefault(p.exercise().id(), List.of()), setup, plan.recoveryWeek(), fuel != null);
+            exercises.add(view(p, target, done(today, p.exercise().id()), true, setup.lb(), settings));
         }
-        exercises.addAll(extras(exercises, today, setup.lb()));
-        return new DayView(date, index, type, true, plan.recoveryWeek(), ProgramBuilder.minutes(planned), unit, completed, exercises);
+        exercises.addAll(extras(exercises, today, setup.lb(), settings));
+        return new DayView(
+            date,
+            index,
+            type,
+            true,
+            plan.recoveryWeek(),
+            ProgramBuilder.minutes(planned),
+            unit,
+            completed,
+            exercises,
+            kind.why(),
+            fuelKcal,
+            fuel
+        );
+    }
+
+    // ------------------------------------------------------------------ food and training, day by day
+
+    /** Whether today counts as a training day for food, given what the user did and said. */
+    @Transactional(readOnly = true)
+    public DayKind dayKind(UserProfile profile, LocalDate date) {
+        return planService
+            .currentDetails(profile)
+            .filter(d -> d.days() != null)
+            .map(d -> dayKind(profile, date, d))
+            .orElse(new DayKind(false, false, DayKind.PLANNED));
+    }
+
+    DayKind dayKind(UserProfile profile, LocalDate date, PlanDetails plan) {
+        boolean planned = ProgramBuilder.isSession(schedule(plan)[dayIndex(date)]);
+        Optional<ProgressLog> log = progressLogRepository.findFirstByProfileIdAndLogDateOrderByIdAsc(profile.getId(), date);
+        boolean trained =
+            log.map(l -> Boolean.TRUE.equals(l.getCompletedWorkout())).orElse(false) ||
+            !setRepository.findByProfileIdAndLogDateOrderByIdAsc(profile.getId(), date).isEmpty();
+        if (trained) {
+            return new DayKind(planned, true, planned ? DayKind.PLANNED : DayKind.EXTRA);
+        }
+        if (planned && log.map(l -> Boolean.TRUE.equals(l.getWorkoutSkipped())).orElse(false)) {
+            return new DayKind(true, false, DayKind.SKIPPED);
+        }
+        return new DayKind(planned, planned, DayKind.PLANNED);
+    }
+
+    /**
+     * The plan's targets for a day of the week as a training or a rest day. A day the user
+     * trained on although the plan rests (or the other way round) takes the targets of a day of
+     * the other kind; with no such day in the plan, the planned targets stand.
+     */
+    public static Optional<DayTarget> targetFor(PlanDetails plan, int dayIndex, boolean training) {
+        if (plan.days() == null) {
+            return Optional.empty();
+        }
+        Optional<DayTarget> planned = plan.days().stream().filter(t -> t.day() == dayIndex).findFirst();
+        if (planned.isPresent() && planned.orElseThrow().training() == training) {
+            return planned;
+        }
+        return plan.days().stream().filter(t -> t.training() == training).findFirst().or(() -> planned);
+    }
+
+    /** How many more calories a training day has than a rest day, or null when the plan has no such pair. */
+    static Integer fuelKcal(PlanDetails plan) {
+        if (plan.days() == null) {
+            return null;
+        }
+        Optional<DayTarget> training = plan.days().stream().filter(DayTarget::training).findFirst();
+        Optional<DayTarget> rest = plan.days().stream().filter(t -> !t.training()).findFirst();
+        return training.isPresent() && rest.isPresent() ? training.orElseThrow().calories() - rest.orElseThrow().calories() : null;
+    }
+
+    /**
+     * Too little food lately to push today, judged only from days the user actually logged: the
+     * last two days both under {@link #UNDERFED_SHARE} of their calorie target, or the last three
+     * days averaging under {@link #LOW_PROTEIN_G_PER_KG} of protein. Null when neither holds or
+     * there is too little logged to say.
+     */
+    Fuel underFed(UserProfile profile, LocalDate date, PlanDetails plan) {
+        List<List<FoodLog>> days = new ArrayList<>();
+        for (int back = 1; back <= 3; back++) {
+            List<FoodLog> logs = foodLogRepository.findByProfileIdAndLogDateOrderByCreatedAtAscIdAsc(profile.getId(), date.minusDays(back));
+            if (logs.size() < MIN_ENTRIES_FOR_A_DAY) {
+                break;
+            }
+            days.add(logs);
+        }
+        if (days.size() >= 2) {
+            int[] eaten = new int[2];
+            int[] target = new int[2];
+            for (int i = 0; i < 2; i++) {
+                LocalDate d = date.minusDays(i + 1);
+                eaten[i] = days.get(i).stream().mapToInt(l -> l.getKcal() == null ? 0 : l.getKcal()).sum();
+                target[i] = targetFor(plan, dayIndex(d), dayKind(profile, d, plan).training()).map(DayTarget::calories).orElse(0);
+            }
+            if (target[0] > 0 && target[1] > 0 && eaten[0] < UNDERFED_SHARE * target[0] && eaten[1] < UNDERFED_SHARE * target[1]) {
+                return new Fuel("kcal", eaten[0], target[0], null);
+            }
+        }
+        double weight = profile.getWeightKg() == null ? 0 : profile.getWeightKg().doubleValue();
+        if (days.size() == 3 && weight > 0) {
+            double protein = days.stream().flatMap(List::stream).mapToDouble(l -> l.getProteinG() == null ? 0 : l.getProteinG()).sum() / 3;
+            double perKg = protein / weight;
+            if (perKg < LOW_PROTEIN_G_PER_KG) {
+                return new Fuel("protein", null, null, Math.round(perKg * 10) / 10.0);
+            }
+        }
+        return null;
+    }
+
+    /**
+     * The user isn't training today after all (or is again): today's food targets become a rest
+     * day's (or a training day's again). Only a day the plan has a session on can be skipped.
+     */
+    public DayView skip(String login, LocalDate clientDate, boolean skipped) {
+        UserProfile profile = profile(login);
+        LocalDate date = date(clientDate);
+        ProgressLog log = progressLogRepository
+            .findFirstByProfileIdAndLogDateOrderByIdAsc(profile.getId(), date)
+            .orElseGet(() -> {
+                ProgressLog created = new ProgressLog();
+                created.setProfile(profile);
+                created.setLogDate(date);
+                created.setCompletedWorkout(false);
+                created.setCreatedAt(Instant.now());
+                return created;
+            });
+        log.setWorkoutSkipped(skipped ? Boolean.TRUE : null);
+        progressLogRepository.save(log);
+        return day(profile, date);
     }
 
     @Transactional(readOnly = true)
@@ -392,9 +600,12 @@ public class TrainingService {
         set.setWeightKg(weight);
         set.setReps(reps);
         set.setSeconds(seconds);
+        if (request.feel() != null) {
+            set.setFeel(feel(request.feel()));
+        }
         set.setCreatedAt(Instant.now());
         setRepository.save(set);
-        return new SetView(index, weight, reps, seconds);
+        return new SetView(index, weight, reps, seconds, set.getFeel());
     }
 
     public void deleteSet(String login, LocalDate clientDate, String exerciseId, int setIndex) {
@@ -525,10 +736,99 @@ public class TrainingService {
 
     @Transactional(readOnly = true)
     public List<Map<String, Object>> alternatives(String login, String exerciseId) {
+        return alternatives(login, exerciseId, null);
+    }
+
+    /** @param avoid a joint that hurt on this exercise: only alternatives that spare it, or null */
+    public List<Map<String, Object>> alternatives(String login, String exerciseId, String avoid) {
         UserProfile profile = profile(login);
         Exercise e = ExerciseLibrary.find(exerciseId).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Unknown exercise."));
         TrainingSetup setup = setupOf(profile);
-        return ProgramBuilder.alternatives(e, setup).stream().map(o -> brief(o, setup)).toList();
+        return ProgramBuilder.alternatives(e, setup)
+            .stream()
+            .filter(o -> avoid == null || o.joints() == null || !o.joints().contains(avoid))
+            .map(o -> brief(o, setup))
+            .toList();
+    }
+
+    /** Where it hurt, for a set that hurt: the joints a user can name, or anywhere else. */
+    public static final Set<String> PAIN_PLACES = Set.of("knee", "lower_back", "shoulder", "wrist", "elbow", "neck", "hip", "other");
+
+    /** A set's feel, checked: "target", "elsewhere:<place>" or "pain:<place>"; "" clears it. */
+    static String feel(String value) {
+        if (value.isEmpty()) {
+            return null;
+        }
+        if ("target".equals(value)) {
+            return value;
+        }
+        if (value.startsWith("elsewhere:") && ExerciseGuides.PLACES.contains(value.substring("elsewhere:".length()))) {
+            return value;
+        }
+        if (value.startsWith("pain:") && PAIN_PLACES.contains(value.substring("pain:".length()))) {
+            return value;
+        }
+        throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "feel must be target, elsewhere:<place> or pain:<place>.");
+    }
+
+    // ------------------------------------------------------------------ guides and settings
+
+    /** The guides of the given exercises (all of them when ids is empty). */
+    public Map<String, ExerciseGuides.Guide> guides(List<String> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return ExerciseGuides.all();
+        }
+        Map<String, ExerciseGuides.Guide> out = new LinkedHashMap<>();
+        ids.stream().limit(80).forEach(id -> ExerciseGuides.of(id).ifPresent(g -> out.put(id, g)));
+        return out;
+    }
+
+    /** How the user sets up each exercise: {"lat_pulldown": {"seat": "4"}}. */
+    Map<String, Map<String, String>> settingsOf(UserProfile profile) {
+        if (profile.getExerciseSettings() == null || profile.getExerciseSettings().isBlank()) {
+            return Map.of();
+        }
+        try {
+            return objectMapper.readValue(profile.getExerciseSettings(), new TypeReference<Map<String, Map<String, String>>>() {});
+        } catch (Exception e) {
+            LOG.warn("Unreadable exercise settings of profile {}", profile.getId());
+            return Map.of();
+        }
+    }
+
+    static final int MAX_SETTING_LENGTH = 24;
+
+    /**
+     * Remember how the user sets up an exercise, replacing what was there. Only the settings its
+     * guide names are kept; an empty value forgets one.
+     */
+    public Map<String, String> saveSettings(String login, String exerciseId, Map<String, String> values) {
+        UserProfile profile = profile(login);
+        ExerciseGuides.Guide guide = ExerciseGuides.of(exerciseId).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Unknown exercise."));
+        Map<String, String> kept = new LinkedHashMap<>();
+        for (String key : guide.settings()) {
+            String v = values == null ? null : values.get(key);
+            if (v != null && !v.isBlank()) {
+                String trimmed = v.strip();
+                if (trimmed.length() > MAX_SETTING_LENGTH) {
+                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "A setting is at most " + MAX_SETTING_LENGTH + " characters.");
+                }
+                kept.put(key, trimmed);
+            }
+        }
+        Map<String, Map<String, String>> all = new LinkedHashMap<>(settingsOf(profile));
+        if (kept.isEmpty()) {
+            all.remove(exerciseId);
+        } else {
+            all.put(exerciseId, kept);
+        }
+        try {
+            profile.setExerciseSettings(all.isEmpty() ? null : objectMapper.writeValueAsString(all));
+        } catch (Exception e) {
+            throw new IllegalStateException(e);
+        }
+        userProfileRepository.save(profile);
+        return kept;
     }
 
     /** From now on, this exercise is replaced by that one wherever the plan has it. */
@@ -651,7 +951,7 @@ public class TrainingService {
     }
 
     private static LoggedSet logged(WorkoutSet s) {
-        return new LoggedSet(s.getLogDate(), s.getSetIndex(), s.getWeightKg(), s.getReps(), s.getSeconds());
+        return new LoggedSet(s.getLogDate(), s.getSetIndex(), s.getWeightKg(), s.getReps(), s.getSeconds(), s.hurt());
     }
 
     private static Set<String> ids(List<Planned> planned) {
@@ -665,12 +965,12 @@ public class TrainingService {
             .stream()
             .filter(s -> s.getExerciseId().equals(exerciseId))
             .sorted((a, b) -> Integer.compare(a.getSetIndex(), b.getSetIndex()))
-            .map(s -> new SetView(s.getSetIndex(), s.getWeightKg(), s.getReps(), s.getSeconds()))
+            .map(s -> new SetView(s.getSetIndex(), s.getWeightKg(), s.getReps(), s.getSeconds(), s.getFeel()))
             .toList();
     }
 
     /** Exercises logged today that the plan doesn't have, e.g. done instead of a planned one. */
-    private static List<ExerciseView> extras(List<ExerciseView> planned, List<WorkoutSet> today, boolean lb) {
+    private static List<ExerciseView> extras(List<ExerciseView> planned, List<WorkoutSet> today, boolean lb, Map<String, Map<String, String>> settings) {
         Set<String> known = new HashSet<>();
         planned.forEach(x -> known.add(x.id()));
         List<ExerciseView> extra = new ArrayList<>();
@@ -700,7 +1000,8 @@ public class TrainingService {
                             Map.of(),
                             null,
                             done,
-                            false
+                            false,
+                            settings.getOrDefault(e.id(), Map.of())
                         )
                     );
                 });
@@ -709,7 +1010,7 @@ public class TrainingService {
         return extra;
     }
 
-    private static ExerciseView view(Planned p, Target t, List<SetView> done, boolean planned, boolean lb) {
+    private static ExerciseView view(Planned p, Target t, List<SetView> done, boolean planned, boolean lb, Map<String, Map<String, String>> settings) {
         Exercise e = p.exercise();
         return new ExerciseView(
             e.id(),
@@ -732,7 +1033,8 @@ public class TrainingService {
             t.params(),
             t.levelUp(),
             done,
-            planned
+            planned,
+            settings.getOrDefault(e.id(), Map.of())
         );
     }
 

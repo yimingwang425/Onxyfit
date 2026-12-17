@@ -52,6 +52,13 @@ public class WorkoutSet implements Serializable {
     @Column(name = "seconds")
     private Integer seconds;
 
+    /**
+     * How the set felt, when the user said: "target" (where it should be), "elsewhere:<place>"
+     * (for example "elsewhere:lower_back") or "pain:<joint>". Null when they didn't say.
+     */
+    @Column(name = "feel", length = 40)
+    private String feel;
+
     @NotNull
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
@@ -118,6 +125,18 @@ public class WorkoutSet implements Serializable {
 
     public void setSeconds(Integer seconds) {
         this.seconds = seconds;
+    }
+
+    public String getFeel() {
+        return feel;
+    }
+
+    public void setFeel(String feel) {
+        this.feel = feel;
+    }
+
+    public boolean hurt() {
+        return feel != null && feel.startsWith("pain:");
     }
 
     public Instant getCreatedAt() {

@@ -117,6 +117,10 @@ public class UserProfile implements Serializable {
     @Column(name = "exercise_swaps", length = 2000)
     private String exerciseSwaps;
 
+    /** How the user sets up each exercise (seat height, grip...), as JSON: {"lat_pulldown": {"seat": "4"}}. */
+    @Column(name = "exercise_settings", length = 4000)
+    private String exerciseSettings;
+
     /** kg or lb, for loads; null means kg. */
     @Size(max = 8)
     @Column(name = "unit_system", length = 8)
@@ -334,6 +338,14 @@ public class UserProfile implements Serializable {
 
     public void setExerciseSwaps(String exerciseSwaps) {
         this.exerciseSwaps = exerciseSwaps;
+    }
+
+    public String getExerciseSettings() {
+        return exerciseSettings;
+    }
+
+    public void setExerciseSettings(String exerciseSettings) {
+        this.exerciseSettings = exerciseSettings;
     }
 
     public String getUnitSystem() {

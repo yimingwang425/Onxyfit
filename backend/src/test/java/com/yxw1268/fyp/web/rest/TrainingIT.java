@@ -21,6 +21,10 @@ import com.yxw1268.fyp.repository.ProgressLogRepository;
 import com.yxw1268.fyp.repository.UserProfileRepository;
 import com.yxw1268.fyp.repository.UserRepository;
 import com.yxw1268.fyp.repository.WorkoutSetRepository;
+import com.yxw1268.fyp.repository.FoodLogRepository;
+import com.yxw1268.fyp.domain.FoodLog;
+import com.yxw1268.fyp.service.training.ExerciseGuides;
+import com.yxw1268.fyp.service.training.ExerciseLibrary;
 import com.yxw1268.fyp.security.AuthoritiesConstants;
 import com.yxw1268.fyp.service.MlServiceClient;
 import com.yxw1268.fyp.service.UserService;
@@ -75,6 +79,9 @@ class TrainingIT {
     private WorkoutSetRepository setRepository;
 
     @Autowired
+    private FoodLogRepository foodLogRepository;
+
+    @Autowired
     private UserService userService;
 
     @MockBean
@@ -89,6 +96,7 @@ class TrainingIT {
                 .findOneByUserLogin(login)
                 .ifPresent(profile -> {
                     setRepository.deleteAll(setRepository.findAll().stream().filter(s -> s.getProfile().getId().equals(profile.getId())).toList());
+                    foodLogRepository.deleteAll(foodLogRepository.findAll().stream().filter(f -> f.getProfile().getId().equals(profile.getId())).toList());
                     progressLogRepository.deleteAll(
                         progressLogRepository.findAll().stream().filter(l -> l.getProfile().getId().equals(profile.getId())).toList()
                     );
@@ -281,6 +289,150 @@ class TrainingIT {
         assertThat(setup.get("days").asInt()).isEqualTo(4);
         assertThat(setup.get("equipment")).hasSize(2);
         assertThat(setup.get("unit").asText()).isEqualTo("lb");
+    }
+
+    @Test
+    void aSetThatHurtStopsTheExerciseGettingHarderAndOffersJointFriendlyAlternatives() throws Exception {
+        User u = newUser();
+        putJson(u, "/api/training/setup", Map.of("days", 3)).andExpect(status().isOk());
+        LocalDate day = lastTrainingDay(Set.of(DayOfWeek.MONDAY, DayOfWeek.WEDNESDAY, DayOfWeek.FRIDAY));
+        JsonNode main = weighted(read(u, "/api/training/day?date=" + day));
+        String id = main.get("id").asText();
+        int sets = main.get("sets").asInt();
+        int high = main.get("high").asInt();
+        // every set at the top of the range would mean more weight next time...
+        for (int i = 0; i < sets; i++) {
+            logSet(u, day.minusDays(1), id, i, 40.0, high).andExpect(status().isOk());
+        }
+        assertThat(find(read(u, "/api/training/day?date=" + day), id).get("reason").asText()).isIn("increase", "add_reps", "calibrate");
+
+        // ...but the last set hurt the knee: same weight, same reps
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("localDate", day.minusDays(1).toString());
+        body.put("exerciseId", id);
+        body.put("setIndex", sets - 1);
+        body.put("weightKg", 40.0);
+        body.put("reps", high);
+        body.put("feel", "pain:knee");
+        assertThat(json(send(u, "/api/training/sets", body)).get("feel").asText()).isEqualTo("pain:knee");
+        JsonNode held = find(read(u, "/api/training/day?date=" + day), id);
+        assertThat(held.get("reason").asText()).isEqualTo("pain_hold");
+        assertThat(held.get("weightKg").asDouble()).isEqualTo(40.0);
+        assertThat(held.get("reps").asInt()).isEqualTo(high);
+
+        // re-sending the set without a feel keeps what was said
+        logSet(u, day.minusDays(1), id, sets - 1, 40.0, high).andExpect(status().isOk());
+        assertThat(find(read(u, "/api/training/day?date=" + day), id).get("reason").asText()).isEqualTo("pain_hold");
+
+        // alternatives that spare the knee
+        JsonNode spare = read(u, "/api/training/alternatives?exerciseId=" + id + "&avoid=knee");
+        spare.forEach(a -> assertThat(ExerciseLibrary.get(a.get("id").asText()).joints()).doesNotContain("knee"));
+
+        body.put("feel", "pain:everywhere");
+        send(u, "/api/training/sets", body).andExpect(status().isBadRequest());
+        body.put("feel", "elsewhere:lower_back");
+        send(u, "/api/training/sets", body).andExpect(status().isOk());
+    }
+
+    @Test
+    void machineSettingsAreRememberedAndShownWithTheExercise() throws Exception {
+        User u = newUser();
+        LocalDate day = lastTrainingDay(Set.of(DayOfWeek.MONDAY, DayOfWeek.WEDNESDAY, DayOfWeek.FRIDAY));
+        putJson(u, "/api/training/setup", Map.of("days", 3)).andExpect(status().isOk());
+        String id = weighted(read(u, "/api/training/day?date=" + day)).get("id").asText();
+        List<String> keys = ExerciseGuides.of(id).orElseThrow().settings();
+        org.junit.jupiter.api.Assumptions.assumeFalse(keys.isEmpty());
+
+        JsonNode saved = json(putJson(u, "/api/training/settings/" + id, Map.of(keys.get(0), " 4 ", "made_up", "x")));
+        assertThat(saved.get(keys.get(0)).asText()).isEqualTo("4");
+        assertThat(saved.has("made_up")).isFalse();
+        assertThat(find(read(u, "/api/training/day?date=" + day), id).get("settings").get(keys.get(0)).asText()).isEqualTo("4");
+
+        putJson(u, "/api/training/settings/" + id, Map.of(keys.get(0), "x".repeat(30))).andExpect(status().isBadRequest());
+        putJson(u, "/api/training/settings/" + id, Map.of(keys.get(0), "")).andExpect(status().isOk());
+        assertThat(find(read(u, "/api/training/day?date=" + day), id).get("settings")).isEmpty();
+
+        JsonNode guides = read(u, "/api/training/guides?ids=" + id + ",nope");
+        assertThat(guides.size()).isEqualTo(1);
+        assertThat(guides.get(id).get("steps").get("zh")).hasSize(3);
+    }
+
+    @Test
+    void todaysFoodTargetsFollowWhetherTheUserTrains() throws Exception {
+        User u = newUser();
+        putJson(u, "/api/training/setup", Map.of("days", 3)).andExpect(status().isOk());
+        LocalDate training = lastTrainingDay(Set.of(DayOfWeek.MONDAY, DayOfWeek.WEDNESDAY, DayOfWeek.FRIDAY));
+        LocalDate rest = lastTrainingDay(Set.of(DayOfWeek.TUESDAY, DayOfWeek.THURSDAY, DayOfWeek.SATURDAY, DayOfWeek.SUNDAY));
+
+        JsonNode planned = read(u, "/api/food-log?date=" + training);
+        JsonNode resting = read(u, "/api/food-log?date=" + rest);
+        int trainingKcal = planned.get("target").get("kcal").asInt();
+        int restKcal = resting.get("target").get("kcal").asInt();
+        assertThat(planned.get("training").asBoolean()).isTrue();
+        assertThat(trainingKcal).isGreaterThan(restKcal);
+        assertThat(read(u, "/api/training/day?date=" + training).get("fuelKcal").asInt()).isEqualTo(trainingKcal - restKcal);
+
+        // not training today after all: a rest day's food
+        JsonNode skipped = json(send(u, "/api/training/skip", Map.of("localDate", training.toString())));
+        assertThat(skipped.get("dayReason").asText()).isEqualTo("skipped");
+        JsonNode food = read(u, "/api/food-log?date=" + training);
+        assertThat(food.get("training").asBoolean()).isFalse();
+        assertThat(food.get("target").get("kcal").asInt()).isEqualTo(restKcal);
+        // and back
+        send(u, "/api/training/skip", Map.of("localDate", training.toString(), "skipped", false)).andExpect(status().isOk());
+        assertThat(read(u, "/api/food-log?date=" + training).get("target").get("kcal").asInt()).isEqualTo(trainingKcal);
+
+        // training on a rest day: a training day's food
+        logSet(u, rest, "goblet_squat", 0, 20.0, 8).andExpect(status().isOk());
+        JsonNode extra = read(u, "/api/food-log?date=" + rest);
+        assertThat(extra.get("training").asBoolean()).isTrue();
+        assertThat(extra.get("dayReason").asText()).isEqualTo("extra");
+        assertThat(extra.get("target").get("kcal").asInt()).isEqualTo(trainingKcal);
+    }
+
+    @Test
+    void twoDaysOfEatingFarTooLittleHoldsTheLoads() throws Exception {
+        User u = newUser();
+        putJson(u, "/api/training/setup", Map.of("days", 3)).andExpect(status().isOk());
+        LocalDate day = lastTrainingDay(Set.of(DayOfWeek.MONDAY, DayOfWeek.WEDNESDAY, DayOfWeek.FRIDAY));
+        JsonNode main = weighted(read(u, "/api/training/day?date=" + day));
+        String id = main.get("id").asText();
+        for (int i = 0; i < main.get("sets").asInt(); i++) {
+            logSet(u, day.minusDays(5), id, i, 40.0, main.get("high").asInt()).andExpect(status().isOk());
+            logSet(u, day.minusDays(3), id, i, 40.0, main.get("high").asInt()).andExpect(status().isOk());
+        }
+        assertThat(find(read(u, "/api/training/day?date=" + day), id).get("reason").asText()).isEqualTo("increase");
+        assertThat(read(u, "/api/training/day?date=" + day).get("underFed").isNull()).isTrue();
+
+        // one day logged is not enough to judge; two days at a third of the target are
+        UserProfile profile = profileOf(u);
+        eat(profile, day.minusDays(1), 400, 30);
+        eat(profile, day.minusDays(1), 300, 20);
+        assertThat(find(read(u, "/api/training/day?date=" + day), id).get("reason").asText()).isEqualTo("increase");
+        eat(profile, day.minusDays(2), 400, 30);
+        eat(profile, day.minusDays(2), 300, 20);
+        JsonNode today = read(u, "/api/training/day?date=" + day);
+        assertThat(today.get("underFed").get("kind").asText()).isEqualTo("kcal");
+        assertThat(today.get("underFed").get("eatenKcal").asInt()).isEqualTo(700);
+        JsonNode held = find(today, id);
+        assertThat(held.get("reason").asText()).isEqualTo("fuel_hold");
+        assertThat(held.get("weightKg").asDouble()).isEqualTo(40.0);
+    }
+
+    private void eat(UserProfile profile, LocalDate date, int kcal, double proteinG) {
+        FoodLog log = new FoodLog();
+        log.setProfile(profile);
+        log.setLogDate(date);
+        log.setSlot("lunch");
+        log.setTitle("Meal");
+        log.setSource("text");
+        log.setItemsJson("[]");
+        log.setKcal(kcal);
+        log.setProteinG(proteinG);
+        log.setCarbG(0.0);
+        log.setFatG(0.0);
+        log.setCreatedAt(Instant.now());
+        foodLogRepository.saveAndFlush(log);
     }
 
     @Test

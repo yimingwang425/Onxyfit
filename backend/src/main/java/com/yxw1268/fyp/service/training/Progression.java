@@ -23,7 +23,11 @@ import java.util.TreeMap;
 public final class Progression {
 
     /** A set the user logged. Load in kilograms; reps or seconds as done. */
-    public record LoggedSet(LocalDate date, int setIndex, Double weightKg, Integer reps, Integer seconds) {}
+    public record LoggedSet(LocalDate date, int setIndex, Double weightKg, Integer reps, Integer seconds, boolean pain) {
+        public LoggedSet(LocalDate date, int setIndex, Double weightKg, Integer reps, Integer seconds) {
+            this(date, setIndex, weightKg, reps, seconds, false);
+        }
+    }
 
     /**
      * The suggestion for an exercise's working sets today.
@@ -49,6 +53,8 @@ public final class Progression {
     public static final String LEVEL_UP = "level_up"; // bodyweight exercise mastered: harder one next
     public static final String AT_TOP = "at_top"; // bodyweight exercise at its top with nothing harder
     public static final String ADD_TIME = "add_time"; // timed: five seconds more
+    public static final String PAIN_HOLD = "pain_hold"; // a set hurt last time: nothing harder until it doesn't
+    public static final String FUEL_HOLD = "fuel_hold"; // too little eaten lately: no heavier load today
 
     static final double DELOAD_FACTOR = 0.9;
     static final int SECONDS_STEP = 5;
@@ -64,6 +70,75 @@ public final class Progression {
      * @param recoveryWeek the plan asks for a lighter week: loads are not raised
      */
     public static Target next(Planned planned, List<LoggedSet> history, TrainingSetup setup, boolean recoveryWeek) {
+        return next(planned, history, setup, recoveryWeek, false);
+    }
+
+    /**
+     * As above, also holding back what the rest of the user's life says to hold back.
+     *
+     * <p>A set that hurt last session (the user said so) means nothing gets harder: same load,
+     * same reps, until a session goes by without pain. Too little food lately ({@code underFed})
+     * means no heavier load or harder variation today; adding a rep is still fine. Neither ever
+     * lowers a suggestion: they only stop it going up.
+     */
+    public static Target next(Planned planned, List<LoggedSet> history, TrainingSetup setup, boolean recoveryWeek, boolean underFed) {
+        Target target = base(planned, history, setup, recoveryWeek);
+        List<List<LoggedSet>> sessions = sessionsNewestFirst(history);
+        if (sessions.isEmpty()) {
+            return target;
+        }
+        List<LoggedSet> last = sessions.get(0);
+        if (last.stream().anyMatch(LoggedSet::pain) && harder(target, last)) {
+            return repeatOf(planned, last, PAIN_HOLD);
+        }
+        if (underFed && heavier(target, last)) {
+            return repeatOf(planned, last, FUEL_HOLD);
+        }
+        return target;
+    }
+
+    /** Whether a suggestion asks for more than the last session did: load, reps, seconds or a harder variation. */
+    private static boolean harder(Target t, List<LoggedSet> last) {
+        if (heavier(t, last)) {
+            return true;
+        }
+        if (t.reps() != null && t.reps() > last.stream().filter(s -> s.reps() != null).mapToInt(LoggedSet::reps).min().orElse(Integer.MAX_VALUE)) {
+            return true;
+        }
+        return t.seconds() != null && t.seconds() > last.stream().filter(s -> s.seconds() != null).mapToInt(LoggedSet::seconds).min().orElse(Integer.MAX_VALUE);
+    }
+
+    /** Whether a suggestion asks for a heavier load or a harder variation than the last session. */
+    private static boolean heavier(Target t, List<LoggedSet> last) {
+        if (t.levelUp() != null || LEVEL_UP.equals(t.reason())) {
+            return true;
+        }
+        List<LoggedSet> w = working(last);
+        return t.weightKg() != null && !w.isEmpty() && t.weightKg() > topLoad(w) + 0.01;
+    }
+
+    /** The last session again: its top load and the fewest reps (or seconds) done, within the planned range. */
+    private static Target repeatOf(Planned p, List<LoggedSet> last, String reason) {
+        List<LoggedSet> w = working(last);
+        if (!w.isEmpty()) {
+            double load = topLoad(w);
+            List<Integer> reps = repsAt(w, load);
+            int fewest = reps.stream().mapToInt(Integer::intValue).min().orElse(p.low());
+            return new Target(load, Math.max(p.low(), Math.min(p.high(), fewest)), null, reason, previous(load, reps), null);
+        }
+        List<Integer> secs = last.stream().filter(s -> s.seconds() != null).map(LoggedSet::seconds).toList();
+        if (!secs.isEmpty()) {
+            int fewest = secs.stream().mapToInt(Integer::intValue).min().orElseThrow();
+            Map<String, Object> prev = new LinkedHashMap<>();
+            prev.put("seconds", secs);
+            return new Target(null, null, fewest, reason, prev, null);
+        }
+        List<Integer> reps = last.stream().filter(s -> s.reps() != null).map(LoggedSet::reps).toList();
+        int fewest = reps.stream().mapToInt(Integer::intValue).min().orElse(p.low());
+        return new Target(null, Math.max(p.low(), Math.min(p.high(), fewest)), null, reason, previous(null, reps), null);
+    }
+
+    private static Target base(Planned planned, List<LoggedSet> history, TrainingSetup setup, boolean recoveryWeek) {
         Exercise e = planned.exercise();
         List<List<LoggedSet>> sessions = sessionsNewestFirst(history);
         if (e.timed()) {

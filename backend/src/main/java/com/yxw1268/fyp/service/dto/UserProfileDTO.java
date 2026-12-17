@@ -82,6 +82,8 @@ public class UserProfileDTO implements Serializable {
     @Size(max = 2000)
     private String exerciseSwaps;
 
+    private String exerciseSettings;
+
     /** kg or lb, for loads; null means kg. */
     @Size(max = 8)
     private String unitSystem;
@@ -227,6 +229,14 @@ public class UserProfileDTO implements Serializable {
 
     public void setExerciseSwaps(String exerciseSwaps) {
         this.exerciseSwaps = exerciseSwaps;
+    }
+
+    public String getExerciseSettings() {
+        return exerciseSettings;
+    }
+
+    public void setExerciseSettings(String exerciseSettings) {
+        this.exerciseSettings = exerciseSettings;
     }
 
     public String getUnitSystem() {

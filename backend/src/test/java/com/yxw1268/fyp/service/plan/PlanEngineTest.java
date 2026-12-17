@@ -423,4 +423,13 @@ class PlanEngineTest {
         assertThat(plan.details().weekConstraint()).isNull();
         assertThat(sessions(plan)).isEqualTo(sessions(build(Goal.MAINTAIN, ActivityLevel.MODERATE)));
     }
+
+    @Test
+    void explainsThePlanInTheUsersLanguage() {
+        PlanInput zh = new PlanInput(30, 178, 80, true, ActivityLevel.MODERATE, Goal.LOSE, DietPref.BALANCED, 3, Lang.ZH);
+        assertThat(PlanEngine.build(zh, AdaptiveState.INITIAL).details().reasons())
+            .isNotEmpty()
+            .allMatch(r -> r.chars().anyMatch(c -> Character.UnicodeScript.of(c) == Character.UnicodeScript.HAN))
+            .anyMatch(r -> r.contains("蛋白质定为每公斤体重"));
+    }
 }

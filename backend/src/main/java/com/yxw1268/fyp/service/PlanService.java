@@ -12,6 +12,7 @@ import com.yxw1268.fyp.repository.UserProfileRepository;
 import com.yxw1268.fyp.security.SecurityUtils;
 import com.yxw1268.fyp.service.dto.PlanDTO;
 import com.yxw1268.fyp.service.mapper.PlanMapper;
+import com.yxw1268.fyp.service.plan.Lang;
 import com.yxw1268.fyp.service.plan.AdaptiveState;
 import com.yxw1268.fyp.service.plan.DayTarget;
 import com.yxw1268.fyp.service.plan.LogEntry;
@@ -233,7 +234,7 @@ public class PlanService {
         if (previousDetails != null) {
             logs = recentLogs(profile, now);
             Plan prev = previous.orElseThrow();
-            state = PlanEngine.adapt(previousDetails, prev.getCaloriesKcal(), prev.getCreatedAt(), logs, now);
+            state = PlanEngine.adapt(previousDetails, prev.getCaloriesKcal(), prev.getCreatedAt(), logs, now, Lang.of(profile.getLocale()));
         }
         // Something the user asked for "this week only" lasts until the plan has run its week
         WeekConstraint constraint = previousDetails != null && !PlanEngine.hasRunItsWeek(previous.orElseThrow().getCreatedAt(), now)
@@ -260,7 +261,9 @@ public class PlanService {
 
         // A report is written when a plan has run its week; regenerating mid-week keeps the one in place.
         if (previousDetails != null && PlanEngine.hasRunItsWeek(previous.orElseThrow().getCreatedAt(), now)) {
-            plan.setWeeklyReport(WeeklyReport.compose(PlanEngine.summarize(previousDetails, logs, now), state.reasons(), targets));
+            plan.setWeeklyReport(
+                WeeklyReport.compose(PlanEngine.summarize(previousDetails, logs, now), state.reasons(), targets, Lang.of(profile.getLocale()))
+            );
         } else {
             plan.setWeeklyReport(previous.map(Plan::getWeeklyReport).orElse(null));
         }
@@ -359,7 +362,9 @@ public class PlanService {
     }
 
     /** Marks, in the weekly report, that the user turned down the lighter week it announces. */
-    static final String KEPT_USUAL_VOLUME = "You chose to keep your usual training volume this week.";
+    static String keptUsualVolume(Lang lang) {
+        return lang.pick("You chose to keep your usual training volume this week.", "你选择本周保持平常的训练量。");
+    }
 
     /**
      * Undo the lighter week the plan was given because the user reported being run down: they
@@ -378,8 +383,9 @@ public class PlanService {
         }
 
         AdaptiveState state = new AdaptiveState(details.calorieAdjustmentKcal(), details.trainingOffset(), false, List.of());
-        if (plan.getWeeklyReport() != null && !plan.getWeeklyReport().contains(KEPT_USUAL_VOLUME)) {
-            plan.setWeeklyReport(plan.getWeeklyReport() + " " + KEPT_USUAL_VOLUME);
+        String kept = keptUsualVolume(Lang.of(profile.getLocale()));
+        if (plan.getWeeklyReport() != null && !plan.getWeeklyReport().contains(kept)) {
+            plan.setWeeklyReport(plan.getWeeklyReport() + (kept.endsWith("。") ? "" : " ") + kept);
         }
         return Optional.of(rebuildInPlace(plan, PlanEngine.build(toInput(profile), state, details.weekConstraint())));
     }
@@ -486,7 +492,8 @@ public class PlanService {
             profile.getActivityLevel(),
             profile.getGoal(),
             profile.getDietPref(),
-            profile.getTrainingDays()
+            profile.getTrainingDays(),
+            Lang.of(profile.getLocale())
         );
     }
 

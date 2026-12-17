@@ -63,4 +63,10 @@ class WeeklyReportTest {
         assertThat(WeeklyReport.compose(new WeekSummary(0, 4, 0, null), List.of("This week is lighter."), THIS_WEEK))
             .isEqualTo("This week is lighter. " + THIS_WEEK_LINE);
     }
+
+    @Test
+    void isWrittenInChineseForAChineseUser() {
+        String report = WeeklyReport.compose(new WeekSummary(3, 4, 2, -0.42), List.of(), THIS_WEEK, Lang.ZH);
+        assertThat(report).startsWith("上周计划 4 次训练，你完成了 3 次。体重每周下降约 0.4 kg。").doesNotContain("。 ").contains("本周：每天约");
+    }
 }

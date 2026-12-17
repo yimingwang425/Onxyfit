@@ -80,6 +80,7 @@ public final class PlanEngine {
      */
     public static PlanTargets build(PlanInput input, AdaptiveState state, WeekConstraint constraint) {
         List<String> reasons = new ArrayList<>(state.reasons());
+        Lang lang = input.lang();
 
         // --- energy
         double bmr = bmr(input);
@@ -96,7 +97,7 @@ public final class PlanEngine {
         double floor = Math.max(bmr, input.male() ? 1500 : 1200);
         if (target < floor) {
             target = floor;
-            reasons.add("Your calorie target is held at a safe minimum rather than cut further.");
+            reasons.add(lang.pick("Your calorie target is held at a safe minimum rather than cut further.", "热量目标停在安全下限，不再继续往下减。"));
         }
 
         // --- training programme
@@ -124,17 +125,27 @@ public final class PlanEngine {
             workoutType = days <= 3 ? WorkoutType.FBW : days == 4 ? WorkoutType.UPPER_LOWER : WorkoutType.PPL;
             belowLightest = chosen + offset < TrainingSetup.MIN_DAYS;
         }
-        String[] schedule = applyConstraint(base, constraint, reasons);
+        String[] schedule = applyConstraint(base, constraint, reasons, lang);
         int sessions = (int) java.util.Arrays.stream(schedule).filter(s -> !REST.equals(s)).count();
 
         // nutrition -> training: energy availability sets how much volume can be recovered from
         double intensity = 0.5;
         if (input.goal() == Goal.LOSE) {
             intensity -= 0.3;
-            reasons.add("You are eating below maintenance, which limits recovery, so each exercise has fewer sets.");
+            reasons.add(
+                lang.pick(
+                    "You are eating below maintenance, which limits recovery, so each exercise has fewer sets.",
+                    "你吃得比维持热量少，恢复能力有限，所以每个动作的组数少一些。"
+                )
+            );
         } else if (input.goal() == Goal.GAIN) {
             intensity += 0.25;
-            reasons.add("You are eating above maintenance, which supports extra work, so each exercise has more sets.");
+            reasons.add(
+                lang.pick(
+                    "You are eating above maintenance, which supports extra work, so each exercise has more sets.",
+                    "你吃得比维持热量多，能承受更多训练量，所以每个动作的组数多一些。"
+                )
+            );
         }
         if (input.age() >= 50) {
             intensity -= 0.1;
@@ -159,9 +170,9 @@ public final class PlanEngine {
         if (sessions > 0) {
             int dayDifference = (int) Math.round(trainingCalories - restCalories);
             reasons.add(
-                String.format(
-                    Locale.ROOT,
+                lang.format(
                     "Training days have about %d kcal more than rest days, as carbohydrate, to fuel and recover from the session.",
+                    "训练日比休息日多约 %d kcal，以碳水为主，用来支撑训练和恢复。",
                     roundTo(dayDifference, 10)
                 )
             );
@@ -186,9 +197,9 @@ public final class PlanEngine {
         proteinPerKg = Math.min(proteinPerKg, 2.4);
         double protein = Math.min(referenceWeight * proteinPerKg, 0.35 * restCalories / 4);
         reasons.add(
-            String.format(
-                Locale.ROOT,
+            lang.format(
                 "Protein is set at %.1f g per kg for your goal and %d training sessions a week.",
+                "按你的目标和每周 %2$d 次训练，蛋白质定为每公斤体重 %1$.1f g。",
                 protein / referenceWeight,
                 sessions
             )
@@ -243,7 +254,7 @@ public final class PlanEngine {
      * The week's schedule after leaving out a body area and capping the number of sessions.
      * Sessions are dropped from the end of the week, which keeps a split's sessions in order.
      */
-    private static String[] applyConstraint(String[] base, WeekConstraint constraint, List<String> reasons) {
+    private static String[] applyConstraint(String[] base, WeekConstraint constraint, List<String> reasons, Lang lang) {
         String[] schedule = base.clone();
         if (constraint == null || constraint.isEmpty()) {
             return schedule;
@@ -259,7 +270,11 @@ public final class PlanEngine {
                     schedule[day] = avoidLower ? "Upper" : "Lower";
                 }
             }
-            reasons.add(String.format(Locale.ROOT, "This week only, as you asked: no %s-body training.", avoidLower ? "lower" : "upper"));
+            reasons.add(
+                avoidLower
+                    ? lang.pick("This week only, as you asked: no lower-body training.", "按你的要求，本周不练下肢。")
+                    : lang.pick("This week only, as you asked: no upper-body training.", "按你的要求，本周不练上肢。")
+            );
         }
 
         if (constraint.maxSessions() != null) {
@@ -271,7 +286,13 @@ public final class PlanEngine {
                 }
             }
             if (kept > allowed) {
-                reasons.add(String.format(Locale.ROOT, "This week only, as you asked: %d training session%s.", allowed, allowed == 1 ? "" : "s"));
+                reasons.add(
+                    lang.format(
+                        allowed == 1 ? "This week only, as you asked: %d training session." : "This week only, as you asked: %d training sessions.",
+                        "按你的要求，本周只练 %d 次。",
+                        allowed
+                    )
+                );
             }
         }
         return schedule;
@@ -303,7 +324,19 @@ public final class PlanEngine {
      * @param logs the user's tracking entries, any order
      */
     public static AdaptiveState adapt(PlanDetails previous, int previousCalories, Instant previousCreatedAt, List<LogEntry> logs, Instant now) {
-        return adapt(previous, previousCalories, previousCreatedAt, logs, now, ADAPTATION_GAIN);
+        return adapt(previous, previousCalories, previousCreatedAt, logs, now, ADAPTATION_GAIN, Lang.EN);
+    }
+
+    /** As above, with the explanations written in the given language. */
+    public static AdaptiveState adapt(
+        PlanDetails previous,
+        int previousCalories,
+        Instant previousCreatedAt,
+        List<LogEntry> logs,
+        Instant now,
+        Lang lang
+    ) {
+        return adapt(previous, previousCalories, previousCreatedAt, logs, now, ADAPTATION_GAIN, lang);
     }
 
     /**
@@ -311,6 +344,18 @@ public final class PlanEngine {
      * error corrected per week given explicitly. Exists so simulations can compare settings.
      */
     static AdaptiveState adapt(PlanDetails previous, int previousCalories, Instant previousCreatedAt, List<LogEntry> logs, Instant now, double gain) {
+        return adapt(previous, previousCalories, previousCreatedAt, logs, now, gain, Lang.EN);
+    }
+
+    static AdaptiveState adapt(
+        PlanDetails previous,
+        int previousCalories,
+        Instant previousCreatedAt,
+        List<LogEntry> logs,
+        Instant now,
+        double gain,
+        Lang lang
+    ) {
         int adjustment = previous.calorieAdjustmentKcal();
         int offset = previous.trainingOffset();
 
@@ -337,14 +382,21 @@ public final class PlanEngine {
             if (Math.abs(step) >= MIN_CALORIE_STEP && updated != adjustment) {
                 int applied = updated - adjustment;
                 reasons.add(
-                    String.format(
-                        Locale.ROOT,
-                        "Your weight has been changing by %+.2f kg a week where the plan expected %+.2f, so your estimated maintenance was %s by %d kcal.",
-                        observed,
-                        expected,
-                        applied > 0 ? "raised" : "lowered",
-                        Math.abs(applied)
-                    )
+                    applied > 0
+                        ? lang.format(
+                            "Your weight has been changing by %+.2f kg a week where the plan expected %+.2f, so your estimated maintenance was raised by %d kcal.",
+                            "你的体重每周变化 %+.2f kg，计划预期是 %+.2f kg，所以估算的维持热量上调了 %d kcal。",
+                            observed,
+                            expected,
+                            applied
+                        )
+                        : lang.format(
+                            "Your weight has been changing by %+.2f kg a week where the plan expected %+.2f, so your estimated maintenance was lowered by %d kcal.",
+                            "你的体重每周变化 %+.2f kg，计划预期是 %+.2f kg，所以估算的维持热量下调了 %d kcal。",
+                            observed,
+                            expected,
+                            -applied
+                        )
                 );
                 adjustment = updated;
             }
@@ -361,16 +413,16 @@ public final class PlanEngine {
             if (rate < 0.5 && offset > MIN_TRAINING_OFFSET) {
                 offset--;
                 reasons.add(
-                    String.format(
-                        Locale.ROOT,
+                    lang.format(
                         "You completed %d of %d planned sessions last week, so this week's training is lighter and easier to fit in.",
+                        "上周计划 %2$d 次训练，你完成了 %1$d 次，所以本周训练轻一些、更容易安排。",
                         completed,
                         previous.sessionsPerWeek()
                     )
                 );
             } else if (rate >= 1.0 && offset < 0) {
                 offset++;
-                reasons.add("You completed every planned session last week, so your training steps back up.");
+                reasons.add(lang.pick("You completed every planned session last week, so your training steps back up.", "上周的训练全部完成，本周训练量回升一档。"));
             }
         }
 
@@ -379,9 +431,9 @@ public final class PlanEngine {
         boolean recoveryWeek = runDownDays >= RUN_DOWN_DAYS_FOR_RECOVERY;
         if (recoveryWeek) {
             reasons.add(
-                String.format(
-                    Locale.ROOT,
+                lang.format(
                     "You felt tired or stressed on %d days last week, so this week's sessions have fewer sets to help you recover.",
+                    "上周有 %d 天你觉得累或压力大，所以本周每次训练的组数少一些，帮你恢复。",
                     runDownDays
                 )
             );

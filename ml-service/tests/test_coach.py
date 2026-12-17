@@ -78,6 +78,15 @@ def test_log_checkin_keeps_only_what_was_stated():
     assert args == {'date': '2026-12-14', 'weightKg': 80.3, 'workoutDone': True}
 
 
+def test_log_checkin_waist_in_any_unit():
+    args, error = coach.normalize_call('log_checkin', {'date': 'today', 'waist': 2.2, 'waistUnit': 'chi'}, CONTEXT)
+    assert error is None and args == {'date': '2026-12-14', 'waistCm': 73.3}
+    assert coach.normalize_call('log_checkin', {'date': 'today', 'waist': 32, 'waistUnit': 'in'}, CONTEXT)[0]['waistCm'] == 81.3
+    assert coach.normalize_call('log_checkin', {'date': 'today', 'waist': 82}, CONTEXT)[0]['waistCm'] == 82.0
+    # a waist that can't be real goes back to the model
+    assert coach.normalize_call('log_checkin', {'date': 'today', 'waist': 8}, CONTEXT)[0] is None
+
+
 def test_log_checkin_needs_something_to_log():
     assert coach.normalize_call('log_checkin', {'date': 'today'}, CONTEXT)[0] is None
 

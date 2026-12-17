@@ -120,6 +120,11 @@ public class ProgressLogService {
      * once the day's workout is already done is kept, but marked so it isn't read as a sign of fatigue.
      */
     public ProgressLogDTO checkIn(UserProfile profile, LocalDate date, BigDecimal weightKg, Boolean completedWorkout, String mood) {
+        return checkIn(profile, date, weightKg, null, completedWorkout, mood);
+    }
+
+    /** As above, with a waist measurement. */
+    public ProgressLogDTO checkIn(UserProfile profile, LocalDate date, BigDecimal weightKg, BigDecimal waistCm, Boolean completedWorkout, String mood) {
         ProgressLog log = progressLogRepository
             .findFirstByProfileIdAndLogDateOrderByIdAsc(profile.getId(), date)
             .orElseGet(() -> {
@@ -138,6 +143,9 @@ public class ProgressLogService {
             log.setWeightKg(weightKg);
             profile.setWeightKg(weightKg);
             userProfileRepository.save(profile);
+        }
+        if (waistCm != null) {
+            log.setWaistCm(waistCm);
         }
         if (completedWorkout != null) {
             log.setCompletedWorkout(completedWorkout);

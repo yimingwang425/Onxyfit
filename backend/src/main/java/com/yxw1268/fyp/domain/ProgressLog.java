@@ -34,6 +34,10 @@ public class ProgressLog implements Serializable {
     @Column(name = "weight_kg", precision = 21, scale = 2)
     private BigDecimal weightKg;
 
+    /** Waist circumference at the navel, cm. */
+    @Column(name = "waist_cm", precision = 5, scale = 1)
+    private BigDecimal waistCm;
+
     @NotNull
     @Column(name = "completed_workout", nullable = false)
     private Boolean completedWorkout;
@@ -117,6 +121,14 @@ public class ProgressLog implements Serializable {
 
     public void setWeightKg(BigDecimal weightKg) {
         this.weightKg = weightKg;
+    }
+
+    public BigDecimal getWaistCm() {
+        return waistCm;
+    }
+
+    public void setWaistCm(BigDecimal waistCm) {
+        this.waistCm = waistCm;
     }
 
     public Boolean getWorkoutSkipped() {

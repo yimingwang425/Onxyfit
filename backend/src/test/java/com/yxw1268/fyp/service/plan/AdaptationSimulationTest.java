@@ -43,7 +43,20 @@ class AdaptationSimulationTest {
      * @param weighInsPerWeek average number of weigh-ins a week
      * @param scaleNoiseKg day-to-day fluctuation of measured body weight
      */
-    private record Scenario(String name, double maintenanceSd, double intakeBiasMean, double intakeBiasSd, double weighInsPerWeek, double scaleNoiseKg) {}
+    private record Scenario(
+        String name,
+        double maintenanceSd,
+        double intakeBiasMean,
+        double intakeBiasSd,
+        double weighInsPerWeek,
+        double scaleNoiseKg,
+        double foodLogShare,
+        double underLogging
+    ) {
+        Scenario(String name, double maintenanceSd, double intakeBiasMean, double intakeBiasSd, double weighInsPerWeek, double scaleNoiseKg) {
+            this(name, maintenanceSd, intakeBiasMean, intakeBiasSd, weighInsPerWeek, scaleNoiseKg, 0, 0);
+        }
+    }
 
     private record Outcome(double[][] errorByWeek) {
         double median(int week) {
@@ -146,13 +159,63 @@ class AdaptationSimulationTest {
     }
 
     private static Outcome simulate(Scenario scenario, boolean adapt) {
-        return simulate(scenario, adapt ? PlanEngine.ADAPTATION_GAIN : Double.NaN);
+        return simulate(scenario, adapt ? PlanEngine.ADAPTATION_GAIN : Double.NaN, PlanEngine.Estimator.DEFAULT);
+    }
+
+    private static Outcome simulate(Scenario scenario, double gain) {
+        return simulate(scenario, gain, PlanEngine.Estimator.TREND);
+    }
+
+    /**
+     * The least-squares trend the engine used before, against the energy model it uses now, on the
+     * same simulated people. The energy model must do at least as well by week 8 wherever the
+     * formula is off, and no worse at week 12 anywhere. In E and E2 users log food; adaptation
+     * reads intake as the plan's target all the same (see PlanEngine.adapt), so logging changes
+     * nothing here.
+     */
+    @Test
+    void energyModelAgainstTrend() {
+        List<Scenario> scenarios = List.of(
+            new Scenario("A. eats to plan, 3 weigh-ins/week", 0.10, 0.0, 0.0, 3, 0.4),
+            new Scenario("B. eats 5% over plan on average", 0.10, 0.05, 0.05, 3, 0.4),
+            new Scenario("C. 2 weigh-ins/week, noisier scale", 0.10, 0.0, 0.0, 2, 0.6),
+            new Scenario("D. formula already right (control)", 0.0, 0.0, 0.0, 3, 0.4),
+            new Scenario("E. eats 10% off plan, logs food 5 days/week", 0.10, 0.0, 0.10, 3, 0.5, 5.0 / 7, 0.0),
+            new Scenario("E2. as E, and the log misses 10% of what is eaten", 0.10, 0.0, 0.10, 3, 0.5, 5.0 / 7, 0.10),
+            new Scenario("F. daily weigh-ins, noisier scale", 0.15, 0.0, 0.0, 7, 0.7)
+        );
+        List<Runnable> checks = new ArrayList<>();
+        StringBuilder report = new StringBuilder("\n=== Estimator comparison: median energy-balance error, kcal/day ===\n");
+        report.append("  scenario                                                       | trend wk4  wk8  wk12 | energy wk4  wk8  wk12\n");
+        for (Scenario scenario : scenarios) {
+            Outcome trend = simulate(scenario, PlanEngine.ADAPTATION_GAIN, PlanEngine.Estimator.TREND);
+            Outcome energy = simulate(scenario, PlanEngine.ADAPTATION_GAIN, PlanEngine.Estimator.ENERGY_MODEL);
+            report.append(
+                String.format(
+                    Locale.ROOT,
+                    "  %-62s | %5.0f %5.0f %5.0f | %6.0f %5.0f %5.0f%n",
+                    scenario.name(),
+                    trend.median(4),
+                    trend.median(8),
+                    trend.median(WEEKS),
+                    energy.median(4),
+                    energy.median(8),
+                    energy.median(WEEKS)
+                )
+            );
+            checks.add(() -> assertThat(energy.median(WEEKS)).as(scenario.name()).isLessThanOrEqualTo(trend.median(WEEKS) + 10));
+            if (scenario.maintenanceSd() > 0) {
+                checks.add(() -> assertThat(energy.median(8)).as(scenario.name()).isLessThanOrEqualTo(trend.median(8)));
+            }
+        }
+        System.out.println(report);
+        checks.forEach(Runnable::run);
     }
 
     /**
      * @param gain the share of the weight-trend error corrected per week; NaN switches adaptation off
      */
-    private static Outcome simulate(Scenario scenario, double gain) {
+    private static Outcome simulate(Scenario scenario, double gain, PlanEngine.Estimator estimator) {
         boolean adapt = !Double.isNaN(gain);
         // the same seed for both runs: the adaptive and the baseline user are the same person
         Random random = new Random(42);
@@ -178,9 +241,20 @@ class AdaptationSimulationTest {
                 Instant now = START.plus(7L * week, ChronoUnit.DAYS);
                 if (week > 0) {
                     AdaptiveState state = adapt
-                        ? PlanEngine.adapt(plan.details(), plan.caloriesKcal(), planCreatedAt, logs, now, gain)
+                        ? PlanEngine.adapt(plan.details(), plan.caloriesKcal(), planCreatedAt, logs, now, gain, Lang.EN, estimator)
                         : AdaptiveState.INITIAL;
-                    plan = PlanEngine.build(input(age, heightCm, measuredWeight, male, activity, goal), state);
+                    PlanTargets next = PlanEngine.build(input(age, heightCm, measuredWeight, male, activity, goal), state);
+                    // as PlanService does: the new plan remembers what the old ones asked for
+                    List<PlanDetails.PastWeek> history = plan.details().historyAfter(LocalDate.ofInstant(planCreatedAt, ZoneOffset.UTC));
+                    plan = new PlanTargets(
+                        next.caloriesKcal(),
+                        next.proteinG(),
+                        next.carbsG(),
+                        next.fatG(),
+                        next.workoutType(),
+                        next.workoutIntensity(),
+                        next.details().withHistory(history)
+                    );
                     planCreatedAt = now;
                 }
 
@@ -196,6 +270,10 @@ class AdaptationSimulationTest {
                     double eaten = target * intakeFactor + random.nextGaussian() * 150;
                     double burned = formulaMaintenance(age, heightCm, weight, male, activity, goal) * maintenanceFactor;
                     weight += (eaten - burned) / PlanEngine.KCAL_PER_KG;
+                    if (random.nextDouble() < scenario.foodLogShare()) {
+                        double logged = eaten * (1 - scenario.underLogging()) + random.nextGaussian() * 0.10 * eaten;
+                        logs.add(new LogEntry(monday.plusDays(day), null, false, null, logged));
+                    }
                     if (random.nextDouble() < scenario.weighInsPerWeek() / 7) {
                         measuredWeight = weight + random.nextGaussian() * scenario.scaleNoiseKg();
                         logs.add(new LogEntry(monday.plusDays(day + 1), measuredWeight, false));

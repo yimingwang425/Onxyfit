@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <!-- Waist circumference on a check-in: the scale can't tell fat lost from muscle gained, a tape measure can. -->
+    <changeSet id="20261218000000-1" author="onyxfit">
+        <addColumn tableName="progress_log">
+            <column name="waist_cm" type="decimal(5,1)"/>
+        </addColumn>
+    </changeSet>
+</databaseChangeLog>

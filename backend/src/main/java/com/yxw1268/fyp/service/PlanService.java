@@ -25,6 +25,7 @@ import com.yxw1268.fyp.service.mapper.PlanMapper;
 import com.yxw1268.fyp.service.plan.Lang;
 import com.yxw1268.fyp.service.plan.AdaptiveState;
 import com.yxw1268.fyp.service.plan.DayTarget;
+import com.yxw1268.fyp.service.plan.EnergyModel;
 import com.yxw1268.fyp.service.plan.LogEntry;
 import com.yxw1268.fyp.service.plan.PlanDetails;
 import com.yxw1268.fyp.service.plan.PlanEngine;
@@ -58,7 +59,8 @@ public class PlanService {
     private static final Logger LOG = LoggerFactory.getLogger(PlanService.class);
 
     /** How far back logs are read when adapting a plan. */
-    private static final int LOG_HISTORY_DAYS = 35;
+    /** Covers the energy model's window ({@link EnergyModel#WINDOW_DAYS}) and the progress chart. */
+    static final int LOG_HISTORY_DAYS = 90;
 
     /** Someone who opened the app this recently gets meals generated ahead of time each week. */
     private static final Duration ACTIVE_WITHIN = Duration.ofDays(14);
@@ -250,7 +252,7 @@ public class PlanService {
         BodySignals signals = BodySignals.NONE;
         List<LogEntry> logs = List.of();
         if (previousDetails != null) {
-            logs = recentLogs(profile, now);
+            logs = recentLogs(profile, now, previousDetails);
             Plan prev = previous.orElseThrow();
             state = PlanEngine.adapt(previousDetails, prev.getCaloriesKcal(), prev.getCreatedAt(), logs, now, Lang.of(profile.getLocale()));
             if (PlanEngine.hasRunItsWeek(prev.getCreatedAt(), now)) {
@@ -284,7 +286,11 @@ public class PlanService {
         plan.setCreatedAt(now);
         plan.setLastViewedAt(previous.map(Plan::getLastViewedAt).orElse(null));
         try {
-            plan.setDetailsJson(objectMapper.writeValueAsString(targets.details()));
+            // the new plan carries what the old ones asked for, so the energy model can read past days
+            PlanDetails stored = previousDetails == null
+                ? targets.details()
+                : targets.details().withHistory(previousDetails.historyAfter(LocalDate.ofInstant(previous.orElseThrow().getCreatedAt(), ZoneOffset.UTC)));
+            plan.setDetailsJson(objectMapper.writeValueAsString(stored));
         } catch (Exception e) {
             throw new IllegalStateException("Failed to serialize plan details", e);
         }
@@ -449,8 +455,9 @@ public class PlanService {
         plan.setFatG(BigDecimal.valueOf(targets.fatG()));
         plan.setWorkoutType(targets.workoutType());
         plan.setWorkoutIntensity(BigDecimal.valueOf(targets.workoutIntensity()));
+        PlanDetails before = readDetails(plan);
         try {
-            plan.setDetailsJson(objectMapper.writeValueAsString(targets.details()));
+            plan.setDetailsJson(objectMapper.writeValueAsString(targets.details().withHistory(before == null ? null : before.targetHistory())));
         } catch (Exception e) {
             throw new IllegalStateException("Failed to serialize plan details", e);
         }
@@ -572,25 +579,168 @@ public class PlanService {
                 protein.put(d, entries.stream().mapToDouble(f -> f.getProteinG() == null ? 0 : f.getProteinG()).sum());
             }
         });
-        return BodySignals.of(lifts, protein, profile.getWeightKg() == null ? 0 : profile.getWeightKg().doubleValue());
+        NavigableMap<LocalDate, Double> waist = new TreeMap<>();
+        progressLogRepository
+            .findAllByProfileIdAndLogDateGreaterThanEqualOrderByLogDateAsc(profile.getId(), today.minusDays(BodySignals.WAIST_WINDOW_DAYS))
+            .forEach(l -> {
+                if (l.getWaistCm() != null) {
+                    waist.put(l.getLogDate(), l.getWaistCm().doubleValue());
+                }
+            });
+        return BodySignals.of(lifts, protein, profile.getWeightKg() == null ? 0 : profile.getWeightKg().doubleValue()).withWaist(
+            BodySignals.waistChange(waist, today)
+        );
     }
 
-    private List<LogEntry> recentLogs(UserProfile profile, Instant now) {
-        LocalDate from = LocalDate.ofInstant(now, ZoneOffset.UTC).minusDays(LOG_HISTORY_DAYS);
-        return progressLogRepository
-            .findAllByProfileIdAndLogDateGreaterThanEqualOrderByLogDateAsc(profile.getId(), from)
-            .stream()
-            .map(log ->
-                new LogEntry(
-                    log.getLogDate(),
-                    log.getWeightKg() == null ? null : log.getWeightKg().doubleValue(),
-                    Boolean.TRUE.equals(log.getCompletedWorkout()),
-                    // feeling tired after training is normal, so only a mood from before it counts
-                    Boolean.TRUE.equals(log.getMoodAfterWorkout()) ? null : log.getMood()
-                )
-            )
-            .toList();
+    /** Days shown on the progress chart. */
+    static final int TREND_CHART_DAYS = 90;
+    /** Days the "how much did you eat against target" comparison looks back over. */
+    static final int INTAKE_COMPARE_DAYS = 14;
+    /** Food-logged days needed before the maintenance shown is read from what was eaten rather than planned. */
+    static final int FOOD_LOG_DAYS_FOR_EXPENDITURE = 10;
+
+    /**
+     * Body weight as a trend, maintenance as measured, and the waist.
+     *
+     * @param points every day from the first weigh-in shown: the scale reading if any, and the trend
+     * @param trendKg the estimated true weight today, null without weigh-ins
+     * @param weeklyChangeKg how the trend moved per week over the last two weeks
+     * @param trendReady enough weigh-ins, far enough apart, to read a direction
+     * @param expenditureKcal the estimated real maintenance, null until certain enough to show
+     * @param expenditureSdKcal its uncertainty, one SD
+     * @param expenditureFromFood the estimate reads what was eaten from the food log; otherwise
+     *     from the plan's targets, which makes it "maintenance as you follow the plan"
+     * @param formulaKcal maintenance from the population formula, for comparison
+     * @param weighInsNeeded weigh-ins still missing before a trend can be read
+     * @param loggedDays food-logged days in the last two weeks that count
+     * @param loggedAvgKcal what those days averaged
+     * @param targetAvgKcal what the plan asked for on those days
+     * @param waist waist measurements, oldest first
+     * @param waistChangeCm the waist over four weeks, null without two measurements two weeks apart
+     */
+    public record BodyTrend(
+        List<EnergyModel.Point> points,
+        Double trendKg,
+        Double weeklyChangeKg,
+        boolean trendReady,
+        Integer expenditureKcal,
+        Integer expenditureSdKcal,
+        boolean expenditureFromFood,
+        Integer formulaKcal,
+        int weighInsNeeded,
+        int loggedDays,
+        Integer loggedAvgKcal,
+        Integer targetAvgKcal,
+        List<WaistPoint> waist,
+        Double waistChangeCm
+    ) {}
+
+    public record WaistPoint(LocalDate date, double cm) {}
+
+    @Transactional(readOnly = true)
+    public BodyTrend bodyTrend(UserProfile profile, LocalDate today) {
+        Instant now = today.atTime(12, 0).toInstant(ZoneOffset.UTC);
+        Optional<Plan> current = planRepository.findFirstByProfileIdOrderByCreatedAtDesc(profile.getId());
+        PlanDetails details = current.map(this::readDetails).orElse(null);
+        LocalDate started = current.map(p -> LocalDate.ofInstant(p.getCreatedAt(), ZoneOffset.UTC)).orElse(null);
+        double formula = details != null
+            ? details.formulaMaintenanceKcal()
+            : PlanEngine.build(toInput(profile), AdaptiveState.INITIAL).details().formulaMaintenanceKcal();
+        java.util.function.Function<LocalDate, Double> planned = EnergyModel.plannedFrom(details, started);
+
+        List<LogEntry> logs = recentLogs(profile, now, details);
+        List<EnergyModel.Day> days = logs.stream().map(l -> new EnergyModel.Day(l.date(), l.weightKg(), l.loggedKcal())).toList();
+        EnergyModel.Estimate chart = EnergyModel.estimate(days, planned, formula, today, TREND_CHART_DAYS);
+        EnergyModel.Estimate recent = EnergyModel.estimate(days, planned, formula, today, EnergyModel.WINDOW_DAYS);
+
+        List<LogEntry> lastTwoWeeks = logs.stream().filter(l -> l.loggedKcal() != null && l.date().isAfter(today.minusDays(INTAKE_COMPARE_DAYS + 1L))).toList();
+        Integer loggedAvg = lastTwoWeeks.isEmpty()
+            ? null
+            : (int) Math.round(lastTwoWeeks.stream().mapToDouble(LogEntry::loggedKcal).average().orElse(0));
+        Integer targetAvg = lastTwoWeeks.isEmpty() || details == null
+            ? null
+            : (int) Math.round(lastTwoWeeks.stream().mapToDouble(l -> planned.apply(l.date())).average().orElse(0));
+
+        boolean fromFood = recent != null && recent.loggedDays() >= FOOD_LOG_DAYS_FOR_EXPENDITURE;
+        boolean showExpenditure = recent != null && recent.maintenanceReady() && (fromFood || details != null);
+        int weighIns = recent == null ? 0 : recent.weighIns();
+
+        NavigableMap<LocalDate, Double> waistByDay = new TreeMap<>();
+        progressLogRepository
+            .findAllByProfileIdAndLogDateGreaterThanEqualOrderByLogDateAsc(profile.getId(), today.minusDays(TREND_CHART_DAYS))
+            .forEach(l -> {
+                if (l.getWaistCm() != null) {
+                    waistByDay.put(l.getLogDate(), l.getWaistCm().doubleValue());
+                }
+            });
+
+        return new BodyTrend(
+            chart == null ? List.of() : chart.points(),
+            recent == null ? null : recent.trendKg(),
+            recent == null ? null : recent.weeklyChangeKg(),
+            recent != null && recent.trendReady(),
+            showExpenditure ? (int) Math.round(recent.maintenanceKcal() / 10) * 10 : null,
+            showExpenditure ? (int) Math.round(recent.maintenanceSdKcal() / 10) * 10 : null,
+            fromFood,
+            (int) Math.round(formula),
+            Math.max(0, PlanEngine.MIN_WEIGH_INS - weighIns),
+            lastTwoWeeks.size(),
+            loggedAvg,
+            targetAvg,
+            waistByDay.entrySet().stream().map(e -> new WaistPoint(e.getKey(), e.getValue())).toList(),
+            BodySignals.waistChange(waistByDay, today)
+        );
     }
+
+    /**
+     * Check-ins, with the calories of each past day that was food-logged well enough to count:
+     * at least two entries adding up to most of the day's target. Today is left out: it isn't over.
+     *
+     * @param plan the plan whose targets judge "most of the day", or null
+     */
+    List<LogEntry> recentLogs(UserProfile profile, Instant now, PlanDetails plan) {
+        LocalDate today = LocalDate.ofInstant(now, ZoneOffset.UTC);
+        LocalDate from = today.minusDays(LOG_HISTORY_DAYS);
+        java.util.function.Function<LocalDate, Double> planned = EnergyModel.plannedFrom(plan, null);
+        Map<LocalDate, List<FoodLog>> food = new TreeMap<>();
+        foodLogRepository
+            .findByProfileIdAndLogDateBetweenOrderByLogDateAsc(profile.getId(), from, today.minusDays(1))
+            .forEach(f -> food.computeIfAbsent(f.getLogDate(), d -> new ArrayList<>()).add(f));
+        Map<LocalDate, Double> logged = new TreeMap<>();
+        food.forEach((date, entries) -> {
+            double kcal = entries.stream().mapToDouble(f -> f.getKcal() == null ? 0 : f.getKcal()).sum();
+            Double target = planned.apply(date);
+            double enough = target == null ? MIN_LOGGED_KCAL : LOGGED_SHARE_OF_TARGET * target;
+            if (entries.size() >= 2 && kcal >= enough) {
+                logged.put(date, kcal);
+            }
+        });
+
+        List<LogEntry> logs = new ArrayList<>();
+        progressLogRepository
+            .findAllByProfileIdAndLogDateGreaterThanEqualOrderByLogDateAsc(profile.getId(), from)
+            .forEach(log ->
+                logs.add(
+                    new LogEntry(
+                        log.getLogDate(),
+                        log.getWeightKg() == null ? null : log.getWeightKg().doubleValue(),
+                        Boolean.TRUE.equals(log.getCompletedWorkout()),
+                        // feeling tired after training is normal, so only a mood from before it counts
+                        Boolean.TRUE.equals(log.getMoodAfterWorkout()) ? null : log.getMood(),
+                        logged.remove(log.getLogDate())
+                    )
+                )
+            );
+        // food-logged days without a check-in
+        logged.forEach((date, kcal) -> logs.add(new LogEntry(date, null, false, null, kcal)));
+        logs.sort(java.util.Comparator.comparing(LogEntry::date));
+        return logs;
+    }
+
+    /** A food-logged day counts toward intake when it reaches this share of its target. */
+    static final double LOGGED_SHARE_OF_TARGET = 0.6;
+    /** ... or, with no target to compare with, this many kcal. */
+    static final double MIN_LOGGED_KCAL = 1000;
 
     /**
      * Ask the ML service for a week of meals matching the day targets and put them on the plan.

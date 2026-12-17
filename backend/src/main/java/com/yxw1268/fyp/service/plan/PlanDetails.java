@@ -1,5 +1,8 @@
 package com.yxw1268.fyp.service.plan;
 
+import java.time.LocalDate;
+import java.util.ArrayList;
+
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import java.util.List;
 
@@ -14,6 +17,8 @@ import java.util.List;
  * @param reasons plain-language explanations of how the plan was derived and why it changed
  * @param recoveryWeek whether volume is reduced this week because the user reported being run down
  * @param weekConstraint what the user asked for this week only, or null
+ * @param targetHistory the calorie targets of the plans before this one, oldest first, so the
+ *     energy model knows what was planned on each past day; null on plans made before it existed
  */
 @JsonIgnoreProperties(ignoreUnknown = true)
 public record PlanDetails(
@@ -26,5 +31,52 @@ public record PlanDetails(
     List<DayTarget> days,
     List<String> reasons,
     boolean recoveryWeek,
-    WeekConstraint weekConstraint
-) {}
+    WeekConstraint weekConstraint,
+    List<PastWeek> targetHistory
+) {
+    /** How many past plans are kept: enough to cover {@link EnergyModel#WINDOW_DAYS}. */
+    static final int HISTORY_KEPT = 10;
+
+    /**
+     * The daily calorie targets of an earlier plan.
+     *
+     * @param from the day that plan started, yyyy-MM-dd (a string, so plan JSON needs no date support)
+     * @param calories its target for each weekday, 0 = Sunday
+     */
+    public record PastWeek(String from, List<Integer> calories) {
+        public PastWeek(LocalDate from, List<Integer> calories) {
+            this(from.toString(), calories);
+        }
+
+        public LocalDate fromDate() {
+            return LocalDate.parse(from);
+        }
+    }
+
+    public PlanDetails withHistory(List<PastWeek> history) {
+        return new PlanDetails(
+            formulaMaintenanceKcal,
+            maintenanceKcal,
+            calorieAdjustmentKcal,
+            trainingOffset,
+            sessionsPerWeek,
+            sessionKcal,
+            days,
+            reasons,
+            recoveryWeek,
+            weekConstraint,
+            history
+        );
+    }
+
+    /**
+     * The history a plan that follows this one carries: this plan's own history with this plan
+     * added, as followed from the day it started.
+     */
+    public List<PastWeek> historyAfter(LocalDate started) {
+        List<PastWeek> history = new ArrayList<>(targetHistory == null ? List.of() : targetHistory);
+        history.removeIf(w -> !w.fromDate().isBefore(started));
+        history.add(new PastWeek(started, days.stream().map(DayTarget::calories).toList()));
+        return List.copyOf(history.subList(Math.max(0, history.size() - HISTORY_KEPT), history.size()));
+    }
+}

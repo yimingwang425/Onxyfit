@@ -79,6 +79,9 @@ public class CoachTools {
     public static final Set<String> AUTO_WRITES = Set.of("log_checkin", "log_food", "remember", "forget");
     public static final Set<String> CONFIRM_WRITES = Set.of("swap_meal", "set_week_constraint", "update_preferences", "rebalance_today");
 
+    static final double MIN_WAIST_CM = 40;
+    static final double MAX_WAIST_CM = 250;
+
     /** A weight further than this from the last weigh-in, or outside the plausible range, is confirmed first. */
     static final double UNUSUAL_WEIGHT_CHANGE_KG = 3.0;
     static final double MIN_PLAUSIBLE_KG = 30;
@@ -403,6 +406,10 @@ public class CoachTools {
             return Outcome.error("Only today and the last " + CHECKIN_DAYS_BACK + " days can be logged.");
         }
         Double weight = number(args.get("weightKg")).map(CoachTools::round1).orElse(null);
+        Double waist = number(args.get("waistCm")).map(CoachTools::round1).orElse(null);
+        if (waist != null && (waist < MIN_WAIST_CM || waist > MAX_WAIST_CM)) {
+            return Outcome.error("That waist measurement cannot be right. Ask the user to check it.");
+        }
         Boolean workout = args.get("workoutDone") instanceof Boolean b ? b : null;
         String mood = args.get("mood") instanceof String m && MOODS.contains(m) ? m : null;
         if (args.get("mood") != null && mood == null) {
@@ -411,14 +418,17 @@ public class CoachTools {
         if (weight != null && (weight < MIN_WEIGHT_KG || weight > MAX_WEIGHT_KG)) {
             return Outcome.error("That weight cannot be right. Ask the user to check it.");
         }
-        if (weight == null && workout == null && mood == null) {
-            return Outcome.error("Nothing to log: give a weight, workoutDone or mood.");
+        if (weight == null && waist == null && workout == null && mood == null) {
+            return Outcome.error("Nothing to log: give a weight, waist, workoutDone or mood.");
         }
 
         Double previous = previousWeight(profile, date);
         Map<String, Object> checkin = new LinkedHashMap<>();
         checkin.put("date", date.toString());
         checkin.put("weightKg", weight);
+        if (waist != null) {
+            checkin.put("waistCm", waist);
+        }
         checkin.put("workoutDone", workout);
         checkin.put("mood", mood);
 
@@ -447,7 +457,7 @@ public class CoachTools {
         }
 
         String undo = applyCheckin(profile, checkin);
-        CoachAction action = save(profile, "log_checkin", CoachAction.APPLIED, checkin, checkinPreview(checkin), undo, traceId, UNDO_WINDOW);
+        CoachAction action = save(profile, "log_checkin", CoachAction.APPLIED, checkin, checkinPreview(checkin, lang(profile)), undo, traceId, UNDO_WINDOW);
 
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("applied", true);
@@ -581,6 +591,7 @@ public class CoachTools {
         undo.put("existed", before.isPresent());
         before.ifPresent(log -> {
             undo.put("weightKg", log.getWeightKg());
+            undo.put("waistCm", log.getWaistCm());
             undo.put("completedWorkout", log.getCompletedWorkout());
             undo.put("mood", log.getMood());
             undo.put("moodAfterWorkout", log.getMoodAfterWorkout());
@@ -588,10 +599,12 @@ public class CoachTools {
         undo.put("profileWeightKg", profile.getWeightKg());
 
         Double weight = checkin.get("weightKg") instanceof Number n ? n.doubleValue() : null;
+        Double waist = checkin.get("waistCm") instanceof Number n ? n.doubleValue() : null;
         progressLogService.checkIn(
             profile,
             date,
             weight == null ? null : BigDecimal.valueOf(weight),
+            waist == null ? null : BigDecimal.valueOf(waist),
             (Boolean) checkin.get("workoutDone"),
             (String) checkin.get("mood")
         );
@@ -1067,6 +1080,7 @@ public class CoachTools {
                 if (Boolean.TRUE.equals(undo.get("existed"))) {
                     log.ifPresent(l -> {
                         l.setWeightKg(decimal(undo.get("weightKg")));
+                        l.setWaistCm(decimal(undo.get("waistCm")));
                         l.setCompletedWorkout(Boolean.TRUE.equals(undo.get("completedWorkout")));
                         l.setMood(undo.get("mood") instanceof String m ? m : null);
                         l.setMoodAfterWorkout(undo.get("moodAfterWorkout") instanceof Boolean b ? b : null);
@@ -1198,19 +1212,29 @@ public class CoachTools {
         return preview;
     }
 
-    private static Map<String, Object> checkinPreview(Map<String, Object> checkin) {
+    private static Map<String, Object> checkinPreview(Map<String, Object> checkin, Lang l) {
         LocalDate date = LocalDate.parse((String) checkin.get("date"));
         List<String> parts = new ArrayList<>();
         if (checkin.get("weightKg") instanceof Number w) {
             parts.add(fmt(w.doubleValue()) + " kg");
         }
+        if (checkin.get("waistCm") instanceof Number w) {
+            parts.add(l.format("waist %s cm", "腰围 %s cm", fmt(w.doubleValue())));
+        }
         if (checkin.get("workoutDone") instanceof Boolean done) {
-            parts.add(done ? "workout done" : "workout skipped");
+            parts.add(done ? l.pick("workout done", "训练已完成") : l.pick("workout skipped", "没练"));
         }
         if (checkin.get("mood") instanceof String mood) {
-            parts.add("feeling " + mood.toLowerCase());
+            parts.add(
+                switch (mood) {
+                    case "Energetic" -> l.pick("feeling energetic", "状态不错");
+                    case "Tired" -> l.pick("feeling tired", "有点累");
+                    case "Stressed" -> l.pick("feeling stressed", "压力大");
+                    default -> l.pick("feeling okay", "感觉一般");
+                }
+            );
         }
-        return preview("Check-in saved", List.of(DAY_NAMES[dayIndex(date)] + ": " + String.join(", ", parts)));
+        return preview(l.pick("Check-in saved", "已记录"), List.of(l.day(dayIndex(date)) + l.pick(": ", "：") + String.join(l.pick(", ", "，"), parts)));
     }
 
     private CoachAction save(

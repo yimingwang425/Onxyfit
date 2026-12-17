@@ -51,6 +51,15 @@ public final class WeeklyReport {
                 )
             );
         }
+        if (signals.waistChangeCm() != null) {
+            double w = signals.waistChangeCm();
+            append(
+                more,
+                Math.abs(w) < BodySignals.WAIST_CHANGE_CM
+                    ? lang.pick("Your waist has held steady over four weeks.", "四周来腰围基本没变。")
+                    : lang.format("Your waist is %+.1f cm over four weeks.", "四周腰围 %+.1f cm。", w)
+            );
+        }
         if (signals.proteinPerKg() != null && weightKg > 0) {
             double target = Math.round(thisWeek.proteinG() / weightKg * 10) / 10.0;
             append(

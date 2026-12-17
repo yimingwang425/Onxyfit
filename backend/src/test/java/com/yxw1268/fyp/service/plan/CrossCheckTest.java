@@ -52,6 +52,44 @@ class CrossCheckTest {
     }
 
     @Test
+    void waistChangeIsTheSlopeOverFourWeeks() {
+        NavigableMap<LocalDate, Double> waist = new TreeMap<>(Map.of(D, 90.0, D.plusDays(7), 89.6, D.plusDays(14), 89.0, D.plusDays(21), 88.4));
+        assertThat(BodySignals.waistChange(waist, D.plusDays(21))).isCloseTo(-2.1, org.assertj.core.api.Assertions.within(0.11));
+        // two readings a week apart are too close to call
+        assertThat(BodySignals.waistChange(new TreeMap<>(Map.of(D, 90.0, D.plusDays(7), 88.0)), D.plusDays(7))).isNull();
+        // and readings older than the window don't count
+        assertThat(BodySignals.waistChange(waist, D.plusDays(60))).isNull();
+    }
+
+    @Test
+    void aShrinkingWaistKeepsCaloriesWhenTheScaleIsSlow() {
+        // the weight-trend update wanted to cut 100 kcal
+        AdaptiveState cut = new AdaptiveState(-100, 0, List.of("lowered"));
+        BodySignals recomp = new BodySignals(3, 0, 1, null, 0, -1.6);
+        AdaptiveState s = PlanEngine.crossCheck(cut, Goal.LOSE, -0.1, 80, recomp, 0, Lang.EN);
+        assertThat(s.calorieAdjustmentKcal()).isZero();
+        assertThat(s.reasons()).hasSize(2).last().asString().contains("1.6 cm").contains("100 kcal");
+
+        // not when the lifts are falling too: then it isn't muscle coming (the strength rule speaks instead)
+        BodySignals falling = new BodySignals(3, 2, 0, null, 0, -1.6);
+        AdaptiveState f = PlanEngine.crossCheck(cut, Goal.LOSE, -0.1, 80, falling, 0, Lang.EN);
+        assertThat(f.calorieAdjustmentKcal()).isEqualTo(-100 + PlanEngine.STRENGTH_LOSS_EASE_KCAL);
+        assertThat(f.reasons()).noneMatch(r -> r.contains("waist"));
+        // nor with a waist that barely moved
+        BodySignals flat = new BodySignals(3, 0, 1, null, 0, -0.5);
+        assertThat(PlanEngine.crossCheck(cut, Goal.LOSE, -0.1, 80, flat, 0, Lang.EN).calorieAdjustmentKcal()).isEqualTo(-100);
+    }
+
+    @Test
+    void aFastGrowingWaistTrimsTheSurplusOnce() {
+        BodySignals waistUp = new BodySignals(3, 0, 0, null, 0, 2.4);
+        AdaptiveState s = PlanEngine.crossCheck(UNCHANGED, Goal.GAIN, 0.6, 80, waistUp, 0, Lang.ZH);
+        // the waist rule and the "no lift going up" rule would both trim: only one does
+        assertThat(s.calorieAdjustmentKcal()).isEqualTo(-100);
+        assertThat(s.reasons()).singleElement().asString().contains("腰围涨了 2.4 cm");
+    }
+
+    @Test
     void mostLiftsFallingWhileLosingMeansMoreFoodAndALighterWeek() {
         BodySignals falling = new BodySignals(3, 2, 0, null, 0);
         AdaptiveState s = PlanEngine.crossCheck(UNCHANGED, Goal.LOSE, -0.5, 80, falling, 0, Lang.ZH);

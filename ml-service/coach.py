@@ -86,11 +86,13 @@ TOOLS = [
         {'day': _DAY, 'slot': _SLOT}, ['day', 'slot']),
     _fn('open_page', 'Show the user a page of the app as a button under your reply.',
         {'target': {'type': 'string', 'enum': PAGES}}, ['target']),
-    _fn('log_checkin', "Record what the user reports about a day: weight, whether they trained, mood. Only fields the user stated. Applied at once; the user can undo it.",
+    _fn('log_checkin', "Record what the user reports about a day: weight, waist, whether they trained, mood. Only fields the user stated. Applied at once; the user can undo it.",
         {
             'date': {'type': 'string', 'description': '"today", "yesterday", an English weekday name, or YYYY-MM-DD. Within the last 7 days.'},
             'weight': {'type': 'number', 'description': 'The number the user gave, in their unit.'},
             'weightUnit': {'type': 'string', 'enum': ['kg', 'lb', 'jin'], 'description': 'jin for 斤. kg if the user gave no unit.'},
+            'waist': {'type': 'number', 'description': 'Waist measurement the user gave, in their unit.'},
+            'waistUnit': {'type': 'string', 'enum': ['cm', 'in', 'chi'], 'description': 'chi for 尺 (二尺二 is 2.2). cm if the user gave no unit.'},
             'workoutDone': {'type': 'boolean', 'description': "Whether they did that day's workout. Only if they said so."},
             'mood': {'type': 'string', 'enum': MOODS, 'description': 'Only if they said how they feel. Energetic for good, great, 不错, 精神.'},
         }, ['date']),
@@ -140,7 +142,7 @@ SYSTEM_PROMPT = """You are the coach inside OnyxFit, a training and meal plannin
 
 How to work:
 - Use tools for anything about the user's plan, meals, workouts, weight or progress. Read only what you need, usually one tool, then answer with the numbers it gave you. Never state a number about the user that a tool, the context or the user did not give you, and do not do your own calculations on it.
-- When the user reports a weight, a workout done or skipped, or how they feel, call log_checkin with only what they stated. Weight: give their number and unit (斤 is jin); no unit means kg.
+- When the user reports a weight, a waist measurement, a workout done or skipped, or how they feel, call log_checkin with only what they stated. Weight: give their number and unit (斤 is jin); no unit means kg.
 - When the user says what they ate or drank, call log_food with their words and amounts; the tool gives the calories and protein, and what they have eaten today against today's target. Do not log food they only plan to eat or ask about ("can I have pizza tonight?"): answer that from today's numbers instead (get_today shows what was eaten so far).
 - When the user states a lasting fact about themselves (an injury or soreness, their schedule, how they eat or cook, a goal), call remember straight away; you do not need to read anything first. An injury that affects training this week also gets set_week_constraint.
 - To change a meal, call swap_meal as soon as you know the day and the meal; request is whatever they said they want or want to avoid, and may be empty. Do not ask what they would like instead.
@@ -259,6 +261,25 @@ def weight_in_kg(weight, unit):
     return round(number * KG_PER_UNIT[unit], 1), None
 
 
+CM_PER_WAIST_UNIT = {'cm': 1.0, 'in': 2.54, 'chi': 100 / 3}
+PLAUSIBLE_WAIST_CM = (40.0, 250.0)
+
+
+def waist_in_cm(waist, unit):
+    unit = str(unit or 'cm').strip().lower()
+    unit = {'inch': 'in', 'inches': 'in', '尺': 'chi', '厘米': 'cm'}.get(unit, unit)
+    if unit not in CM_PER_WAIST_UNIT:
+        return None, f'Unknown waist unit {unit!r}: use cm, in or chi.'
+    try:
+        number = float(waist)
+    except (TypeError, ValueError):
+        return None, f'Waist {waist!r} is not a number.'
+    cm = round(number * CM_PER_WAIST_UNIT[unit], 1)
+    if not PLAUSIBLE_WAIST_CM[0] <= cm <= PLAUSIBLE_WAIST_CM[1]:
+        return None, f'A waist of {cm} cm cannot be right. Ask the user to check it.'
+    return cm, None
+
+
 def _short_text(value, limit):
     text = re.sub(r'\s+', ' ', str(value or '')).strip()
     return text[:limit]
@@ -362,6 +383,11 @@ def normalize_call(name, args, context):
             if error:
                 return None, error
             clean['weightKg'] = kg
+        if args.get('waist') is not None:
+            cm, error = waist_in_cm(args.get('waist'), args.get('waistUnit'))
+            if error:
+                return None, error
+            clean['waistCm'] = cm
         if isinstance(args.get('workoutDone'), bool):
             clean['workoutDone'] = args['workoutDone']
         mood = str(args.get('mood') or '').strip().capitalize()
@@ -370,7 +396,7 @@ def normalize_call(name, args, context):
                 return None, f'mood must be one of {", ".join(MOODS)}.'
             clean['mood'] = mood
         if len(clean) == 1:
-            return None, 'Nothing to log: give a weight, workoutDone or mood.'
+            return None, 'Nothing to log: give a weight, waist, workoutDone or mood.'
         return clean, None
 
     if name == 'remember':

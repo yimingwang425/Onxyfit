@@ -41,13 +41,15 @@ public final class PlanEngine {
     static final int MAX_CALORIE_ADJUSTMENT = 500;
     /** Corrections smaller than this are measurement noise. */
     static final int MIN_CALORIE_STEP = 25;
+    /** The energy model's estimate moves targets only when it is this many SDs from where they are. */
+    static final double UNCERTAINTY_DEADBAND = 0.5;
 
     // The weight trend is read from the weigh-ins of the last TREND_WINDOW_DAYS only, and only when
     // there are at least MIN_WEIGH_INS of them with the first and last at least MIN_TREND_SPAN_DAYS
     // apart. Day-to-day weight swings by around half a kilo, so anything less can't tell a trend
     // of a few hundred grams a week from noise.
     static final int TREND_WINDOW_DAYS = 28;
-    static final int MIN_WEIGH_INS = 6;
+    public static final int MIN_WEIGH_INS = 6;
     static final int MIN_TREND_SPAN_DAYS = 14;
     /** A plan must have been followed about a week before its results say anything. */
     static final Duration MIN_PLAN_AGE = Duration.ofDays(6);
@@ -237,7 +239,8 @@ public final class PlanEngine {
             List.copyOf(days),
             List.copyOf(reasons),
             state.recoveryWeek(),
-            constraint == null || constraint.isEmpty() ? null : constraint
+            constraint == null || constraint.isEmpty() ? null : constraint,
+            null
         );
         return new PlanTargets(
             roundTo((int) Math.round(target), 10),
@@ -324,7 +327,7 @@ public final class PlanEngine {
      * @param logs the user's tracking entries, any order
      */
     public static AdaptiveState adapt(PlanDetails previous, int previousCalories, Instant previousCreatedAt, List<LogEntry> logs, Instant now) {
-        return adapt(previous, previousCalories, previousCreatedAt, logs, now, ADAPTATION_GAIN, Lang.EN);
+        return adapt(previous, previousCalories, previousCreatedAt, logs, now, ADAPTATION_GAIN, Lang.EN, Estimator.DEFAULT);
     }
 
     /** As above, with the explanations written in the given language. */
@@ -336,7 +339,7 @@ public final class PlanEngine {
         Instant now,
         Lang lang
     ) {
-        return adapt(previous, previousCalories, previousCreatedAt, logs, now, ADAPTATION_GAIN, lang);
+        return adapt(previous, previousCalories, previousCreatedAt, logs, now, ADAPTATION_GAIN, lang, Estimator.DEFAULT);
     }
 
     /**
@@ -344,7 +347,22 @@ public final class PlanEngine {
      * error corrected per week given explicitly. Exists so simulations can compare settings.
      */
     static AdaptiveState adapt(PlanDetails previous, int previousCalories, Instant previousCreatedAt, List<LogEntry> logs, Instant now, double gain) {
-        return adapt(previous, previousCalories, previousCreatedAt, logs, now, gain, Lang.EN);
+        return adapt(previous, previousCalories, previousCreatedAt, logs, now, gain, Lang.EN, Estimator.TREND);
+    }
+
+    /** How the weekly update reads a user's real maintenance. */
+    enum Estimator {
+        /** Least-squares weight trend against the plan's expected change; a share of the gap corrected weekly. */
+        TREND,
+        /** {@link EnergyModel}: weight and maintenance estimated together from the scale and the food log. */
+        ENERGY_MODEL;
+
+        /** Chosen on the simulation in AdaptationSimulationTest. */
+        static final Estimator DEFAULT = ENERGY_MODEL;
+    }
+
+    static AdaptiveState adapt(PlanDetails previous, int previousCalories, Instant previousCreatedAt, List<LogEntry> logs, Instant now, Estimator estimator) {
+        return adapt(previous, previousCalories, previousCreatedAt, logs, now, ADAPTATION_GAIN, Lang.EN, estimator);
     }
 
     static AdaptiveState adapt(
@@ -354,7 +372,8 @@ public final class PlanEngine {
         List<LogEntry> logs,
         Instant now,
         double gain,
-        Lang lang
+        Lang lang,
+        Estimator estimator
     ) {
         int adjustment = previous.calorieAdjustmentKcal();
         int offset = previous.trainingOffset();
@@ -367,8 +386,34 @@ public final class PlanEngine {
         List<String> reasons = new ArrayList<>();
         LocalDate today = LocalDate.ofInstant(now, java.time.ZoneOffset.UTC);
 
-        // --- weight trend corrects the maintenance estimate
-        Double observed = weeklyWeightTrend(logs, today);
+        // --- the scale (and the food log) correct the maintenance estimate
+        Double observed = estimator == Estimator.TREND ? weeklyWeightTrend(logs, today) : null;
+        if (estimator == Estimator.ENERGY_MODEL) {
+            // Against the plan's targets only, not the food log: what the targets have to be for this
+            // user, eating the way they do, to get the intended change. The food log would give true
+            // maintenance instead, which leaves anyone who eats over target over it (simulation E).
+            EnergyModel.Estimate estimate = energyEstimate(
+                previous,
+                LocalDate.ofInstant(previousCreatedAt, java.time.ZoneOffset.UTC),
+                logs,
+                today,
+                false
+            );
+            if (estimate != null && estimate.trendReady()) {
+                int wanted = clamp(
+                    (int) Math.round(estimate.maintenanceKcal() - previous.formulaMaintenanceKcal()),
+                    -MAX_CALORIE_ADJUSTMENT,
+                    MAX_CALORIE_ADJUSTMENT
+                );
+                int step = clamp(wanted - adjustment, -MAX_WEEKLY_CALORIE_STEP, MAX_WEEKLY_CALORIE_STEP);
+                // a gap well inside the estimate's own uncertainty is not worth moving targets for
+                double deadband = Math.max(MIN_CALORIE_STEP, UNCERTAINTY_DEADBAND * estimate.maintenanceSdKcal());
+                if (Math.abs(wanted - adjustment) >= deadband) {
+                    adjustment += step;
+                    reasons.add(maintenanceReason(estimate, step, lang));
+                }
+            }
+        }
         if (observed != null) {
             double expected = (previousCalories - previous.maintenanceKcal()) * 7 / KCAL_PER_KG;
             double error = observed - expected;
@@ -513,7 +558,38 @@ public final class PlanEngine {
                 );
             }
         }
+        // Losing slower than planned while the waist shrinks and the lifts hold is fat going and muscle
+        // coming: the scale undersells it. Cutting calories would only cost the muscle.
+        if (goal == Goal.LOSE && adjustment < previousAdjustment && signals.waistDown() && !signals.strengthFalling()) {
+            int cut = previousAdjustment - adjustment;
+            adjustment = previousAdjustment;
+            reasons.add(
+                lang.format(
+                    "Your weight is moving slower than planned, but your waist is down %.1f cm in four weeks and your lifts are holding: that is fat going while muscle comes. Your calories stay where they were rather than dropping %d kcal.",
+                    "体重降得比计划慢，但四周腰围小了 %.1f cm，力量也保持住了：这是脂肪在减、肌肉在长。热量维持不变，不再下调 %d kcal。",
+                    -signals.waistChangeCm(),
+                    cut
+                )
+            );
+        }
+        boolean trimmedForGain = false;
+        if (goal == Goal.GAIN && signals.waistUpFast()) {
+            int before = adjustment;
+            adjustment = clamp(adjustment - SLOW_GAIN_TRIM_KCAL, -MAX_CALORIE_ADJUSTMENT, MAX_CALORIE_ADJUSTMENT);
+            if (adjustment < before) {
+                trimmedForGain = true;
+                reasons.add(
+                    lang.format(
+                        "Your waist grew %.1f cm in four weeks, so more of what you are gaining is fat than it should be: %d kcal less a day.",
+                        "四周腰围涨了 %.1f cm，增重里脂肪占比偏多：每天少吃 %d kcal。",
+                        signals.waistChangeCm(),
+                        before - adjustment
+                    )
+                );
+            }
+        }
         if (
+            !trimmedForGain &&
             goal == Goal.GAIN &&
             trendKgPerWeek != null &&
             weightKg > 0 &&
@@ -535,6 +611,38 @@ public final class PlanEngine {
             }
         }
         return new AdaptiveState(adjustment, offset, state.recoveryWeek(), List.copyOf(reasons));
+    }
+
+    /** The energy model over a user's logs, with the plan's targets for the days without a food log. */
+    public static EnergyModel.Estimate energyEstimate(PlanDetails plan, List<LogEntry> logs, LocalDate today) {
+        List<EnergyModel.Day> days = logs.stream().map(l -> new EnergyModel.Day(l.date(), l.weightKg(), l.loggedKcal())).toList();
+        return energyEstimate(plan, null, logs, today, true);
+    }
+
+    /**
+     * @param started the day the plan started, or null to use its targets for every day
+     * @param useFoodLog take intake from the food log where there is one; otherwise every day is
+     *     read as the plan's target
+     */
+    public static EnergyModel.Estimate energyEstimate(PlanDetails plan, LocalDate started, List<LogEntry> logs, LocalDate today, boolean useFoodLog) {
+        List<EnergyModel.Day> days = logs
+            .stream()
+            .map(l -> new EnergyModel.Day(l.date(), l.weightKg(), useFoodLog ? l.loggedKcal() : null))
+            .toList();
+        return EnergyModel.estimate(days, EnergyModel.plannedFrom(plan, started), plan.formulaMaintenanceKcal(), today);
+    }
+
+    private static String maintenanceReason(EnergyModel.Estimate e, int step, Lang lang) {
+        int maintenance = (int) Math.round(e.maintenanceKcal() / 10.0) * 10;
+        boolean withFood = e.loggedDays() >= 7;
+        String en = withFood
+            ? "Your weigh-ins and food log put your real maintenance at about %d kcal a day, against %d from the formula, so the estimate used was %s by %d kcal."
+            : "Your weigh-ins, read against your targets, put your real maintenance at about %d kcal a day, against %d from the formula, so the estimate used was %s by %d kcal.";
+        String zh = withFood
+            ? "根据你的称重和饮食记录，你的实际维持热量约 %d kcal/天（公式估算 %d），所以采用的估算%s了 %d kcal。"
+            : "根据你的称重和计划目标推算，你的实际维持热量约 %d kcal/天（公式估算 %d），所以采用的估算%s了 %d kcal。";
+        String direction = step > 0 ? lang.pick("raised", "上调") : lang.pick("lowered", "下调");
+        return lang.format(en, zh, maintenance, (int) Math.round(e.formulaKcal()), direction, Math.abs(step));
     }
 
     /**

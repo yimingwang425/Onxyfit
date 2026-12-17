@@ -48,6 +48,8 @@ public class ProgressLogResource {
 
     private static final BigDecimal MIN_WEIGHT_KG = BigDecimal.valueOf(20);
     private static final BigDecimal MAX_WEIGHT_KG = BigDecimal.valueOf(400);
+    private static final BigDecimal MIN_WAIST_CM = BigDecimal.valueOf(40);
+    private static final BigDecimal MAX_WAIST_CM = BigDecimal.valueOf(250);
     private static final int MAX_RECENT_DAYS = 180;
     private static final java.util.Set<String> MOODS = java.util.Set.of("Energetic", "Neutral", "Tired", "Stressed");
 
@@ -62,12 +64,16 @@ public class ProgressLogResource {
 
     private final PlanRepository planRepository;
 
+    private final com.yxw1268.fyp.service.PlanService planService;
+
     public ProgressLogResource(
         ProgressLogService progressLogService,
         ProgressLogRepository progressLogRepository,
         UserProfileRepository userProfileRepository,
-        PlanRepository planRepository
+        PlanRepository planRepository,
+        com.yxw1268.fyp.service.PlanService planService
     ) {
+        this.planService = planService;
         this.progressLogService = progressLogService;
         this.progressLogRepository = progressLogRepository;
         this.userProfileRepository = userProfileRepository;
@@ -191,7 +197,7 @@ public class ProgressLogResource {
      */
     @PutMapping("/today")
     public ResponseEntity<ProgressLogDTO> checkInToday(@RequestBody CheckInVM checkIn) {
-        if (checkIn.weightKg() == null && checkIn.completedWorkout() == null && checkIn.mood() == null) {
+        if (checkIn.weightKg() == null && checkIn.waistCm() == null && checkIn.completedWorkout() == null && checkIn.mood() == null) {
             throw new BadRequestAlertException("Nothing to log", ENTITY_NAME, "emptycheckin");
         }
         if (checkIn.mood() != null && !MOODS.contains(checkIn.mood())) {
@@ -203,6 +209,9 @@ public class ProgressLogResource {
         ) {
             throw new BadRequestAlertException("Weight out of range", ENTITY_NAME, "weightrange");
         }
+        if (checkIn.waistCm() != null && (checkIn.waistCm().compareTo(MIN_WAIST_CM) < 0 || checkIn.waistCm().compareTo(MAX_WAIST_CM) > 0)) {
+            throw new BadRequestAlertException("Waist out of range", ENTITY_NAME, "waistrange");
+        }
 
         // The client's calendar day, as long as it is plausibly "today" somewhere in the world
         LocalDate serverToday = LocalDate.now(ZoneOffset.UTC);
@@ -211,7 +220,14 @@ public class ProgressLogResource {
             throw new BadRequestAlertException("Check-ins are for today only", ENTITY_NAME, "daterange");
         }
 
-        return ResponseEntity.ok(progressLogService.checkIn(currentProfile(), date, checkIn.weightKg(), checkIn.completedWorkout(), checkIn.mood()));
+        return ResponseEntity.ok(progressLogService.checkIn(
+                currentProfile(),
+                date,
+                checkIn.weightKg(),
+                checkIn.waistCm() == null ? null : checkIn.waistCm().setScale(1, java.math.RoundingMode.HALF_UP),
+                checkIn.completedWorkout(),
+                checkIn.mood()
+            ));
     }
 
     /**
@@ -226,7 +242,19 @@ public class ProgressLogResource {
             .orElse(List.of());
     }
 
-    public record CheckInVM(LocalDate logDate, BigDecimal weightKg, Boolean completedWorkout, String mood) {}
+    /**
+     * {@code GET  /progress-logs/trend} : the current user's weight trend, measured maintenance and waist.
+     *
+     * @param today the client's calendar day (yyyy-MM-dd); the server's when left out
+     */
+    @GetMapping("/trend")
+    public com.yxw1268.fyp.service.PlanService.BodyTrend getTrend(@RequestParam(name = "today", required = false) LocalDate today) {
+        LocalDate serverToday = LocalDate.now(ZoneOffset.UTC);
+        LocalDate day = today == null || today.isBefore(serverToday.minusDays(1)) || today.isAfter(serverToday.plusDays(1)) ? serverToday : today;
+        return planService.bodyTrend(currentProfile(), day);
+    }
+
+    public record CheckInVM(LocalDate logDate, BigDecimal weightKg, BigDecimal waistCm, Boolean completedWorkout, String mood) {}
 
     /**
      * {@code GET  /progress-logs/:id} : get the "id" progressLog.

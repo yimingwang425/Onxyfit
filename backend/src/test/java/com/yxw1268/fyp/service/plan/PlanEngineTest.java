@@ -215,7 +215,7 @@ class PlanEngineTest {
         PlanDetails prev = previous(Goal.LOSE);
         int calories = prev.maintenanceKcal() - 500;
         // expected -0.45, observed -0.25: +0.20 kg/week error = 225 kcal/day, a quarter corrected per week
-        AdaptiveState state = PlanEngine.adapt(prev, calories, WEEK_AGO, weighIns(80, -0.25), NOW);
+        AdaptiveState state = PlanEngine.adapt(prev, calories, WEEK_AGO, weighIns(80, -0.25), NOW, PlanEngine.Estimator.TREND);
         assertThat(state.calorieAdjustmentKcal()).isCloseTo(-56, within(2));
         assertThat(state.reasons()).singleElement().asString().contains("lowered");
     }
@@ -223,7 +223,7 @@ class PlanEngineTest {
     @Test
     void losingFasterThanPlannedRaisesIt() {
         PlanDetails prev = previous(Goal.MAINTAIN);
-        AdaptiveState state = PlanEngine.adapt(prev, prev.maintenanceKcal(), WEEK_AGO, weighIns(80, -0.2), NOW);
+        AdaptiveState state = PlanEngine.adapt(prev, prev.maintenanceKcal(), WEEK_AGO, weighIns(80, -0.2), NOW, PlanEngine.Estimator.TREND);
         // -0.2 kg/week where none was expected = 220 kcal/day, a quarter corrected
         assertThat(state.calorieAdjustmentKcal()).isCloseTo(55, within(2));
         assertThat(state.reasons()).singleElement().asString().contains("raised");
@@ -233,12 +233,40 @@ class PlanEngineTest {
     void correctionsAreBoundedPerWeekAndInTotal() {
         PlanDetails prev = previous(Goal.MAINTAIN);
         // a wild reading: -3 kg a week
-        AdaptiveState once = PlanEngine.adapt(prev, prev.maintenanceKcal(), WEEK_AGO, weighIns(80, -3), NOW);
+        AdaptiveState once = PlanEngine.adapt(prev, prev.maintenanceKcal(), WEEK_AGO, weighIns(80, -3), NOW, PlanEngine.Estimator.TREND);
         assertThat(once.calorieAdjustmentKcal()).isEqualTo(PlanEngine.MAX_WEEKLY_CALORIE_STEP);
 
         PlanDetails nearLimit = PlanEngine.build(person(Goal.MAINTAIN, ActivityLevel.MODERATE), new AdaptiveState(450, 0, List.of())).details();
+        AdaptiveState capped = PlanEngine.adapt(nearLimit, nearLimit.maintenanceKcal(), WEEK_AGO, weighIns(80, -3), NOW, PlanEngine.Estimator.TREND);
+        assertThat(capped.calorieAdjustmentKcal()).isEqualTo(PlanEngine.MAX_CALORIE_ADJUSTMENT);
+    }
+
+    @Test
+    void energyModelLowersMaintenanceWhenLosingSlowerThanPlanned() {
+        PlanDetails prev = previous(Goal.LOSE);
+        int calories = prev.maintenanceKcal() - 500;
+        AdaptiveState state = PlanEngine.adapt(prev, calories, WEEK_AGO, weighIns(80, -0.1), NOW);
+        assertThat(state.calorieAdjustmentKcal()).isNegative().isGreaterThanOrEqualTo(-PlanEngine.MAX_WEEKLY_CALORIE_STEP);
+        assertThat(state.reasons()).singleElement().asString().contains("lowered").contains("weigh-ins");
+    }
+
+    @Test
+    void energyModelRaisesItWhenLosingFasterAndStaysWithinBounds() {
+        PlanDetails prev = previous(Goal.MAINTAIN);
+        AdaptiveState once = PlanEngine.adapt(prev, prev.maintenanceKcal(), WEEK_AGO, weighIns(80, -3), NOW);
+        assertThat(once.calorieAdjustmentKcal()).isEqualTo(PlanEngine.MAX_WEEKLY_CALORIE_STEP);
+
+        PlanDetails nearLimit = PlanEngine.build(person(Goal.MAINTAIN, ActivityLevel.MODERATE), new AdaptiveState(400, 0, List.of())).details();
         AdaptiveState capped = PlanEngine.adapt(nearLimit, nearLimit.maintenanceKcal(), WEEK_AGO, weighIns(80, -3), NOW);
         assertThat(capped.calorieAdjustmentKcal()).isEqualTo(PlanEngine.MAX_CALORIE_ADJUSTMENT);
+    }
+
+    @Test
+    void energyModelLeavesASteadyUserAlone() {
+        PlanDetails prev = previous(Goal.MAINTAIN);
+        AdaptiveState state = PlanEngine.adapt(prev, prev.maintenanceKcal(), WEEK_AGO, weighIns(80, 0), NOW);
+        assertThat(state.calorieAdjustmentKcal()).isZero();
+        assertThat(state.reasons()).isEmpty();
     }
 
     @Test

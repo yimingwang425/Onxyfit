@@ -1,6 +1,7 @@
 package com.yxw1268.fyp.web.rest;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.within;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
@@ -324,16 +325,90 @@ class AdaptivePlanIT {
 
         JsonNode second = generate(alice);
 
-        // the 0.45 kg/week shortfall is worth 500 kcal a day; a quarter of it is corrected this week
-        assertThat(second.get("details").get("calorieAdjustmentKcal").asInt()).isEqualTo(-125);
-        assertThat(second.get("details").get("maintenanceKcal").asInt()).isEqualTo(2615);
-        assertThat(second.get("caloriesKcal").asInt()).isEqualTo(firstCalories - 120);
-        assertThat(second.get("details").get("reasons").toString()).contains("estimated maintenance was lowered by 125 kcal");
+        // flat weight on the targets puts maintenance far below the formula; a week moves it at most 150 kcal
+        assertThat(second.get("details").get("calorieAdjustmentKcal").asInt()).isEqualTo(-150);
+        assertThat(second.get("details").get("maintenanceKcal").asInt()).isEqualTo(2590);
+        assertThat(second.get("caloriesKcal").asInt()).isEqualTo(firstCalories - 150);
+        assertThat(second.get("details").get("reasons").toString()).contains("real maintenance at about").contains("lowered by 150 kcal");
 
         // the correction is remembered: with nothing new to learn, a third plan keeps it
         JsonNode third = generate(alice);
-        assertThat(third.get("details").get("calorieAdjustmentKcal").asInt()).isEqualTo(-125);
-        assertThat(third.get("caloriesKcal").asInt()).isEqualTo(firstCalories - 120);
+        assertThat(third.get("details").get("calorieAdjustmentKcal").asInt()).isEqualTo(-150);
+        assertThat(third.get("caloriesKcal").asInt()).isEqualTo(firstCalories - 150);
+    }
+
+    @Test
+    void trendShowsTheTrueWeightTheMeasuredMaintenanceAndTheWaist() throws Exception {
+        User alice = createUser();
+        UserProfile profile = createProfile(alice, Goal.LOSE);
+        mealsAvailable();
+        generate(alice);
+        ageCurrentPlan(profile);
+
+        // nothing yet: no trend, and how many weigh-ins it takes
+        mockMvc
+            .perform(get("/api/progress-logs/trend").with(as(alice)))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.trendKg").doesNotExist())
+            .andExpect(jsonPath("$.weighInsNeeded").value(6))
+            .andExpect(jsonPath("$.points.length()").value(0));
+
+        // flat at 80 kg with half a kilo of water either way, and a waist going down
+        for (int daysAgo = 27; daysAgo >= 1; daysAgo -= 2) {
+            log(profile, daysAgo, daysAgo % 4 == 1 ? 80.5 : 79.5, false);
+        }
+        checkIn(alice, Map.of("waistCm", 90.0, "logDate", TODAY.toString()));
+        ProgressLog earlier = new ProgressLog().logDate(TODAY.minusDays(21)).completedWorkout(false).createdAt(Instant.now());
+        earlier.setWaistCm(BigDecimal.valueOf(91.8));
+        earlier.setProfile(profile);
+        progressLogRepository.saveAndFlush(earlier);
+
+        JsonNode trend = om.readTree(
+            mockMvc.perform(get("/api/progress-logs/trend?today=" + TODAY).with(as(alice))).andExpect(status().isOk()).andReturn().getResponse().getContentAsString()
+        );
+        assertThat(trend.get("trendReady").asBoolean()).isTrue();
+        assertThat(trend.get("trendKg").asDouble()).isBetween(79.6, 80.4);
+        assertThat(trend.get("weeklyChangeKg").asDouble()).isBetween(-0.2, 0.2);
+        // the trend line is steadier than the scale
+        double minTrend = Double.MAX_VALUE;
+        double maxTrend = -Double.MAX_VALUE;
+        for (JsonNode p : trend.get("points")) {
+            minTrend = Math.min(minTrend, p.get("trendKg").asDouble());
+            maxTrend = Math.max(maxTrend, p.get("trendKg").asDouble());
+        }
+        assertThat(maxTrend - minTrend).isLessThan(0.6);
+        // a flat weight on a 500 kcal deficit target says maintenance is near the target, read from the plan
+        assertThat(trend.get("expenditureFromFood").asBoolean()).isFalse();
+        assertThat(trend.get("formulaKcal").asInt()).isPositive();
+        assertThat(trend.get("waist").size()).isEqualTo(2);
+        assertThat(trend.get("waistChangeCm").asDouble()).isCloseTo(-2.4, within(0.1));
+    }
+
+    @Test
+    void waistIsCheckedLikeWeight() throws Exception {
+        User alice = createUser();
+        createProfile(alice, Goal.LOSE);
+        JsonNode log = checkIn(alice, Map.of("waistCm", 84.26));
+        assertThat(log.get("waistCm").asDouble()).isEqualTo(84.3);
+        mockMvc
+            .perform(
+                put("/api/progress-logs/today").contentType(MediaType.APPLICATION_JSON).content("{\"waistCm\":12}").with(as(alice))
+            )
+            .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void eachNewPlanRemembersTheTargetsBeforeIt() throws Exception {
+        User alice = createUser();
+        UserProfile profile = createProfile(alice, Goal.LOSE);
+        mealsAvailable();
+        generate(alice);
+        ageCurrentPlan(profile);
+        JsonNode second = generate(alice);
+        JsonNode history = second.get("details").get("targetHistory");
+        assertThat(history.size()).isEqualTo(1);
+        assertThat(history.get(0).get("from").asText()).isEqualTo(TODAY.minusDays(7).toString());
+        assertThat(history.get(0).get("calories").size()).isEqualTo(7);
     }
 
     @Test
@@ -540,8 +615,8 @@ class AdaptivePlanIT {
         assertThat(report)
             .contains("Last week you completed 3 of 4 planned workouts.")
             .contains("Your weight is holding steady.")
-            .contains("estimated maintenance was lowered by 125 kcal")
-            .contains("This week: about 2120 kcal a day and 4 workouts.");
+            .contains("the estimate used was lowered by 150 kcal")
+            .contains("This week: about 2090 kcal a day and 4 workouts.");
 
         // regenerating mid-week keeps the report rather than writing a misleading new one
         assertThat(generate(alice).get("weeklyReport").asText()).isEqualTo(report);

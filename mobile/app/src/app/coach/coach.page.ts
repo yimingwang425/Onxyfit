@@ -7,7 +7,9 @@ import {
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import { arrowUp, chevronForward, thumbsUpOutline, thumbsDownOutline, thumbsUp, thumbsDown, bookmarkOutline, arrowUndoOutline, checkmarkCircle } from 'ionicons/icons';
-import { COACH_ABILITIES, COACH_PAGES, CoachAction, CoachMessage, CoachService } from '../services/coach.service';
+import { TPipe, I18n } from '../i18n/i18n.service';
+import { MealIngredientsPipe, MealNamePipe, MealStepsPipe } from '../i18n/meal-text';
+import { COACH_PAGES, CoachAction, CoachMessage, CoachService } from '../services/coach.service';
 import { AiFeedbackService } from '../services/ai-feedback.service';
 import { PlanService } from '../services/plan.service';
 
@@ -23,23 +25,12 @@ interface ShownAction extends CoachAction {
   note?: string | null;
 }
 
-const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const MAX_LENGTH = 500;
 
 /** Reasons offered for a thumbs down on a reply; the codes are the server's. */
-const REPLY_DOWN_REASONS = [
-  { code: 'NOT_WHAT_I_ASKED', label: 'Not what I asked' },
-  { code: 'WRONG_NUTRITION', label: 'Numbers look wrong' },
-  { code: 'OTHER', label: 'Something else' },
-];
+const REPLY_DOWN_REASONS = ['NOT_WHAT_I_ASKED', 'WRONG_NUTRITION', 'OTHER'];
 
-const STATUS_LABELS: Record<string, string> = {
-  CONFIRMED: 'Applied',
-  DECLINED: 'Not applied',
-  EXPIRED: 'No longer available',
-  UNDONE: 'Undone',
-  FAILED: "Couldn't be applied",
-};
+const STATUSES = ['CONFIRMED', 'DECLINED', 'EXPIRED', 'UNDONE', 'FAILED'];
 
 /**
  * The coach. Talk to it about your plan and progress in your own words and language: it logs
@@ -51,13 +42,13 @@ const STATUS_LABELS: Record<string, string> = {
   templateUrl: './coach.page.html',
   styleUrls: ['./coach.page.scss'],
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, IonHeader, IonToolbar, IonTitle, IonContent, IonButtons, IonBackButton, IonFooter, IonSpinner, IonIcon],
+  imports: [CommonModule, FormsModule, RouterLink, IonHeader, IonToolbar, IonTitle, IonContent, IonButtons, IonBackButton, IonFooter, IonSpinner, IonIcon, TPipe, MealNamePipe, MealStepsPipe, MealIngredientsPipe],
 })
 export class CoachPage {
   @ViewChild(IonContent) private content?: IonContent;
   @ViewChild('input') private input?: ElementRef<HTMLInputElement>;
 
-  abilities = COACH_ABILITIES;
+  readonly abilities = [0, 1, 2, 3];
   reasons = REPLY_DOWN_REASONS;
   maxLength = MAX_LENGTH;
   messages: ShownMessage[] = [];
@@ -71,7 +62,8 @@ export class CoachPage {
     private feedback: AiFeedbackService,
     private planService: PlanService,
     private route: ActivatedRoute,
-    private router: Router
+    private router: Router,
+    readonly i18n: I18n
   ) {
     addIcons({ arrowUp, chevronForward, thumbsUpOutline, thumbsDownOutline, thumbsUp, thumbsDown, bookmarkOutline, arrowUndoOutline, checkmarkCircle });
   }
@@ -83,7 +75,7 @@ export class CoachPage {
     const slot = params.get('slot');
     if (params.has('day') && Number.isInteger(day) && day >= 0 && day <= 6 && slot) {
       // opened from a meal: the user only has to say what they want instead
-      this.draft = `Change ${DAY_NAMES[day]} ${slot}: `;
+      this.draft = this.i18n.t('coach.changeMeal', { day: this.i18n.date(new Date(2023, 0, 1 + day), { weekday: 'long' }), slot: this.i18n.t('slot.' + slot) });
     }
     if (params.keys.length > 0) {
       this.router.navigate([], { relativeTo: this.route, queryParams: {}, replaceUrl: true });
@@ -138,7 +130,7 @@ export class CoachPage {
       error: () => {
         this.messages.push({
           id: null, sender: 'coach', kind: 'unavailable', suggestions: [], actions: [], createdAt: new Date().toISOString(),
-          text: "That didn't go through. Please check your connection and try again.",
+          text: this.i18n.t('coach.sendFailed'),
         });
         this.sending = false;
         this.scrollDown();
@@ -160,7 +152,7 @@ export class CoachPage {
       },
       error: () => {
         action.busy = false;
-        action.note = "That couldn't be applied. Please check your connection and try again.";
+        action.note = this.i18n.t('coach.applyFailed');
       }
     });
   }
@@ -181,13 +173,13 @@ export class CoachPage {
       },
       error: () => {
         action.busy = false;
-        action.note = "That couldn't be undone. Please try again.";
+        action.note = this.i18n.t('coach.undoFailed');
       }
     });
   }
 
   statusLabel(action: CoachAction): string | null {
-    return STATUS_LABELS[action.status] ?? null;
+    return STATUSES.includes(action.status) ? this.i18n.t('coach.status.' + action.status) : null;
   }
 
   isApplied(action: CoachAction): boolean {

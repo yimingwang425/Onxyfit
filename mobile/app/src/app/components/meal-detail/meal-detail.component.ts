@@ -1,4 +1,5 @@
-import { ALLERGY_DISCLAIMER } from '../../services/dietary';
+import { TPipe } from '../../i18n/i18n.service';
+import { MealIngredientsPipe, MealNamePipe, MealStepsPipe } from '../../i18n/meal-text';
 import { Component, Input, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
@@ -42,11 +43,13 @@ import { PlanService } from '../../services/plan.service';
     IonLabel,
     IonItem,
     IonText,
+    TPipe,
+    MealNamePipe,
+    MealStepsPipe,
+    MealIngredientsPipe,
   ],
 })
 export class MealDetailComponent implements OnInit {
-  allergyDisclaimer = ALLERGY_DISCLAIMER;
-
   @Input() meal!: Meal;
   /** Which meal of the plan this is ("breakfast", ...), and on which day (0 = Sunday), when known. */
   @Input() slot?: string;

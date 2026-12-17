@@ -26,6 +26,7 @@ import com.yxw1268.fyp.service.plan.DayTarget;
 import com.yxw1268.fyp.service.plan.LogEntry;
 import com.yxw1268.fyp.service.plan.PlanDetails;
 import com.yxw1268.fyp.service.plan.PlanEngine;
+import com.yxw1268.fyp.service.plan.Lang;
 import com.yxw1268.fyp.service.plan.PlanTargets;
 import com.yxw1268.fyp.service.plan.WeekConstraint;
 import java.math.BigDecimal;
@@ -425,11 +426,14 @@ public class CoachTools {
             if (!mayPropose) {
                 return oneProposal();
             }
+            Lang l = lang(profile);
             Map<String, Object> preview = preview(
-                "Log " + fmt(weight) + " kg?",
+                l.format("Log %s kg?", "记录 %s kg？", fmt(weight)),
                 List.of(
-                    DAY_NAMES[dayIndex(date)] + " " + date,
-                    previous == null ? "That is outside the usual range." : "Your last weigh-in was " + fmt(previous) + " kg."
+                    l.day(dayIndex(date)) + " " + date,
+                    previous == null
+                        ? l.pick("That is outside the usual range.", "这个数值超出了常见范围。")
+                        : l.format("Your last weigh-in was %s kg.", "上次称重是 %s kg。", fmt(previous))
                 )
             );
             CoachAction action = save(profile, "log_checkin", CoachAction.PENDING, checkin, preview, null, traceId, PROPOSAL_TTL);
@@ -486,13 +490,22 @@ public class CoachTools {
         FoodLogService.Entry entry = foodLogService.view(log);
         FoodLogService.Day day = foodLogService.day(profile, date);
 
+        Lang l = lang(profile);
         List<String> lines = new ArrayList<>();
-        lines.add(entry.kcal() + " kcal · " + fmt(entry.proteinG()) + " g protein");
+        lines.add(l.format("%d kcal · %s g protein", "%d kcal · 蛋白质 %s g", entry.kcal(), fmt(entry.proteinG())));
         entry.items().stream().limit(4).forEach(i ->
             lines.add(i.name() + (i.grams() == null ? "" : " " + fmt(i.grams()) + " g") + " · " + i.kcal() + " kcal")
         );
         if (day.target() != null) {
-            lines.add((date.equals(today) ? "Today" : DAY_NAMES[dayIndex(date)]) + ": " + day.eaten().kcal() + " of " + day.target().kcal() + " kcal");
+            lines.add(
+                l.format(
+                    "%s: %d of %d kcal",
+                    "%s：已吃 %d / %d kcal",
+                    date.equals(today) ? l.pick("Today", "今天") : l.day(dayIndex(date)),
+                    day.eaten().kcal(),
+                    day.target().kcal()
+                )
+            );
         }
         Map<String, Object> actionArgs = new LinkedHashMap<>();
         actionArgs.put("date", date.toString());
@@ -503,7 +516,7 @@ public class CoachTools {
             "log_food",
             CoachAction.APPLIED,
             actionArgs,
-            preview("Logged: " + entry.title(), lines),
+            preview(l.pick("Logged: ", "已记录：") + entry.title(), lines),
             json(Map.of("foodLogId", log.getId())),
             traceId,
             UNDO_WINDOW
@@ -610,7 +623,7 @@ public class CoachTools {
             "remember",
             CoachAction.APPLIED,
             Map.of("category", category, "text", note.getContent()),
-            preview("Noted", List.of(note.getContent())),
+            preview(lang(profile).pick("Noted", "已记下"), List.of(note.getContent())),
             json(Map.of("noteId", note.getId())),
             traceId,
             UNDO_WINDOW
@@ -639,7 +652,7 @@ public class CoachTools {
             "forget",
             CoachAction.APPLIED,
             Map.of("noteId", n.getId()),
-            preview("Forgotten", List.of(n.getContent())),
+            preview(lang(profile).pick("Forgotten", "已忘掉"), List.of(n.getContent())),
             json(undo),
             traceId,
             UNDO_WINDOW
@@ -682,6 +695,8 @@ public class CoachTools {
         request.put("cookingEffort", (profile.getCookingEffort() == null ? CookingEffort.SIMPLE : profile.getCookingEffort()).name());
         request.put("allergies", DietaryRestrictions.parseAllergies(profile.getAllergies()).stream().map(Enum::name).toList());
         request.put("dislikes", DietaryRestrictions.parseDislikes(profile.getFoodDislikes()));
+        // a Chinese user also gets each meal's name and steps in Chinese
+        request.put("locale", Lang.of(profile.getLocale()) == Lang.ZH ? "zh" : "en");
 
         Map<String, Object> response;
         try {
@@ -700,7 +715,11 @@ public class CoachTools {
         @SuppressWarnings("unchecked")
         Map<String, Object> meal = new LinkedHashMap<>((Map<String, Object>) raw);
 
-        Map<String, Object> preview = preview("Replace " + DAY_NAMES[day] + " " + slot, List.of("Instead of: " + current.get("name")));
+        Lang l = lang(profile);
+        Map<String, Object> preview = preview(
+            l.format("Replace %s %s", "换掉%s%s", l.day(day), l.slot(slot)),
+            List.of(l.pick("Instead of: ", "原来是：") + current.get("name"))
+        );
         preview.put("meal", meal);
         // the generation of the new meal is what the user rates, so its trace is the one kept
         String swapTrace = response.get(MlServiceClient.TRACE_KEY) instanceof String t ? t : traceId;
@@ -745,18 +764,26 @@ public class CoachTools {
                 // adjusted or partial: a proposal
             }
         }
+        Lang l = lang(profile);
         List<String> lines = new ArrayList<>();
         Map<String, Object> meals = new LinkedHashMap<>();
         proposal
             .meals()
             .forEach((slot, meal) -> {
-                lines.add(capitalize(slot) + ": " + meal.get("before") + " \u2192 " + meal.get("calories") + " kcal");
+                lines.add(capitalize(l.slot(slot)) + l.pick(": ", "：") + meal.get("before") + " \u2192 " + meal.get("calories") + " kcal");
                 meals.put(slot, Map.of("name", String.valueOf(meal.get("name")), "fromKcal", meal.get("before"), "toKcal", meal.get("calories")));
             });
         if ("partial".equals(proposal.status())) {
-            lines.add("Today still ends about " + proposal.day().get("adjustedKcal") + " kcal against " + proposal.day().get("targetKcal") + ": that's fine, the weekly update evens it out.");
+            lines.add(
+                l.format(
+                    "Today still ends about %s kcal against %s: that's fine, the weekly update evens it out.",
+                    "今天最后大约 %s kcal，目标 %s：没关系，每周更新会把它平衡回来。",
+                    proposal.day().get("adjustedKcal"),
+                    proposal.day().get("targetKcal")
+                )
+            );
         }
-        Map<String, Object> preview = preview("Adjust the rest of today", lines);
+        Map<String, Object> preview = preview(l.pick("Adjust the rest of today", "调整今天剩下的餐"), lines);
         preview.put("repair", Map.of("status", proposal.status(), "day", proposal.day(), "meals", proposal.meals()));
         CoachAction action = save(
             profile,
@@ -791,6 +818,27 @@ public class CoachTools {
         return skipped;
     }
 
+    static Lang lang(UserProfile profile) {
+        return Lang.of(profile.getLocale());
+    }
+
+    private static String allergenName(Allergen a, Lang l) {
+        if (l == Lang.EN) {
+            return a.name().toLowerCase().replace('_', ' ');
+        }
+        return switch (a) {
+            case PEANUT -> "花生";
+            case TREE_NUT -> "坚果";
+            case DAIRY -> "奶制品";
+            case EGG -> "鸡蛋";
+            case FISH -> "鱼";
+            case SHELLFISH -> "贝类/甲壳类";
+            case SOY -> "大豆";
+            case GLUTEN -> "麸质";
+            case SESAME -> "芝麻";
+        };
+    }
+
     private static String capitalize(String s) {
         return s.isEmpty() ? s : Character.toUpperCase(s.charAt(0)) + s.substring(1);
     }
@@ -801,6 +849,7 @@ public class CoachTools {
             return noPlan();
         }
         WeekConstraint existing = detailsOpt.orElseThrow().weekConstraint();
+        Lang l = lang(profile);
         WeekConstraint constraint;
         String title;
         if (Boolean.TRUE.equals(args.get("clear"))) {
@@ -808,7 +857,7 @@ public class CoachTools {
                 return Outcome.of(Map.of("unchanged", true, "note", "This week is already the user's normal training week."));
             }
             constraint = null;
-            title = "Back to your normal training week";
+            title = l.pick("Back to your normal training week", "恢复平常的训练周");
         } else {
             Integer sessions = integer(args.get("maxSessions")).filter(n -> n >= 0 && n <= 7).orElse(null);
             String avoid = args.get("avoid") instanceof String s && (WeekConstraint.UPPER.equals(s) || WeekConstraint.LOWER.equals(s)) ? s : null;
@@ -820,31 +869,49 @@ public class CoachTools {
                 sessions != null ? sessions : existing == null ? null : existing.maxSessions(),
                 avoid != null ? avoid : existing == null ? null : existing.avoid()
             );
-            title = "Adjust this week's training";
+            title = l.pick("Adjust this week's training", "调整本周训练");
         }
 
         PlanTargets previewTargets = planService.previewWeekConstraint(profile, constraint).orElseThrow();
         List<DayTarget> days = previewTargets.details().days();
         List<DayTarget> training = days.stream().filter(DayTarget::training).toList();
         List<String> lines = new ArrayList<>();
+        String sessionList = training
+            .stream()
+            .map(d -> (l == Lang.ZH ? l.day(d.day()) : l.day(d.day()).substring(0, 3)) + " " + l.session(d.session()))
+            .collect(Collectors.joining(l.pick(", ", "、")));
         lines.add(
             training.isEmpty()
-                ? "No training sessions this week"
-                : training.size() +
-                " training session" +
-                (training.size() == 1 ? "" : "s") +
-                ": " +
-                training.stream().map(d -> DAY_NAMES[d.day()].substring(0, 3) + " " + d.session()).collect(Collectors.joining(", "))
+                ? l.pick("No training sessions this week", "本周不安排训练")
+                : l.format(
+                    "%d training session%s: %s",
+                    "%d 次训练：%3$s",
+                    training.size(),
+                    training.size() == 1 ? "" : "s",
+                    sessionList
+                )
         );
         Optional<DayTarget> rest = days.stream().filter(d -> !d.training()).findFirst();
         if (!training.isEmpty() && rest.isPresent()) {
-            lines.add("About " + training.get(0).calories() + " kcal on training days and " + rest.orElseThrow().calories() + " kcal on rest days");
+            lines.add(
+                l.format(
+                    "About %d kcal on training days and %d kcal on rest days",
+                    "训练日约 %d kcal，休息日约 %d kcal",
+                    training.get(0).calories(),
+                    rest.orElseThrow().calories()
+                )
+            );
         } else {
-            lines.add("About " + previewTargets.caloriesKcal() + " kcal a day");
+            lines.add(l.format("About %d kcal a day", "每天约 %d kcal", previewTargets.caloriesKcal()));
         }
-        lines.add("Your meals stay as they are. On a day you no longer train, leave out the workout-fuel part of the snack.");
+        lines.add(
+            l.pick(
+                "Your meals stay as they are. On a day you no longer train, leave out the workout-fuel part of the snack.",
+                "餐食不变。不再训练的那天，加餐里训练补能的部分可以不吃。"
+            )
+        );
         if (constraint != null) {
-            lines.add("This applies to this week only.");
+            lines.add(l.pick("This applies to this week only.", "只对本周生效。"));
         }
 
         Map<String, Object> stored = new LinkedHashMap<>();
@@ -875,26 +942,30 @@ public class CoachTools {
         List<Allergen> newAllergies = addAllergies.stream().filter(allergies::add).toList();
         CoachEffort effort = effortArg.value() != null && effortArg.value() != profile.getCookingEffort() ? effortArg : CoachEffort.NONE;
 
+        Lang l = lang(profile);
         List<String> lines = new ArrayList<>();
         if (!newDislikes.isEmpty()) {
-            lines.add("Never include: " + String.join(", ", newDislikes));
+            lines.add(l.pick("Never include: ", "以后不放：") + String.join(l.pick(", ", "、"), newDislikes));
         }
         if (!newAllergies.isEmpty()) {
-            lines.add("Add allergy: " + newAllergies.stream().map(a -> a.name().toLowerCase().replace('_', ' ')).collect(Collectors.joining(", ")));
+            lines.add(
+                l.pick("Add allergy: ", "新增过敏：") +
+                newAllergies.stream().map(a -> allergenName(a, l)).collect(Collectors.joining(l.pick(", ", "、")))
+            );
         }
         if (effort.value() != null) {
-            lines.add("Cooking: " + effort.label());
+            lines.add(l.pick("Cooking: ", "做饭：") + effort.label(l));
         }
         if (lines.isEmpty()) {
             return Outcome.of(Map.of("unchanged", true, "note", "The user's preferences already include that."));
         }
-        lines.add("This week's meals will be generated again to match.");
+        lines.add(l.pick("This week's meals will be generated again to match.", "本周餐单会按此重新生成。"));
 
         Map<String, Object> stored = new LinkedHashMap<>();
         stored.put("addDislikes", newDislikes);
         stored.put("addAllergies", newAllergies.stream().map(Enum::name).toList());
         stored.put("cookingEffort", effort.value() == null ? null : effort.value().name());
-        CoachAction action = save(profile, "update_preferences", CoachAction.PENDING, stored, preview("Update your food preferences", lines), null, traceId, PROPOSAL_TTL);
+        CoachAction action = save(profile, "update_preferences", CoachAction.PENDING, stored, preview(l.pick("Update your food preferences", "更新饮食偏好"), lines), null, traceId, PROPOSAL_TTL);
 
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("awaitingConfirmation", true);
@@ -906,20 +977,21 @@ public class CoachTools {
     /** Carry out a proposal the user confirmed. The action is updated by the caller. */
     public Applied apply(CoachAction action, UserProfile profile) {
         Map<String, Object> args = map(action.getArgsJson());
+        Lang l = lang(profile);
         switch (action.getTool()) {
             case "swap_meal" -> {
                 int day = ((Number) args.get("day")).intValue();
                 String slot = (String) args.get("slot");
                 Object meal = map(action.getPreviewJson()).get("meal");
                 if (!(meal instanceof Map<?, ?> m)) {
-                    return new Applied(false, "That suggestion is no longer available. Please ask again.", null);
+                    return new Applied(false, l.pick("That suggestion is no longer available. Please ask again.", "这个建议已失效，请再问一次。"), null);
                 }
                 @SuppressWarnings("unchecked")
                 Map<String, Object> newMeal = (Map<String, Object>) m;
                 return planService
                     .replaceMeal(profile, day, slot, newMeal)
-                    .map(plan -> new Applied(true, "Done. Your " + DAY_NAMES[day] + " " + slot + " has been replaced.", plan))
-                    .orElse(new Applied(false, "That meal is no longer in your plan, so nothing was changed.", null));
+                    .map(plan -> new Applied(true, l.format("Done. Your %s %s has been replaced.", "好了，%s%s已经换掉。", l.day(day), l.slot(slot)), plan))
+                    .orElse(new Applied(false, l.pick("That meal is no longer in your plan, so nothing was changed.", "这餐已经不在计划里了，所以没有改动。"), null));
             }
             case "set_week_constraint" -> {
                 WeekConstraint constraint = Boolean.TRUE.equals(args.get("clear"))
@@ -928,9 +1000,15 @@ public class CoachTools {
                 return planService
                     .applyWeekConstraint(profile, constraint)
                     .map(plan ->
-                        new Applied(true, constraint == null ? "Done. You're back on your normal week." : "Done. This week's training has been adjusted.", plan)
+                        new Applied(
+                            true,
+                            constraint == null
+                                ? l.pick("Done. You're back on your normal week.", "好了，已恢复平常的训练周。")
+                                : l.pick("Done. This week's training has been adjusted.", "好了，本周训练已调整。"),
+                            plan
+                        )
                     )
-                    .orElse(new Applied(false, "You don't have a plan yet, so nothing was changed.", null));
+                    .orElse(new Applied(false, l.pick("You don't have a plan yet, so nothing was changed.", "你还没有计划，所以没有改动。"), null));
             }
             case "update_preferences" -> {
                 Set<String> dislikes = new LinkedHashSet<>(DietaryRestrictions.parseDislikes(profile.getFoodDislikes()));
@@ -948,14 +1026,17 @@ public class CoachTools {
                 return new Applied(
                     true,
                     "ok".equals(plan.getMealStatus())
-                        ? "Done. Your preferences are saved and this week's meals have been updated."
-                        : "Your preferences are saved, but new meals couldn't be generated right now. You can try again from the Eat tab.",
+                        ? l.pick("Done. Your preferences are saved and this week's meals have been updated.", "好了，偏好已保存，本周餐单已更新。")
+                        : l.pick(
+                            "Your preferences are saved, but new meals couldn't be generated right now. You can try again from the Eat tab.",
+                            "偏好已保存，但暂时没能生成新餐单，可以稍后在「吃」页面再试。"
+                        ),
                     plan
                 );
             }
             case "log_checkin" -> {
                 action.setUndoJson(applyCheckin(profile, args));
-                return new Applied(true, "Done. Your check-in is saved.", null);
+                return new Applied(true, l.pick("Done. Your check-in is saved.", "好了，打卡已保存。"), null);
             }
             case "rebalance_today" -> {
                 LocalDate date = LocalDate.parse((String) args.get("date"));
@@ -963,12 +1044,12 @@ public class CoachTools {
                     .apply(profile, date, skippedSlots(args))
                     .map(a -> {
                         action.setUndoJson(json(Map.of("date", date.toString())));
-                        return new Applied(true, "Done. The rest of today's meals are adjusted.", a.plan());
+                        return new Applied(true, l.pick("Done. The rest of today's meals are adjusted.", "好了，今天剩下的餐已调整。"), a.plan());
                     })
-                    .orElse(new Applied(false, "Today is already on track, so nothing was changed.", null));
+                    .orElse(new Applied(false, l.pick("Today is already on track, so nothing was changed.", "今天已经在目标附近，所以没有改动。"), null));
             }
             default -> {
-                return new Applied(false, "That can't be confirmed.", null);
+                return new Applied(false, l.pick("That can't be confirmed.", "这个无法确认。"), null);
             }
         }
     }
@@ -1250,11 +1331,11 @@ public class CoachTools {
             }
         }
 
-        String label() {
+        String label(Lang l) {
             return switch (value) {
-                case MINIMAL -> "barely cook";
-                case SIMPLE -> "keep it simple";
-                case ENTHUSIAST -> "happy to cook";
+                case MINIMAL -> l.pick("barely cook", "基本不做饭");
+                case SIMPLE -> l.pick("keep it simple", "简单做");
+                case ENTHUSIAST -> l.pick("happy to cook", "喜欢下厨");
             };
         }
     }

@@ -1,4 +1,5 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
+import { I18n } from '../i18n/i18n.service';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable, of } from 'rxjs';
 import { delay, tap } from 'rxjs/operators';
@@ -46,6 +47,8 @@ export class UserProfileService {
     dietPref: 'Diet Preference'
   };
 
+  private readonly i18n = inject(I18n);
+
   constructor(private http: HttpClient) {}
 
   useRealBackend() {
@@ -87,6 +90,27 @@ export class UserProfileService {
         headers = headers.set('Authorization', `Bearer ${token}`);
       }
       return this.http.get<any>(this.endpoint, { headers });
+  }
+
+  /**
+   * Saves the app's language on the profile when it differs, so what the server writes (weekly
+   * report, coach cards, reasons) is in the language the app shows. Best effort: offline or
+   * signed out, it tries again next time.
+   */
+  syncLocale(lang: 'en' | 'zh' = this.i18n.lang()) {
+    const token = localStorage.getItem('authenticationToken');
+    if (!token) return;
+    const headers = new HttpHeaders().set('Authorization', `Bearer ${token}`);
+    this.http.get<UserProfileDto | UserProfileDto[]>(this.endpoint, { headers }).subscribe({
+      next: found => {
+        const profile = Array.isArray(found) ? found[0] : found;
+        if (!profile?.id || profile.locale === lang) return;
+        this.http
+          .patch(`${this.endpoint}/${profile.id}`, { id: profile.id, locale: lang }, { headers: headers.set('Content-Type', 'application/merge-patch+json') })
+          .subscribe({ error: () => {} });
+      },
+      error: () => {},
+    });
   }
 
   getProfile(): UserProfileDto | null {

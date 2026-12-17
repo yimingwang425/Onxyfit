@@ -1,8 +1,10 @@
-import { Component } from '@angular/core';
+import { Component, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { IonApp, IonRouterOutlet, Platform } from '@ionic/angular/standalone';
 import { Router } from '@angular/router';
 import { AuthService } from './services/auth';
+import { I18n } from './i18n/i18n.service';
+import { UserProfileService } from './services/user-profile';
 
 @Component({
   selector: 'app-root',
@@ -19,9 +21,16 @@ export class AppComponent {
   constructor(
     private platform: Platform,
     private router: Router,
-    private auth: AuthService
+    private auth: AuthService,
+    i18n: I18n,
+    profiles: UserProfileService
   ) {
     this.initializeApp();
+    // what the server writes follows the app's language: on start, and whenever it changes
+    effect(() => {
+      const lang = i18n.lang();
+      if (this.auth.isLoggedIn()) profiles.syncLocale(lang);
+    });
   }
 
   private async initializeApp(): Promise<void> {

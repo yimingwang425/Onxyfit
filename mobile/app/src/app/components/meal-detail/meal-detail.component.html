@@ -1,6 +1,6 @@
 <ion-header>
   <ion-toolbar>
-    <ion-title>{{ meal?.name || 'Recipe Details' }}</ion-title>
+    <ion-title>{{ (meal | mealName) || ('meal.details' | t) }}</ion-title>
     <ion-buttons slot="end">
       <ion-button (click)="dismiss()">
         <ion-icon slot="icon-only" name="close-circle-outline"></ion-icon>
@@ -11,57 +11,57 @@
 
 <ion-content class="ion-padding">
   <ion-list-header>
-    <ion-label>Nutritional Summary ({{ meal?.calories }} Kcal)</ion-label>
+    <ion-label>{{ 'meal.summary' | t: { kcal: meal?.calories ?? 0 } }}</ion-label>
   </ion-list-header>
   <ion-item lines="none">
     <ion-label>
-      <p>protein: {{ meal?.macros?.p }}g</p>
-      <p>carbohydrates: {{ meal?.macros?.c }}g</p>
-      <p>fat: {{ meal?.macros?.f }}g</p>
+      <p>{{ 'meal.protein' | t: { g: meal?.macros?.p ?? 0 } }}</p>
+      <p>{{ 'meal.carbs' | t: { g: meal?.macros?.c ?? 0 } }}</p>
+      <p>{{ 'meal.fat' | t: { g: meal?.macros?.f ?? 0 } }}</p>
     </ion-label>
   </ion-item>
 
   <ion-list-header>
-    <ion-label>Required ingredients</ion-label>
+    <ion-label>{{ 'meal.ingredients' | t }}</ion-label>
   </ion-list-header>
   <ion-list>
-    <ion-item *ngFor="let item of meal?.ingredients">
+    <ion-item *ngFor="let item of meal | mealIngredients">
       <ion-label>{{ item }}</ion-label>
     </ion-item>
   </ion-list>
 
   <ion-list-header>
-    <ion-label>Cooking steps</ion-label>
+    <ion-label>{{ 'meal.steps' | t }}</ion-label>
   </ion-list-header>
   <ion-list>
-    <ion-item *ngFor="let step of meal?.recipe" class="recipe-step">
+    <ion-item *ngFor="let step of meal | mealSteps" class="recipe-step">
       <ion-text>{{ step }}</ion-text>
     </ion-item>
   </ion-list>
 
   <div class="rate" *ngIf="canAskToChange">
     <ng-container *ngIf="rating === 'idle'">
-      <span class="rate-label">How is this meal for you?</span>
-      <button type="button" class="rate-btn" aria-label="Good meal" (click)="thumbsUp()">
+      <span class="rate-label">{{ 'meal.rateAsk' | t }}</span>
+      <button type="button" class="rate-btn" [attr.aria-label]="'meal.good' | t" (click)="thumbsUp()">
         <ion-icon name="thumbs-up-outline"></ion-icon>
       </button>
-      <button type="button" class="rate-btn" aria-label="Not a good meal" (click)="thumbsDown()">
+      <button type="button" class="rate-btn" [attr.aria-label]="'meal.bad' | t" (click)="thumbsDown()">
         <ion-icon name="thumbs-down-outline"></ion-icon>
       </button>
     </ng-container>
     <div *ngIf="rating === 'choosing'" class="rate-reasons">
-      <span class="rate-label">What's wrong with it?</span>
+      <span class="rate-label">{{ 'meal.whatsWrong' | t }}</span>
       <div class="chips">
-        <button type="button" class="chip" *ngFor="let r of downReasons" (click)="chooseReason(r.code)">{{ r.label }}</button>
+        <button type="button" class="chip" *ngFor="let r of downReasons" (click)="chooseReason(r.code)">{{ 'rate.' + r.code | t }}</button>
       </div>
     </div>
-    <span *ngIf="rating === 'sent'" class="rate-label">Thanks, this helps us make better meals.</span>
+    <span *ngIf="rating === 'sent'" class="rate-label">{{ 'meal.thanks' | t }}</span>
   </div>
 
   <ion-button *ngIf="canAskToChange" (click)="askToChange()" expand="block" color="dark" class="ion-margin-top">
     <ion-icon slot="start" name="chatbubble-ellipses-outline"></ion-icon>
-    Ask the coach to change this meal
+    {{ 'meal.askChange' | t }}
   </ion-button>
 
-  <p style="font-size: 0.75rem; line-height: 1.45; color: #999; margin: 16px 16px 8px 16px;">{{ allergyDisclaimer }}</p>
+  <p style="font-size: 0.75rem; line-height: 1.45; color: #999; margin: 16px 16px 8px 16px;">{{ 'disclaimer.allergy' | t }}</p>
 </ion-content>

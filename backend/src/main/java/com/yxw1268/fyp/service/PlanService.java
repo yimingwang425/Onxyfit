@@ -614,6 +614,8 @@ public class PlanService {
         request.put("cookingEffort", (profile.getCookingEffort() == null ? CookingEffort.SIMPLE : profile.getCookingEffort()).name());
         request.put("allergies", DietaryRestrictions.parseAllergies(profile.getAllergies()).stream().map(Enum::name).toList());
         request.put("dislikes", DietaryRestrictions.parseDislikes(profile.getFoodDislikes()));
+        // a Chinese user also gets each meal's name and steps in Chinese
+        request.put("locale", Lang.of(profile.getLocale()) == Lang.ZH ? "zh" : "en");
 
         try {
             Map<String, Object> response = mlServiceClient.mealPlan(request);

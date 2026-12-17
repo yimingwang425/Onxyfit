@@ -66,23 +66,15 @@ export interface CoachNudge {
   suggestions: string[];
 }
 
-/** Pages the coach can point to, as app routes. */
-export const COACH_PAGES: Record<string, { path: string; label: string }> = {
-  home: { path: '/tabs/tab1', label: 'Open Home' },
-  meals: { path: '/tabs/tab2', label: 'Open your meals' },
-  training: { path: '/tabs/tab3', label: 'Open your training' },
-  progress: { path: '/progress', label: 'Open your progress' },
-  profile: { path: '/auth/user-profile-setup?from=settings', label: 'Open your profile' },
-  notes: { path: '/coach/notes', label: 'See what the coach remembers' },
+/** Pages the coach can point to; each one's link text is 'coach.page.<key>'. */
+export const COACH_PAGES: Record<string, { path: string }> = {
+  home: { path: '/tabs/tab1' },
+  meals: { path: '/tabs/tab2' },
+  training: { path: '/tabs/tab3' },
+  progress: { path: '/progress' },
+  profile: { path: '/auth/user-profile-setup?from=settings' },
+  notes: { path: '/coach/notes' },
 };
-
-/** What the coach can do, shown when the conversation is empty and as tappable examples. */
-export const COACH_ABILITIES: { title: string; example: string }[] = [
-  { title: 'Log by just saying it', example: '80.2 this morning, had oats and two eggs' },
-  { title: 'Ask about your plan and progress', example: 'Why are my calories lower this week?' },
-  { title: 'Change a meal or this week\'s training', example: 'Swap Wednesday dinner for something without an oven' },
-  { title: 'Tell it about you; it remembers', example: 'My knee is sore, go easy on legs this week' },
-];
 
 @Injectable({
   providedIn: 'root'

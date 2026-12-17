@@ -177,3 +177,52 @@ def test_rebalance_endpoint_checks_its_numbers(client):
     assert r.status_code == 400
     r = client.post('/api/plan/rebalance', json={'meals': {}, 'eatenKcal': 900, 'eatenProteinG': 40, 'targetKcal': 2000, 'targetProteinG': 120}, headers={'X-Internal-Token': 'test-token'})
     assert r.status_code == 200 and r.get_json()['status'] == 'not_possible'
+
+
+def test_a_chinese_user_gets_meal_names_and_steps_in_chinese_alongside_the_english(client, monkeypatch):
+    library = {'breakfasts': [_item('Banana Oats', ('rolled oats, dry', 60), ('banana, raw', 100))],
+               'mains': [_item('Chicken Rice', ('chicken breast, skinless, boneless, raw', 150), ('white rice, cooked', 200)),
+                         _item('Bean Bowl', ('black beans, canned, drained', 200), ('white rice, cooked', 200))],
+               'snacks': [_item('Yogurt', ('greek yogurt, plain, nonfat', 200))],
+               'training_fuel': []}
+    for item in [*library['breakfasts'], *library['mains'], *library['snacks']]:
+        item['recipe'] = ['Mix', 'Serve']
+    names_zh = {'Banana Oats': '香蕉燕麦', 'Chicken Rice': '鸡胸肉饭', 'Bean Bowl': '黑豆饭碗'}
+    sent = []
+
+    def chat(messages, **kwargs):
+        prompt = messages[-1]['content']
+        if prompt.startswith('Translate these meals'):
+            sent.append(prompt)
+            items = json.loads(prompt.split('ITEMS:\n', 1)[1])
+            out = []
+            for i in items:
+                if i['name'] in names_zh:
+                    out.append({'id': i['id'], 'name_zh': names_zh[i['name']], 'recipe_zh': ['拌匀', '装盘']})
+                else:  # a wrong number of steps and an English name: neither is kept
+                    out.append({'id': i['id'], 'name_zh': 'Yogurt', 'recipe_zh': ['装盘']})
+            return json.dumps({'items': out})
+        return json.dumps(library)
+
+    monkeypatch.setattr(service, 'chat_completion', chat)
+    monkeypatch.setattr(service, 'find_calorie_mismatches', lambda *a: [])
+    body = {'restDay': {'calories': 2000, 'proteinG': 120}, 'trainingDays': [False] * 7, 'locale': 'zh-CN'}
+    week = client.post('/api/meal-plan', json=body, headers=HEADERS).get_json()['weeklyMealPlan']
+    assert len(sent) == 1, 'one call for the whole week'
+    assert week['1']['breakfast']['name'] == 'Banana Oats'
+    assert week['1']['breakfast']['name_zh'] == '香蕉燕麦'
+    assert week['1']['breakfast']['recipe_zh'] == ['拌匀', '装盘']
+    assert 'name_zh' not in week['1']['snack'] and 'recipe_zh' not in week['1']['snack']
+
+    # an English user: no call, no Chinese
+    sent.clear()
+    week = client.post('/api/meal-plan', json={**body, 'locale': 'en'}, headers=HEADERS).get_json()['weeklyMealPlan']
+    assert not sent and 'name_zh' not in json.dumps(week)
+
+
+def test_a_failed_translation_leaves_the_meals_in_english(monkeypatch):
+    meal = {'name': 'Bean Bowl', 'recipe': ['Mix']}
+    monkeypatch.setattr(service, 'chat_completion', lambda *a, **k: None)
+    assert service.add_chinese([meal], 10) == 0 and meal == {'name': 'Bean Bowl', 'recipe': ['Mix']}
+    monkeypatch.setattr(service, 'chat_completion', lambda *a, **k: 'not json')
+    assert service.add_chinese([meal], 10) == 0 and 'name_zh' not in meal

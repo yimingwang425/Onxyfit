@@ -117,6 +117,7 @@ export class LoginPasswordPage implements OnInit {
         this.profiles.getProfileData().subscribe({
           next: (data: any) => {
             const hasProfile = Array.isArray(data) && data.length > 0;
+            if (hasProfile) this.profiles.syncLocale();
             this.navCtrl.navigateRoot(hasProfile ? '/tabs/tab1' : '/onboarding', { replaceUrl: true });
           },
           error: () => this.navCtrl.navigateRoot('/tabs/tab1', { replaceUrl: true }),

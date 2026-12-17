@@ -7,6 +7,9 @@ import { localDateString } from './progress.service';
 
 export interface Meal {
   name: string;
+  /** The name and steps in Chinese, for a Chinese user; the English is the meal's own text. */
+  name_zh?: string;
+  recipe_zh?: string[];
   calories: number;
   macros: { p: number; c: number; f: number };
   ingredients: string[];

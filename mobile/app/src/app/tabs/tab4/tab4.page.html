@@ -1,6 +1,6 @@
 <ion-header class="ion-no-border">
   <ion-toolbar>
-    <ion-title class="page-title">Profile</ion-title>
+    <ion-title class="page-title">{{ 'me.title' | t }}</ion-title>
   </ion-toolbar>
 </ion-header>
 
@@ -16,15 +16,15 @@
       
       <div class="badges-row">
         <div class="pref-badge" *ngIf="profile.goal">
-          {{ profile.goal }}
+          {{ 'ob.goal.' + profile.goal | t }}
         </div>
         
         <div class="pref-badge" *ngIf="profile.activityLevel">
-          {{ profile.activityLevel }}
+          {{ 'ob.act.' + profile.activityLevel | t }}
         </div>
         
         <div class="pref-badge" *ngIf="profile.dietPref">
-          {{ profile.dietPref }}
+          {{ 'diet.' + profile.dietPref | t }}
         </div>
       </div>
 
@@ -34,28 +34,28 @@
   <div class="metrics-dashboard fade-in" *ngIf="aiPlanInfo.workoutType">
     
     <div class="metric-item">
-      <span class="label">Program</span>
-      <span class="value">{{ aiPlanInfo.workoutType }}</span>
+      <span class="label">{{ 'me.program' | t }}</span>
+      <span class="value">{{ 'program.' + aiPlanInfo.workoutType | t }}</span>
     </div>
     
     <div class="divider"></div>
     
     <div class="metric-item">
-      <span class="label">Daily Target</span>
+      <span class="label">{{ 'me.dailyTarget' | t }}</span>
       <span class="value">{{ aiPlanInfo.calories }}<small>kcal</small></span>
     </div>
     
     <div class="divider"></div>
     
     <div class="metric-item">
-      <span class="label">Protein</span>
+      <span class="label">{{ 'fl.protein' | t }}</span>
       <span class="value">{{ aiPlanInfo.protein }}<small>g</small></span>
     </div>
 
   </div>
 
   <div class="menu-section fade-in">
-    <div class="section-title">Account</div>
+    <div class="section-title">{{ 'me.account' | t }}</div>
     
     <ion-list lines="none" class="premium-list">
       <ion-item button detail="false" (click)="goToCoach()">
@@ -63,7 +63,7 @@
           <ion-icon name="chatbubble-ellipses-outline"></ion-icon>
         </div>
         <div class="item-content">
-          <span class="item-title">Coach</span>
+          <span class="item-title">{{ 'coach.title' | t }}</span>
         </div>
         <ion-icon name="chevron-forward" class="arrow-icon"></ion-icon>
       </ion-item>
@@ -73,7 +73,7 @@
           <ion-icon name="bookmark-outline"></ion-icon>
         </div>
         <div class="item-content">
-          <span class="item-title">What your coach remembers</span>
+          <span class="item-title">{{ 'notes.title' | t }}</span>
         </div>
         <ion-icon name="chevron-forward" class="arrow-icon"></ion-icon>
       </ion-item>
@@ -82,7 +82,7 @@
           <ion-icon name="stats-chart-outline"></ion-icon>
         </div>
         <div class="item-content">
-          <span class="item-title">Progress</span>
+          <span class="item-title">{{ 'tab.progress' | t }}</span>
         </div>
         <ion-icon name="chevron-forward" class="arrow-icon"></ion-icon>
       </ion-item>
@@ -91,7 +91,7 @@
           <ion-icon name="settings-outline"></ion-icon>
         </div>
         <div class="item-content">
-          <span class="item-title">Settings</span>
+          <span class="item-title">{{ 'settings.title' | t }}</span>
         </div>
         <ion-icon name="chevron-forward" class="arrow-icon"></ion-icon>
       </ion-item>

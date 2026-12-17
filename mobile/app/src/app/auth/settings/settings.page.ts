@@ -20,7 +20,6 @@ import { chevronForward } from 'ionicons/icons';
 import { AuthService } from '../../services/auth';
 import { PasswordResetService } from '../../services/password-reset';
 import { AlertController } from '@ionic/angular';
-import { ALLERGY_DISCLAIMER, HEALTH_DISCLAIMER } from '../../services/dietary';
 import { I18n, LangSetting, TPipe } from '../../i18n/i18n.service';
 
 @Component({
@@ -80,9 +79,9 @@ export class SettingsPage {
 
   async showHealthDisclaimer() {
     const alert = await this.alertCtrl.create({
-      header: 'Health disclaimer',
-      message: `${HEALTH_DISCLAIMER}\n\n${ALLERGY_DISCLAIMER}`,
-      buttons: ['OK']
+      header: this.i18n.t('settings.disclaimer'),
+      message: `${this.i18n.t('disclaimer.health')}\n\n${this.i18n.t('disclaimer.allergy')}`,
+      buttons: [this.i18n.t('common.ok')]
     });
     await alert.present();
   }

@@ -276,6 +276,10 @@ public class UserProfileResource {
      * than silently cleared.
      */
     private static void applyDietaryRestrictions(UserProfileDTO dto, UserProfile existing) {
+        // only the two languages the server writes in are kept
+        if (dto.getLocale() != null) {
+            dto.setLocale(dto.getLocale().toLowerCase(java.util.Locale.ROOT).startsWith("zh") ? "zh" : "en");
+        }
         if (dto.getAllergies() != null) {
             dto.setAllergies(DietaryRestrictions.normalizeAllergies(dto.getAllergies()));
         } else if (existing != null) {

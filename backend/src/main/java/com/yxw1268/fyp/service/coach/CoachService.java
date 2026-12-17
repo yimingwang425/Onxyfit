@@ -15,6 +15,7 @@ import com.yxw1268.fyp.service.AiFeedbackService;
 import com.yxw1268.fyp.service.MlServiceClient;
 import com.yxw1268.fyp.service.PlanService;
 import com.yxw1268.fyp.service.dto.PlanDTO;
+import com.yxw1268.fyp.service.plan.Lang;
 import com.yxw1268.fyp.service.plan.DayTarget;
 import com.yxw1268.fyp.service.plan.PlanDetails;
 import java.time.Duration;
@@ -322,8 +323,9 @@ public class CoachService {
     public ActionResult confirm(String login, Long actionId) {
         Optional<UserProfile> profileOpt = userProfileRepository.findOneByUserLogin(login);
         Optional<CoachAction> actionOpt = profileOpt.flatMap(p -> actionRepository.findByIdAndProfileId(actionId, p.getId()));
+        Lang l = profileOpt.map(p -> Lang.of(p.getLocale())).orElse(Lang.EN);
         if (actionOpt.isEmpty()) {
-            return new ActionResult(false, "That suggestion is no longer available.", null, null);
+            return new ActionResult(false, l.pick("That suggestion is no longer available.", "这个建议已失效。"), null, null);
         }
         CoachAction action = actionOpt.orElseThrow();
         UserProfile profile = profileOpt.orElseThrow();
@@ -332,7 +334,7 @@ public class CoachService {
                 action.setStatus(CoachAction.EXPIRED);
                 actionRepository.save(action);
             }
-            return new ActionResult(false, "That suggestion is no longer available. Please ask again.", actionView(action), null);
+            return new ActionResult(false, l.pick("That suggestion is no longer available. Please ask again.", "这个建议已失效，请再问一次。"), actionView(action), null);
         }
         CoachTools.Applied applied = tools.apply(action, profile);
         action.setStatus(applied.ok() ? CoachAction.CONFIRMED : CoachAction.FAILED);
@@ -349,8 +351,9 @@ public class CoachService {
     public ActionResult decline(String login, Long actionId) {
         Optional<UserProfile> profileOpt = userProfileRepository.findOneByUserLogin(login);
         Optional<CoachAction> actionOpt = profileOpt.flatMap(p -> actionRepository.findByIdAndProfileId(actionId, p.getId()));
+        Lang l = profileOpt.map(p -> Lang.of(p.getLocale())).orElse(Lang.EN);
         if (actionOpt.isEmpty()) {
-            return new ActionResult(false, "Nothing was changed.", null, null);
+            return new ActionResult(false, l.pick("Nothing was changed.", "没有任何改动。"), null, null);
         }
         CoachAction action = actionOpt.orElseThrow();
         if (CoachAction.PENDING.equals(action.getStatus())) {
@@ -359,22 +362,24 @@ public class CoachService {
             // how often proposals are turned down is the clearest sign of how good they are
             recordOutcome(profileOpt.orElseThrow(), action, false);
         }
-        return new ActionResult(true, "No problem, nothing was changed.", actionView(action), null);
+        return new ActionResult(true, l.pick("No problem, nothing was changed.", "好的，没有改动。"), actionView(action), null);
     }
 
     public ActionResult undo(String login, Long actionId) {
         Optional<UserProfile> profileOpt = userProfileRepository.findOneByUserLogin(login);
         Optional<CoachAction> actionOpt = profileOpt.flatMap(p -> actionRepository.findByIdAndProfileId(actionId, p.getId()));
+        Lang l = profileOpt.map(p -> Lang.of(p.getLocale())).orElse(Lang.EN);
+        String tooLate = l.pick("That can no longer be undone.", "已经无法撤销了。");
         if (actionOpt.isEmpty()) {
-            return new ActionResult(false, "There is nothing to undo.", null, null);
+            return new ActionResult(false, l.pick("There is nothing to undo.", "没有可以撤销的。"), null, null);
         }
         CoachAction action = actionOpt.orElseThrow();
         if (!isUndoable(action)) {
-            return new ActionResult(false, "That can no longer be undone.", actionView(action), null);
+            return new ActionResult(false, tooLate, actionView(action), null);
         }
         UserProfile profile = profileOpt.orElseThrow();
         if (!tools.undo(action, profile)) {
-            return new ActionResult(false, "That can no longer be undone.", actionView(action), null);
+            return new ActionResult(false, tooLate, actionView(action), null);
         }
         action.setStatus(CoachAction.UNDONE);
         actionRepository.save(action);
@@ -394,7 +399,7 @@ public class CoachService {
         } catch (RuntimeException e) {
             LOG.warn("Could not record undo: {}", e.getMessage());
         }
-        return new ActionResult(true, "Undone.", actionView(action), null);
+        return new ActionResult(true, l.pick("Undone.", "已撤销。"), actionView(action), null);
     }
 
     private void recordOutcome(UserProfile profile, CoachAction action, boolean accepted) {
@@ -434,6 +439,7 @@ public class CoachService {
         UserProfile profile = profileOpt.orElseThrow();
         LocalDate today = localDate(clientDate);
         Instant now = Instant.now();
+        Lang lang = Lang.of(profile.getLocale());
 
         for (CoachNote note : noteRepository.findCurrent(profile.getId(), now)) {
             long days = ChronoUnit.DAYS.between(note.getCreatedAt(), now);
@@ -441,8 +447,8 @@ public class CoachService {
                 return Optional.of(
                     new Nudge(
                         "injury-" + note.getId() + "-" + today,
-                        "It's been " + days + " days since you mentioned: \"" + note.getContent() + "\". How is it now?",
-                        List.of("It's better now, you can forget it", "Still not right")
+                        lang.format("It's been %d days since you mentioned: \"%s\". How is it now?", "%d 天前你提到：「%s」。现在怎么样了？", days, note.getContent()),
+                        List.of(lang.pick("It's better now, you can forget it", "已经好了，可以忘掉了"), lang.pick("Still not right", "还没好"))
                     )
                 );
             }
@@ -456,8 +462,12 @@ public class CoachService {
                 return Optional.of(
                     new Nudge(
                         "weigh-" + today,
-                        "Your last weigh-in was " + days + " days ago. A quick one keeps your plan accurate.",
-                        List.of("Log my weight")
+                        lang.format(
+                            "Your last weigh-in was %d days ago. A quick one keeps your plan accurate.",
+                            "上次称重是 %d 天前。称一下，计划会更准。",
+                            days
+                        ),
+                        List.of(lang.pick("Log my weight", "记录体重"))
                     )
                 );
             }
@@ -472,8 +482,12 @@ public class CoachService {
                 return Optional.of(
                     new Nudge(
                         "workout-" + today,
-                        "Today is " + day.orElseThrow().session() + " day. Tell me when it's done, or if today doesn't work.",
-                        List.of("Done with today's workout", "I can't train today")
+                        lang.format(
+                            "Today is %s day. Tell me when it's done, or if today doesn't work.",
+                            "今天是%s训练日。练完告诉我，今天练不了也说一声。",
+                            lang.session(day.orElseThrow().session())
+                        ),
+                        List.of(lang.pick("Done with today's workout", "今天练完了"), lang.pick("I can't train today", "今天练不了"))
                     )
                 );
             }

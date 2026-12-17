@@ -688,6 +688,9 @@ MAX_GENERATION_ATTEMPTS = 3
 MAX_LLM_CALLS = 8
 # The backend waits up to 120 seconds for a meal plan; stay inside that.
 GENERATION_TIME_BUDGET_SECONDS = 100
+# How long the backend waits for each answer, less a margin: the Chinese is added within it
+PLAN_BACKEND_WAIT_SECONDS = 115
+SWAP_BACKEND_WAIT_SECONDS = 70
 LLM_CALL_TIMEOUT_SECONDS = 45
 
 _MEAL_SYSTEM_START = (
@@ -1017,6 +1020,85 @@ def assistant_intent():
 
 
 # The backend waits up to 75 seconds for a replacement meal.
+# ------------------------------------------------------------------ meals in Chinese
+
+MAX_ZH_NAME = 40
+TRANSLATE_MAX_SECONDS = 25
+
+_TRANSLATE_PROMPT = (
+    "Translate these meals for a Chinese user. For each item give \"name_zh\": the dish name as a Chinese home "
+    "cook would write it (short, natural, not word for word), and \"recipe_zh\": each recipe step in plain "
+    "Simplified Chinese, the same number of steps in the same order. Do not add or change any food or quantity.\n\n"
+    "Return ONLY a JSON object: {\"items\": [{\"id\": 0, \"name_zh\": \"...\", \"recipe_zh\": [\"...\"]}]}\n\nITEMS:\n"
+)
+
+
+def _has_cjk(text):
+    return any('\u4e00' <= ch <= '\u9fff' for ch in text)
+
+
+def add_chinese(meals, timeout):
+    """
+    Give each meal a "name_zh" and "recipe_zh" alongside its English, in one call. The English stays
+    the meal's own text: the allergen and dislike checks ran on it, and it is kept as the fallback.
+    An item whose translation doesn't fit (empty, not Chinese, a different number of steps) keeps
+    only what did fit; nothing at all is added when the call fails. Returns how many were translated.
+    """
+    groups = {}
+    for meal in meals:
+        if isinstance(meal, dict) and isinstance(meal.get('name'), str):
+            key = (meal['name'], tuple(str(r) for r in meal.get('recipe') or []))
+            groups.setdefault(key, []).append(meal)
+    if not groups or timeout < 3:
+        return 0
+    keys = list(groups)
+    items = [{'id': i, 'name': k[0], 'recipe': list(k[1])} for i, k in enumerate(keys)]
+    with telemetry.generation('meal_translate') as gen:
+        content = chat_completion(
+            messages=[
+                {'role': 'system', 'content': 'You translate recipes into Simplified Chinese. Return only valid JSON.'},
+                {'role': 'user', 'content': _TRANSLATE_PROMPT + json.dumps(items, ensure_ascii=False)},
+            ],
+            max_tokens=4096,
+            temperature=0.2,
+            timeout=timeout,
+            json_mode=True,
+        )
+        if content is None:
+            gen.finish('llm_unavailable')
+            return 0
+        gen.attempt()
+        try:
+            data = json.loads(content)
+        except json.JSONDecodeError:
+            gen.reject('invalid_response')
+            gen.finish('invalid_response')
+            return 0
+        translated = 0
+        for item in data.get('items', []) if isinstance(data, dict) and isinstance(data.get('items'), list) else []:
+            if not isinstance(item, dict) or not isinstance(item.get('id'), int) or not 0 <= item['id'] < len(keys):
+                continue
+            name, recipe = keys[item['id']]
+            name_zh = item.get('name_zh')
+            recipe_zh = item.get('recipe_zh')
+            fields = {}
+            if isinstance(name_zh, str) and name_zh.strip() and _has_cjk(name_zh) and len(name_zh.strip()) <= MAX_ZH_NAME:
+                fields['name_zh'] = name_zh.strip()
+            if isinstance(recipe_zh, list) and len(recipe_zh) == len(recipe) and recipe \
+                    and all(isinstance(r, str) and r.strip() and _has_cjk(r) for r in recipe_zh):
+                fields['recipe_zh'] = [r.strip() for r in recipe_zh]
+            if fields:
+                translated += 1
+                for meal in groups[(name, recipe)]:
+                    meal.update(fields)
+        gen.finish('ok' if translated else 'invalid_response', items=len(keys), translated=translated)
+        return translated
+
+
+def _wants_chinese(data):
+    return isinstance(data.get('locale'), str) and data['locale'].lower().startswith('zh')
+
+
 SWAP_TIME_BUDGET_SECONDS = 60
 
 
@@ -1218,6 +1300,7 @@ def meal_swap():
     diet_pref = data.get('dietPref') if data.get('dietPref') in ('BALANCED', 'HIGH_PROTEIN', 'VEGETARIAN', 'NO_PREFERENCE') else 'BALANCED'
     effort = data.get('cookingEffort') if data.get('cookingEffort') in COOKING_EFFORTS else 'SIMPLE'
 
+    started = time.monotonic()
     meal, status = generate_replacement_meal(
         _positive_number(data.get('calories'), 500),
         _positive_number(data.get('proteinG'), 30),
@@ -1229,6 +1312,8 @@ def meal_swap():
         clean_allergies(data.get('allergies')),
         clean_dislikes(data.get('dislikes')),
     )
+    if meal and _wants_chinese(data):
+        add_chinese([meal], min(TRANSLATE_MAX_SECONDS, SWAP_BACKEND_WAIT_SECONDS - (time.monotonic() - started)))
     return jsonify({'meal': meal, 'status': status}), 200
 
 
@@ -1296,11 +1381,15 @@ def meal_plan():
     diet_pref = data.get('dietPref') if data.get('dietPref') in ('BALANCED', 'HIGH_PROTEIN', 'VEGETARIAN', 'NO_PREFERENCE') else 'BALANCED'
     effort = data.get('cookingEffort') if data.get('cookingEffort') in COOKING_EFFORTS else 'SIMPLE'
 
+    started = time.monotonic()
     weekly_meal_plan, status = generate_weekly_meal_plan(
         rest_day, fuel_kcal, training_days, diet_pref, effort,
         allergies=clean_allergies(data.get('allergies')),
         dislikes=clean_dislikes(data.get('dislikes'))
     )
+    if weekly_meal_plan and _wants_chinese(data):
+        meals = [m for day in weekly_meal_plan.values() for m in day.values()]
+        add_chinese(meals, min(TRANSLATE_MAX_SECONDS, PLAN_BACKEND_WAIT_SECONDS - (time.monotonic() - started)))
     return jsonify({'weeklyMealPlan': weekly_meal_plan, 'status': status}), 200
 
 

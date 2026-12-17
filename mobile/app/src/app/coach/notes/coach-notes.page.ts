@@ -6,14 +6,9 @@ import {
 import { addIcons } from 'ionicons';
 import { trashOutline } from 'ionicons/icons';
 import { CoachNote, CoachService } from '../../services/coach.service';
+import { I18n, TPipe } from '../../i18n/i18n.service';
 
-const CATEGORY_LABELS: Record<CoachNote['category'], string> = {
-  INJURY: 'Injury',
-  SCHEDULE: 'Schedule',
-  PREFERENCE: 'Preference',
-  GOAL: 'Goal',
-  OTHER: 'Other',
-};
+const CATEGORIES: CoachNote['category'][] = ['INJURY', 'SCHEDULE', 'PREFERENCE', 'GOAL', 'OTHER'];
 
 /**
  * What the coach remembers about the user. Everything it keeps is shown here and can be deleted:
@@ -22,37 +17,32 @@ const CATEGORY_LABELS: Record<CoachNote['category'], string> = {
 @Component({
   selector: 'app-coach-notes',
   standalone: true,
-  imports: [CommonModule, IonHeader, IonToolbar, IonTitle, IonContent, IonButtons, IonBackButton, IonSpinner, IonIcon],
+  imports: [CommonModule, TPipe, IonHeader, IonToolbar, IonTitle, IonContent, IonButtons, IonBackButton, IonSpinner, IonIcon],
   template: `
     <ion-header class="ion-no-border">
       <ion-toolbar>
         <ion-buttons slot="start">
           <ion-back-button defaultHref="/coach" color="dark"></ion-back-button>
         </ion-buttons>
-        <ion-title>What your coach remembers</ion-title>
+        <ion-title>{{ 'notes.title' | t }}</ion-title>
       </ion-toolbar>
     </ion-header>
 
     <ion-content>
       <div class="page">
-        <p class="lead">
-          Things you told the coach about yourself, so its advice fits you. Injuries are forgotten after 30 days.
-          Delete anything that no longer holds.
-        </p>
+        <p class="lead">{{ 'notes.lead' | t }}</p>
 
         <div class="center" *ngIf="loading"><ion-spinner name="dots"></ion-spinner></div>
-        <p class="empty" *ngIf="!loading && failed">Your notes couldn't be loaded. Please try again.</p>
-        <p class="empty" *ngIf="!loading && !failed && notes.length === 0">
-          Nothing yet. Tell the coach about an injury, your schedule or a goal, and it will keep it here.
-        </p>
+        <p class="empty" *ngIf="!loading && failed">{{ 'notes.failed' | t }}</p>
+        <p class="empty" *ngIf="!loading && !failed && notes.length === 0">{{ 'notes.empty' | t }}</p>
 
         <div class="note" *ngFor="let n of notes">
           <div class="note-body">
             <span class="badge" [class.injury]="n.category === 'INJURY'">{{ label(n) }}</span>
             <p>{{ n.text }}</p>
-            <small>Since {{ n.createdAt | date: 'd MMM' }}<ng-container *ngIf="n.expiresAt"> · until {{ n.expiresAt | date: 'd MMM' }}</ng-container></small>
+            <small>{{ 'notes.since' | t: { date: day(n.createdAt) } }}<ng-container *ngIf="n.expiresAt"> · {{ 'notes.until' | t: { date: day(n.expiresAt) } }}</ng-container></small>
           </div>
-          <button type="button" aria-label="Delete this note" [disabled]="deleting === n.id" (click)="remove(n)">
+          <button type="button" [attr.aria-label]="'notes.delete' | t" [disabled]="deleting === n.id" (click)="remove(n)">
             <ion-icon name="trash-outline"></ion-icon>
           </button>
         </div>
@@ -86,7 +76,10 @@ export class CoachNotesPage {
   failed = false;
   deleting: number | null = null;
 
-  constructor(private coach: CoachService) {
+  constructor(
+    private coach: CoachService,
+    private i18n: I18n
+  ) {
     addIcons({ trashOutline });
   }
 
@@ -106,7 +99,11 @@ export class CoachNotesPage {
   }
 
   label(note: CoachNote): string {
-    return CATEGORY_LABELS[note.category] ?? note.category;
+    return CATEGORIES.includes(note.category) ? this.i18n.t('notes.cat.' + note.category) : note.category;
+  }
+
+  day(iso: string): string {
+    return this.i18n.date(new Date(iso), { month: 'short', day: 'numeric' });
   }
 
   remove(note: CoachNote) {

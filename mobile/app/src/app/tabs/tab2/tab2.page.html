@@ -1,15 +1,15 @@
 <ion-header class="ion-no-border">
   <ion-toolbar>
-    <ion-title class="page-title">Nutrition</ion-title>
+    <ion-title class="page-title">{{ 'eat.title' | t }}</ion-title>
   </ion-toolbar>
-  
+
   <ion-toolbar>
     <ion-segment [(ngModel)]="currentSegment" (ionChange)="segmentChanged($event)" class="custom-segment">
       <ion-segment-button value="today">
-        <ion-label>Today</ion-label>
+        <ion-label>{{ 'eat.today' | t }}</ion-label>
       </ion-segment-button>
       <ion-segment-button value="week">
-        <ion-label>This Week</ion-label>
+        <ion-label>{{ 'eat.week' | t }}</ion-label>
       </ion-segment-button>
     </ion-segment>
   </ion-toolbar>
@@ -18,180 +18,79 @@
 <ion-content [fullscreen]="true">
   <div *ngIf="(currentSegment === 'today' && isLoadingToday) || (currentSegment === 'week' && isLoadingWeek)" class="loading-wrapper">
     <ion-spinner name="crescent"></ion-spinner>
-    <p class="loading-hint">The model is generating your plan based on your profile, please don't leave this page...</p>
+    <p class="loading-hint">{{ 'eat.generating' | t }}</p>
   </div>
 
   <div class="unavailable-box load-error" *ngIf="loadError && !isLoadingToday && !isLoadingWeek">
-    <p>Your plan couldn't be loaded. Check your connection and try again.</p>
-    <button type="button" class="retry-btn" (click)="loadData()">Try again</button>
+    <p>{{ 'eat.loadError' | t }}</p>
+    <button type="button" class="retry-btn" (click)="loadData()">{{ 'common.retry' | t }}</button>
   </div>
+
+  <!-- the meals of one day: today's with calories, a day of the week without -->
+  <ng-template #dayMeals let-plan let-dow="dow" let-withKcal="withKcal">
+    <div class="unavailable-box" *ngIf="plan.unavailable">
+      <p>{{ (plan.unavailableReason === 'restrictions' ? 'eat.noMealsRestrictions' : 'eat.noMeals') | t }}</p>
+      <button type="button" class="retry-btn" (click)="retry()">{{ 'common.retry' | t }}</button>
+    </div>
+    <div class="meal-card" *ngFor="let s of slots" (click)="openMealDetails(plan[s.key], s.key, dow)">
+      <div class="meal-icon-box">
+        <ion-icon [name]="s.icon"></ion-icon>
+      </div>
+      <div class="meal-info">
+        <span class="meal-type">{{ 'slot.' + s.key | t }}</span>
+        <span class="meal-name">{{ plan[s.key] | mealName }}</span>
+        <ng-container *ngIf="withKcal">
+          <span class="meal-cal">{{ plan[s.key].calories }} kcal</span>
+          <span class="meal-adjusted" *ngIf="plan[s.key].adjustedFrom as was">{{ 'eat.adjusted' | t: { was: was } }}</span>
+        </ng-container>
+      </div>
+      <ion-icon name="chevron-forward" class="arrow-icon"></ion-icon>
+    </div>
+  </ng-template>
+
+  <ng-template #shopping>
+    <button type="button" class="shop-list" [routerLink]="['/shopping']">
+      <ion-icon name="cart-outline"></ion-icon>
+      <span><strong>{{ 'eat.shopping' | t }}</strong><small>{{ 'eat.shoppingHint' | t }}</small></span>
+      <ion-icon name="chevron-forward" class="arrow-icon"></ion-icon>
+    </button>
+  </ng-template>
 
   <div [ngSwitch]="currentSegment" class="content-container">
 
     <div *ngSwitchCase="'today'">
       <div *ngIf="!isLoadingToday && todaysPlan" class="plan-list fade-in" [class.no-meals]="todaysPlan.unavailable">
-        
         <div class="date-header">
-          <span class="sub-label">Today's Menu</span>
+          <span class="sub-label">{{ 'eat.todaysMenu' | t }}</span>
         </div>
         <button type="button" class="log-food" [routerLink]="['/food']">
           <ion-icon name="camera-outline"></ion-icon>
-          <span><strong>Log what you ate</strong><small>A photo, a few words, or one tap for a planned meal</small></span>
+          <span><strong>{{ 'eat.log' | t }}</strong><small>{{ 'eat.logHint' | t }}</small></span>
           <ion-icon name="chevron-forward" class="arrow-icon"></ion-icon>
         </button>
-        <button type="button" class="shop-list" [routerLink]="['/shopping']">
-          <ion-icon name="cart-outline"></ion-icon>
-          <span><strong>Shopping list</strong><small>Everything the next few days of meals need, by aisle</small></span>
-          <ion-icon name="chevron-forward" class="arrow-icon"></ion-icon>
-        </button>
-        <div class="unavailable-box" *ngIf="todaysPlan.unavailable">
-          <p *ngIf="todaysPlan.unavailableReason === 'restrictions'">
-            We couldn't put together meals that respect your allergies and foods to avoid this time, so none are shown.
-          </p>
-          <p *ngIf="todaysPlan.unavailableReason !== 'restrictions'">
-            Your meals couldn't be generated right now. Your calorie targets and training plan are not affected.
-          </p>
-          <button type="button" class="retry-btn" (click)="retry()">Try again</button>
-        </div>
-
-
-        <div class="meal-card" (click)="openMealDetails(todaysPlan!.breakfast, 'breakfast', todayDow)">
-          <div class="meal-icon-box">
-            <ion-icon name="sunny-outline"></ion-icon>
-          </div>
-          <div class="meal-info">
-            <span class="meal-type">Breakfast</span>
-            <span class="meal-name">{{ todaysPlan!.breakfast.name }}</span>
-            <span class="meal-cal">{{ todaysPlan!.breakfast.calories }} kcal</span>
-            <span class="meal-adjusted" *ngIf="todaysPlan!.breakfast.adjustedFrom as was">Adjusted today · was {{ was }} kcal</span>
-          </div>
-          <ion-icon name="chevron-forward" class="arrow-icon"></ion-icon>
-        </div>
-
-        <div class="meal-card" (click)="openMealDetails(todaysPlan!.lunch, 'lunch', todayDow)">
-          <div class="meal-icon-box">
-            <ion-icon name="restaurant-outline"></ion-icon>
-          </div>
-          <div class="meal-info">
-            <span class="meal-type">Lunch</span>
-            <span class="meal-name">{{ todaysPlan!.lunch.name }}</span>
-            <span class="meal-cal">{{ todaysPlan!.lunch.calories }} kcal</span>
-            <span class="meal-adjusted" *ngIf="todaysPlan!.lunch.adjustedFrom as was">Adjusted today · was {{ was }} kcal</span>
-          </div>
-          <ion-icon name="chevron-forward" class="arrow-icon"></ion-icon>
-        </div>
-
-        <div class="meal-card" (click)="openMealDetails(todaysPlan!.dinner, 'dinner', todayDow)">
-          <div class="meal-icon-box">
-            <ion-icon name="moon-outline"></ion-icon>
-          </div>
-          <div class="meal-info">
-            <span class="meal-type">Dinner</span>
-            <span class="meal-name">{{ todaysPlan!.dinner.name }}</span>
-            <span class="meal-cal">{{ todaysPlan!.dinner.calories }} kcal</span>
-            <span class="meal-adjusted" *ngIf="todaysPlan!.dinner.adjustedFrom as was">Adjusted today · was {{ was }} kcal</span>
-          </div>
-          <ion-icon name="chevron-forward" class="arrow-icon"></ion-icon>
-        </div>
-
-        <div class="meal-card" (click)="openMealDetails(todaysPlan!.snack, 'snack', todayDow)">
-          <div class="meal-icon-box">
-            <ion-icon name="cafe-outline"></ion-icon>
-          </div>
-          <div class="meal-info">
-            <span class="meal-type">Snack</span>
-            <span class="meal-name">{{ todaysPlan!.snack.name }}</span>
-            <span class="meal-cal">{{ todaysPlan!.snack.calories }} kcal</span>
-            <span class="meal-adjusted" *ngIf="todaysPlan!.snack.adjustedFrom as was">Adjusted today · was {{ was }} kcal</span>
-          </div>
-          <ion-icon name="chevron-forward" class="arrow-icon"></ion-icon>
-        </div>
-
+        <ng-container *ngTemplateOutlet="shopping"></ng-container>
+        <ng-container *ngTemplateOutlet="dayMeals; context: { $implicit: todaysPlan, dow: todayDow, withKcal: true }"></ng-container>
       </div>
     </div>
 
     <div *ngSwitchCase="'week'">
       <div *ngIf="!isLoadingWeek && weeklyPlan.length > 0" class="fade-in">
-        
         <div class="day-selector">
-          <div 
-            class="day-pill" 
-            *ngFor="let day of weeklyPlan; let i = index"
-            [class.active]="selectedDayIndex === i"
-            (click)="selectDay(i)"
-          >
-            <span class="day-text">{{ day.dayShort }}</span>
+          <div class="day-pill" *ngFor="let day of weeklyPlan; let i = index" [class.active]="selectedDayIndex === i" (click)="selectDay(i)">
+            <span class="day-text">{{ dayLabel(day.day, 'short') }}</span>
           </div>
         </div>
 
         <div *ngIf="selectedDayPlan" class="plan-list" [class.no-meals]="selectedDayPlan.unavailable">
           <div class="date-header">
-            <span class="sub-label">Plan for {{ weeklyPlan[selectedDayIndex].day }}</span>
+            <span class="sub-label">{{ 'eat.planFor' | t: { day: dayLabel(weeklyPlan[selectedDayIndex].day, 'long') } }}</span>
           </div>
-          <button type="button" class="shop-list" [routerLink]="['/shopping']">
-            <ion-icon name="cart-outline"></ion-icon>
-            <span><strong>Shopping list</strong><small>Everything the next few days of meals need, by aisle</small></span>
-            <ion-icon name="chevron-forward" class="arrow-icon"></ion-icon>
-          </button>
-          <div class="unavailable-box" *ngIf="selectedDayPlan.unavailable">
-            <p *ngIf="selectedDayPlan.unavailableReason === 'restrictions'">
-              We couldn't put together meals that respect your allergies and foods to avoid this time, so none are shown.
-            </p>
-            <p *ngIf="selectedDayPlan.unavailableReason !== 'restrictions'">
-              Your meals couldn't be generated right now. Your calorie targets and training plan are not affected.
-            </p>
-            <button type="button" class="retry-btn" (click)="retry()">Try again</button>
-          </div>
-
-
-          <div class="meal-card" (click)="openMealDetails(selectedDayPlan.breakfast, 'breakfast', selectedDow)">
-            <div class="meal-icon-box">
-              <ion-icon name="sunny-outline"></ion-icon>
-            </div>
-            <div class="meal-info">
-              <span class="meal-type">Breakfast</span>
-              <span class="meal-name">{{ selectedDayPlan.breakfast.name }}</span>
-            </div>
-            <ion-icon name="chevron-forward" class="arrow-icon"></ion-icon>
-          </div>
-
-          <div class="meal-card" (click)="openMealDetails(selectedDayPlan.lunch, 'lunch', selectedDow)">
-             <div class="meal-icon-box">
-              <ion-icon name="restaurant-outline"></ion-icon>
-            </div>
-            <div class="meal-info">
-              <span class="meal-type">Lunch</span>
-              <span class="meal-name">{{ selectedDayPlan.lunch.name }}</span>
-            </div>
-            <ion-icon name="chevron-forward" class="arrow-icon"></ion-icon>
-          </div>
-
-          <div class="meal-card" (click)="openMealDetails(selectedDayPlan.dinner, 'dinner', selectedDow)">
-             <div class="meal-icon-box">
-              <ion-icon name="moon-outline"></ion-icon>
-            </div>
-            <div class="meal-info">
-              <span class="meal-type">Dinner</span>
-              <span class="meal-name">{{ selectedDayPlan.dinner.name }}</span>
-            </div>
-            <ion-icon name="chevron-forward" class="arrow-icon"></ion-icon>
-          </div>
-
-          <div class="meal-card" (click)="openMealDetails(selectedDayPlan.snack, 'snack', selectedDow)">
-             <div class="meal-icon-box">
-              <ion-icon name="cafe-outline"></ion-icon>
-            </div>
-            <div class="meal-info">
-              <span class="meal-type">Snack</span>
-              <span class="meal-name">{{ selectedDayPlan.snack.name }}</span>
-            </div>
-            <ion-icon name="chevron-forward" class="arrow-icon"></ion-icon>
-          </div>
+          <ng-container *ngTemplateOutlet="shopping"></ng-container>
+          <ng-container *ngTemplateOutlet="dayMeals; context: { $implicit: selectedDayPlan, dow: selectedDow, withKcal: false }"></ng-container>
         </div>
       </div>
     </div>
 
-    <p class="disclaimer-note" *ngIf="todaysPlan || weeklyPlan.length > 0">{{ disclaimer }}</p>
-
+    <p class="disclaimer-note" *ngIf="todaysPlan || weeklyPlan.length > 0">{{ 'disclaimer.healthShort' | t }} {{ 'disclaimer.allergy' | t }}</p>
   </div>
 </ion-content>

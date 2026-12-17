@@ -3,33 +3,33 @@
     <ion-buttons slot="start">
       <ion-back-button defaultHref="/tabs/tab4" color="dark"></ion-back-button>
     </ion-buttons>
-    <ion-title class="page-title">Settings</ion-title>
+    <ion-title class="page-title">{{ 'settings.title' | t }}</ion-title>
   </ion-toolbar>
 </ion-header>
 
 <ion-content>
   <div class="settings-container">
 
-    <div class="section-title">Account</div>
+    <div class="section-title">{{ 'me.account' | t }}</div>
 
     <ion-list lines="none" class="premium-list">
       <ion-item button detail="false" class="setting-item" (click)="changeEmail()">
-        <ion-label>Change email</ion-label>
+        <ion-label>{{ 'settings.changeEmail' | t }}</ion-label>
         <ion-icon slot="end" name="chevron-forward" class="arrow-icon"></ion-icon>
       </ion-item>
 
       <ion-item button detail="false" class="setting-item" (click)="changePassword()">
-        <ion-label>Change password</ion-label>
+        <ion-label>{{ 'settings.changePassword' | t }}</ion-label>
         <ion-icon slot="end" name="chevron-forward" class="arrow-icon"></ion-icon>
       </ion-item>
 
       <ion-item button detail="false" class="setting-item" (click)="editPersonalInfo()">
-        <ion-label>Personal information</ion-label>
+        <ion-label>{{ 'settings.personal' | t }}</ion-label>
         <ion-icon slot="end" name="chevron-forward" class="arrow-icon"></ion-icon>
       </ion-item>
 
       <ion-item button detail="false" class="setting-item danger-item" (click)="deleteAccount()">
-        <ion-label color="danger">Delete your account</ion-label>
+        <ion-label color="danger">{{ 'settings.delete' | t }}</ion-label>
         <ion-icon slot="end" name="chevron-forward" class="arrow-icon"></ion-icon>
       </ion-item>
     </ion-list>
@@ -43,20 +43,20 @@
       </ion-item>
     </ion-list>
 
-    <div class="section-title">About</div>
+    <div class="section-title">{{ 'settings.about' | t }}</div>
 
     <ion-list lines="none" class="premium-list">
       <ion-item button detail="false" class="setting-item" (click)="showHealthDisclaimer()">
-        <ion-label>Health disclaimer</ion-label>
+        <ion-label>{{ 'settings.disclaimer' | t }}</ion-label>
         <ion-icon slot="end" name="chevron-forward" class="arrow-icon"></ion-icon>
       </ion-item>
     </ion-list>
 
     <div class="logout-container">
       <ion-button fill="clear" color="danger" (click)="logout()">
-        Log out
+        {{ 'settings.logout' | t }}
       </ion-button>
-      <div class="version-text">Version 3.1.1</div>
+      <div class="version-text">{{ 'settings.version' | t: { v: '3.1.1' } }}</div>
     </div>
 
   </div>

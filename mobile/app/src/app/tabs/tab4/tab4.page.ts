@@ -7,10 +7,12 @@ import { UserProfileService } from '../../services/user-profile';
 import { addIcons } from 'ionicons';
 import { settingsOutline, chevronForward, personOutline, statsChartOutline, chatbubbleEllipsesOutline, bookmarkOutline } from 'ionicons/icons';
 
+import { TPipe } from '../../i18n/i18n.service';
+
 @Component({
   selector: 'app-tab4',
   standalone: true,
-  imports: [CommonModule, IonicModule],
+  imports: [CommonModule, IonicModule, TPipe],
   templateUrl: './tab4.page.html',
   styleUrls: ['./tab4.page.scss'],
 })

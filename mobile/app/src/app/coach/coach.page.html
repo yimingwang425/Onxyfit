@@ -3,9 +3,9 @@
     <ion-buttons slot="start">
       <ion-back-button defaultHref="/tabs/tab1" color="dark"></ion-back-button>
     </ion-buttons>
-    <ion-title>Coach</ion-title>
+    <ion-title>{{ 'coach.title' | t }}</ion-title>
     <ion-buttons slot="end">
-      <a class="notes-link" [routerLink]="['/coach/notes']" aria-label="What the coach remembers">
+      <a class="notes-link" [routerLink]="['/coach/notes']" [attr.aria-label]="'coach.notes' | t">
         <ion-icon name="bookmark-outline"></ion-icon>
       </a>
     </ion-buttons>
@@ -18,18 +18,15 @@
     <div class="loading" *ngIf="loading"><ion-spinner name="dots"></ion-spinner></div>
 
     <div class="intro" *ngIf="!loading && messages.length === 0">
-      <p class="intro-lead">Your coach knows your plan and your progress. Talk to it in your own words, in any language:</p>
-      <button type="button" class="ability" *ngFor="let a of abilities" (click)="useExample(a.example)">
-        <span class="ability-title">{{ a.title }}</span>
-        <span class="ability-example">"{{ a.example }}"</span>
+      <p class="intro-lead">{{ 'coach.introLead' | t }}</p>
+      <button type="button" class="ability" *ngFor="let a of abilities" (click)="useExample(i18n.t('ability.' + a + '.example'))">
+        <span class="ability-title">{{ 'ability.' + a + '.title' | t }}</span>
+        <span class="ability-example">“{{ 'ability.' + a + '.example' | t }}”</span>
       </button>
-      <p class="intro-note">
-        Check-ins and notes are saved straight away, and you can undo them. Changes to your meals and training
-        only happen when you confirm. It doesn't give medical advice.
-      </p>
+      <p class="intro-note">{{ 'coach.introNote' | t }}</p>
     </div>
 
-    <p class="load-failed" *ngIf="loadFailed">Earlier messages couldn't be loaded.</p>
+    <p class="load-failed" *ngIf="loadFailed">{{ 'coach.loadFailed' | t }}</p>
 
     <ng-container *ngFor="let m of messages">
       <div class="bubble" [class.user]="m.sender === 'user'" [class.coach]="m.sender === 'coach'" [class.medical]="m.kind === 'medical'" [class.muted]="m.kind === 'unavailable' || m.kind === 'limit'">
@@ -40,7 +37,7 @@
             <ion-icon name="checkmark-circle" *ngIf="isApplied(a)"></ion-icon>
             <span class="action-title">{{ a.title }}</span>
             <button type="button" class="undo" *ngIf="a.undoable" [disabled]="$any(a).busy" (click)="undo($any(a))">
-              <ion-icon name="arrow-undo-outline"></ion-icon> Undo
+              <ion-icon name="arrow-undo-outline"></ion-icon> {{ 'coach.undo' | t }}
             </button>
           </div>
           <ul *ngIf="a.lines.length > 0">
@@ -48,48 +45,48 @@
           </ul>
 
           <div class="meal" *ngIf="a.meal as meal">
-            <div class="meal-name">{{ meal.name }}</div>
+            <div class="meal-name">{{ meal | mealName }}</div>
             <div class="meal-meta">
               {{ meal.calories }} kcal<span *ngIf="meal.macros"> · P {{ meal.macros.p }}g · C {{ meal.macros.c }}g · F {{ meal.macros.f }}g</span>
             </div>
             <ng-container *ngIf="a.confirmable">
-              <div class="meal-label" *ngIf="meal.ingredients?.length">Ingredients</div>
+              <div class="meal-label" *ngIf="meal.ingredients?.length">{{ 'meal.ingredients' | t }}</div>
               <ul *ngIf="meal.ingredients?.length">
-                <li *ngFor="let i of meal.ingredients">{{ i }}</li>
+                <li *ngFor="let i of meal | mealIngredients">{{ i }}</li>
               </ul>
-              <div class="meal-label" *ngIf="meal.recipe?.length">Steps</div>
+              <div class="meal-label" *ngIf="meal.recipe?.length">{{ 'meal.steps' | t }}</div>
               <ol *ngIf="meal.recipe?.length">
-                <li *ngFor="let step of meal.recipe">{{ step }}</li>
+                <li *ngFor="let step of meal | mealSteps">{{ step }}</li>
               </ol>
             </ng-container>
           </div>
 
           <div class="action-buttons" *ngIf="a.confirmable">
             <button type="button" class="primary" [disabled]="$any(a).busy" (click)="confirm($any(a))">
-              {{ $any(a).busy ? 'Applying…' : 'Confirm' }}
+              {{ ($any(a).busy ? 'coach.applying' : 'coach.confirm') | t }}
             </button>
-            <button type="button" class="secondary" [disabled]="$any(a).busy" (click)="decline($any(a))">Not this</button>
+            <button type="button" class="secondary" [disabled]="$any(a).busy" (click)="decline($any(a))">{{ 'coach.decline' | t }}</button>
           </div>
           <div class="action-state" *ngIf="!a.confirmable && statusLabel(a) as label">{{ label }}</div>
           <div class="action-note" *ngIf="$any(a).note">{{ $any(a).note }}</div>
         </div>
 
         <button type="button" class="link-btn" *ngIf="pageLink(m.page) as link" (click)="open(m.page!)">
-          {{ link.label }}
+          {{ 'coach.page.' + m.page | t }}
           <ion-icon name="chevron-forward"></ion-icon>
         </button>
 
         <div class="rate" *ngIf="m.sender === 'coach' && m.id">
-          <button type="button" aria-label="Helpful" [class.on]="m.rated === 'UP'" [disabled]="!!m.rated" (click)="rate(m, 'UP')">
+          <button type="button" [attr.aria-label]="'coach.helpful' | t" [class.on]="m.rated === 'UP'" [disabled]="!!m.rated" (click)="rate(m, 'UP')">
             <ion-icon [name]="m.rated === 'UP' ? 'thumbs-up' : 'thumbs-up-outline'"></ion-icon>
           </button>
-          <button type="button" aria-label="Not helpful" [class.on]="m.rated === 'DOWN'" [disabled]="!!m.rated && !m.askingReason" (click)="rate(m, 'DOWN')">
+          <button type="button" [attr.aria-label]="'coach.notHelpful' | t" [class.on]="m.rated === 'DOWN'" [disabled]="!!m.rated && !m.askingReason" (click)="rate(m, 'DOWN')">
             <ion-icon [name]="m.rated === 'DOWN' ? 'thumbs-down' : 'thumbs-down-outline'"></ion-icon>
           </button>
-          <span class="thanks" *ngIf="m.rated && !m.askingReason">Thanks</span>
+          <span class="thanks" *ngIf="m.rated && !m.askingReason">{{ 'coach.thanks' | t }}</span>
         </div>
         <div class="reasons" *ngIf="m.askingReason">
-          <button type="button" *ngFor="let r of reasons" (click)="rate(m, 'DOWN', r.code)">{{ r.label }}</button>
+          <button type="button" *ngFor="let r of reasons" (click)="rate(m, 'DOWN', r)">{{ 'coach.reason.' + r | t }}</button>
         </div>
       </div>
     </ng-container>
@@ -113,11 +110,11 @@
       name="draft"
       [(ngModel)]="draft"
       [maxlength]="maxLength"
-      placeholder="Log, ask, or change something"
+      [placeholder]="'coach.placeholder' | t"
       autocomplete="off"
       enterkeyhint="send"
     />
-    <button type="submit" aria-label="Send" [disabled]="sending || !draft.trim()">
+    <button type="submit" [attr.aria-label]="'coach.send' | t" [disabled]="sending || !draft.trim()">
       <ion-icon name="arrow-up"></ion-icon>
     </button>
   </form>

@@ -302,6 +302,9 @@ def rebalance(meals, eaten_kcal, eaten_protein, target_kcal, target_protein, tab
         meal.pop('fit', None)
         source = meals[slot]
         meal.update({'name': source.get('name'), 'recipe': source.get('recipe', []), 'before': round(n['kcal'])})
+        for key in ('name_zh', 'recipe_zh'):
+            if source.get(key):
+                meal[key] = source[key]
         out[slot] = meal
         after_kcal += meal['calories']
         after_protein += sum(f['proteinG'] for f in meal['foods'])

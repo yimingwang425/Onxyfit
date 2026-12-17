@@ -16,7 +16,8 @@ import {
 import { MealPlanService, DailyPlan, WeeklyPlan, Meal } from '../../services/meal-plan';
 import { MealDetailComponent } from '../../components/meal-detail/meal-detail.component';
 import { UserProfileService } from '../../services/user-profile';
-import { ALLERGY_DISCLAIMER, HEALTH_DISCLAIMER_SHORT } from '../../services/dietary';
+import { I18n, TPipe } from '../../i18n/i18n.service';
+import { MealNamePipe } from '../../i18n/meal-text';
 
 @Component({
   selector: 'app-tab2',
@@ -26,7 +27,7 @@ import { ALLERGY_DISCLAIMER, HEALTH_DISCLAIMER_SHORT } from '../../services/diet
   imports: [
     CommonModule, FormsModule, IonHeader, IonToolbar, IonTitle, IonContent,
     IonSegment, IonSegmentButton, IonLabel, IonList, IonItem, IonIcon,
-    IonSpinner, MealDetailComponent, RouterLink,
+    IonSpinner, RouterLink, TPipe, MealNamePipe,
   ],
 })
 export class Tab2Page implements OnInit {
@@ -36,7 +37,12 @@ export class Tab2Page implements OnInit {
   todaysPlan: DailyPlan | null = null;
   weeklyPlan: WeeklyPlan[] = [];
   selectedDayIndex: number = 0;
-  disclaimer = `${HEALTH_DISCLAIMER_SHORT} ${ALLERGY_DISCLAIMER}`;
+  readonly slots = [
+    { key: 'breakfast', icon: 'sunny-outline' },
+    { key: 'lunch', icon: 'restaurant-outline' },
+    { key: 'dinner', icon: 'moon-outline' },
+    { key: 'snack', icon: 'cafe-outline' },
+  ] as const;
   /** The plan could not be loaded at all (offline, server error). */
   loadError = false;
   /** The version of the stored plan that is on screen. */
@@ -47,7 +53,8 @@ export class Tab2Page implements OnInit {
     private mealPlanService: MealPlanService,
     private modalCtrl: ModalController,
     private navCtrl: NavController,
-    private profileService: UserProfileService
+    private profileService: UserProfileService,
+    private i18n: I18n
   ) {
     addIcons({ restaurantOutline, sunnyOutline, moonOutline, cafeOutline, chevronForward, cartOutline, restaurant, cameraOutline });
   }
@@ -184,6 +191,14 @@ export class Tab2Page implements OnInit {
 
   selectDay(index: number) {
     this.selectedDayIndex = index;
+  }
+
+  /** "Mon" / "Monday" for the plan's English day key, in the app's language. */
+  dayLabel(day: string, form: 'short' | 'long'): string {
+    const dow = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(day.slice(0, 3));
+    if (dow < 0) return day;
+    // 2023-01-01 was a Sunday
+    return this.i18n.date(new Date(2023, 0, 1 + dow), { weekday: form });
   }
 
   /** The day of the week (0 = Sunday) selected in the weekly view. */

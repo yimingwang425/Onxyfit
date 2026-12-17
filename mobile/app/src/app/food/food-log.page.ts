@@ -16,6 +16,8 @@ import {
   editable, photoToJpegBase64, repairChanges, slotForNow, sumItems, withGrams
 } from '../services/food-log.service';
 import { PlanService } from '../services/plan.service';
+import { I18n, TPipe } from '../i18n/i18n.service';
+import { MealNamePipe } from '../i18n/meal-text';
 
 interface PlannedMeal {
   name: string;
@@ -43,7 +45,7 @@ const EVENING_HOUR = 17;
   standalone: true,
   templateUrl: 'food-log.page.html',
   styleUrls: ['food-log.page.scss'],
-  imports: [CommonModule, FormsModule, IonHeader, IonToolbar, IonTitle, IonContent, IonButtons, IonBackButton, IonSpinner, IonIcon],
+  imports: [CommonModule, FormsModule, TPipe, MealNamePipe, IonHeader, IonToolbar, IonTitle, IonContent, IonButtons, IonBackButton, IonSpinner, IonIcon],
 })
 export class FoodLogPage {
   @ViewChild('photoInput') photoInput?: ElementRef<HTMLInputElement>;
@@ -85,6 +87,7 @@ export class FoodLogPage {
     private food: FoodLogService,
     private plans: PlanService,
     private route: ActivatedRoute,
+    private i18n: I18n,
   ) {
     addIcons({
       cameraOutline, createOutline, trashOutline, calendarOutline, chatbubbleEllipsesOutline, closeOutline, checkmarkOutline,
@@ -175,12 +178,12 @@ export class FoodLogPage {
     this.food.logPlanned(this.slot).subscribe({
       next: (entry) => {
         this.loggingPlanned = false;
-        this.flash(`Logged ${entry.title}.`);
+        this.flash(this.i18n.t('fl.flashLogged', { name: entry.title }));
         this.loadDay();
       },
       error: (e: HttpErrorResponse) => {
         this.loggingPlanned = false;
-        this.error = this.message(e, 'That meal could not be logged. Please try again.');
+        this.error = this.message(e, 'fl.errLog');
       },
     });
   }
@@ -192,13 +195,13 @@ export class FoodLogPage {
     this.food.logSkipped(this.slot).subscribe({
       next: () => {
         this.loggingPlanned = false;
-        this.flash(`Marked ${this.slot} as skipped.`);
+        this.flash(this.i18n.t('fl.flashSkipped', { slot: this.i18n.t('slot.' + this.slot) }));
         this.loadDay();
         this.checkRepair();
       },
       error: (e: HttpErrorResponse) => {
         this.loggingPlanned = false;
-        this.error = this.message(e, 'That could not be saved. Please try again.');
+        this.error = this.message(e, 'fl.errSave');
       },
     });
   }
@@ -223,13 +226,13 @@ export class FoodLogPage {
     this.food.logRest().subscribe({
       next: (entries) => {
         this.loggingRest = false;
-        this.flash(entries.length === 1 ? 'Logged 1 planned meal.' : `Logged ${entries.length} planned meals.`);
+        this.flash(this.i18n.t(entries.length === 1 ? 'fl.flashOne' : 'fl.flashMany', { n: entries.length }));
         this.repair = null;
         this.loadDay();
       },
       error: (e: HttpErrorResponse) => {
         this.loggingRest = false;
-        this.error = this.message(e, 'Those meals could not be logged. Please try again.');
+        this.error = this.message(e, 'fl.errLogMany');
       },
     });
   }
@@ -259,7 +262,7 @@ export class FoodLogPage {
       error: (e: HttpErrorResponse) => {
         this.repairBusy = false;
         this.repair = null;
-        this.error = this.message(e, 'The rest of today could not be adjusted. Please try again.');
+        this.error = this.message(e, 'fl.errAdjust');
       },
     });
   }
@@ -273,11 +276,11 @@ export class FoodLogPage {
         this.repaired = false;
         if (plan) this.plans.adopt(plan);
         this.loadPlanned();
-        this.flash('Back to the meals as planned.');
+        this.flash(this.i18n.t('fl.flashUndone'));
       },
       error: () => {
         this.repairBusy = false;
-        this.error = 'That could not be undone. Please try again.';
+        this.error = this.i18n.t('fl.errUndo');
       },
     });
   }
@@ -295,7 +298,7 @@ export class FoodLogPage {
       },
       error: () => {
         this.deleting = null;
-        this.error = 'That entry could not be deleted. Please try again.';
+        this.error = this.i18n.t('fl.errDelete');
       },
     });
   }
@@ -321,7 +324,7 @@ export class FoodLogPage {
       this.read({ image });
     } catch {
       this.reading = false;
-      this.error = "That file couldn't be opened as a photo.";
+      this.error = this.i18n.t('fl.errFile');
     }
   }
 
@@ -345,7 +348,7 @@ export class FoodLogPage {
       error: (e: HttpErrorResponse) => {
         this.reading = false;
         this.clearPreview();
-        this.error = this.message(e, 'Food recognition is unavailable right now. Please try again.');
+        this.error = this.message(e, 'fl.errRead');
       },
     });
   }
@@ -402,7 +405,7 @@ export class FoodLogPage {
     }).subscribe({
       next: (entry) => {
         this.saving = false;
-        this.flash(`Saved ${entry.title}: ${entry.kcal} kcal.`);
+        this.flash(this.i18n.t('fl.flashSaved', { name: entry.title, kcal: entry.kcal }));
         this.discard();
         this.text = '';
         this.describing = false;
@@ -411,7 +414,7 @@ export class FoodLogPage {
       },
       error: (e: HttpErrorResponse) => {
         this.saving = false;
-        this.error = this.message(e, 'That could not be saved. Please try again.');
+        this.error = this.message(e, 'fl.errSave');
       },
     });
   }
@@ -433,14 +436,29 @@ export class FoodLogPage {
     }, 3500);
   }
 
-  private message(e: HttpErrorResponse, fallback: string): string {
-    if (e.status === 0) return "You're offline. Check your connection and try again.";
+  /** What went wrong, in the app's language; the server's own explanation is English, so only English users see it. */
+  private message(e: HttpErrorResponse, fallbackKey: string): string {
+    if (e.status === 0) return this.i18n.t('fl.errOffline');
     const reason = e.error?.detail || e.error?.reason || e.error?.message || e.error?.title;
-    if ([400, 404, 409, 413, 422, 429].includes(e.status) && typeof reason === 'string' && reason.length < 160 && !reason.startsWith('error.')) {
+    if (
+      this.i18n.lang() === 'en' &&
+      [400, 404, 409, 413, 422, 429].includes(e.status) &&
+      typeof reason === 'string' &&
+      reason.length < 160 &&
+      !reason.startsWith('error.')
+    ) {
       return reason;
     }
-    if (e.status === 413) return 'That photo is too large.';
-    if (e.status === 429) return "That's the limit for today.";
-    return fallback;
+    if (e.status === 413) return this.i18n.t('fl.errTooLarge');
+    if (e.status === 429) return this.i18n.t('fl.errLimit');
+    return this.i18n.t(fallbackKey);
+  }
+
+  /** "Breakfast and lunch" / "早餐、午餐". */
+  slotList(slots: string[]): string {
+    const names = slots.map(s => this.i18n.t('slot.' + s));
+    if (this.i18n.lang() === 'zh') return names.join('、');
+    const list = names.length > 1 ? names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1].toLowerCase() : names.join('');
+    return list;
   }
 }

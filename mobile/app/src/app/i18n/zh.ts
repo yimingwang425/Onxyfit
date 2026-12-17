@@ -689,4 +689,12 @@ export const ZH: Partial<Messages> = {
   "adjust.added": "换上：{list}",
   "adjust.pain": "如果是尖锐的痛、肿，或越练越疼，就停下来找专业人士看看。",
   "adjust.sep": "、",
+  "md.down": "下 {s} 秒",
+  "md.up": "起 {s} 秒",
+  "md.pause": "停 {s} 秒",
+  "md.hold": "保持",
+  "md.play": "播放演示",
+  "md.pause_": "暂停演示",
+  "md.label": "动作演示动画",
+  "g.demo": "看动作",
 };

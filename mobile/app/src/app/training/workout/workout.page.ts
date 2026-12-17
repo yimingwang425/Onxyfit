@@ -37,6 +37,7 @@ import {
 } from '../../services/training.service';
 import { localDateString } from '../../services/progress.service';
 import { TrainingText } from '../training-text';
+import { MoveDemoComponent } from '../demo/move-demo.component';
 
 /**
  * The workout, one set at a time: the load and reps to do, already filled in from the engine's
@@ -48,7 +49,7 @@ import { TrainingText } from '../training-text';
   templateUrl: 'workout.page.html',
   styleUrls: ['workout.page.scss'],
   standalone: true,
-  imports: [CommonModule, IonContent, IonIcon, IonSpinner, TPipe],
+  imports: [CommonModule, IonContent, IonIcon, IonSpinner, TPipe, MoveDemoComponent],
 })
 export class WorkoutPage implements OnDestroy {
   day: TrainingDay | null = null;

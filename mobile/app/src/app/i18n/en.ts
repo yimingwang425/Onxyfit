@@ -695,6 +695,14 @@ export const EN = {
   "adjust.added": "In their place: {list}",
   "adjust.pain": "Sharp pain, swelling, or pain that grows as you train: stop and get it checked.",
   "adjust.sep": ", ",
+  "md.down": "Down {s}s",
+  "md.up": "Up {s}s",
+  "md.pause": "Hold {s}s",
+  "md.hold": "Hold",
+  "md.play": "Play demo",
+  "md.pause_": "Pause demo",
+  "md.label": "Animated demo of the exercise",
+  "g.demo": "Watch",
 };
 
 export type Messages = Record<keyof typeof EN, string>;

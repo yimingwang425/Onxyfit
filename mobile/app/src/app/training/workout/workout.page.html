@@ -26,6 +26,8 @@
         <p class="meta" *ngIf="text.last(e, unit) as last">{{ 'wo.last' | t: { last: last } }}</p>
         <p class="why" *ngIf="text.reason(e, unit) as why">{{ why }}</p>
 
+        <app-move-demo class="demo" *ngIf="!exerciseDone" [exercise]="e.id" [tempo]="guide?.tempo ?? null" [muscles]="guide?.target ?? []" [compact]="true"></app-move-demo>
+
         <div class="tools">
           <button type="button" class="chip" (click)="guide ? (showGuide = true) : (showCues = !showCues)"><ion-icon name="information-circle-outline"></ion-icon>{{ 'wo.guide' | t }}</button>
           <button type="button" class="chip" *ngIf="guide?.settings?.length" (click)="openSettings()">
@@ -212,6 +214,7 @@
   <div class="sheet-backdrop" *ngIf="showGuide && guide as g" (click)="showGuide = false">
     <div class="sheet guide" (click)="$event.stopPropagation()">
       <h2>{{ text.name(current?.name) }}</h2>
+      <app-move-demo *ngIf="current" [exercise]="current.id" [tempo]="g.tempo" [muscles]="g.target"></app-move-demo>
       <section>
         <h3>{{ 'g.setup' | t }}</h3>
         <p>{{ text.name(g.setup) }}</p>

@@ -23,7 +23,6 @@ import com.yxw1268.fyp.service.TrainingService;
 import com.yxw1268.fyp.service.ProgressLogService;
 import com.yxw1268.fyp.service.dto.PlanDTO;
 import com.yxw1268.fyp.service.plan.DayTarget;
-import com.yxw1268.fyp.service.plan.LogEntry;
 import com.yxw1268.fyp.service.plan.PlanDetails;
 import com.yxw1268.fyp.service.plan.PlanEngine;
 import com.yxw1268.fyp.service.plan.Lang;
@@ -322,8 +321,35 @@ public class CoachTools {
         result.put("firstWeightKg", first);
         result.put("latestWeightKg", latest);
         result.put("changeKg", first == null || weighIns.size() < 2 ? null : round1(latest - first));
-        Double trend = PlanEngine.weeklyWeightTrend(logs.stream().map(CoachTools::entry).toList(), today);
-        result.put("trendKgPerWeek", trend == null ? null : round1(trend));
+        // the energy model: the weight with water swings filtered out, and what the body really burns
+        PlanService.BodyTrend body = planService.bodyTrend(profile, today);
+        result.put("trendWeightKg", body.trendKg() == null ? null : round1(body.trendKg()));
+        result.put("trendKgPerWeek", body.trendReady() && body.weeklyChangeKg() != null ? round2(body.weeklyChangeKg()) : null);
+        // every key is always there (null when unknown), so the shape the evals assume holds
+        result.put("weighInsNeededForTrend", body.trendReady() ? 0 : body.weighInsNeeded());
+        Map<String, Object> burn = null;
+        if (body.expenditureKcal() != null) {
+            burn = new LinkedHashMap<>();
+            burn.put("measuredMaintenanceKcal", body.expenditureKcal());
+            burn.put("uncertaintyKcal", body.expenditureSdKcal());
+            burn.put("from", body.expenditureFromFood() ? "weigh-ins and food log" : "weigh-ins against plan targets");
+            burn.put("formulaKcal", body.formulaKcal());
+        }
+        result.put("expenditure", burn);
+        result.put(
+            "intakeLastTwoWeeks",
+            body.loggedAvgKcal() != null && body.targetAvgKcal() != null && body.loggedDays() >= 3
+                ? Map.of("loggedDays", body.loggedDays(), "averageKcal", body.loggedAvgKcal(), "targetKcal", body.targetAvgKcal())
+                : null
+        );
+        Map<String, Object> waist = null;
+        if (!body.waist().isEmpty()) {
+            waist = new LinkedHashMap<>();
+            waist.put("latestCm", body.waist().get(body.waist().size() - 1).cm());
+            waist.put("latestDate", body.waist().get(body.waist().size() - 1).date().toString());
+            waist.put("changeCmOver4Weeks", body.waistChangeCm());
+        }
+        result.put("waist", waist);
 
         int planned = planService.currentDetails(profile).map(PlanDetails::sessionsPerWeek).orElse(0);
         LocalDate thisWeekStart = weekStart(today);
@@ -1133,6 +1159,10 @@ public class CoachTools {
         return date.minusDays(dayIndex(date));
     }
 
+    private static double round2(double v) {
+        return Math.round(v * 100) / 100.0;
+    }
+
     static boolean isUnusualWeight(double weight, Double previous) {
         if (weight < MIN_PLAUSIBLE_KG || weight > MAX_PLAUSIBLE_KG) {
             return true;
@@ -1172,10 +1202,6 @@ public class CoachTools {
             .stream()
             .filter(l -> Boolean.TRUE.equals(l.getCompletedWorkout()) && !l.getLogDate().isBefore(from) && !l.getLogDate().isAfter(to))
             .count();
-    }
-
-    private static LogEntry entry(ProgressLog log) {
-        return new LogEntry(log.getLogDate(), log.getWeightKg() == null ? null : log.getWeightKg().doubleValue(), Boolean.TRUE.equals(log.getCompletedWorkout()), log.getMood());
     }
 
     private static DayTarget dayOf(PlanDetails details, int index) {

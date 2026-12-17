@@ -53,7 +53,12 @@
       "firstWeightKg": 82.4,
       "latestWeightKg": 80.6,
       "changeKg": -1.8,
+      "trendWeightKg": 80.9,
       "trendKgPerWeek": -0.4,
+      "weighInsNeededForTrend": 0,
+      "expenditure": { "measuredMaintenanceKcal": 2480, "uncertaintyKcal": 120, "from": "weigh-ins and food log", "formulaKcal": 2350 },
+      "intakeLastTwoWeeks": { "loggedDays": 8, "averageKcal": 2060, "targetKcal": 1980 },
+      "waist": { "latestCm": 86.5, "latestDate": "2026-12-12", "changeCmOver4Weeks": -1.4 },
       "workouts": {
         "thisWeek": {"done": 0, "planned": 5},
         "lastWeek": {"done": 4, "planned": 5},

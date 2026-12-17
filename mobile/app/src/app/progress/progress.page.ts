@@ -1,12 +1,12 @@
 import { Component, ElementRef, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { IonContent, IonIcon, IonRefresher, IonRefresherContent, IonSpinner } from '@ionic/angular/standalone';
+import { AlertController, IonContent, IonIcon, IonRefresher, IonRefresherContent, IonSpinner } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import { checkmarkCircle } from 'ionicons/icons';
 import { Chart } from 'chart.js/auto';
 import { forkJoin, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
-import { CheckIn, ProgressService, localDateString } from '../services/progress.service';
+import { BodyTrend, CheckIn, ProgressService, localDateString } from '../services/progress.service';
 import { PlanService } from '../services/plan.service';
 import { LiftTrend, StrengthProgress, TrainingService, displayLoad } from '../services/training.service';
 import { I18n, TPipe } from '../i18n/i18n.service';
@@ -22,10 +22,13 @@ interface WeekRow {
 const HISTORY_DAYS = 90;
 const WEEKS_SHOWN = 4;
 const STRENGTH_DAYS = 84;
+const KG_PER_LB = 0.45359237;
+const CM_PER_IN = 2.54;
 
 /**
- * Is it working: weight over time, strength lift by lift from the logged sets, and workouts
- * week by week.
+ * Is it working: the weight trend (the scale with the daily water swings filtered out), the
+ * maintenance the scale and food log say the user really has, the waist, strength lift by lift,
+ * and workouts week by week.
  */
 @Component({
   selector: 'app-progress',
@@ -41,10 +44,7 @@ export class ProgressPage {
   loading = true;
   loadError = false;
 
-  weights: { date: string; weight: number }[] = [];
-  latestWeight: number | null = null;
-  /** Change from the first to the latest weigh-in shown, in kg. */
-  weightChange: number | null = null;
+  trend: BodyTrend | null = null;
 
   strength: StrengthProgress | null = null;
 
@@ -57,7 +57,8 @@ export class ProgressPage {
     private planService: PlanService,
     private training: TrainingService,
     readonly text: TrainingText,
-    private i18n: I18n
+    readonly i18n: I18n,
+    private alertCtrl: AlertController
   ) {
     addIcons({ checkmarkCircle });
   }
@@ -78,12 +79,10 @@ export class ProgressPage {
     forkJoin({
       logs: this.progressService.recent(HISTORY_DAYS),
       strength: this.training.progress(STRENGTH_DAYS).pipe(catchError(() => of(null))),
+      trend: this.progressService.trend().pipe(catchError(() => of(null))),
     }).subscribe({
-      next: ({ logs, strength }) => {
-        this.weights = logs.filter(l => l.weightKg != null).map(l => ({ date: l.logDate, weight: Number(l.weightKg) }));
-        this.latestWeight = this.weights.length > 0 ? this.weights[this.weights.length - 1].weight : null;
-        this.weightChange =
-          this.weights.length > 1 ? Math.round((this.weights[this.weights.length - 1].weight - this.weights[0].weight) * 10) / 10 : null;
+      next: ({ logs, strength, trend }) => {
+        this.trend = trend;
         this.weeks = this.buildWeeks(logs);
         this.strength = strength;
         this.loading = false;
@@ -108,17 +107,100 @@ export class ProgressPage {
 
   /** Body weight in the user's unit. */
   bodyWeight(kg: number): string {
-    return this.unit === 'lb' ? String(Math.round(kg / 0.45359237)) : kg.toFixed(1);
+    return this.unit === 'lb' ? String(Math.round(kg / KG_PER_LB)) : kg.toFixed(1);
   }
 
-  get weightDelta(): string {
-    if (this.weightChange === null) return '';
-    const v = this.unit === 'lb' ? Math.round((this.weightChange / 0.45359237) * 10) / 10 : this.weightChange;
-    return `${v > 0 ? '+' : ''}${v} ${this.unit}`;
+  get weighIns(): number {
+    return this.trend?.points.filter(p => p.weightKg != null).length ?? 0;
   }
 
-  firstWeighIn(): string {
-    return this.weights.length ? this.i18n.date(new Date(this.weights[0].date + 'T12:00:00'), { month: 'short', day: 'numeric' }) : '';
+  /** "−0.4 kg a week", in the user's unit. */
+  get weeklyChange(): string {
+    const kg = this.trend?.weeklyChangeKg;
+    if (kg == null) return '';
+    const v = this.unit === 'lb' ? kg / KG_PER_LB : kg;
+    const shown = Math.abs(v) < 0.05 ? '0' : `${v > 0 ? '+' : '−'}${Math.abs(v).toFixed(1)}`;
+    return this.i18n.t('prog.perWeek', { delta: shown, unit: this.unit });
+  }
+
+  /** How far intake was from target on the logged days, as a signed kcal figure. */
+  get intakeGap(): number | null {
+    const t = this.trend;
+    if (!t || t.loggedAvgKcal == null || t.targetAvgKcal == null || t.loggedDays < 3) return null;
+    return t.loggedAvgKcal - t.targetAvgKcal;
+  }
+
+  kcal(n: number | null | undefined): string {
+    return n == null ? '' : n.toLocaleString(this.i18n.lang() === 'zh' ? 'zh-CN' : 'en-US');
+  }
+
+  abs(n: number): number {
+    return Math.abs(n);
+  }
+
+  // ------------------------------------------------------------------ waist
+
+  get waistUnit(): 'cm' | 'in' {
+    return this.unit === 'lb' ? 'in' : 'cm';
+  }
+
+  waistShown(cm: number): string {
+    return this.waistUnit === 'in' ? (cm / CM_PER_IN).toFixed(1) : cm.toFixed(1);
+  }
+
+  get latestWaist(): number | null {
+    const w = this.trend?.waist ?? [];
+    return w.length ? w[w.length - 1].cm : null;
+  }
+
+  get waistChange(): string {
+    const cm = this.trend?.waistChangeCm;
+    if (cm == null) return '';
+    const v = this.waistUnit === 'in' ? cm / CM_PER_IN : cm;
+    return `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(1)} ${this.waistUnit}`;
+  }
+
+  /** The waist measurements as SVG polyline points in a 100 × 28 box. */
+  waistSpark(): string {
+    const values = (this.trend?.waist ?? []).map(w => w.cm);
+    if (values.length < 2) return '';
+    const min = Math.min(...values);
+    const max = Math.max(...values);
+    const range = Math.max(max - min, 3);
+    const floor = (max + min) / 2 - range / 2;
+    return values.map((v, i) => `${((i / (values.length - 1)) * 100).toFixed(1)},${(26 - ((v - floor) / range) * 24).toFixed(1)}`).join(' ');
+  }
+
+  async logWaist() {
+    const unit = this.waistUnit;
+    const last = this.latestWaist;
+    const alert = await this.alertCtrl.create({
+      header: this.i18n.t('waist.title'),
+      message: this.i18n.t('waist.message'),
+      inputs: [{ name: 'waist', type: 'number', placeholder: unit, value: last != null ? this.waistShown(last) : '' }],
+      buttons: [
+        { text: this.i18n.t('common.cancel') },
+        {
+          text: this.i18n.t('common.save'),
+          handler: (data: { waist: string }) => {
+            const value = parseFloat(data.waist);
+            const cm = Math.round((unit === 'in' ? value * CM_PER_IN : value) * 10) / 10;
+            if (isNaN(cm) || cm < 40 || cm > 250) return false;
+            this.progressService.checkIn({ waistCm: cm }).subscribe({
+              next: () => this.load(),
+              error: () => this.saveError(),
+            });
+            return true;
+          },
+        },
+      ],
+    });
+    await alert.present();
+  }
+
+  private async saveError() {
+    const alert = await this.alertCtrl.create({ message: this.i18n.t('prog.saveError'), buttons: [this.i18n.t('common.ok')] });
+    await alert.present();
   }
 
   latest(lift: LiftTrend): string {
@@ -167,28 +249,49 @@ export class ProgressPage {
   private drawWeightChart() {
     this.chart?.destroy();
     this.chart = undefined;
-    if (!this.weightCanvas || this.weights.length < 2) return;
-    const toUnit = (kg: number) => (this.unit === 'lb' ? Math.round(kg / 0.45359237) : kg);
+    const points = this.trend?.points ?? [];
+    if (!this.weightCanvas || this.weighIns < 2) return;
+    const toUnit = (kg: number) => (this.unit === 'lb' ? Math.round((kg / KG_PER_LB) * 10) / 10 : kg);
+    const scaleLabel = this.i18n.t('prog.scale');
+    const trendLabel = this.i18n.t('prog.trend');
     this.chart = new Chart(this.weightCanvas.nativeElement, {
       type: 'line',
       data: {
-        labels: this.weights.map(w => w.date.slice(5)),
+        labels: points.map(p => this.i18n.date(new Date(p.date + 'T12:00:00'), { month: 'numeric', day: 'numeric' })),
         datasets: [
           {
-            data: this.weights.map(w => toUnit(w.weight)),
+            label: trendLabel,
+            data: points.map(p => toUnit(p.trendKg)),
             borderColor: '#000',
             backgroundColor: 'rgba(0,0,0,0.04)',
             borderWidth: 2,
             pointRadius: 0,
-            tension: 0.35,
+            tension: 0.3,
             fill: true,
+            order: 2,
+          },
+          {
+            label: scaleLabel,
+            data: points.map(p => (p.weightKg == null ? null : toUnit(p.weightKg))),
+            showLine: false,
+            pointRadius: 2.5,
+            pointBackgroundColor: '#a6a6a6',
+            pointBorderWidth: 0,
+            order: 1,
           },
         ],
       },
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => `${ctx.parsed.y} ${this.unit}` } } },
+        interaction: { mode: 'index', intersect: false },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            filter: item => item.parsed.y != null,
+            callbacks: { label: ctx => `${ctx.dataset.label} ${ctx.parsed.y} ${this.unit}` },
+          },
+        },
         scales: {
           x: { grid: { display: false }, ticks: { maxTicksLimit: 5, color: '#a6a6a6', font: { size: 11 } } },
           y: { grid: { color: '#f0f0f0' }, ticks: { maxTicksLimit: 4, color: '#a6a6a6', font: { size: 11 } } },

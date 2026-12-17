@@ -13,18 +13,55 @@
     </div>
 
     <ng-container *ngIf="!loading && !loadError">
-      <!-- weight -->
+      <!-- weight: the trend, not the scale -->
       <section>
         <h2>{{ 'prog.weight' | t }}</h2>
-        <ng-container *ngIf="latestWeight !== null; else noWeight">
+        <ng-container *ngIf="trend?.trendKg != null; else noWeight">
           <div class="headline">
-            <span class="big">{{ bodyWeight(latestWeight) }}<small> {{ unit }}</small></span>
-            <span class="delta" *ngIf="weightChange !== null">{{ 'prog.since' | t: { delta: weightDelta, date: firstWeighIn() } }}</span>
+            <span class="big">{{ bodyWeight(trend!.trendKg!) }}<small> {{ unit }}</small></span>
+            <span class="chip" *ngIf="trend!.trendReady">{{ weeklyChange }}</span>
           </div>
-          <div class="chart" *ngIf="weights.length > 1"><canvas #weightCanvas></canvas></div>
-          <p class="hint" *ngIf="weights.length === 1">{{ 'prog.oneWeight' | t }}</p>
+          <p class="sub">{{ 'prog.trendWeight' | t }}</p>
+          <div class="chart" *ngIf="weighIns > 1"><canvas #weightCanvas></canvas></div>
+          <p class="foot-note" *ngIf="trend!.trendReady">{{ 'prog.trendNote' | t }}</p>
+          <p class="hint" *ngIf="!trend!.trendReady">
+            {{ trend!.weighInsNeeded > 0 ? ('prog.needWeighIns' | t: { n: trend!.weighInsNeeded }) : ('prog.needSpan' | t) }}
+          </p>
         </ng-container>
         <ng-template #noWeight><p class="hint">{{ 'prog.noWeight' | t }}</p></ng-template>
+      </section>
+
+      <!-- what the body really burns -->
+      <section *ngIf="trend?.trendKg != null">
+        <h2>{{ 'prog.burn' | t }}</h2>
+        <ng-container *ngIf="trend!.expenditureKcal != null; else burnPending">
+          <div class="headline">
+            <span class="big">{{ kcal(trend!.expenditureKcal) }}<small> {{ 'prog.kcalDay' | t }}</small></span>
+            <span class="delta">± {{ trend!.expenditureSdKcal }}</span>
+          </div>
+          <p class="sub">{{ (trend!.expenditureFromFood ? 'prog.burnFromFood' : 'prog.burnFromPlan') | t: { formula: kcal(trend!.formulaKcal) } }}</p>
+        </ng-container>
+        <ng-template #burnPending><p class="hint">{{ 'prog.burnPending' | t }}</p></ng-template>
+        <p class="foot-note" *ngIf="intakeGap !== null">
+          {{ (intakeGap > 50 ? 'prog.intakeOver' : intakeGap < -50 ? 'prog.intakeUnder' : 'prog.intakeOn') | t: { days: trend!.loggedDays, avg: kcal(trend!.loggedAvgKcal), target: kcal(trend!.targetAvgKcal), gap: kcal(abs(intakeGap)) } }}
+        </p>
+      </section>
+
+      <!-- waist -->
+      <section>
+        <div class="section-top">
+          <h2>{{ 'prog.waist' | t }}</h2>
+          <button type="button" class="pill ghost" (click)="logWaist()">{{ 'prog.logWaist' | t }}</button>
+        </div>
+        <ng-container *ngIf="latestWaist !== null; else noWaist">
+          <div class="headline">
+            <span class="big">{{ waistShown(latestWaist) }}<small> {{ waistUnit }}</small></span>
+            <span class="chip" *ngIf="trend!.waistChangeCm != null">{{ 'prog.waist4w' | t: { delta: waistChange } }}</span>
+            <svg *ngIf="trend!.waist.length > 1" viewBox="0 0 100 28" preserveAspectRatio="none" class="spark wide"><polyline [attr.points]="waistSpark()" /></svg>
+          </div>
+          <p class="foot-note">{{ 'prog.waistNote' | t }}</p>
+        </ng-container>
+        <ng-template #noWaist><p class="hint">{{ 'prog.noWaist' | t }}</p></ng-template>
       </section>
 
       <!-- strength -->

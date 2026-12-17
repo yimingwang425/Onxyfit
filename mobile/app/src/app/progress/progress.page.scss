@@ -22,6 +22,17 @@ h2 { margin: 0 0 6px; font-size: var(--fs-headline); font-weight: 700; letter-sp
 .big { font-size: var(--fs-title1); font-weight: 700; font-variant-numeric: tabular-nums; small { font-size: var(--fs-subhead); font-weight: 600; color: var(--ink-2); } }
 .delta { font-size: var(--fs-footnote); color: var(--ink-2); }
 .chart { height: 150px; margin-top: 8px; }
+.chip {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--fill);
+  font-size: var(--fs-footnote);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.section-top { display: flex; align-items: center; justify-content: space-between; h2 { margin: 0; } margin-bottom: 6px; }
+.pill.ghost { height: 28px; padding: 0 12px; background: var(--fill); color: var(--ink); }
+.spark.wide { width: 72px; margin-left: auto; align-self: center; }
 
 .list { display: flex; flex-direction: column; }
 .lift {

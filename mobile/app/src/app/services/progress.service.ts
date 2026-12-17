@@ -9,10 +9,33 @@ export interface CheckIn {
   /** yyyy-MM-dd */
   logDate: string;
   weightKg?: number | null;
+  /** Waist at the navel, cm. */
+  waistCm?: number | null;
   completedWorkout: boolean;
   mood?: Mood | null;
   /** The mood was logged after the day's workout was already done, so it says nothing about readiness. */
   moodAfterWorkout?: boolean | null;
+}
+
+/** The weight trend and measured maintenance the server reads from the scale and the food log. */
+export interface BodyTrend {
+  /** Every day from the first weigh-in shown: the scale reading if any, and the trend. */
+  points: { date: string; weightKg: number | null; trendKg: number }[];
+  trendKg: number | null;
+  weeklyChangeKg: number | null;
+  trendReady: boolean;
+  /** Null until certain enough to show. */
+  expenditureKcal: number | null;
+  expenditureSdKcal: number | null;
+  /** Read from what was eaten; otherwise from the plan's targets. */
+  expenditureFromFood: boolean;
+  formulaKcal: number | null;
+  weighInsNeeded: number;
+  loggedDays: number;
+  loggedAvgKcal: number | null;
+  targetAvgKcal: number | null;
+  waist: { date: string; cm: number }[];
+  waistChangeCm: number | null;
 }
 
 export type Mood = 'Energetic' | 'Neutral' | 'Tired' | 'Stressed';
@@ -42,8 +65,13 @@ export class ProgressService {
   constructor(private http: HttpClient) {}
 
   /** Record today's weight, workout and/or mood; whatever is left out keeps its stored value. */
-  checkIn(data: { weightKg?: number; completedWorkout?: boolean; mood?: Mood }): Observable<CheckIn> {
+  checkIn(data: { weightKg?: number; waistCm?: number; completedWorkout?: boolean; mood?: Mood }): Observable<CheckIn> {
     return this.http.put<CheckIn>(`${this.endpoint}/today`, { ...data, logDate: localDateString() });
+  }
+
+  /** The weight trend, measured maintenance and waist. */
+  trend(): Observable<BodyTrend> {
+    return this.http.get<BodyTrend>(`${this.endpoint}/trend`, { params: { today: localDateString() } });
   }
 
   /** Check-ins of the last `days` days, oldest first. */

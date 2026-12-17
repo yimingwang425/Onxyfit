@@ -22,4 +22,6 @@ public enum AiFeature {
     FOOD_LOG,
     /** Adjusted portions for the rest of a day that went off plan. */
     PLAN_REPAIR,
+    /** Today's session rebuilt for less time, a sore joint or taken equipment. */
+    TRAINING_REPAIR,
 }

@@ -2,6 +2,7 @@ package com.yxw1268.fyp.service;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.yxw1268.fyp.service.training.DayOverride;
 import com.yxw1268.fyp.domain.UserProfile;
 import com.yxw1268.fyp.domain.WorkoutSet;
 import com.yxw1268.fyp.domain.enumeration.ActivityLevel;
@@ -139,7 +140,27 @@ public class TrainingService {
         List<ExerciseView> exercises,
         String dayReason,
         Integer fuelKcal,
-        Fuel underFed
+        Fuel underFed,
+        Adjust adjust
+    ) {}
+
+    /**
+     * How today's session was adjusted, and what that changed against the plan.
+     *
+     * @param minutes the time the user said they have, or null
+     * @param avoid the joint spared today, or null
+     * @param unavailable equipment taken today
+     * @param plannedMinutes how long the session as planned would have taken
+     * @param removed exercises of the planned session that are not in today's
+     * @param added exercises in today's session that were not planned
+     */
+    public record Adjust(
+        Integer minutes,
+        String avoid,
+        List<String> unavailable,
+        int plannedMinutes,
+        List<Map<String, String>> removed,
+        List<Map<String, String>> added
     ) {}
 
     /**
@@ -335,7 +356,16 @@ public class TrainingService {
 
     @Transactional(readOnly = true)
     public DayView day(UserProfile profile, LocalDate date) {
+        return day(profile, date, null);
+    }
+
+    /**
+     * @param override what to show the day with instead of what is stored for it (for a preview), or null
+     */
+    @Transactional(readOnly = true)
+    public DayView day(UserProfile profile, LocalDate date, DayOverride override) {
         TrainingSetup setup = setupOf(profile);
+        DayOverride adjusted = override != null ? override : overrideOn(profile, date);
         Optional<PlanDetails> details = planService.currentDetails(profile);
         String unit = setup.lb() ? "lb" : "kg";
         boolean completed = completedOn(profile, date);
@@ -353,6 +383,7 @@ public class TrainingService {
                 completed,
                 extras(List.of(), today, setup.lb(), settings),
                 DayKind.PLANNED,
+                null,
                 null,
                 null
             );
@@ -376,11 +407,27 @@ public class TrainingService {
                 extras(List.of(), today, setup.lb(), settings),
                 kind.why(),
                 fuelKcal,
+                null,
                 null
             );
         }
         Fuel fuel = underFed(profile, date, plan);
-        List<Planned> planned = ProgramBuilder.session(type, ProgramBuilder.occurrence(schedule, index), setup, intensity(profile));
+        int occurrence = ProgramBuilder.occurrence(schedule, index);
+        List<Planned> planned = ProgramBuilder.session(type, occurrence, setup.forDay(adjusted), intensity(profile));
+        Adjust adjust = null;
+        if (!adjusted.isEmpty()) {
+            List<Planned> asPlanned = ProgramBuilder.session(type, occurrence, setup, intensity(profile));
+            Set<String> todayIds = new HashSet<>(ids(planned));
+            Set<String> plannedIds = new HashSet<>(ids(asPlanned));
+            adjust = new Adjust(
+                adjusted.minutes(),
+                adjusted.avoid(),
+                adjusted.unavailable(),
+                ProgramBuilder.minutes(asPlanned),
+                asPlanned.stream().map(Planned::exercise).filter(e -> !todayIds.contains(e.id())).map(Exercise::name).toList(),
+                planned.stream().map(Planned::exercise).filter(e -> !plannedIds.contains(e.id())).map(Exercise::name).toList()
+            );
+        }
         Map<String, List<LoggedSet>> history = history(profile, ids(planned), date, HISTORY_DAYS);
         List<ExerciseView> exercises = new ArrayList<>();
         // warm up the first heavy lift of each half of the body: what follows is already warm
@@ -412,8 +459,102 @@ public class TrainingService {
             exercises,
             kind.why(),
             fuelKcal,
-            fuel
+            fuel,
+            adjust
         );
+    }
+
+    // ------------------------------------------------------------------ adjusting one day
+
+    /** What is stored for a day: how its session was adjusted, or nothing. */
+    public DayOverride overrideOn(UserProfile profile, LocalDate date) {
+        return progressLogRepository
+            .findFirstByProfileIdAndLogDateOrderByIdAsc(profile.getId(), date)
+            .map(ProgressLog::getDayOverride)
+            .filter(json -> !json.isBlank())
+            .map(json -> {
+                try {
+                    return objectMapper.readValue(json, DayOverride.class);
+                } catch (Exception e) {
+                    return null;
+                }
+            })
+            .orElse(new DayOverride(null, null, null));
+    }
+
+    /**
+     * Check a request to adjust a day: a time of at least {@link DayOverride#MIN_MINUTES}, a joint
+     * and equipment the library knows. Throws 400 otherwise.
+     */
+    public static DayOverride checked(Integer minutes, String avoid, List<String> unavailable) {
+        if (minutes != null && (minutes < DayOverride.MIN_MINUTES || minutes > TrainingSetup.MAX_MINUTES)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "minutes must be 10 to 120.");
+        }
+        if (avoid != null && !ExerciseLibrary.JOINTS.contains(avoid)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "avoid must be one of " + ExerciseLibrary.JOINTS + ".");
+        }
+        if (unavailable != null && !ExerciseLibrary.EQUIPMENT.containsAll(unavailable)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "unavailable must be from " + ExerciseLibrary.EQUIPMENT + ".");
+        }
+        return new DayOverride(minutes, avoid, unavailable);
+    }
+
+    /** The day's adjustment with this request added to it, as it would be stored. */
+    public DayOverride merged(UserProfile profile, LocalDate date, DayOverride more) {
+        return overrideOn(profile, date).plus(more);
+    }
+
+    /**
+     * Adjust a day's session (add to what was already adjusted), or with clear go back to the plan.
+     * Only a day with a session can be adjusted.
+     *
+     * @return the JSON stored before, to put back on undo
+     */
+    public String adjust(UserProfile profile, LocalDate date, DayOverride more, boolean clear) {
+        ProgressLog log = progressLogRepository
+            .findFirstByProfileIdAndLogDateOrderByIdAsc(profile.getId(), date)
+            .orElseGet(() -> {
+                ProgressLog created = new ProgressLog();
+                created.setProfile(profile);
+                created.setLogDate(date);
+                created.setCompletedWorkout(false);
+                created.setCreatedAt(Instant.now());
+                return created;
+            });
+        String before = log.getDayOverride();
+        DayOverride next = clear ? null : overrideOn(profile, date).plus(more);
+        try {
+            log.setDayOverride(next == null || next.isEmpty() ? null : objectMapper.writeValueAsString(next));
+        } catch (Exception e) {
+            throw new IllegalStateException(e);
+        }
+        progressLogRepository.save(log);
+        return before;
+    }
+
+    /** Put back what a day's adjustment was before. */
+    public void restoreOverride(UserProfile profile, LocalDate date, String json) {
+        progressLogRepository
+            .findFirstByProfileIdAndLogDateOrderByIdAsc(profile.getId(), date)
+            .ifPresent(log -> {
+                log.setDayOverride(json);
+                progressLogRepository.save(log);
+            });
+    }
+
+    /** The user's own adjust request from the training page. */
+    public DayView adjust(String login, LocalDate clientDate, Integer minutes, String avoid, List<String> unavailable, boolean clear) {
+        UserProfile profile = profile(login);
+        LocalDate date = date(clientDate);
+        DayOverride more = checked(minutes, avoid, unavailable);
+        if (!clear && more.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Give minutes, avoid, unavailable or clear.");
+        }
+        if (!clear && !day(profile, date).training()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "There is no session to adjust today.");
+        }
+        adjust(profile, date, more, clear);
+        return day(profile, date);
     }
 
     // ------------------------------------------------------------------ food and training, day by day
@@ -943,6 +1084,12 @@ public class TrainingService {
 
     private double intensity(UserProfile profile) {
         return planService.currentPlan(profile).map(PlanDTO::getWorkoutIntensity).map(BigDecimal::doubleValue).orElse(0.5);
+    }
+
+    /** The user trained that day: checked the workout in, or logged sets. */
+    @Transactional(readOnly = true)
+    public boolean trainedOn(UserProfile profile, LocalDate date) {
+        return completedOn(profile, date) || !setRepository.findByProfileIdAndLogDateOrderByIdAsc(profile.getId(), date).isEmpty();
     }
 
     private boolean completedOn(UserProfile profile, LocalDate date) {

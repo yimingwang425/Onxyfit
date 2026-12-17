@@ -303,3 +303,23 @@ def test_the_last_step_cannot_call_more_tools():
     )
     result = coach.step(body("today's workout?", final=True), llm)
     assert result == {'type': 'reply', 'kind': 'answer', 'text': 'Push day.', 'suggestions': [], 'grounded': True, 'lang': 'en'}
+
+
+def test_adjust_today_keeps_what_was_said():
+    args, error = coach.normalize_call('adjust_today', {'minutes': 30, 'avoid': 'Knee', 'unavailable': ['rack', 'rack']}, CONTEXT)
+    assert error is None and args == {'minutes': 30, 'avoid': 'knee', 'unavailable': ['rack']}
+    assert coach.normalize_call('adjust_today', {'clear': True, 'minutes': 20}, CONTEXT)[0] == {'clear': True}
+    assert coach.normalize_call('adjust_today', {}, CONTEXT)[0] is None
+    assert coach.normalize_call('adjust_today', {'minutes': 5}, CONTEXT)[0] is None
+    assert coach.normalize_call('adjust_today', {'avoid': 'ankle'}, CONTEXT)[0] is None
+    assert coach.normalize_call('adjust_today', {'unavailable': ['treadmill']}, CONTEXT)[0] is None
+    assert coach.needs_confirmation('adjust_today', {'minutes': 30}, CONTEXT)
+
+
+def test_moving_a_session_needs_both_days_and_not_into_the_past():
+    # today is Monday (index 1) in the fixture context
+    args, error = coach.normalize_call('set_week_constraint', {'moveFrom': 'today', 'moveTo': 'Wednesday'}, CONTEXT)
+    assert error is None and args == {'moveFrom': 1, 'moveTo': 3}
+    assert coach.normalize_call('set_week_constraint', {'moveFrom': 'Monday'}, CONTEXT)[0] is None
+    assert coach.normalize_call('set_week_constraint', {'moveFrom': 'Monday', 'moveTo': 'Sunday'}, CONTEXT)[0] is None
+    assert coach.normalize_call('set_week_constraint', {'moveFrom': 'Tuesday', 'moveTo': 'Tuesday'}, CONTEXT)[0] is None

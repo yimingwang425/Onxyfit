@@ -390,6 +390,7 @@ public class CoachService {
                     case "log_checkin" -> AiFeature.CHECKIN;
                     case "log_food" -> AiFeature.FOOD_LOG;
                     case "rebalance_today" -> AiFeature.PLAN_REPAIR;
+                    case "adjust_today" -> AiFeature.TRAINING_REPAIR;
                     default -> AiFeature.MEMORY;
                 },
                 action.getTool(),
@@ -409,6 +410,7 @@ public class CoachService {
                 case "set_week_constraint" -> AiFeature.WEEK_CONSTRAINT;
                 case "log_checkin" -> AiFeature.CHECKIN;
                 case "rebalance_today" -> AiFeature.PLAN_REPAIR;
+                case "adjust_today" -> AiFeature.TRAINING_REPAIR;
                 default -> AiFeature.PREFERENCES;
             };
         Map<String, Object> preview = tools.map(action.getPreviewJson());
@@ -455,6 +457,10 @@ public class CoachService {
         }
 
         List<ProgressLog> logs = progressLogRepository.findAllByProfileIdAndLogDateGreaterThanEqualOrderByLogDateAsc(profile.getId(), today.minusDays(60));
+        Optional<Nudge> missed = missedSession(profile, today, logs, lang);
+        if (missed.isPresent()) {
+            return missed;
+        }
         Optional<LocalDate> lastWeighIn = logs.stream().filter(l -> l.getWeightKg() != null && !l.getLogDate().isAfter(today)).map(ProgressLog::getLogDate).reduce((a, b) -> b);
         if (lastWeighIn.isPresent()) {
             long days = ChronoUnit.DAYS.between(lastWeighIn.orElseThrow(), today);
@@ -487,12 +493,75 @@ public class CoachService {
                             "今天是%s训练日。练完告诉我，今天练不了也说一声。",
                             lang.session(day.orElseThrow().session())
                         ),
-                        List.of(lang.pick("Done with today's workout", "今天练完了"), lang.pick("I can't train today", "今天练不了"))
+                        List.of(
+                            lang.pick("Done with today's workout", "今天练完了"),
+                            lang.pick("Only 30 minutes today", "今天只有 30 分钟"),
+                            lang.pick("I can't train today", "今天练不了")
+                        )
                     )
                 );
             }
         }
         return Optional.empty();
+    }
+
+    /**
+     * Yesterday had a session the user neither did nor called off: offer to move it to the next
+     * rest day of this plan week, or let it go. Only within the week (Sunday to Saturday), since
+     * next week's plan is built fresh.
+     */
+    public Optional<Nudge> missedSession(UserProfile profile, LocalDate today, List<ProgressLog> logs, Lang lang) {
+        int todayIndex = CoachTools.dayIndex(today);
+        LocalDate yesterday = today.minusDays(1);
+        // nothing was missed by someone who only joined yesterday or today
+        boolean joinedBefore = profile.getCreatedAt() != null && LocalDate.ofInstant(profile.getCreatedAt(), ZoneOffset.UTC).isBefore(yesterday);
+        if (todayIndex == 0 || !joinedBefore) {
+            return Optional.empty();
+        }
+        Optional<PlanDetails> details = planService.currentDetails(profile);
+        if (details.isEmpty() || details.orElseThrow().days() == null) {
+            return Optional.empty();
+        }
+        Optional<DayTarget> planned = details.orElseThrow().days().stream().filter(d -> d.day() == todayIndex - 1 && d.training()).findFirst();
+        Optional<ProgressLog> log = logs.stream().filter(l -> l.getLogDate().equals(yesterday)).findFirst();
+        boolean calledOff = log.map(l -> Boolean.TRUE.equals(l.getWorkoutSkipped())).orElse(false);
+        if (planned.isEmpty() || calledOff || tools.trainedOn(profile, yesterday)) {
+            return Optional.empty();
+        }
+        // the first rest day from today to Saturday
+        Optional<DayTarget> rest = details
+            .orElseThrow()
+            .days()
+            .stream()
+            .filter(d -> d.day() >= todayIndex && !d.training())
+            .min(java.util.Comparator.comparingInt(DayTarget::day));
+        String session = lang.session(planned.orElseThrow().session());
+        List<String> options = new ArrayList<>();
+        rest.ifPresent(r ->
+            options.add(
+                r.day() == todayIndex
+                    ? lang.pick("Do it today instead", "今天补上")
+                    : lang.format("Move it to %s", "挪到%s", lang.day(r.day()))
+            )
+        );
+        options.add(lang.pick("Let it go this week", "这周就算了"));
+        return Optional.of(
+            new Nudge(
+                "missed-" + yesterday,
+                rest.isPresent()
+                    ? lang.format(
+                        "Yesterday's %s session didn't happen. Want to move it to a rest day this week?",
+                        "昨天的%s训练没练。要挪到本周的休息日吗？",
+                        session
+                    )
+                    : lang.format(
+                        "Yesterday's %s session didn't happen. There's no rest day left this week to move it to, so let it go: the plan carries on.",
+                        "昨天的%s训练没练。本周没有剩下的休息日可以挪了，就跳过吧，计划照常继续。",
+                        session
+                    ),
+                options
+            )
+        );
     }
 
     // ------------------------------------------------------------------ housekeeping
@@ -611,8 +680,8 @@ public class CoachService {
 
     private static boolean isUndoable(CoachAction action) {
         return (
-            // a repaired day can be put back to the plan; other confirmed changes are reversed by asking
-            (CoachTools.AUTO_WRITES.contains(action.getTool()) || "rebalance_today".equals(action.getTool())) &&
+            // a repaired or adjusted day can be put back to the plan; other confirmed changes are reversed by asking
+            (CoachTools.AUTO_WRITES.contains(action.getTool()) || CoachTools.DAY_REPAIRS.contains(action.getTool())) &&
             (CoachAction.APPLIED.equals(action.getStatus()) || CoachAction.CONFIRMED.equals(action.getStatus())) &&
             action.getUndoJson() != null &&
             action.getExpiresAt() != null &&

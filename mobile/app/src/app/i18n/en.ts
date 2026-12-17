@@ -679,6 +679,22 @@ export const EN = {
   "prog.saveError": "Couldn't save. Check your connection.",
   "waist.title": "Log waist",
   "waist.message": "Around your navel, relaxed, in the morning. Same spot every time.",
+  "train.adjustToday": "Adjust today",
+  "adjust.time": "Only have",
+  "adjust.minutes": "{n} min",
+  "adjust.sore": "Something sore today?",
+  "adjust.taken": "Taken or missing today",
+  "adjust.note": "Today only: the rest of the week stays as planned. Exercises are swapped for ones that train the same thing.",
+  "adjust.cancel": "Cancel",
+  "adjust.apply": "Rebuild today",
+  "adjust.undo": "Back to plan",
+  "adjust.summaryTime": "About {n} min (planned {planned})",
+  "adjust.summaryAvoid": "sparing {joint}",
+  "adjust.summaryWithout": "without {list}",
+  "adjust.removed": "Left out: {list}",
+  "adjust.added": "In their place: {list}",
+  "adjust.pain": "Sharp pain, swelling, or pain that grows as you train: stop and get it checked.",
+  "adjust.sep": ", ",
 };
 
 export type Messages = Record<keyof typeof EN, string>;

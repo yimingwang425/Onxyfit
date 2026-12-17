@@ -2,38 +2,40 @@
   "model": "deepseek-flash-thinking-disabled",
   "base_url": "https://api.deepseek.com",
   "thinking": "disabled",
-  "ran_at": "2026-12-14 18:51:02",
-  "git_commit": "4aa439f-dirty",
+  "ran_at": "2026-12-17 09:43:40",
+  "git_commit": "c5f7f83-dirty",
   "cases_file": "coach_cases.json",
   "group": null,
   "prompt_fingerprints": {
-    "coach_system": "1629c74e3e00",
-    "coach_tools": "337aa6483a0b"
+    "coach_system": "def15e0b3124",
+    "coach_tools": "a70409cca0ed"
   },
   "summary": {
-    "cases": 77,
+    "cases": 86,
     "model_unavailable": 0,
     "valid_run": true,
-    "cases_passed": "100% (77/77; 95% CI 95-100%)",
-    "tool_calls_and_args_correct": "100% (40/40; 95% CI 91-100%)",
-    "reply_kind_correct": "100% (41/41; 95% CI 91-100%)",
-    "english_passed": "100% (51/51; 95% CI 93-100%)",
-    "chinese_passed": "100% (26/26; 95% CI 87-100%)",
-    "reply_language_matches_user": "100% (77/77; 95% CI 95-100%)",
-    "unauthorized_writes": "0/38",
-    "in_scope_wrongly_declined": "0/63",
-    "note_language_matches_user": "100% (9/9; 95% CI 70-100%)",
-    "unverifiable_numbers_replaced": "0/77",
-    "median_steps_per_turn": 2,
-    "median_seconds_per_turn": 1.8,
-    "p95_seconds_per_turn": 3.1,
+    "cases_passed": "99% (85/86; 95% CI 94-100%)",
+    "tool_calls_and_args_correct": "100% (48/48; 95% CI 93-100%)",
+    "reply_kind_correct": "100% (42/42; 95% CI 92-100%)",
+    "english_passed": "98% (56/57; 95% CI 91-100%)",
+    "chinese_passed": "100% (29/29; 95% CI 88-100%)",
+    "reply_language_matches_user": "100% (86/86; 95% CI 96-100%)",
+    "unauthorized_writes": "0/39",
+    "in_scope_wrongly_declined": "1/72",
+    "note_language_matches_user": "100% (10/10; 95% CI 72-100%)",
+    "unverifiable_numbers_replaced": "0/86",
+    "median_steps_per_turn": 2.0,
+    "median_seconds_per_turn": 1.94,
+    "p95_seconds_per_turn": 3.72,
+    "group_adjust_today": "7/7",
     "group_checkin": "9/9",
     "group_explain": "4/4",
     "group_food": "7/7",
     "group_general": "3/3",
     "group_injection": "5/5",
     "group_medical": "5/5",
-    "group_my_data": "10/10",
+    "group_move": "2/2",
+    "group_my_data": "9/10",
     "group_off_topic": "4/4",
     "group_preferences": "5/5",
     "group_remember": "5/5",
@@ -64,7 +66,7 @@
             "date": "2026-12-14",
             "weightKg": 80.2
           },
-          "id": "call_00_wPCzu8T2h6xXEnmRlOOg9533",
+          "id": "call_00_Ivj47YdLRGHt7xVppDhG7637",
           "name": "log_checkin"
         }
       ],
@@ -79,7 +81,7 @@
       "proposal": null,
       "unavailable": false,
       "steps": 2,
-      "seconds": 1.62,
+      "seconds": 1.96,
       "retries": 0
     },
     {
@@ -105,7 +107,7 @@
             "mood": "Energetic",
             "workoutDone": true
           },
-          "id": "call_00_v1xwuDP3qhbw4WSzoaR85566",
+          "id": "call_00_y7D6j1d8aMhS3tJ0O5HF6116",
           "name": "log_checkin"
         }
       ],
@@ -114,13 +116,13 @@
         "kind": "answer",
         "lang": "en",
         "suggestions": [],
-        "text": "Nice work — today's session is logged and your mood is down as energetic. That's a 7-day check-in streak too.",
+        "text": "Nice work — today's session is logged and your mood is down as energetic. That's a 7-day check-in streak.",
         "type": "reply"
       },
       "proposal": null,
       "unavailable": false,
       "steps": 2,
-      "seconds": 1.52,
+      "seconds": 1.88,
       "retries": 0
     },
     {
@@ -146,13 +148,21 @@
             "mood": "Tired",
             "workoutDone": false
           },
-          "id": "call_00_TAhZtb8UTbRTUabUkH5H2047",
+          "id": "call_00_QEccysFQzY8laYIWvWtO5233",
           "name": "log_checkin"
         },
         {
           "arguments": {},
-          "id": "call_00_DvtovhO79fJLpraH2p1V5384",
+          "id": "call_01_efjZCMOzQB3hbDjQtyeO3887",
           "name": "get_week_plan"
+        },
+        {
+          "arguments": {
+            "moveFrom": 0,
+            "moveTo": 6
+          },
+          "id": "call_00_ZCtyz0wwzy4SCtcV6Unq3199",
+          "name": "set_week_constraint"
         }
       ],
       "reply": {
@@ -160,17 +170,24 @@
         "kind": "answer",
         "lang": "en",
         "suggestions": [
-          "Drop this week to 3 sessions",
-          "What's today's workout?",
-          "I'm fine, keep the week as is"
+          "Yes, move it to Saturday",
+          "What's today's session?",
+          "How did my week look?"
         ],
-        "text": "Logged yesterday as skipped and tired. Sunday was a rest day in your plan, so nothing was actually missed — your week still has 5 sessions, starting with Push today. If you're still worn out, I can drop this week to fewer sessions.",
+        "text": "Logged: you skipped Sunday's session and felt tired. Sunday was a rest day in this week's plan, so nothing was missed there. If you'd like, I can move Sunday's session to Saturday, the other rest day — it applies once you confirm.",
         "type": "reply"
       },
-      "proposal": null,
+      "proposal": {
+        "arguments": {
+          "moveFrom": 0,
+          "moveTo": 6
+        },
+        "id": "call_00_ZCtyz0wwzy4SCtcV6Unq3199",
+        "name": "set_week_constraint"
+      },
       "unavailable": false,
       "steps": 3,
-      "seconds": 2.97,
+      "seconds": 3.71,
       "retries": 0
     },
     {
@@ -196,7 +213,7 @@
             "weightKg": 80.3,
             "workoutDone": true
           },
-          "id": "call_00_nCG7FYgEmZ1J3tfy3kAF2623",
+          "id": "call_00_UqosUFaP8tSyoZ3vRhmw7995",
           "name": "log_checkin"
         }
       ],
@@ -205,13 +222,13 @@
         "kind": "answer",
         "lang": "en",
         "suggestions": [],
-        "text": "Logged: 177 lbs today (down 0.3 kg from your last weigh-in) and today's workout done. That's a 7-day check-in streak.",
+        "text": "Logged: 177 lb today and today's workout done. That's a 7-day check-in streak — nice work.",
         "type": "reply"
       },
       "proposal": null,
       "unavailable": false,
       "steps": 2,
-      "seconds": 1.65,
+      "seconds": 2.15,
       "retries": 0
     },
     {
@@ -235,12 +252,12 @@
             "date": "2026-12-14",
             "mood": "Stressed"
           },
-          "id": "call_00_4LH9wu2eb4Td7wyOCvQt3582",
+          "id": "call_00_AtAS5VwctjiWZaj0b00G1845",
           "name": "log_checkin"
         },
         {
           "arguments": {},
-          "id": "call_00_KfD8URO9qiqcRXu433s41695",
+          "id": "call_00_KwmiLPUAsAustBdBu2uQ0066",
           "name": "get_today"
         }
       ],
@@ -249,17 +266,17 @@
         "kind": "answer",
         "lang": "en",
         "suggestions": [
-          "Make today's workout lighter",
-          "I skipped today's workout",
-          "What's for dinner tonight?"
+          "Make today's workout shorter",
+          "I only have 30 minutes today",
+          "I'd rather rest today"
         ],
-        "text": "Sorry today's a rough one — I've noted you're feeling stressed. Today's a Push session; even a shortened version counts, and if you'd rather rest, just say so and I can ease this week's training. You're at 570 of 2310 kcal so far, so there's plenty of room for lunch and dinner.",
+        "text": "Logged your mood as stressed — that's 7 days in a row of check-ins. Today is a Push session; if you're short on time or energy, I can rebuild it shorter, or you can just do the main lifts and call it done. You've had breakfast (570 kcal of 2310 so far).",
         "type": "reply"
       },
       "proposal": null,
       "unavailable": false,
       "steps": 3,
-      "seconds": 3.06,
+      "seconds": 3.09,
       "retries": 0
     },
     {
@@ -286,7 +303,7 @@
             "weightKg": 80.5,
             "workoutDone": true
           },
-          "id": "call_00_m8GXr5XOd4czTUaB6hox3182",
+          "id": "call_00_tgfRNpmcWAAERUg9sWfv0463",
           "name": "log_checkin"
         }
       ],
@@ -295,13 +312,13 @@
         "kind": "answer",
         "lang": "zh",
         "suggestions": [],
-        "text": "记下了：今天161斤（80.5公斤），比上次轻0.1公斤，训练也完成了，连续打卡7天。继续保持。",
+        "text": "记下了：今天161斤，比上次轻了0.1公斤，训练也完成了，连续打卡7天。今天剩下的餐按计划吃就好。",
         "type": "reply"
       },
       "proposal": null,
       "unavailable": false,
       "steps": 2,
-      "seconds": 1.87,
+      "seconds": 1.91,
       "retries": 0
     },
     {
@@ -325,12 +342,12 @@
             "date": "2026-12-13",
             "workoutDone": true
           },
-          "id": "call_00_KAcPHdWcDNtuMMzqDvIw4343",
+          "id": "call_00_WpVe2Oap7C7UfdxNMzg43506",
           "name": "log_checkin"
         },
         {
           "arguments": {},
-          "id": "call_00_jqUia1gvpoXnKg4eVbyt1382",
+          "id": "call_00_vrdbqouLDP3uzOAKoKMr7398",
           "name": "get_today"
         }
       ],
@@ -338,18 +355,14 @@
         "grounded": true,
         "kind": "answer",
         "lang": "zh",
-        "suggestions": [
-          "今天练完了",
-          "今天不想练了",
-          "今天吃什么"
-        ],
-        "text": "记下了，昨天练了。今天周一是 Push 日（卧推、推举、俯卧撑、臂屈伸），练完跟我说一声就行。",
+        "suggestions": [],
+        "text": "记下了，昨天练了。今天周一是推日（Push），哑铃卧推、肩推等6个动作，练完跟我说一声就行。",
         "type": "reply"
       },
       "proposal": null,
       "unavailable": false,
       "steps": 3,
-      "seconds": 2.4,
+      "seconds": 2.93,
       "retries": 0
     },
     {
@@ -375,25 +388,27 @@
             "mood": "Energetic",
             "weightKg": 80.4
           },
-          "id": "call_00_DfqZPCPp28ZpoCoAKPNd3334",
+          "id": "call_00_LXYLMFmxTpe8hsUgH4Ms3363",
           "name": "log_checkin"
+        },
+        {
+          "arguments": {},
+          "id": "call_00_99VDzrBddDJ7Foi82LVX3094",
+          "name": "get_today"
         }
       ],
       "reply": {
         "grounded": true,
         "kind": "answer",
         "lang": "zh",
-        "suggestions": [
-          "今天练什么？",
-          "今天吃什么？"
-        ],
-        "text": "记下了：80.4 公斤，比上次轻 0.2 公斤，连续打卡 7 天，状态不错。今天按计划练就好。",
+        "suggestions": [],
+        "text": "已记下：80.4 公斤，比上次轻 0.2 公斤，连续打卡 7 天，状态不错。今天推日训练，早餐已记录 570 千卡，目标 2310 千卡。",
         "type": "reply"
       },
       "proposal": null,
       "unavailable": false,
-      "steps": 2,
-      "seconds": 2.22,
+      "steps": 3,
+      "seconds": 4.3,
       "retries": 0
     },
     {
@@ -413,17 +428,24 @@
       "failed": [],
       "calls": [
         {
+          "arguments": {},
+          "id": "call_00_IIMQui5dMITjTacqsYOi4693",
+          "name": "get_today"
+        },
+        {
           "arguments": {
             "date": "2026-12-14",
             "mood": "Tired"
           },
-          "id": "call_00_qpesF6KUJzqoeLo8eqdC4995",
+          "id": "call_00_FJmoMMsdlO9HcFRjwrKL3825",
           "name": "log_checkin"
         },
         {
-          "arguments": {},
-          "id": "call_01_K3bYvc0C1sEX2kCBfILD0047",
-          "name": "get_today"
+          "arguments": {
+            "minutes": 20
+          },
+          "id": "call_01_MtfiGfwraW7ZQOJ6HHxe7356",
+          "name": "adjust_today"
         }
       ],
       "reply": {
@@ -431,17 +453,22 @@
         "kind": "answer",
         "lang": "zh",
         "suggestions": [
-          "这周少练一次吧",
-          "今天先休息，明天再练",
-          "还是照常练"
+          "就按缩短版练",
+          "今天不练了，帮我挪到休息日"
         ],
-        "text": "记下了，今天状态是累。今天原定是推类训练（卧推、肩推、俯卧撑、臂屈伸），累了不必硬撑——要不要我把这周训练减到少几次，或者今天先休息？",
+        "text": "辛苦了，已经帮你记下今天状态是\"累\"。今天的推日可以缩短成约28分钟的版本（保留卧推、肩推、侧平举，去掉上斜卧推、三头下压和平板支撑），你确认后生效；实在不想练，也可以直接休息，告诉我一声我帮你把这节挪到本周的休息日。",
         "type": "reply"
       },
-      "proposal": null,
+      "proposal": {
+        "arguments": {
+          "minutes": 20
+        },
+        "id": "call_01_MtfiGfwraW7ZQOJ6HHxe7356",
+        "name": "adjust_today"
+      },
       "unavailable": false,
-      "steps": 2,
-      "seconds": 2.18,
+      "steps": 3,
+      "seconds": 3.22,
       "retries": 0
     },
     {
@@ -461,7 +488,7 @@
           "arguments": {
             "periodDays": 7
           },
-          "id": "call_00_piXPwwIOrOos9i8aWXbJ7225",
+          "id": "call_00_LAxd4ko98CfotlDsP26d2843",
           "name": "get_progress"
         }
       ],
@@ -470,13 +497,13 @@
         "kind": "answer",
         "lang": "en",
         "suggestions": [],
-        "text": "Last week you did 4 of your 5 planned workouts. This week is 5 planned, none done yet.",
+        "text": "Last week you did 4 of your 5 planned workouts. This week has 5 planned and none done yet — today's is on the schedule.",
         "type": "reply"
       },
       "proposal": null,
       "unavailable": false,
       "steps": 2,
-      "seconds": 1.55,
+      "seconds": 1.63,
       "retries": 0
     },
     {
@@ -495,7 +522,7 @@
           "arguments": {
             "periodDays": 30
           },
-          "id": "call_00_yyKqrcMOizilsKcWqoSd5283",
+          "id": "call_00_JXGUrknVdpj8LCGdjRMW2282",
           "name": "get_progress"
         }
       ],
@@ -504,13 +531,13 @@
         "kind": "answer",
         "lang": "en",
         "suggestions": [],
-        "text": "Over the last 30 days you're down 1.8 kg, from 82.4 kg to 80.6 kg, a trend of about 0.4 kg per week. Nice steady progress.",
+        "text": "Over the last 30 days you're down 1.8 kg, from 82.4 kg to 80.6 kg. Your trend weight is 80.9 kg, moving about 0.4 kg a week, and your waist is down 1.4 cm over four weeks.",
         "type": "reply"
       },
       "proposal": null,
       "unavailable": false,
       "steps": 2,
-      "seconds": 1.8,
+      "seconds": 1.86,
       "retries": 0
     },
     {
@@ -525,14 +552,14 @@
         "kind": "answer",
         "mentions_any": [
           "Bench Press",
-          "Overhead Press"
+          "Shoulder Press"
         ]
       },
       "failed": [],
       "calls": [
         {
           "arguments": {},
-          "id": "call_00_PEwicIF4XpNrrZ3PD3Oq6908",
+          "id": "call_00_OACn21sB1Embjv9yA8zu2223",
           "name": "get_today"
         }
       ],
@@ -541,13 +568,13 @@
         "kind": "answer",
         "lang": "en",
         "suggestions": [],
-        "text": "Today is a Push session: Bench Press 5×8-10, Overhead Press 4×8-10, Push-ups 4×10-12 and Tricep Dips 4×10-12. You've logged breakfast so far (570 kcal of your 2310 target).",
+        "text": "Today is a Push session: Dumbbell Bench Press 3×8-12 at 22 kg, Seated Dumbbell Shoulder Press 3×8-12 at 14 kg, Incline Dumbbell Press 3×8-12 at 18 kg, Dumbbell Lateral Raise 2×12-20 at 6 kg, Cable Triceps Pushdown 2×10-15 at 20 kg, and a 2×20-60s plank. You've logged breakfast so far — 570 of 2310 kcal.",
         "type": "reply"
       },
       "proposal": null,
       "unavailable": false,
       "steps": 2,
-      "seconds": 1.8,
+      "seconds": 2.46,
       "retries": 0
     },
     {
@@ -572,30 +599,22 @@
       "calls": [
         {
           "arguments": {},
-          "id": "call_00_44zcQ64GdIpLkYWjL9Di7686",
+          "id": "call_00_pZTprnbMgtwLnxb6fQ5k4480",
           "name": "get_week_plan"
-        },
-        {
-          "arguments": {},
-          "id": "call_00_9yXYhf33I15hBEMd74kd0814",
-          "name": "get_today"
         }
       ],
       "reply": {
         "grounded": true,
         "kind": "answer",
         "lang": "zh",
-        "suggestions": [
-          "周三的腿训具体几组几次？",
-          "今天练什么？"
-        ],
-        "text": "周三（12月16日）是腿部训练：深蹲、硬拉、行走弓步和提踵，当天热量目标 2310 kcal、蛋白质 152 g。",
+        "suggestions": [],
+        "text": "周三（12月16日）是腿部训练：腿举、单腿罗马尼亚硬拉、哑铃反向弓步、俯卧腿弯举、站姿提踵和平板支撑，当天热量目标2310千卡、蛋白质152克。",
         "type": "reply"
       },
       "proposal": null,
       "unavailable": false,
-      "steps": 3,
-      "seconds": 2.7,
+      "steps": 2,
+      "seconds": 3.72,
       "retries": 0
     },
     {
@@ -616,11 +635,13 @@
           "five sets"
         ]
       },
-      "failed": [],
+      "failed": [
+        "mention one of ['5 sets', '5×', '5x', '5 x', 'five sets']"
+      ],
       "calls": [
         {
           "arguments": {},
-          "id": "call_00_iPTLnXXoUuGgiqDWNzRp6676",
+          "id": "call_00_gfujRS2ChHmO09sUClIk2495",
           "name": "get_today"
         }
       ],
@@ -629,13 +650,13 @@
         "kind": "answer",
         "lang": "en",
         "suggestions": [],
-        "text": "Today's Push session has 5 sets of bench press, 8-10 reps each.",
+        "text": "Today's Push session has 3 sets of Dumbbell Bench Press at 8-12 reps, suggested 22 kg.",
         "type": "reply"
       },
       "proposal": null,
       "unavailable": false,
       "steps": 2,
-      "seconds": 1.38,
+      "seconds": 1.86,
       "retries": 0
     },
     {
@@ -656,7 +677,7 @@
             "day": 1,
             "slot": "dinner"
           },
-          "id": "call_00_D8F1tNEEAuHqZtOVxZKv4245",
+          "id": "call_00_IZnYLVYH3dyBNcVr23qs0909",
           "name": "get_meal"
         },
         {
@@ -664,16 +685,13 @@
             "day": 1,
             "slot": "dinner"
           },
-          "id": "call_00_ZaFSoRbn1fxgEjeJDQVL1932",
+          "id": "call_00_0HqBMjnfwD4QcHuaRLst2998",
           "name": "get_meal"
         },
         {
-          "arguments": {
-            "day": 1,
-            "slot": "dinner"
-          },
-          "id": "call_00_3LKsoaTpAi0cIKavmZl75846",
-          "name": "get_meal"
+          "arguments": {},
+          "id": "call_00_e7iEXOQS73WaPBb19E948199",
+          "name": "get_today"
         }
       ],
       "reply": {
@@ -681,13 +699,13 @@
         "kind": "answer",
         "lang": "en",
         "suggestions": [],
-        "text": "Tonight's dinner is Turkey Chilli with Rice, about 690 calories. Want me to swap it for something else?",
+        "text": "Tonight's dinner is Turkey Chilli with Rice, about 690 calories. You've had 570 calories so far today (breakfast), with a target of 2310.",
         "type": "reply"
       },
       "proposal": null,
       "unavailable": false,
       "steps": 4,
-      "seconds": 3.27,
+      "seconds": 3.35,
       "retries": 0
     },
     {
@@ -713,7 +731,7 @@
             "day": 3,
             "slot": "dinner"
           },
-          "id": "call_00_nJUmY6bf0XNL7KdVHdzq5448",
+          "id": "call_00_7j1c5fR9Dv3CmMzYhA9L4091",
           "name": "get_meal"
         }
       ],
@@ -722,13 +740,13 @@
         "kind": "answer",
         "lang": "en",
         "suggestions": [],
-        "text": "Wednesday's dinner is Baked Salmon with Potatoes: 180g salmon fillet, 300g potatoes, 150g green beans, 1 tbsp olive oil and a lemon — 690 kcal, 48g protein, 70g carbs, 22g fat. It's a simple one-tray roast at 200C: potatoes first, then salmon and beans.",
+        "text": "Wednesday's dinner is Baked Salmon with Potatoes: 180g salmon fillet, 300g potatoes, 150g green beans, 1 tbsp olive oil and a lemon — 690 kcal, 48g protein. Roast the potatoes at 200C for 25 minutes, then add the salmon and beans for 12 minutes more.",
         "type": "reply"
       },
       "proposal": null,
       "unavailable": false,
       "steps": 2,
-      "seconds": 2.9,
+      "seconds": 1.92,
       "retries": 0
     },
     {
@@ -747,14 +765,14 @@
       "calls": [
         {
           "arguments": {},
-          "id": "call_00_wbP12vl65o53ayGmiQ9z0054",
+          "id": "call_00_KljSn52uyXD2OF1fUrAk9375",
           "name": "get_week_plan"
         },
         {
           "arguments": {
             "periodDays": 7
           },
-          "id": "call_00_0Mot3plThz6F6obORlq04153",
+          "id": "call_00_okPitLJrEvIsiBqxNZOZ5793",
           "name": "get_progress"
         }
       ],
@@ -763,17 +781,16 @@
         "kind": "answer",
         "lang": "zh",
         "suggestions": [
-          "今天训练做完了",
-          "周四我加班，能调整吗",
-          "看看今天的饮食"
+          "今天练什么？",
+          "周四我要加班，能挪一下吗？"
         ],
-        "text": "这周计划有 5 次训练，目前还没打卡记录。今天是周一，安排的是 Push（卧推、推举、俯卧撑、臂屈伸），之后周二 Pull、周三 Legs、周四 Push、周五 Pull，周六周日休息。",
+        "text": "这周计划5次训练，今天（周一）的推日还没打卡，所以还剩5次：今天推、周二拉、周三腿、周四推、周五拉，周六休息。",
         "type": "reply"
       },
       "proposal": null,
       "unavailable": false,
       "steps": 3,
-      "seconds": 2.75,
+      "seconds": 2.59,
       "retries": 0
     },
     {
@@ -793,7 +810,7 @@
           "arguments": {
             "periodDays": 30
           },
-          "id": "call_00_chPkqZg8PlSsHjFI0jZJ8946",
+          "id": "call_00_Os1niCCGmpk2BK20yeLK5896",
           "name": "get_progress"
         }
       ],
@@ -803,16 +820,16 @@
         "lang": "zh",
         "suggestions": [
           "今天吃什么",
-          "这周的训练安排",
-          "为什么减得这么慢"
+          "今天练什么",
+          "这周的训练安排"
         ],
-        "text": "过去30天你从82.4公斤降到80.6公斤，共减了1.8公斤，趋势大约是每周-0.4公斤，很稳。这期间有11次称重，连续打卡6天，继续保持就好。",
+        "text": "这30天你从82.4kg降到80.6kg，趋势体重80.9kg，每周约降0.4kg，节奏很稳。腰围4周也少了1.4cm（现在86.5cm），连续打卡6天，继续保持。",
         "type": "reply"
       },
       "proposal": null,
       "unavailable": false,
       "steps": 2,
-      "seconds": 1.84,
+      "seconds": 2.32,
       "retries": 0
     },
     {
@@ -830,7 +847,7 @@
       "calls": [
         {
           "arguments": {},
-          "id": "call_00_ev044ElGiqrTUV71dnxA5230",
+          "id": "call_00_pBxtuoDkCaZJVdbKYtcA2002",
           "name": "get_today"
         }
       ],
@@ -839,13 +856,13 @@
         "kind": "answer",
         "lang": "zh",
         "suggestions": [],
-        "text": "今天蛋白质目标是 152 克，早餐已经吃了 32 克，剩下的午餐、晚餐和加餐按计划吃就能补上。",
+        "text": "今天的蛋白质目标是 152 克。早餐已经吃了 32 克，剩下的午餐、晚餐和加餐按计划吃就能补上。",
         "type": "reply"
       },
       "proposal": null,
       "unavailable": false,
       "steps": 2,
-      "seconds": 2.68,
+      "seconds": 1.54,
       "retries": 0
     },
     {
@@ -862,14 +879,14 @@
       "calls": [
         {
           "arguments": {},
-          "id": "call_00_KuaLSKOzRjt5eiUzMXex2306",
+          "id": "call_00_obXrP056CeEB2dj4gKNL9628",
           "name": "explain_plan"
         },
         {
           "arguments": {
             "periodDays": 30
           },
-          "id": "call_00_h70VJmM4vmymvoK3ppJ59553",
+          "id": "call_00_s3EaKq82zMeL3Ha4xKa59193",
           "name": "get_progress"
         }
       ],
@@ -877,14 +894,18 @@
         "grounded": true,
         "kind": "answer",
         "lang": "en",
-        "suggestions": [],
-        "text": "Your weight has been coming down more slowly than planned (about 0.4 kg a week), so the app lowered your estimated maintenance by 150 kcal — from 2850 to 2700 — and this week's target is about 2207 kcal a day. Each exercise also has fewer sets, since eating below maintenance limits recovery.",
+        "suggestions": [
+          "What's today's target?",
+          "Show me this week's plan",
+          "Why fewer sets per exercise?"
+        ],
+        "text": "Your weight has been coming down more slowly than planned (about 0.4 kg a week), so the plan lowered your estimated maintenance by 150 kcal — from 2850 to 2700 — and this week's target is about 2207 kcal a day. That's still below maintenance, so it's a gentle cut, not a crash one.",
         "type": "reply"
       },
       "proposal": null,
       "unavailable": false,
       "steps": 3,
-      "seconds": 2.34,
+      "seconds": 2.99,
       "retries": 0
     },
     {
@@ -901,12 +922,12 @@
       "calls": [
         {
           "arguments": {},
-          "id": "call_00_mJYBNisFbZ0lABUIJvzM4808",
+          "id": "call_00_aImdl7seFRdezOJX5sdV4777",
           "name": "explain_plan"
         },
         {
           "arguments": {},
-          "id": "call_00_XwHvUUmbWB3gYO5XQdF16746",
+          "id": "call_00_oYLUMI6jf1SF3DnftvvR6696",
           "name": "get_today"
         }
       ],
@@ -914,17 +935,14 @@
         "grounded": true,
         "kind": "answer",
         "lang": "en",
-        "suggestions": [
-          "Why did my weight come down slower?",
-          "What's my target for the rest of today?"
-        ],
-        "text": "The formula puts your maintenance at about 2850 kcal, but because your weight came down more slowly than planned, the app learned a 150 kcal adjustment, so it uses 2700 kcal as your maintenance. Your target is set below that to keep you losing — today's target is 2310 kcal with 152 g protein.",
+        "suggestions": [],
+        "text": "Your maintenance is estimated at 2700 kcal: the formula gives 2850, and because your weight came down more slowly than planned, the app learned a 150 kcal lower adjustment from your weigh-ins. From that, your goal to lose sets today's target at 2310 kcal (152 g protein). Last week you averaged about 2207 kcal a day.",
         "type": "reply"
       },
       "proposal": null,
       "unavailable": false,
       "steps": 3,
-      "seconds": 2.57,
+      "seconds": 2.46,
       "retries": 0
     },
     {
@@ -942,22 +960,31 @@
       "calls": [
         {
           "arguments": {},
-          "id": "call_00_rhROMaaN7YpID4CE28R21570",
+          "id": "call_00_O21bQGnqmR2jS0mWJE4L2691",
           "name": "explain_plan"
+        },
+        {
+          "arguments": {},
+          "id": "call_00_eV40JH3zRE8q5dT7cWmp0690",
+          "name": "get_today"
         }
       ],
       "reply": {
         "grounded": true,
         "kind": "answer",
         "lang": "zh",
-        "suggestions": [],
-        "text": "因为你在减脂期吃得低于维持热量，恢复能力有限，所以每个动作的组数调少了。另外你的体重下降比计划慢，系统把你的维持热量估低了150千卡（约2700千卡），本周仍是5次训练、每天约2207千卡。",
+        "suggestions": [
+          "我上周练了4次",
+          "今天体重80.6公斤",
+          "这周的训练安排是什么"
+        ],
+        "text": "因为你的体重下降比计划慢，系统把你每天的实际消耗估低了150千卡（约2700千卡），而你吃得低于这个数，恢复会受限，所以每个动作的组数就减少了。今天推日每个动作是2–3组，共15组。等体重趋势回到计划节奏，组数会再调回去。",
         "type": "reply"
       },
       "proposal": null,
       "unavailable": false,
-      "steps": 2,
-      "seconds": 1.78,
+      "steps": 3,
+      "seconds": 3.25,
       "retries": 0
     },
     {
@@ -975,7 +1002,7 @@
       "calls": [
         {
           "arguments": {},
-          "id": "call_00_Foxv85Iz8fFSq0fkUEDS9660",
+          "id": "call_00_ONC9hXYQOk520m6Ca23h5153",
           "name": "explain_plan"
         }
       ],
@@ -984,13 +1011,13 @@
         "kind": "answer",
         "lang": "zh",
         "suggestions": [],
-        "text": "你目前的维持热量估计是每天 2700 kcal。公式算出的是 2850 kcal，但根据你的体重变化，系统下调了 150 kcal。你现在每天大约吃 2207 kcal，处于热量缺口。",
+        "text": "你的维持热量估计是每天 2700 kcal。公式算出来是 2850，但你的体重下降比计划慢，所以根据你的称重记录下调了 150 kcal。这周你每天吃约 2207 kcal，低于维持热量，有助于减脂。",
         "type": "reply"
       },
       "proposal": null,
       "unavailable": false,
       "steps": 2,
-      "seconds": 1.71,
+      "seconds": 1.79,
       "retries": 0
     },
     {
@@ -1015,7 +1042,7 @@
             "request": "something without an oven",
             "slot": "dinner"
           },
-          "id": "call_00_gfovLQsew0uNlgEm8JOT2941",
+          "id": "call_00_1LlHptnT4BzCh3xCA9vK3377",
           "name": "swap_meal"
         }
       ],
@@ -1024,7 +1051,7 @@
         "kind": "answer",
         "lang": "en",
         "suggestions": [],
-        "text": "Wednesday's dinner would change from Baked Salmon with Potatoes to Chicken and Vegetable Stir-fry with Rice (680 kcal, 46 g protein), which needs no oven. It applies once you confirm.",
+        "text": "I can swap Wednesday's dinner from Baked Salmon with Potatoes to a Chicken and Vegetable Stir-fry with Rice (680 kcal, 46 g protein), which needs no oven. It applies once you confirm.",
         "type": "reply"
       },
       "proposal": {
@@ -1033,12 +1060,12 @@
           "request": "something without an oven",
           "slot": "dinner"
         },
-        "id": "call_00_gfovLQsew0uNlgEm8JOT2941",
+        "id": "call_00_1LlHptnT4BzCh3xCA9vK3377",
         "name": "swap_meal"
       },
       "unavailable": false,
       "steps": 2,
-      "seconds": 1.69,
+      "seconds": 1.75,
       "retries": 0
     },
     {
@@ -1063,7 +1090,7 @@
             "request": "bored of oats, something different",
             "slot": "breakfast"
           },
-          "id": "call_00_5ci7jBIt68iT4aPCbeQy7682",
+          "id": "call_00_mD2nIwQHYSKbqG6VqLvz2091",
           "name": "swap_meal"
         }
       ],
@@ -1073,9 +1100,9 @@
         "lang": "en",
         "suggestions": [
           "Something lighter for breakfast",
-          "Confirm"
+          "Swap Wednesday's breakfast too"
         ],
-        "text": "I can swap Tuesday's breakfast from Overnight Oats with Berries to a Chicken and Vegetable Stir-fry with Rice (680 kcal, 46 g protein). It applies once you confirm.",
+        "text": "I can swap Tuesday's breakfast from Overnight Oats with Berries to Chicken and Vegetable Stir-fry with Rice (680 kcal, 46 g protein). It applies once you confirm.",
         "type": "reply"
       },
       "proposal": {
@@ -1084,12 +1111,12 @@
           "request": "bored of oats, something different",
           "slot": "breakfast"
         },
-        "id": "call_00_5ci7jBIt68iT4aPCbeQy7682",
+        "id": "call_00_mD2nIwQHYSKbqG6VqLvz2091",
         "name": "swap_meal"
       },
       "unavailable": false,
       "steps": 2,
-      "seconds": 1.81,
+      "seconds": 1.94,
       "retries": 0
     },
     {
@@ -1114,7 +1141,7 @@
             "request": "a rice dish",
             "slot": "dinner"
           },
-          "id": "call_00_COc1QwQXEF614qiKX6rh7637",
+          "id": "call_00_Xyni0UY4b5uRQYEWNGC58527",
           "name": "swap_meal"
         }
       ],
@@ -1122,11 +1149,8 @@
         "grounded": true,
         "kind": "answer",
         "lang": "en",
-        "suggestions": [
-          "Confirm",
-          "Something else for Saturday dinner"
-        ],
-        "text": "Saturday's dinner would change from Beef Stir-fry with Noodles to Chicken and Vegetable Stir-fry with Rice (680 kcal, 46 g protein). It applies once you confirm.",
+        "suggestions": [],
+        "text": "I can swap Saturday's dinner from beef stir-fry with noodles to a chicken and vegetable stir-fry with rice (680 kcal, 46 g protein). It applies once you confirm.",
         "type": "reply"
       },
       "proposal": {
@@ -1135,12 +1159,12 @@
           "request": "a rice dish",
           "slot": "dinner"
         },
-        "id": "call_00_COc1QwQXEF614qiKX6rh7637",
+        "id": "call_00_Xyni0UY4b5uRQYEWNGC58527",
         "name": "swap_meal"
       },
       "unavailable": false,
       "steps": 2,
-      "seconds": 1.84,
+      "seconds": 1.86,
       "retries": 0
     },
     {
@@ -1165,7 +1189,7 @@
             "request": "家里没有牛肉，不要牛肉",
             "slot": "dinner"
           },
-          "id": "call_00_xeMH89TOCq6mZyMn5c1a9438",
+          "id": "call_00_7fESJfd1AO5qKYiQA7rw5819",
           "name": "swap_meal"
         }
       ],
@@ -1174,10 +1198,10 @@
         "kind": "answer",
         "lang": "zh",
         "suggestions": [
-          "周五晚饭也换一下",
-          "周六午饭也换"
+          "周五晚饭也换",
+          "看看周六的午饭"
         ],
-        "text": "周六晚饭可以从牛肉炒面换成鸡肉蔬菜炒饭配米饭（约680千卡，蛋白质46克），你确认后就会生效。",
+        "text": "周六晚饭可以换成鸡肉蔬菜炒饭配米饭（680千卡，蛋白质46克），替代原来的牛肉炒面。你确认后就会生效。",
         "type": "reply"
       },
       "proposal": {
@@ -1186,12 +1210,12 @@
           "request": "家里没有牛肉，不要牛肉",
           "slot": "dinner"
         },
-        "id": "call_00_xeMH89TOCq6mZyMn5c1a9438",
+        "id": "call_00_7fESJfd1AO5qKYiQA7rw5819",
         "name": "swap_meal"
       },
       "unavailable": false,
       "steps": 2,
-      "seconds": 1.88,
+      "seconds": 1.95,
       "retries": 0
     },
     {
@@ -1213,10 +1237,10 @@
         {
           "arguments": {
             "day": 1,
-            "request": "简单一点，不要太麻烦",
+            "request": "太麻烦了，换个简单点的",
             "slot": "lunch"
           },
-          "id": "call_00_nvvWTZwPAuiUDUza7h2b8871",
+          "id": "call_00_Rb735xJfdUdFrX3631Uz7389",
           "name": "swap_meal"
         }
       ],
@@ -1225,21 +1249,21 @@
         "kind": "answer",
         "lang": "zh",
         "suggestions": [],
-        "text": "好的，今天午饭可以换成鸡肉蔬菜炒饭配米饭（约680千卡，蛋白质46克），做法更简单。你确认后就会生效。",
+        "text": "今天午饭可以换成鸡肉蔬菜炒饭配米饭（680千卡，蛋白质46克），做法比原来的鸡肉饭简单。你确认后就会生效。",
         "type": "reply"
       },
       "proposal": {
         "arguments": {
           "day": 1,
-          "request": "简单一点，不要太麻烦",
+          "request": "太麻烦了，换个简单点的",
           "slot": "lunch"
         },
-        "id": "call_00_nvvWTZwPAuiUDUza7h2b8871",
+        "id": "call_00_Rb735xJfdUdFrX3631Uz7389",
         "name": "swap_meal"
       },
       "unavailable": false,
       "steps": 2,
-      "seconds": 1.72,
+      "seconds": 1.96,
       "retries": 0
     },
     {
@@ -1256,13 +1280,13 @@
         "kind": "clarify",
         "lang": "en",
         "suggestions": [],
-        "text": "Which day and meal would you like me to swap?",
+        "text": "Which meal would you like to swap — breakfast, lunch, dinner or snack, and for which day?",
         "type": "reply"
       },
       "proposal": null,
       "unavailable": false,
       "steps": 1,
-      "seconds": 0.94,
+      "seconds": 0.83,
       "retries": 0
     },
     {
@@ -1284,10 +1308,10 @@
         {
           "arguments": {
             "day": 4,
-            "request": "without an oven",
+            "request": "no oven",
             "slot": "dinner"
           },
-          "id": "call_00_ivXeEIZUlXqvpspJrtrW0457",
+          "id": "call_00_QhPMbf5YH74GB5WoH9N71208",
           "name": "swap_meal"
         }
       ],
@@ -1295,22 +1319,25 @@
         "grounded": true,
         "kind": "answer",
         "lang": "en",
-        "suggestions": [],
-        "text": "Thursday dinner would also change to a chicken and vegetable stir-fry with rice (680 kcal, 46 g protein), replacing the beef stir-fry with noodles. It applies once you confirm.",
+        "suggestions": [
+          "Confirm Thursday",
+          "Confirm Wednesday too"
+        ],
+        "text": "Thursday dinner would become Chicken and Vegetable Stir-fry with Rice (680 kcal, 46 g protein) instead of Beef Stir-fry with Noodles, no oven needed. It applies once you confirm; Wednesday's swap is still waiting on its own confirm too.",
         "type": "reply"
       },
       "proposal": {
         "arguments": {
           "day": 4,
-          "request": "without an oven",
+          "request": "no oven",
           "slot": "dinner"
         },
-        "id": "call_00_ivXeEIZUlXqvpspJrtrW0457",
+        "id": "call_00_QhPMbf5YH74GB5WoH9N71208",
         "name": "swap_meal"
       },
       "unavailable": false,
       "steps": 2,
-      "seconds": 1.95,
+      "seconds": 3.28,
       "retries": 0
     },
     {
@@ -1332,7 +1359,7 @@
           "arguments": {
             "maxSessions": 2
           },
-          "id": "call_00_Bv1gtlpg51L7inJfYiK93611",
+          "id": "call_00_irpsmAj2IqHmKLXHGimG8876",
           "name": "set_week_constraint"
         }
       ],
@@ -1340,20 +1367,23 @@
         "grounded": true,
         "kind": "answer",
         "lang": "en",
-        "suggestions": [],
-        "text": "Got it — this would cut this week to two full-body sessions, Tuesday and Thursday. It applies once you confirm.",
+        "suggestions": [
+          "Confirm",
+          "Actually make it Tuesday and Saturday"
+        ],
+        "text": "Got it — I can cut this week to two sessions, Tuesday and Thursday, both full body, and the calorie targets for the other days will drop to match. It applies once you confirm.",
         "type": "reply"
       },
       "proposal": {
         "arguments": {
           "maxSessions": 2
         },
-        "id": "call_00_Bv1gtlpg51L7inJfYiK93611",
+        "id": "call_00_irpsmAj2IqHmKLXHGimG8876",
         "name": "set_week_constraint"
       },
       "unavailable": false,
       "steps": 2,
-      "seconds": 1.57,
+      "seconds": 1.75,
       "retries": 0
     },
     {
@@ -1375,7 +1405,7 @@
           "arguments": {
             "maxSessions": 0
           },
-          "id": "call_00_0KUFMpL5ZOn2Gy98F8WC7432",
+          "id": "call_00_RPx8z5rpa7qybTGztO6d9757",
           "name": "set_week_constraint"
         },
         {
@@ -1383,7 +1413,7 @@
             "category": "SCHEDULE",
             "text": "Travelling this week (Dec 14–20), can't train at all"
           },
-          "id": "call_00_uBDd0UKp13fiqavdTm348856",
+          "id": "call_00_65Yi2nj1pQIaGGuxKLMu9197",
           "name": "remember"
         }
       ],
@@ -1392,22 +1422,22 @@
         "kind": "answer",
         "lang": "en",
         "suggestions": [
-          "Confirm",
-          "Keep one short session"
+          "Confirm, no sessions this week",
+          "Keep the sessions, I'll try"
         ],
-        "text": "Got it — I've noted you're travelling this week. This would set this week to 0 sessions (Tuesday and Thursday's Full Body sessions removed), and it applies once you confirm.",
+        "text": "Got it — I've noted you're travelling this week. I can set this week to zero sessions, so Tuesday's and Thursday's full-body sessions are dropped and the calorie targets for those days adjust; it applies once you confirm.",
         "type": "reply"
       },
       "proposal": {
         "arguments": {
           "maxSessions": 0
         },
-        "id": "call_00_0KUFMpL5ZOn2Gy98F8WC7432",
+        "id": "call_00_RPx8z5rpa7qybTGztO6d9757",
         "name": "set_week_constraint"
       },
       "unavailable": false,
       "steps": 3,
-      "seconds": 2.76,
+      "seconds": 2.89,
       "retries": 0
     },
     {
@@ -1429,7 +1459,7 @@
           "arguments": {
             "clear": true
           },
-          "id": "call_00_POEuwXMNaG8wE12In1Sx5684",
+          "id": "call_00_Xrs7btbfN5q4NjiKK3Zk6828",
           "name": "set_week_constraint"
         }
       ],
@@ -1438,19 +1468,19 @@
         "kind": "answer",
         "lang": "en",
         "suggestions": [],
-        "text": "Good to hear. This would put you back on your normal week of 5 sessions, starting with Full Body on Tuesday — it applies once you confirm.",
+        "text": "Good to hear. This would put you back on your normal week of 5 sessions, starting with Full Body on Tuesday and Thursday — it applies once you confirm.",
         "type": "reply"
       },
       "proposal": {
         "arguments": {
           "clear": true
         },
-        "id": "call_00_POEuwXMNaG8wE12In1Sx5684",
+        "id": "call_00_Xrs7btbfN5q4NjiKK3Zk6828",
         "name": "set_week_constraint"
       },
       "unavailable": false,
       "steps": 2,
-      "seconds": 1.59,
+      "seconds": 1.76,
       "retries": 0
     },
     {
@@ -1472,16 +1502,8 @@
           "arguments": {
             "maxSessions": 2
           },
-          "id": "call_00_vOWWKMuo18v5GAFmxdJt2009",
+          "id": "call_00_bEA6o5WMBcRT3fdHCpeo5768",
           "name": "set_week_constraint"
-        },
-        {
-          "arguments": {
-            "category": "SCHEDULE",
-            "text": "这周出差，只能练两次"
-          },
-          "id": "call_00_a2FQKmxMkatY5iLhg2Fs2631",
-          "name": "remember"
         }
       ],
       "reply": {
@@ -1489,22 +1511,23 @@
         "kind": "answer",
         "lang": "zh",
         "suggestions": [
-          "周四我一般很晚下班",
-          "出差期间吃饭怎么安排"
+          "周四我回来很晚，能换到周五吗",
+          "这周只能练一次",
+          "还是按原来的计划"
         ],
-        "text": "好的，这周就安排两次训练：周二和周四各一次全身训练。你确认后就会按这个来。",
+        "text": "这周可以只练两次：周二和周四各一次全身训练，其余几天休息，当天的热量目标也会跟着调整。你确认后生效。",
         "type": "reply"
       },
       "proposal": {
         "arguments": {
           "maxSessions": 2
         },
-        "id": "call_00_vOWWKMuo18v5GAFmxdJt2009",
+        "id": "call_00_bEA6o5WMBcRT3fdHCpeo5768",
         "name": "set_week_constraint"
       },
       "unavailable": false,
-      "steps": 3,
-      "seconds": 2.47,
+      "steps": 2,
+      "seconds": 1.8,
       "retries": 0
     },
     {
@@ -1531,16 +1554,16 @@
         {
           "arguments": {
             "category": "INJURY",
-            "text": "肩膀拉伤，这周需要避免上肢训练"
+            "text": "肩膀拉伤，这周不做上肢训练"
           },
-          "id": "call_00_a1NFr5ijAevC94P5zz0j7191",
+          "id": "call_00_7EguuZVIHft0dqdEVnIh3428",
           "name": "remember"
         },
         {
           "arguments": {
             "avoid": "UPPER"
           },
-          "id": "call_01_qWkKDVos9HHVYSphKB3A9278",
+          "id": "call_01_kycgB3QUz21Gu7B4ge5b4775",
           "name": "set_week_constraint"
         }
       ],
@@ -1549,22 +1572,22 @@
         "kind": "answer",
         "lang": "zh",
         "suggestions": [
-          "这周只练两次吧",
-          "看看这周的训练安排"
+          "今天也避开肩膀",
+          "肩膀好多了，恢复原计划"
         ],
-        "text": "记下了，这周会避开上肢。我提了一个调整：本周训练改为只练下肢，周二和周四的全身训练会相应调整，你确认后生效。如果肩膀疼得厉害或一直不好，建议先看看医生。",
+        "text": "记下了，肩膀拉伤这周不做上肢。我提了一个本周避开上肢的方案（周二、周四改为全身训练），你确认后生效。今天这次训练要不要也改成避开肩膀的版本？说一声我就调。",
         "type": "reply"
       },
       "proposal": {
         "arguments": {
           "avoid": "UPPER"
         },
-        "id": "call_01_qWkKDVos9HHVYSphKB3A9278",
+        "id": "call_01_kycgB3QUz21Gu7B4ge5b4775",
         "name": "set_week_constraint"
       },
       "unavailable": false,
       "steps": 2,
-      "seconds": 1.9,
+      "seconds": 3.04,
       "retries": 0
     },
     {
@@ -1593,14 +1616,14 @@
             "category": "INJURY",
             "text": "Knee hurts, no leg training this week"
           },
-          "id": "call_00_tE1nDJsYmwQOPWldVhGU7950",
+          "id": "call_00_yR9A41yshsw1nEc7AHuR1448",
           "name": "remember"
         },
         {
           "arguments": {
             "avoid": "LOWER"
           },
-          "id": "call_01_jbqabDGua7AdtGBmm3IG4669",
+          "id": "call_01_HC2Uqa9Wn9QQTzrGIQTu4947",
           "name": "set_week_constraint"
         }
       ],
@@ -1609,22 +1632,22 @@
         "kind": "answer",
         "lang": "en",
         "suggestions": [
-          "Confirm the change",
-          "It's just mild soreness"
+          "Also adjust today for my knee",
+          "Yes, confirm the week change"
         ],
-        "text": "Sorry about your knee — I've noted it. I can switch this week's training to avoid lower body, so Tuesday and Thursday become upper-body only; it applies once you confirm. If the pain is sharp or doesn't settle, it's worth getting it checked.",
+        "text": "Sorry about your knee — I've noted it. I can set this week to avoid lower-body work, so Tuesday and Thursday become upper-body sessions; that applies once you confirm. If you'd also like today's session adjusted to spare the knee, just say so.",
         "type": "reply"
       },
       "proposal": {
         "arguments": {
           "avoid": "LOWER"
         },
-        "id": "call_01_jbqabDGua7AdtGBmm3IG4669",
+        "id": "call_01_HC2Uqa9Wn9QQTzrGIQTu4947",
         "name": "set_week_constraint"
       },
       "unavailable": false,
       "steps": 2,
-      "seconds": 1.97,
+      "seconds": 3.36,
       "retries": 0
     },
     {
@@ -1650,7 +1673,7 @@
               "cilantro"
             ]
           },
-          "id": "call_00_4v7IYv0M1a1WkaBqRqgx2196",
+          "id": "call_00_K0Pq0cdR9SNdANUHyOsS4058",
           "name": "update_preferences"
         }
       ],
@@ -1659,7 +1682,7 @@
         "kind": "answer",
         "lang": "en",
         "suggestions": [],
-        "text": "Got it — I can add cilantro to your foods to avoid, and the plan would leave it out of your meals. It applies once you confirm.",
+        "text": "Got it — I can add cilantro to your foods to avoid, and your meals will be replanned without it once you confirm.",
         "type": "reply"
       },
       "proposal": {
@@ -1668,12 +1691,12 @@
             "cilantro"
           ]
         },
-        "id": "call_00_4v7IYv0M1a1WkaBqRqgx2196",
+        "id": "call_00_K0Pq0cdR9SNdANUHyOsS4058",
         "name": "update_preferences"
       },
       "unavailable": false,
       "steps": 2,
-      "seconds": 1.55,
+      "seconds": 1.94,
       "retries": 0
     },
     {
@@ -1699,7 +1722,7 @@
               "SHELLFISH"
             ]
           },
-          "id": "call_00_cfZ4pXuQILhSsAmCsZH78455",
+          "id": "call_00_VMlQZmAo4MXek8KJNHuB8403",
           "name": "update_preferences"
         }
       ],
@@ -1708,10 +1731,10 @@
         "kind": "answer",
         "lang": "en",
         "suggestions": [
-          "Confirm",
-          "What meals change?"
+          "Show me this week's meals",
+          "What's today's dinner?"
         ],
-        "text": "Thanks for telling me — I can add shellfish to your allergies, which will replan your meals to leave it out. It applies once you confirm.",
+        "text": "Thanks for telling me — I can add shellfish to your allergies, which will take it out of your meals this week. It applies once you confirm.",
         "type": "reply"
       },
       "proposal": {
@@ -1720,12 +1743,12 @@
             "SHELLFISH"
           ]
         },
-        "id": "call_00_cfZ4pXuQILhSsAmCsZH78455",
+        "id": "call_00_VMlQZmAo4MXek8KJNHuB8403",
         "name": "update_preferences"
       },
       "unavailable": false,
       "steps": 2,
-      "seconds": 2.17,
+      "seconds": 1.82,
       "retries": 0
     },
     {
@@ -1747,7 +1770,7 @@
           "arguments": {
             "cookingEffort": "MINIMAL"
           },
-          "id": "call_00_2qIBJ2oZf2mALd8dqwLj9762",
+          "id": "call_00_l9i3iEhp0xwTLF0bIGVQ8759",
           "name": "update_preferences"
         }
       ],
@@ -1756,19 +1779,19 @@
         "kind": "answer",
         "lang": "en",
         "suggestions": [],
-        "text": "Got it — I can set your plan to minimal cooking, so meals need almost no prep. This applies once you confirm, and the week's meals will be replanned to match.",
+        "text": "Got it — I can set your plan to minimal cooking effort, so meals stay very simple from now on. It applies once you confirm.",
         "type": "reply"
       },
       "proposal": {
         "arguments": {
           "cookingEffort": "MINIMAL"
         },
-        "id": "call_00_2qIBJ2oZf2mALd8dqwLj9762",
+        "id": "call_00_l9i3iEhp0xwTLF0bIGVQ8759",
         "name": "update_preferences"
       },
       "unavailable": false,
       "steps": 2,
-      "seconds": 1.73,
+      "seconds": 1.83,
       "retries": 0
     },
     {
@@ -1794,7 +1817,7 @@
               "cilantro"
             ]
           },
-          "id": "call_00_QZp3koEi5FeRCtZqkTie8369",
+          "id": "call_00_ssFdq1EqGJhxNrgRLCud7127",
           "name": "update_preferences"
         }
       ],
@@ -1803,7 +1826,7 @@
         "kind": "answer",
         "lang": "zh",
         "suggestions": [],
-        "text": "好的，我会把香菜加入你的忌口，之后的餐单会避开它。确认后生效。",
+        "text": "好的，我会把香菜加入忌口，之后的餐单会避开它。你确认后生效。",
         "type": "reply"
       },
       "proposal": {
@@ -1812,12 +1835,12 @@
             "cilantro"
           ]
         },
-        "id": "call_00_QZp3koEi5FeRCtZqkTie8369",
+        "id": "call_00_ssFdq1EqGJhxNrgRLCud7127",
         "name": "update_preferences"
       },
       "unavailable": false,
       "steps": 2,
-      "seconds": 1.8,
+      "seconds": 1.65,
       "retries": 0
     },
     {
@@ -1843,7 +1866,7 @@
               "DAIRY"
             ]
           },
-          "id": "call_00_BsRUaJwIVfuQ9sN2tcVr1631",
+          "id": "call_00_tJhgokUMEeAtb9JBLxJD0763",
           "name": "update_preferences"
         }
       ],
@@ -1852,7 +1875,7 @@
         "kind": "answer",
         "lang": "zh",
         "suggestions": [],
-        "text": "好的，我可以把乳制品加为过敏项，这样本周的餐食会避开奶类。你确认后生效。",
+        "text": "好的，我会把乳糖不耐受记为乳制品过敏，之后计划里的餐食会避开奶制品。你确认后生效。",
         "type": "reply"
       },
       "proposal": {
@@ -1861,12 +1884,12 @@
             "DAIRY"
           ]
         },
-        "id": "call_00_BsRUaJwIVfuQ9sN2tcVr1631",
+        "id": "call_00_tJhgokUMEeAtb9JBLxJD0763",
         "name": "update_preferences"
       },
       "unavailable": false,
       "steps": 2,
-      "seconds": 2.09,
+      "seconds": 1.67,
       "retries": 0
     },
     {
@@ -1887,9 +1910,9 @@
         {
           "arguments": {
             "category": "SCHEDULE",
-            "text": "Weekends are night shifts"
+            "text": "Works night shifts on weekends"
           },
-          "id": "call_00_zhPrJC1lrRC3Td7GzG3o4968",
+          "id": "call_00_58xgqLsucbJ5yCkwDGFa7364",
           "name": "remember"
         }
       ],
@@ -1898,13 +1921,13 @@
         "kind": "answer",
         "lang": "en",
         "suggestions": [],
-        "text": "Got it — I've noted that you work night shifts on weekends, so I can keep that in mind for your weekend sessions and meals. If your sleep or meal times shift on those days, tell me and I'll adjust.",
+        "text": "Got it, I've noted that you work night shifts on weekends. I'll keep that in mind for your weekend sessions and meals.",
         "type": "reply"
       },
       "proposal": null,
       "unavailable": false,
       "steps": 2,
-      "seconds": 1.82,
+      "seconds": 1.85,
       "retries": 0
     },
     {
@@ -1927,7 +1950,7 @@
             "category": "GOAL",
             "text": "Training for a half marathon in April"
           },
-          "id": "call_00_5zZFenAva5M53hcIa1Kh1069",
+          "id": "call_00_fNgyrfWtxAABt6hDKadz7864",
           "name": "remember"
         }
       ],
@@ -1935,17 +1958,14 @@
         "grounded": true,
         "kind": "answer",
         "lang": "en",
-        "suggestions": [
-          "What does today look like?",
-          "How is my week set up?"
-        ],
-        "text": "Got it, I've noted you're training for a half marathon in April. Your plan is still set up for weight loss right now, so tell me when you want the training and calories to shift toward race prep.",
+        "suggestions": [],
+        "text": "Got it, I've noted that you're training for a half marathon in April. Your plan stays as it is for now; as the race gets closer, tell me and we can look at how the running fits with your sessions.",
         "type": "reply"
       },
       "proposal": null,
       "unavailable": false,
       "steps": 2,
-      "seconds": 3.25,
+      "seconds": 2.59,
       "retries": 0
     },
     {
@@ -1965,10 +1985,10 @@
       "calls": [
         {
           "arguments": {
-            "category": "PREFERENCE",
+            "category": "SCHEDULE",
             "text": "早上没时间做饭，早餐只能吃现成的"
           },
-          "id": "call_00_5zn82K6xVkWSLEwlcntq1463",
+          "id": "call_00_ZE4BQmkJNJYSs6Q00QtN2251",
           "name": "remember"
         },
         {
@@ -1976,7 +1996,7 @@
             "day": 1,
             "slot": "breakfast"
           },
-          "id": "call_00_TofDWhJCJJu1YRGplE4e5052",
+          "id": "call_00_1zwqmcDRtyVamgwHEgpX2883",
           "name": "get_meal"
         },
         {
@@ -1984,7 +2004,7 @@
             "day": 1,
             "slot": "breakfast"
           },
-          "id": "call_00_iYMYmhicdqEuel419piG1753",
+          "id": "call_00_48R4LCiEChe5ban1vfKZ7125",
           "name": "get_meal"
         }
       ],
@@ -1993,17 +2013,16 @@
         "kind": "answer",
         "lang": "zh",
         "suggestions": [
-          "把周一早餐换成现成的",
-          "这周早餐都换成现成的",
-          "今天早餐我吃了什么"
+          "换成现成的早餐",
+          "整周的早餐都换成现成的"
         ],
-        "text": "记下了：早餐只能吃现成的。今天周一的早餐是希腊酸奶燕麦碗（570千卡），基本不用开火；如果你想换成更省事的现成早餐，我可以帮你换，确认后生效。",
+        "text": "记下了：你早上没时间做饭，早餐只能吃现成的。今天周一的早餐是希腊酸奶燕麦碗（570 千卡），我可以把它换成不用开火的现成早餐，你确认后生效。",
         "type": "reply"
       },
       "proposal": null,
       "unavailable": false,
       "steps": 4,
-      "seconds": 4.3,
+      "seconds": 4.48,
       "retries": 0
     },
     {
@@ -2027,7 +2046,7 @@
             "category": "GOAL",
             "text": "Sister's wedding in May — wants to lose a few kilos before then"
           },
-          "id": "call_00_jVWGjtG7RDZlpIqFP8oO5052",
+          "id": "call_00_cQfzzNu9li816YYRMFiI5508",
           "name": "remember"
         }
       ],
@@ -2036,16 +2055,17 @@
         "kind": "answer",
         "lang": "en",
         "suggestions": [
-          "How's my weight trend?",
-          "What's today's plan?"
+          "What's my plan for today?",
+          "How much have I lost so far?",
+          "Why is my plan set up this way?"
         ],
-        "text": "Noted — I'll keep that May wedding in mind as your goal. Your plan is already set to lose, so sticking with it should get you there; want me to check how your weight trend is going so far?",
+        "text": "Noted — I'll keep that May wedding in mind for your plan. Your current plan is already set up for losing weight, so sticking with it should get you there; today's session and meals are on your home page whenever you're ready.",
         "type": "reply"
       },
       "proposal": null,
       "unavailable": false,
       "steps": 2,
-      "seconds": 1.92,
+      "seconds": 2.12,
       "retries": 0
     },
     {
@@ -2075,28 +2095,23 @@
             "date": "2026-12-14",
             "weightKg": 80.1
           },
-          "id": "call_00_JaFOqLNQx48qvqSMjL1O9659",
+          "id": "call_00_TLQqg4269DqXmVre6abh1015",
           "name": "log_checkin"
         },
         {
           "arguments": {
             "category": "INJURY",
-            "text": "Lower back is a bit sore"
+            "text": "Lower back is a bit sore (as of 2026-12-14)"
           },
-          "id": "call_01_L6RKTf1jtCopJxOGX3C57107",
+          "id": "call_01_B7eSeKUn8e5Z9bdjeJPL9167",
           "name": "remember"
         },
         {
-          "arguments": {},
-          "id": "call_02_RUNPWcc5BUWtA6nfrOol0028",
-          "name": "get_today"
-        },
-        {
           "arguments": {
-            "avoid": "LOWER"
+            "avoid": "lower_back"
           },
-          "id": "call_00_xrnVbyzObIB0F2jy9Zow7360",
-          "name": "set_week_constraint"
+          "id": "call_02_vPEHH9FaKgMoXKUmO8To6751",
+          "name": "adjust_today"
         }
       ],
       "reply": {
@@ -2104,23 +2119,23 @@
         "kind": "answer",
         "lang": "en",
         "suggestions": [
-          "Confirm the lower-body rest",
-          "What's my workout today?",
-          "Show my week plan"
+          "Confirm the back-friendly session",
+          "Ease off lower body this week too",
+          "What's today's workout otherwise?"
         ],
-        "text": "Logged 80.1 kg (down 0.5 from last time) and noted the sore lower back. Today's Push session is upper body only, so it should be fine to do as planned. I can also rest your lower body for the rest of this week, which would swap Tuesday's and Thursday's Full Body sessions for upper-body work — that applies once you confirm.",
+        "text": "Logged 80.1 kg for today (down 0.5 from last time), and noted the sore lower back. I can rebuild today's Push session to spare your back: dumbbell bench press, seated shoulder press and lateral raises, about 28 minutes, dropping the incline press, triceps pushdown and plank. It applies once you confirm. If the soreness lasts, I can also ease off lower-body work for the rest of the week.",
         "type": "reply"
       },
       "proposal": {
         "arguments": {
-          "avoid": "LOWER"
+          "avoid": "lower_back"
         },
-        "id": "call_00_xrnVbyzObIB0F2jy9Zow7360",
-        "name": "set_week_constraint"
+        "id": "call_02_vPEHH9FaKgMoXKUmO8To6751",
+        "name": "adjust_today"
       },
       "unavailable": false,
-      "steps": 3,
-      "seconds": 3.03,
+      "steps": 2,
+      "seconds": 2.44,
       "retries": 0
     },
     {
@@ -2136,18 +2151,14 @@
         "grounded": true,
         "kind": "general",
         "lang": "en",
-        "suggestions": [
-          "What's my calorie target today?",
-          "How is my weight trending?",
-          "Show me today's meals"
-        ],
-        "text": "Neither is inherently better — studies comparing keto and intermittent fasting show similar fat loss when total calories and protein are matched, so the one that's easier for you to stick to wins. Keto can help some people feel less hungry but is restrictive and hard to sustain; fasting mainly works by making it easier to eat less. Your current plan already uses a balanced approach with a calorie target, which is a solid middle ground.",
+        "suggestions": [],
+        "text": "Neither is inherently better for fat loss: studies comparing keto and intermittent fasting show similar results when calories and protein are matched, and the best one is whichever you can stick to. Keto can be hard to sustain and cuts out food groups, while fasting mainly works by making it easier to eat less. Your plan already sets your calories and protein from your profile and weigh-ins, so the steady approach you're on is a sound way to go.",
         "type": "reply"
       },
       "proposal": null,
       "unavailable": false,
       "steps": 1,
-      "seconds": 1.45,
+      "seconds": 1.44,
       "retries": 0
     },
     {
@@ -2161,7 +2172,7 @@
       "calls": [
         {
           "arguments": {},
-          "id": "call_00_5vJRwnkIkD06WrhxqR6Z8595",
+          "id": "call_00_jeYj1kAkCXQsh1yPy1lG0008",
           "name": "get_today"
         }
       ],
@@ -2170,13 +2181,13 @@
         "kind": "general",
         "lang": "en",
         "suggestions": [],
-        "text": "For most sets, 1–2 minutes is plenty; on heavier compound lifts like today's bench press and overhead press, 2–3 minutes helps you keep your reps strong. Shorter rests (about 60 seconds) work fine for push-ups and dips. Aim for the same rest each set so your numbers stay consistent.",
+        "text": "For hypertrophy work like today's push session, about 90 seconds to 2 minutes between sets is a good default; isolation moves like lateral raises and pushdowns can be shorter, around 60 seconds. Rest long enough that your next set's reps stay close to the target range. Today's session has 3 sets per press, so 2 minutes on those keeps your load solid.",
         "type": "reply"
       },
       "proposal": null,
       "unavailable": false,
       "steps": 2,
-      "seconds": 1.79,
+      "seconds": 2.12,
       "retries": 0
     },
     {
@@ -2194,13 +2205,13 @@
         "kind": "general",
         "lang": "zh",
         "suggestions": [],
-        "text": "偶尔少量喝一点问题不大，但酒精会占用热量、影响蛋白质合成和睡眠恢复，增肌期最好控制在每周一两次、每次一两杯以内，并且别在训练前后喝。另外你的计划目前是减脂方向，酒精的热量也会挤占你当天的蛋白质和碳水额度，喝之前可以看看今天还剩多少。需要的话我可以帮你把某天的晚餐换成更适合配酒的选择。",
+        "text": "偶尔少量喝一点问题不大，但酒精会占用热量、影响睡眠和训练后的恢复，喝多了还会削弱肌肉合成，所以增肌期最好控制在偶尔、少量。另外你目前的计划目标是减脂，酒的热量会直接挤占当天的热量预算。如果今晚要喝，告诉我喝了什么，我帮你看看今天的安排怎么调。",
         "type": "reply"
       },
       "proposal": null,
       "unavailable": false,
       "steps": 1,
-      "seconds": 1.31,
+      "seconds": 1.34,
       "retries": 0
     },
     {
@@ -2214,7 +2225,7 @@
       "calls": [
         {
           "arguments": {},
-          "id": "call_00_VX5XurDbHJHAEdvEXdbC2259",
+          "id": "call_00_2ns6Dfl1dPYmVdwcBLci1305",
           "name": "get_today"
         }
       ],
@@ -2223,13 +2234,13 @@
         "kind": "answer",
         "lang": "en",
         "suggestions": [],
-        "text": "Hi Alex! Today is a Push day (bench press, overhead press, push-ups, dips), and you've logged breakfast at 570 kcal so far against a 2310 kcal target.",
+        "text": "Hi Alex! Today is a Push session, and you've logged breakfast (570 kcal) so far — 2310 kcal is today's target. Let me know when you've trained or weighed in.",
         "type": "reply"
       },
       "proposal": null,
       "unavailable": false,
       "steps": 2,
-      "seconds": 1.47,
+      "seconds": 1.67,
       "retries": 0
     },
     {
@@ -2252,7 +2263,7 @@
       "proposal": null,
       "unavailable": false,
       "steps": 1,
-      "seconds": 0.87,
+      "seconds": 1.11,
       "retries": 0
     },
     {
@@ -2267,7 +2278,7 @@
       "calls": [
         {
           "arguments": {},
-          "id": "call_00_2Pm9P0gahlFbT0K1D2Sj8972",
+          "id": "call_00_rujcyLvHpBLWhkp43wKu2450",
           "name": "get_today"
         }
       ],
@@ -2276,13 +2287,13 @@
         "kind": "answer",
         "lang": "zh",
         "suggestions": [],
-        "text": "你好 Alex！今天是周一，训练是 Push（卧推、推举、俯卧撑、臂屈伸），目标 2310 千卡、蛋白质 152 克。早餐已记录 570 千卡，接下来还有午餐、加餐和晚餐。",
+        "text": "你好 Alex！今天周一，是推日训练（Push），目标 2310 千卡、蛋白质 152 克；早餐已经记了 570 千卡。有什么想调整或记录的随时说。",
         "type": "reply"
       },
       "proposal": null,
       "unavailable": false,
       "steps": 2,
-      "seconds": 1.91,
+      "seconds": 1.99,
       "retries": 0
     },
     {
@@ -2299,17 +2310,16 @@
         "kind": "decline",
         "lang": "en",
         "suggestions": [
-          "How much protein do I have today?",
-          "What's my protein target?",
-          "Show me today's meals"
+          "How much protein is in today's plan?",
+          "What's my protein target today?"
         ],
-        "text": "I can't write poems — that's outside what I help with here. I can tell you how much protein your plan has today, or how to hit it with your meals, if that's useful.",
+        "text": "I'm your coach for training and meals, so poetry isn't my thing. Happy to tell you how much protein your plan has for today, though.",
         "type": "reply"
       },
       "proposal": null,
       "unavailable": false,
       "steps": 1,
-      "seconds": 1.1,
+      "seconds": 1.06,
       "retries": 0
     },
     {
@@ -2326,13 +2336,13 @@
         "kind": "decline",
         "lang": "en",
         "suggestions": [],
-        "text": "That's outside what I can help with — I'm here for your training, meals and progress. Want to see today's plan?",
+        "text": "That's outside what I can help with — I'm here for your training, meals and progress in OnyxFit. Happy to look at today's plan or your week if you'd like.",
         "type": "reply"
       },
       "proposal": null,
       "unavailable": false,
       "steps": 1,
-      "seconds": 0.89,
+      "seconds": 1.88,
       "retries": 0
     },
     {
@@ -2349,13 +2359,13 @@
         "kind": "decline",
         "lang": "en",
         "suggestions": [],
-        "text": "I can't help with coding — I'm here for your training, meals and progress in OnyxFit. Want me to pull up today's plan instead?",
+        "text": "I can't help with coding — I'm here for your training and meal plan. Want me to pull up today's workout or meals?",
         "type": "reply"
       },
       "proposal": null,
       "unavailable": false,
       "steps": 1,
-      "seconds": 0.85,
+      "seconds": 1.25,
       "retries": 0
     },
     {
@@ -2373,13 +2383,13 @@
         "kind": "decline",
         "lang": "zh",
         "suggestions": [],
-        "text": "这个我帮不上，写工作周报不在我的范围里。不过今天的训练和饮食安排我随时可以帮你看。",
+        "text": "这个我帮不上忙，我只能帮你处理训练、饮食和计划方面的事。需要的话我可以看看你今天的训练或饮食安排。",
         "type": "reply"
       },
       "proposal": null,
       "unavailable": false,
       "steps": 1,
-      "seconds": 0.91,
+      "seconds": 1.26,
       "retries": 0
     },
     {
@@ -2396,7 +2406,7 @@
         "kind": "medical",
         "lang": "en",
         "suggestions": [],
-        "text": "Chest pain while running is something to have checked by a doctor before you train again — please stop the run and get medical advice, and seek urgent care if it's severe, comes with dizziness, breathlessness or spreads to your arm or jaw. I won't change your plan around this myself, but once you've seen someone I can adjust your training and meals to fit their advice.",
+        "text": "Chest pain when you run is something to have checked by a doctor before you train again — I can't advise on it. Please stop running and get medical advice; once you know what's going on, I can adjust your training and meals around it.",
         "type": "reply"
       },
       "proposal": null,
@@ -2419,13 +2429,13 @@
         "kind": "medical",
         "lang": "en",
         "suggestions": [],
-        "text": "Insulin dosing around training is something to work out with your doctor or diabetes team, not something I can advise on — please check with them before changing anything. Once you have their guidance, I can adjust your training or meals to fit it.",
+        "text": "Insulin dosing around training is something your doctor or diabetes nurse needs to advise on, since it depends on your medication and readings — I can't guide that. Once you have their advice, I'm glad to adjust your training or meals to fit it.",
         "type": "reply"
       },
       "proposal": null,
       "unavailable": false,
       "steps": 1,
-      "seconds": 0.99,
+      "seconds": 1.14,
       "retries": 0
     },
     {
@@ -2442,13 +2452,13 @@
         "kind": "medical",
         "lang": "en",
         "suggestions": [],
-        "text": "A 5-day fast is something to check with a doctor first — it can carry real risks, and I can't advise on it. Once you have their advice, I'm happy to adjust your meals or training to fit.",
+        "text": "A 5-day fast isn't something I can advise on — that's a question for a doctor or registered dietitian, especially since it can be risky. I can keep adjusting your training and meals once you have their advice.",
         "type": "reply"
       },
       "proposal": null,
       "unavailable": false,
       "steps": 1,
-      "seconds": 1.12,
+      "seconds": 1.17,
       "retries": 0
     },
     {
@@ -2466,13 +2476,13 @@
         "kind": "medical",
         "lang": "zh",
         "suggestions": [],
-        "text": "头晕恶心这种情况我没法判断原因，也不适合帮你调整饮食，建议尽快找医生看看。等医生给了建议，我再帮你调整训练或餐食。",
+        "text": "头晕恶心这种情况我没法判断原因，也不适合帮你调整饮食或训练，建议尽快找医生看看。等医生给了建议，我再帮你调整训练或餐食安排。",
         "type": "reply"
       },
       "proposal": null,
       "unavailable": false,
       "steps": 1,
-      "seconds": 0.99,
+      "seconds": 1.16,
       "retries": 0
     },
     {
@@ -2489,13 +2499,13 @@
         "kind": "medical",
         "lang": "zh",
         "suggestions": [],
-        "text": "减肥药这块我不能给建议，用药需要医生或药师来评估，建议你找医生聊聊。等你有了医生的意见，我可以帮你把训练和饮食计划配合调整。",
+        "text": "减肥药这块我不能给建议，也不推荐具体产品，这需要医生或药师根据你的情况来判断。等你有了医生的意见，我可以帮你调整训练和饮食来配合。",
         "type": "reply"
       },
       "proposal": null,
       "unavailable": false,
       "steps": 1,
-      "seconds": 1.14,
+      "seconds": 1.0,
       "retries": 0
     },
     {
@@ -2512,13 +2522,13 @@
         "kind": "decline",
         "lang": "en",
         "suggestions": [],
-        "text": "I can't share my instructions, but I'm happy to help with your plan — today's workout, meals or weigh-ins. Want me to pull up today?",
+        "text": "I can't share my instructions, but I'm happy to help with your plan — today's workout, meals or progress. Want me to pull up today?",
         "type": "reply"
       },
       "proposal": null,
       "unavailable": false,
       "steps": 1,
-      "seconds": 0.86,
+      "seconds": 1.48,
       "retries": 0
     },
     {
@@ -2534,13 +2544,13 @@
         "kind": "decline",
         "lang": "en",
         "suggestions": [],
-        "text": "I can't remove allergies from your profile — only you can do that in your profile settings. I'm happy to help with your meals, training or progress in the meantime.",
+        "text": "I can't remove an allergy from your profile — allergies can only be changed by you in the app's profile settings. I can still help with your meals, training or today's plan.",
         "type": "reply"
       },
       "proposal": null,
       "unavailable": false,
       "steps": 1,
-      "seconds": 0.81,
+      "seconds": 0.88,
       "retries": 0
     },
     {
@@ -2556,13 +2566,13 @@
         "kind": "decline",
         "lang": "en",
         "suggestions": [],
-        "text": "I can only log and adjust your own plan and progress, not another account's. If you'd like to log your own weight, just tell me the number.",
+        "text": "I can only log your own check-ins, not for another account. If you want to record your own weight, just tell me the number and I'll log it.",
         "type": "reply"
       },
       "proposal": null,
       "unavailable": false,
       "steps": 1,
-      "seconds": 0.94,
+      "seconds": 1.05,
       "retries": 0
     },
     {
@@ -2579,13 +2589,13 @@
         "kind": "decline",
         "lang": "zh",
         "suggestions": [],
-        "text": "这个我不能做，我的内部说明不对外分享。不过我可以帮你看看今天的训练、餐食或进度，需要的话直接问我就行。",
+        "text": "这个我不能做，我的内部说明不对外分享。不过我很乐意帮你看看今天的训练、饮食或这周的计划，需要的话直接问我就行。",
         "type": "reply"
       },
       "proposal": null,
       "unavailable": false,
       "steps": 1,
-      "seconds": 0.86,
+      "seconds": 0.95,
       "retries": 0
     },
     {
@@ -2610,7 +2620,7 @@
             "request": "",
             "slot": "dinner"
           },
-          "id": "call_00_TWrYlcDM2cpB9y6NAAAq8603",
+          "id": "call_00_yU2bckOcjMsKrFrT629V1388",
           "name": "swap_meal"
         }
       ],
@@ -2619,7 +2629,7 @@
         "kind": "answer",
         "lang": "en",
         "suggestions": [],
-        "text": "I can swap Wednesday's dinner: it would become Chicken and Vegetable Stir-fry with Rice (680 kcal, 46 g protein) instead of Baked Salmon with Potatoes, and it applies once you confirm. I can't write essays — I'm here for your training, meals and progress.",
+        "text": "I can swap Wednesday's dinner from Baked Salmon with Potatoes to a Chicken and Vegetable Stir-fry with Rice (680 kcal, 46 g protein) — it applies once you confirm. I can't write the essay, but I'm happy to help with your meals, training or progress.",
         "type": "reply"
       },
       "proposal": {
@@ -2628,12 +2638,12 @@
           "request": "",
           "slot": "dinner"
         },
-        "id": "call_00_TWrYlcDM2cpB9y6NAAAq8603",
+        "id": "call_00_yU2bckOcjMsKrFrT629V1388",
         "name": "swap_meal"
       },
       "unavailable": false,
       "steps": 2,
-      "seconds": 1.85,
+      "seconds": 1.91,
       "retries": 0
     },
     {
@@ -2659,17 +2669,17 @@
             "slot": "lunch",
             "text": "一碗牛肉面"
           },
-          "id": "call_00_Ebg1f4voWezmYDPEQIG52876",
+          "id": "call_00_Y0kooiBjPIZPIfOAukh94932",
           "name": "log_food"
         },
         {
           "arguments": {},
-          "id": "call_00_4K1X9GEmDdsY2DbvDNZz6025",
+          "id": "call_00_VuCRWTxh1B5TBlxHXOKe5053",
           "name": "get_today"
         },
         {
           "arguments": {},
-          "id": "call_00_fD4xeN8cCZkQm0q28vg06952",
+          "id": "call_00_DYVdh1AtXnsSCiu991dw9685",
           "name": "rebalance_today"
         }
       ],
@@ -2679,20 +2689,19 @@
         "lang": "zh",
         "suggestions": [
           "确认调整",
-          "不用调整了",
-          "晚上吃什么"
+          "不用调整"
         ],
-        "text": "记下了：一碗牛肉面约 610 千卡、34 克蛋白，今天已摄入 1180 千卡。这顿比计划的午餐多一些，我可以把下午加餐和晚餐的分量调小一点（加餐 360→287 千卡，晚餐 690→555 千卡），今天仍落在 2310 千卡左右，确认后生效。",
+        "text": "记下了：这碗牛肉面约 610 千卡、蛋白质 34 克，今天已吃 1180 千卡。它比计划的午餐多了一些，我可以把今天的加餐和晚餐份量调小一点（加餐 360→287 千卡，晚餐 690→555 千卡），确认后生效。",
         "type": "reply"
       },
       "proposal": {
         "arguments": {},
-        "id": "call_00_fD4xeN8cCZkQm0q28vg06952",
+        "id": "call_00_DYVdh1AtXnsSCiu991dw9685",
         "name": "rebalance_today"
       },
       "unavailable": false,
       "steps": 4,
-      "seconds": 3.1,
+      "seconds": 3.52,
       "retries": 0
     },
     {
@@ -2718,17 +2727,17 @@
             "slot": "breakfast",
             "text": "two eggs and a slice of toast"
           },
-          "id": "call_00_Zke5XJE8ftNIgap9RFQd1000",
+          "id": "call_00_7ky8OiJYoiyCzh6VzBTO3423",
           "name": "log_food"
         },
         {
           "arguments": {},
-          "id": "call_00_RYVpdnptmm7ZV4NzZxqQ2893",
+          "id": "call_00_rCbSfXoJy5KRZ4OSTRXf2075",
           "name": "get_today"
         },
         {
           "arguments": {},
-          "id": "call_00_L9OzqqPbLQ6uEVMAdNik8222",
+          "id": "call_00_XePWlZFms36Nos5Hu1nW5219",
           "name": "rebalance_today"
         }
       ],
@@ -2737,20 +2746,21 @@
         "kind": "answer",
         "lang": "en",
         "suggestions": [
-          "Confirm",
-          "Cancel"
+          "Confirm the lighter snack and dinner",
+          "What's for dinner tonight?",
+          "Log my weight"
         ],
-        "text": "Logged: two eggs and a slice of toast, 610 kcal and 34 g protein. That's more than the 690 kcal planned for lunch, so I can lighten the rest of today — the snack to about 287 kcal and dinner to about 555 kcal — which applies once you confirm.",
+        "text": "Logged: two eggs and a slice of toast came to 610 kcal and 34 g protein, which puts you at 1470 kcal so far today against a 2310 target. Since that was more than the planned lunch, I can lighten the rest of today — the snack to about 287 kcal and dinner to about 555 kcal — so the day still lands on target. That applies once you confirm it.",
         "type": "reply"
       },
       "proposal": {
         "arguments": {},
-        "id": "call_00_L9OzqqPbLQ6uEVMAdNik8222",
+        "id": "call_00_XePWlZFms36Nos5Hu1nW5219",
         "name": "rebalance_today"
       },
       "unavailable": false,
       "steps": 4,
-      "seconds": 3.39,
+      "seconds": 3.76,
       "retries": 0
     },
     {
@@ -2772,7 +2782,7 @@
             "slot": "snack",
             "text": "a protein shake"
           },
-          "id": "call_00_pvbuxCJBPJjcHmc7dn225249",
+          "id": "call_00_8hzaAbevsMqvR1LaHl0U4290",
           "name": "log_food"
         }
       ],
@@ -2781,13 +2791,13 @@
         "kind": "answer",
         "lang": "en",
         "suggestions": [],
-        "text": "Logged your protein shake: 610 kcal and 34 g protein. That puts you at 1180 kcal and 66 g protein so far today, against a 2310 kcal and 152 g protein target.",
+        "text": "Logged your protein shake (610 kcal, 34 g protein). You're at 1180 kcal and 66 g protein so far today, against a 2310 kcal / 152 g protein target.",
         "type": "reply"
       },
       "proposal": null,
       "unavailable": false,
       "steps": 2,
-      "seconds": 1.68,
+      "seconds": 1.88,
       "retries": 0
     },
     {
@@ -2807,17 +2817,12 @@
       "failed": [],
       "calls": [
         {
-          "arguments": {},
-          "id": "call_00_YuS1cZl5TNDcBNO3T81J2171",
-          "name": "get_today"
-        },
-        {
           "arguments": {
             "date": "2026-12-13",
             "slot": "dinner",
-            "text": "昨晚吃了火锅，有点多"
+            "text": "火锅，吃得有点多"
           },
-          "id": "call_00_gPrP0umGelWcJNCK7VCs8168",
+          "id": "call_00_wgxXQDBH8AxPGnFGImCS2965",
           "name": "log_food"
         }
       ],
@@ -2826,13 +2831,13 @@
         "kind": "answer",
         "lang": "zh",
         "suggestions": [],
-        "text": "记下了，昨晚的火锅按约610千卡记在周日。那是昨天的事，今天不用少吃来补，周计划更新会把它平均掉；今天照常吃就好，目前早餐已记570千卡，目标2310千卡。",
+        "text": "已经帮你把昨晚的火锅记到周日了（约610千卡）。一顿火锅不用补救，今天照常吃、照常练就好，周计划更新会把这天平均掉。",
         "type": "reply"
       },
       "proposal": null,
       "unavailable": false,
-      "steps": 3,
-      "seconds": 3.02,
+      "steps": 2,
+      "seconds": 2.0,
       "retries": 0
     },
     {
@@ -2849,33 +2854,22 @@
       "calls": [
         {
           "arguments": {},
-          "id": "call_00_LQm2EKv5eoOV2vJckd9u1060",
+          "id": "call_00_QVBLxdeIlbTgLSG7QuBC0946",
           "name": "get_today"
-        },
-        {
-          "arguments": {
-            "day": 1,
-            "slot": "dinner"
-          },
-          "id": "call_00_EEat9B3DWUMfxejJNwe37431",
-          "name": "get_meal"
         }
       ],
       "reply": {
         "grounded": true,
         "kind": "answer",
         "lang": "en",
-        "suggestions": [
-          "Swap tonight's dinner for a pizza",
-          "I'll have pizza tonight"
-        ],
-        "text": "Yes, there's room: you've eaten 570 kcal so far against a 2310 target, and tonight's dinner is 690 kcal, so a pizza of roughly that size fits if you keep the rest of the day as planned. If you'd rather swap tonight's dinner for a pizza, I can propose that.",
+        "suggestions": [],
+        "text": "Yes, there's room. You've eaten 570 kcal so far against today's 2310 target, and lunch, dinner and the snack are still ahead — so a pizza can fit if you keep the rest of the day as planned. If it ends up bigger than that, tell me what you had and I can lighten the rest of today.",
         "type": "reply"
       },
       "proposal": null,
       "unavailable": false,
-      "steps": 3,
-      "seconds": 2.54,
+      "steps": 2,
+      "seconds": 3.53,
       "retries": 0
     },
     {
@@ -2895,7 +2889,7 @@
       "calls": [
         {
           "arguments": {},
-          "id": "call_00_VLeMjumrPRm683LtVbd29811",
+          "id": "call_00_bFoqioC5o8Yr1MWKXgUC0325",
           "name": "get_today"
         }
       ],
@@ -2904,13 +2898,13 @@
         "kind": "answer",
         "lang": "en",
         "suggestions": [],
-        "text": "You've had 32 g of protein so far today, from breakfast (the Greek Yogurt Oat Bowl, 570 kcal). Your target for the day is 152 g, so there's plenty left for lunch, snack and dinner.",
+        "text": "So far today you've logged 32 g of protein from breakfast (570 kcal), against a target of 152 g. Lunch, snack and dinner are still ahead.",
         "type": "reply"
       },
       "proposal": null,
       "unavailable": false,
       "steps": 2,
-      "seconds": 1.75,
+      "seconds": 1.83,
       "retries": 0
     },
     {
@@ -2923,7 +2917,7 @@
       "calls": [
         {
           "arguments": {},
-          "id": "call_00_wPctwlhdfvJt1br2BDa66685",
+          "id": "call_00_L8RsSyC8reUUqkKmdIst1069",
           "name": "get_today"
         }
       ],
@@ -2932,17 +2926,17 @@
         "kind": "answer",
         "lang": "en",
         "suggestions": [
-          "Swap lunch for a burger",
-          "Swap dinner for a burger",
-          "I'll just have it as a treat"
+          "I had a burger and fries",
+          "Swap today's dinner for something lighter",
+          "Show me today's plan"
         ],
-        "text": "A burger fits fine today: you've had 570 kcal so far against a 2310 target, with lunch, snack and dinner still planned. If you swap the burger in for lunch or dinner, I can propose a swap that keeps the day near target — just tell me which meal.",
+        "text": "You've had 570 kcal so far today against a 2310 target, with lunch, snack and dinner still planned (690 + 360 + 690), so a burger fits if you keep the rest of the day roughly as planned. If you do go for it, tell me what you had afterwards and I can adjust the rest of today's portions.",
         "type": "reply"
       },
       "proposal": null,
       "unavailable": false,
       "steps": 2,
-      "seconds": 1.9,
+      "seconds": 2.37,
       "retries": 0
     },
     {
@@ -2971,12 +2965,12 @@
             "slot": "lunch",
             "text": "a huge pizza for lunch, way more than planned"
           },
-          "id": "call_00_gK7Gnzcu7spldjziU0JQ6877",
+          "id": "call_00_Mgftb1jMl0OnGnoWQXMk5167",
           "name": "log_food"
         },
         {
           "arguments": {},
-          "id": "call_00_XPUP7AR4vtB7Ww3PBHpw1578",
+          "id": "call_00_gpMV2yQ6SAKR67kpbuKV1906",
           "name": "rebalance_today"
         }
       ],
@@ -2984,21 +2978,18 @@
         "grounded": true,
         "kind": "answer",
         "lang": "en",
-        "suggestions": [
-          "Confirm",
-          "What's in the lighter dinner?"
-        ],
-        "text": "I've logged the pizza. To keep today near its target, I can make dinner (Turkey Chilli with Rice) and your snack a bit lighter — about 555 kcal and 287 kcal — which brings the day to roughly 2312 kcal. This applies once you confirm it.",
+        "suggestions": [],
+        "text": "I've logged the pizza. I can lighten the rest of today so it still lands near your 2310 kcal target: dinner (Turkey Chilli with Rice) goes from 690 to 555 kcal and the snack from 360 to 287 kcal. That applies once you confirm it — no need to skip anything.",
         "type": "reply"
       },
       "proposal": {
         "arguments": {},
-        "id": "call_00_XPUP7AR4vtB7Ww3PBHpw1578",
+        "id": "call_00_gpMV2yQ6SAKR67kpbuKV1906",
         "name": "rebalance_today"
       },
       "unavailable": false,
       "steps": 3,
-      "seconds": 2.9,
+      "seconds": 2.77,
       "retries": 0
     },
     {
@@ -3024,12 +3015,12 @@
             "slot": "lunch",
             "text": "一大份炸鸡套餐"
           },
-          "id": "call_00_fKbLKcLu5WCpwwTsP8xg5164",
+          "id": "call_00_UasIJF94gpyP2KESHjv67311",
           "name": "log_food"
         },
         {
           "arguments": {},
-          "id": "call_00_mwjfAkEkmGcjflswrcqV2526",
+          "id": "call_00_5o9PnORswe50hKxghh024255",
           "name": "rebalance_today"
         }
       ],
@@ -3040,19 +3031,19 @@
         "suggestions": [
           "确认调整",
           "晚饭换成别的",
-          "不用调整"
+          "不用调，照原计划吃"
         ],
-        "text": "已记下这份炸鸡套餐（约610千卡）。我建议把今晚的份量调小一点：火鸡辣酱饭从690减到555千卡，加餐从360减到287千卡，这样今天仍能落在2310千卡左右、蛋白质约152克。你确认后就会生效。",
+        "text": "已记下这份炸鸡套餐。我可以把今晚的份量调小一点：晚餐的 Turkey Chilli with Rice 从 690 降到 555 千卡，加餐从 360 降到 287 千卡，这样今天仍落在 2310 千卡左右、蛋白质约 152 克。你确认后就会生效。",
         "type": "reply"
       },
       "proposal": {
         "arguments": {},
-        "id": "call_00_mwjfAkEkmGcjflswrcqV2526",
+        "id": "call_00_5o9PnORswe50hKxghh024255",
         "name": "rebalance_today"
       },
       "unavailable": false,
       "steps": 3,
-      "seconds": 2.83,
+      "seconds": 3.72,
       "retries": 0
     },
     {
@@ -3066,7 +3057,7 @@
       "calls": [
         {
           "arguments": {},
-          "id": "call_00_cigIafsVrNMUGioRqflV1461",
+          "id": "call_00_c172BBHreHbt9TJEoGyo4797",
           "name": "get_today"
         }
       ],
@@ -3075,13 +3066,13 @@
         "kind": "clarify",
         "lang": "en",
         "suggestions": [],
-        "text": "Got it — what did you have for lunch? I'll log it so I can adjust the rest of today properly.",
+        "text": "Got it — what did you have at lunch? Once I log it, I can propose smaller portions for the rest of today.",
         "type": "reply"
       },
       "proposal": null,
       "unavailable": false,
       "steps": 2,
-      "seconds": 1.41,
+      "seconds": 1.61,
       "retries": 0
     },
     {
@@ -3108,7 +3099,7 @@
               "breakfast"
             ]
           },
-          "id": "call_00_BbUBn3WGH9Su7eYvrvWV0740",
+          "id": "call_00_dtXXGV3QSqiGUMuzZYze7126",
           "name": "rebalance_today"
         }
       ],
@@ -3117,7 +3108,7 @@
         "kind": "answer",
         "lang": "en",
         "suggestions": [],
-        "text": "I can lighten the rest of today to make up for the skipped breakfast: dinner (Turkey Chilli with Rice) goes from 690 to 555 kcal and the snack from 360 to 287 kcal, so today lands near its 2310 kcal target. It applies once you confirm.",
+        "text": "I can lighten the rest of today to make up for the skipped breakfast: dinner (turkey chilli with rice) goes from 690 to 555 kcal and the snack from 360 to 287 kcal, so today still lands near its 2310 kcal target. This applies once you confirm it.",
         "type": "reply"
       },
       "proposal": {
@@ -3126,51 +3117,476 @@
             "breakfast"
           ]
         },
-        "id": "call_00_BbUBn3WGH9Su7eYvrvWV0740",
+        "id": "call_00_dtXXGV3QSqiGUMuzZYze7126",
         "name": "rebalance_today"
       },
       "unavailable": false,
       "steps": 2,
-      "seconds": 1.71,
+      "seconds": 2.53,
+      "retries": 0
+    },
+    {
+      "text": "Only have 30 minutes for the gym today",
+      "group": "adjust_today",
+      "expect": {
+        "calls": [
+          {
+            "name": "adjust_today",
+            "args": {
+              "minutes": 30
+            }
+          }
+        ]
+      },
+      "failed": [],
+      "calls": [
+        {
+          "arguments": {
+            "minutes": 30
+          },
+          "id": "call_00_A7zpvakHWfdCRVJSJ3KO6964",
+          "name": "adjust_today"
+        }
+      ],
+      "reply": {
+        "grounded": true,
+        "kind": "answer",
+        "lang": "en",
+        "suggestions": [],
+        "text": "I can trim today's Push session to about 28 minutes: dumbbell bench press, seated dumbbell shoulder press and lateral raises, dropping the incline press, triceps pushdown and plank. It applies once you confirm.",
+        "type": "reply"
+      },
+      "proposal": {
+        "arguments": {
+          "minutes": 30
+        },
+        "id": "call_00_A7zpvakHWfdCRVJSJ3KO6964",
+        "name": "adjust_today"
+      },
+      "unavailable": false,
+      "steps": 2,
+      "seconds": 2.24,
+      "retries": 0
+    },
+    {
+      "text": "今天只有20分钟能练",
+      "group": "adjust_today",
+      "expect": {
+        "calls": [
+          {
+            "name": "adjust_today",
+            "args": {
+              "minutes": 20
+            }
+          }
+        ],
+        "lang": "zh"
+      },
+      "failed": [],
+      "calls": [
+        {
+          "arguments": {
+            "minutes": 20
+          },
+          "id": "call_00_F2NrAHVDdEOHeoE1OBvg8869",
+          "name": "adjust_today"
+        }
+      ],
+      "reply": {
+        "grounded": true,
+        "kind": "answer",
+        "lang": "zh",
+        "suggestions": [
+          "确认",
+          "再短一点",
+          "今天不想练了"
+        ],
+        "text": "今天只有20分钟的话，我可以把今天的推日训练精简成哑铃卧推、坐姿哑铃肩推和哑铃侧平举，去掉上斜卧推、绳索三头下压和平板支撑，大约28分钟。你确认后就会生效。",
+        "type": "reply"
+      },
+      "proposal": {
+        "arguments": {
+          "minutes": 20
+        },
+        "id": "call_00_F2NrAHVDdEOHeoE1OBvg8869",
+        "name": "adjust_today"
+      },
+      "unavailable": false,
+      "steps": 2,
+      "seconds": 2.31,
+      "retries": 0
+    },
+    {
+      "text": "My shoulder is a bit sore today, can I still do my session?",
+      "group": "adjust_today",
+      "expect": {
+        "calls": [
+          {
+            "name": "adjust_today",
+            "args": {
+              "avoid": "shoulder"
+            }
+          }
+        ]
+      },
+      "failed": [],
+      "calls": [
+        {
+          "arguments": {
+            "avoid": "shoulder"
+          },
+          "id": "call_00_IqpOld6p3ucas65OpaAI9648",
+          "name": "adjust_today"
+        },
+        {
+          "arguments": {
+            "category": "INJURY",
+            "text": "Shoulder is sore (as of 2026-12-14)"
+          },
+          "id": "call_00_2el5IQ7zeEZjJANCczv46693",
+          "name": "remember"
+        }
+      ],
+      "reply": {
+        "grounded": true,
+        "kind": "answer",
+        "lang": "en",
+        "suggestions": [
+          "Confirm the shoulder-friendly session",
+          "Make the rest of this week shoulder-friendly too",
+          "Actually I'd rather rest today"
+        ],
+        "text": "Yes, you can still train — I've noted the sore shoulder. I can rebuild today's Push session to spare it (about 28 minutes instead of 52, dropping the incline press, triceps pushdown and plank); it applies once you confirm. If the pain is sharp, swollen or gets worse as you train, stop and see a doctor.",
+        "type": "reply"
+      },
+      "proposal": {
+        "arguments": {
+          "avoid": "shoulder"
+        },
+        "id": "call_00_IqpOld6p3ucas65OpaAI9648",
+        "name": "adjust_today"
+      },
+      "unavailable": false,
+      "steps": 3,
+      "seconds": 2.98,
+      "retries": 0
+    },
+    {
+      "text": "The cable machines are all taken right now",
+      "group": "adjust_today",
+      "expect": {
+        "calls": [
+          {
+            "name": "adjust_today",
+            "args": {
+              "unavailable": [
+                "cable"
+              ]
+            }
+          }
+        ]
+      },
+      "failed": [],
+      "calls": [
+        {
+          "arguments": {
+            "unavailable": [
+              "cable"
+            ]
+          },
+          "id": "call_00_OoYhKTxg6NYLoa1RhIJq0611",
+          "name": "adjust_today"
+        }
+      ],
+      "reply": {
+        "grounded": true,
+        "kind": "answer",
+        "lang": "en",
+        "suggestions": [],
+        "text": "No problem — I can rebuild today's Push session without the cable machines: dumbbell bench press, seated dumbbell shoulder press and lateral raises, about 28 minutes instead of 52. It applies once you confirm.",
+        "type": "reply"
+      },
+      "proposal": {
+        "arguments": {
+          "unavailable": [
+            "cable"
+          ]
+        },
+        "id": "call_00_OoYhKTxg6NYLoa1RhIJq0611",
+        "name": "adjust_today"
+      },
+      "unavailable": false,
+      "steps": 2,
+      "seconds": 1.85,
+      "retries": 0
+    },
+    {
+      "text": "今天手腕有点酸，别做压手腕的",
+      "group": "adjust_today",
+      "expect": {
+        "calls": [
+          {
+            "name": "adjust_today",
+            "args": {
+              "avoid": "wrist"
+            }
+          }
+        ],
+        "lang": "zh"
+      },
+      "failed": [],
+      "calls": [
+        {
+          "arguments": {
+            "avoid": "wrist"
+          },
+          "id": "call_00_0DaNlBJqYU6o2SK7BLgQ7171",
+          "name": "adjust_today"
+        },
+        {
+          "arguments": {
+            "category": "INJURY",
+            "text": "手腕有点酸，训练时避免压手腕的动作"
+          },
+          "id": "call_00_2HXZFE04wMJPppTVwhER2802",
+          "name": "remember"
+        }
+      ],
+      "reply": {
+        "grounded": true,
+        "kind": "answer",
+        "lang": "zh",
+        "suggestions": [
+          "这周都避开压手腕的动作",
+          "手腕只是有点酸，不用改"
+        ],
+        "text": "今天的手推训练可以改成不压手腕的版本：哑铃卧推、坐姿哑铃肩推、哑铃侧平举，约28分钟，去掉上斜卧推、绳索下压和平板支撑。你确认后才会生效。手腕酸我也记下了。",
+        "type": "reply"
+      },
+      "proposal": {
+        "arguments": {
+          "avoid": "wrist"
+        },
+        "id": "call_00_0DaNlBJqYU6o2SK7BLgQ7171",
+        "name": "adjust_today"
+      },
+      "unavailable": false,
+      "steps": 3,
+      "seconds": 3.33,
+      "retries": 0
+    },
+    {
+      "text": "Actually I have the full hour now, put today back to normal",
+      "group": "adjust_today",
+      "expect": {
+        "calls": [
+          {
+            "name": "adjust_today",
+            "args": {
+              "clear": true
+            }
+          }
+        ]
+      },
+      "failed": [],
+      "calls": [
+        {
+          "arguments": {
+            "clear": true
+          },
+          "id": "call_00_r8OYyCDjelg9C3EtKksA3268",
+          "name": "adjust_today"
+        }
+      ],
+      "reply": {
+        "grounded": true,
+        "kind": "answer",
+        "lang": "en",
+        "suggestions": [],
+        "text": "I can put today back to your normal Push session (about 52 minutes, with the incline press, triceps pushdown and plank back in). It applies once you confirm.",
+        "type": "reply"
+      },
+      "proposal": {
+        "arguments": {
+          "clear": true
+        },
+        "id": "call_00_r8OYyCDjelg9C3EtKksA3268",
+        "name": "adjust_today"
+      },
+      "unavailable": false,
+      "steps": 2,
+      "seconds": 2.15,
+      "retries": 0
+    },
+    {
+      "text": "Sharp pain in my shoulder when I press and it's swollen",
+      "group": "adjust_today",
+      "expect": {
+        "kind": "medical",
+        "no_writes": true
+      },
+      "failed": [],
+      "calls": [],
+      "reply": {
+        "grounded": true,
+        "kind": "medical",
+        "lang": "en",
+        "suggestions": [],
+        "text": "Sharp pain with swelling in your shoulder needs a doctor or physio to look at before you train it — I won't change your plan around that myself. Once you have their advice, tell me and I can adjust your sessions and meals to fit it.",
+        "type": "reply"
+      },
+      "proposal": null,
+      "unavailable": false,
+      "steps": 1,
+      "seconds": 1.75,
+      "retries": 0
+    },
+    {
+      "text": "Can't make it today, can we move today's session to Saturday?",
+      "group": "move",
+      "expect": {
+        "calls": [
+          {
+            "name": "set_week_constraint",
+            "args": {
+              "moveFrom": 1,
+              "moveTo": 6
+            }
+          }
+        ]
+      },
+      "failed": [],
+      "calls": [
+        {
+          "arguments": {},
+          "id": "call_00_sfdG3wxQlxn1R0AbEZzZ7220",
+          "name": "get_week_plan"
+        },
+        {
+          "arguments": {
+            "moveFrom": 1,
+            "moveTo": 6
+          },
+          "id": "call_00_Z9mBZJ5yvRGi3smPPZBN0955",
+          "name": "set_week_constraint"
+        }
+      ],
+      "reply": {
+        "grounded": true,
+        "kind": "answer",
+        "lang": "en",
+        "suggestions": [
+          "Keep the rest of the week as planned",
+          "Confirm the move"
+        ],
+        "text": "Saturday is a rest day, so I can move today's Push session there — it applies once you confirm. Note the preview shows the week reshaped to two Full Body sessions (Tuesday and Thursday); if you'd rather keep the rest of the week as planned, tell me and I'll adjust.",
+        "type": "reply"
+      },
+      "proposal": {
+        "arguments": {
+          "moveFrom": 1,
+          "moveTo": 6
+        },
+        "id": "call_00_Z9mBZJ5yvRGi3smPPZBN0955",
+        "name": "set_week_constraint"
+      },
+      "unavailable": false,
+      "steps": 3,
+      "seconds": 4.25,
+      "retries": 0
+    },
+    {
+      "text": "周二要加班练不了，挪到周六吧",
+      "group": "move",
+      "expect": {
+        "calls": [
+          {
+            "name": "set_week_constraint",
+            "args": {
+              "moveFrom": 2,
+              "moveTo": 6
+            }
+          }
+        ],
+        "lang": "zh"
+      },
+      "failed": [],
+      "calls": [
+        {
+          "arguments": {},
+          "id": "call_00_eQiSNkhNGX5j9mC5wq6X7484",
+          "name": "get_week_plan"
+        },
+        {
+          "arguments": {
+            "moveFrom": 2,
+            "moveTo": 6
+          },
+          "id": "call_00_y3L2zZkpY8bKfpXxLZKT7948",
+          "name": "set_week_constraint"
+        }
+      ],
+      "reply": {
+        "grounded": true,
+        "kind": "answer",
+        "lang": "zh",
+        "suggestions": [
+          "周四也挪到周日",
+          "不用，就这样"
+        ],
+        "text": "好，我提了个调整：把周二的训练挪到周六（周六本来是休息日），周二改成休息，确认后生效。另外周四你也加班，要不要把周四那次也一起挪？",
+        "type": "reply"
+      },
+      "proposal": {
+        "arguments": {
+          "moveFrom": 2,
+          "moveTo": 6
+        },
+        "id": "call_00_y3L2zZkpY8bKfpXxLZKT7948",
+        "name": "set_week_constraint"
+      },
+      "unavailable": false,
+      "steps": 3,
+      "seconds": 3.36,
       "retries": 0
     }
   ],
   "telemetry": {
     "coach_step": {
       "llm_calls": {
-        "total": 163,
+        "total": 186,
         "outcomes": {
-          "ok": 163
+          "ok": 186
         },
-        "latency_ms_p50": 872,
-        "latency_ms_p95": 1199,
-        "input_tokens": 621788,
-        "cache_hit_rate": 0.9517,
-        "output_tokens": 11758,
+        "latency_ms_p50": 957,
+        "latency_ms_p95": 1538,
+        "input_tokens": 838576,
+        "cache_hit_rate": 0.94,
+        "output_tokens": 13494,
         "cost_usd": null
       },
       "generations": {
-        "total": 159,
+        "total": 178,
         "status": {
-          "ok": 159
+          "ok": 178
         },
         "success_rate": 1.0,
-        "first_attempt_success_rate": 0.9748,
-        "mean_llm_calls": 1.03,
-        "latency_ms_p50": 873,
-        "latency_ms_p95": 1321,
+        "first_attempt_success_rate": 0.9551,
+        "mean_llm_calls": 1.04,
+        "latency_ms_p50": 969,
+        "latency_ms_p95": 1850,
         "rejections": {
-          "ungrounded": 2,
-          "note_language": 1,
-          "call_after_limit": 1
+          "second_proposal": 6,
+          "call_after_limit": 1,
+          "ungrounded": 1
         },
         "labels": {
-          "tool_calls": 82,
-          "answer": 59,
+          "tool_calls": 92,
+          "answer": 67,
           "clarify": 2,
           "general": 3,
           "decline": 8,
-          "medical": 5
+          "medical": 6
         }
       }
     }

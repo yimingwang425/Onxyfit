@@ -103,6 +103,23 @@
   },
   "proposals": {
     "_about": "What the backend returns for a write that waits for the user's confirmation: a preview of the change, shown to the user with Confirm and Cancel. Nothing has changed yet.",
+    "adjust_today": {
+      "_about": "today's Push session rebuilt for the time the user has and what they spare or lack, waiting for confirmation",
+      "awaitingConfirmation": true,
+      "minutes": 28,
+      "plannedMinutes": 52,
+      "leftOut": [
+        "Incline Dumbbell Press",
+        "Cable Triceps Pushdown",
+        "Plank"
+      ],
+      "added": [],
+      "exercises": [
+        "Dumbbell Bench Press",
+        "Seated Dumbbell Shoulder Press",
+        "Dumbbell Lateral Raise"
+      ]
+    },
     "swap_meal": {"awaitingConfirmation": true, "weekday": "Wednesday", "slot": "dinner", "replaces": "Baked Salmon with Potatoes", "meal": {"name": "Chicken and Vegetable Stir-fry with Rice", "calories": 680, "proteinG": 46}},
     "set_week_constraint": {"awaitingConfirmation": true, "sessionsPerWeek": 2, "avoid": null, "days": [{"weekday": "Tuesday", "session": "Full Body"}, {"weekday": "Thursday", "session": "Full Body"}]},
     "update_preferences": {"awaitingConfirmation": true, "addDislikes": ["cilantro"], "addAllergies": [], "cookingEffort": null, "replansMeals": true},

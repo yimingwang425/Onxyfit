@@ -423,6 +423,33 @@ class PlanEngineTest {
     }
 
     @Test
+    void aMovedSessionTakesItsTrainingDayFoodWithIt() {
+        PlanTargets normal = build(Goal.MAINTAIN, ActivityLevel.MODERATE);
+        assertThat(sessions(normal)).containsExactly("Rest", "Upper", "Lower", "Upper", "Lower", "Rest", "Rest");
+        PlanTargets moved = PlanEngine.build(
+            person(Goal.MAINTAIN, ActivityLevel.MODERATE),
+            AdaptiveState.INITIAL,
+            new WeekConstraint(null, null, List.of(new WeekConstraint.Move(1, 6)))
+        );
+        assertThat(sessions(moved)).containsExactly("Rest", "Rest", "Lower", "Upper", "Lower", "Rest", "Upper");
+        DayTarget monday = moved.details().days().get(1);
+        DayTarget saturday = moved.details().days().get(6);
+        assertThat(monday.training()).isFalse();
+        assertThat(saturday.training()).isTrue();
+        assertThat(saturday.calories()).isEqualTo(normal.details().days().get(1).calories());
+        assertThat(monday.calories()).isEqualTo(normal.details().days().get(6).calories());
+        assertThat(moved.details().reasons()).anyMatch(r -> r.contains("Monday") && r.contains("Saturday"));
+    }
+
+    @Test
+    void aMoveFromARestDayOrOntoASessionIsIgnored() {
+        WeekConstraint bad = new WeekConstraint(null, null, List.of(new WeekConstraint.Move(0, 3), new WeekConstraint.Move(1, 2)));
+        PlanTargets plan = PlanEngine.build(person(Goal.MAINTAIN, ActivityLevel.MODERATE), AdaptiveState.INITIAL, bad);
+        assertThat(sessions(plan)).isEqualTo(sessions(build(Goal.MAINTAIN, ActivityLevel.MODERATE)));
+        assertThat(plan.details().reasons()).noneMatch(r -> r.contains("moves to"));
+    }
+
+    @Test
     void nutritionFollowsTheConstrainedWeek() {
         PlanTargets normal = build(Goal.MAINTAIN, ActivityLevel.ACTIVE);
         PlanTargets two = constrained(ActivityLevel.ACTIVE, 2, null);

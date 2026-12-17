@@ -450,6 +450,52 @@ class TrainingIT {
     }
 
     @Test
+    void todayCanBeShortenedSparedAJointOrWorkedAroundTakenEquipmentAndPutBack() throws Exception {
+        User u = newUser();
+        putJson(u, "/api/training/setup", Map.of("days", 3, "minutes", 60, "experience", 2, "equipment", new ArrayList<>(ExerciseLibrary.GYM))).andExpect(status().isOk());
+        LocalDate day = lastTrainingDay(Set.of(DayOfWeek.MONDAY, DayOfWeek.WEDNESDAY, DayOfWeek.FRIDAY));
+        JsonNode planned = read(u, "/api/training/day?date=" + day);
+        assertThat(planned.get("adjust").isNull()).isTrue();
+        int plannedMinutes = planned.get("minutes").asInt();
+
+        // only 25 minutes and a sore knee
+        JsonNode adjusted = json(send(u, "/api/training/adjust", Map.of("localDate", day.toString(), "minutes", 25, "avoid", "knee")));
+        assertThat(adjusted.get("minutes").asInt()).isLessThan(plannedMinutes).isLessThanOrEqualTo(30);
+        assertThat(adjusted.get("adjust").get("minutes").asInt()).isEqualTo(25);
+        assertThat(adjusted.get("adjust").get("avoid").asText()).isEqualTo("knee");
+        assertThat(adjusted.get("adjust").get("plannedMinutes").asInt()).isEqualTo(plannedMinutes);
+        assertThat(adjusted.get("adjust").get("removed")).isNotEmpty();
+        adjusted.get("exercises").forEach(e -> assertThat(ExerciseLibrary.get(e.get("id").asText()).joints()).doesNotContain("knee"));
+        // it is kept for the day
+        assertThat(read(u, "/api/training/day?date=" + day).get("adjust").get("avoid").asText()).isEqualTo("knee");
+
+        // the rack is taken as well: added to what was already adjusted
+        JsonNode noRack = json(send(u, "/api/training/adjust", Map.of("localDate", day.toString(), "unavailable", List.of("rack"))));
+        assertThat(noRack.get("adjust").get("avoid").asText()).isEqualTo("knee");
+        noRack.get("exercises").forEach(e -> assertThat(ExerciseLibrary.get(e.get("id").asText()).equipment()).doesNotContain("rack"));
+
+        // back to the plan
+        JsonNode back = json(send(u, "/api/training/adjust", Map.of("localDate", day.toString(), "clear", true)));
+        assertThat(back.get("adjust").isNull()).isTrue();
+        assertThat(back.get("minutes").asInt()).isEqualTo(plannedMinutes);
+        // and the other days are untouched
+        assertThat(read(u, "/api/training/day?date=" + day.minusDays(2)).get("adjust").isNull()).isTrue();
+    }
+
+    @Test
+    void adjustingChecksWhatItIsGiven() throws Exception {
+        User u = newUser();
+        putJson(u, "/api/training/setup", Map.of("days", 3)).andExpect(status().isOk());
+        LocalDate training = lastTrainingDay(Set.of(DayOfWeek.MONDAY, DayOfWeek.WEDNESDAY, DayOfWeek.FRIDAY));
+        LocalDate rest = lastTrainingDay(Set.of(DayOfWeek.TUESDAY, DayOfWeek.THURSDAY, DayOfWeek.SATURDAY, DayOfWeek.SUNDAY));
+        send(u, "/api/training/adjust", Map.of("localDate", training.toString(), "avoid", "nose")).andExpect(status().isBadRequest());
+        send(u, "/api/training/adjust", Map.of("localDate", training.toString(), "unavailable", List.of("spaceship"))).andExpect(status().isBadRequest());
+        send(u, "/api/training/adjust", Map.of("localDate", training.toString(), "minutes", 5)).andExpect(status().isBadRequest());
+        send(u, "/api/training/adjust", Map.of("localDate", training.toString())).andExpect(status().isBadRequest());
+        send(u, "/api/training/adjust", Map.of("localDate", rest.toString(), "minutes", 30)).andExpect(status().isBadRequest());
+    }
+
+    @Test
     void deletingTheAccountDeletesTheSets() throws Exception {
         User u = newUser();
         logSet(u, TODAY, "goblet_squat", 0, 20.0, 8).andExpect(status().isOk());

@@ -57,11 +57,48 @@
             <button type="button" class="primary" *ngIf="!today.completed" (click)="start()">
               <ion-icon name="play"></ion-icon>{{ (loggedSets ? 'train.resume' : 'train.start') | t }}
             </button>
-            <button type="button" class="link" *ngIf="!today.completed && !loggedSets" [disabled]="skipping" (click)="skip(true)">{{ 'train.skipToday' | t }}</button>
+            <div class="links" *ngIf="!today.completed">
+              <button type="button" class="link" (click)="toggleAdjust()">{{ 'train.adjustToday' | t }}</button>
+              <button type="button" class="link" *ngIf="!loggedSets" [disabled]="skipping" (click)="skip(true)">{{ 'train.skipToday' | t }}</button>
+            </div>
           </ng-container>
           <button type="button" class="secondary" *ngIf="today.completed" (click)="start()">
             <ion-icon name="checkmark-circle" class="good"></ion-icon>{{ 'train.doneToday' | t }}
           </button>
+        </div>
+
+        <!-- today, as it actually is -->
+        <div class="adjust-panel" *ngIf="adjusting">
+          <h3>{{ 'adjust.time' | t }}</h3>
+          <div class="chips">
+            <button type="button" *ngFor="let m of minuteChoices" [class.on]="pick.minutes === m" (click)="pick.minutes = pick.minutes === m ? undefined : m">{{ 'adjust.minutes' | t: { n: m } }}</button>
+          </div>
+          <h3>{{ 'adjust.sore' | t }}</h3>
+          <div class="chips">
+            <button type="button" *ngFor="let j of joints" [class.on]="pick.avoid === j" (click)="pick.avoid = pick.avoid === j ? undefined : j">{{ 'joint.' + j | t }}</button>
+          </div>
+          <ng-container *ngIf="equipmentChoices.length">
+            <h3>{{ 'adjust.taken' | t }}</h3>
+            <div class="chips">
+              <button type="button" *ngFor="let e of equipmentChoices" [class.on]="pick.unavailable.has(e)" (click)="toggleTaken(e)">{{ 'eq.' + e | t }}</button>
+            </div>
+          </ng-container>
+          <p class="note">{{ 'adjust.note' | t }}</p>
+          <div class="panel-actions">
+            <button type="button" class="secondary" (click)="adjusting = false">{{ 'adjust.cancel' | t }}</button>
+            <button type="button" class="primary" [disabled]="!picked || applying" (click)="applyAdjust()">{{ 'adjust.apply' | t }}</button>
+          </div>
+        </div>
+
+        <div class="adjusted" *ngIf="today.adjust as a">
+          <ion-icon name="swap-horizontal-outline"></ion-icon>
+          <span class="adjusted-text">
+            <strong>{{ adjustSummary(a) }}</strong>
+            <small *ngIf="a.removed.length">{{ 'adjust.removed' | t: { list: names(a.removed) } }}</small>
+            <small *ngIf="a.added.length">{{ 'adjust.added' | t: { list: names(a.added) } }}</small>
+            <small *ngIf="a.avoid">{{ 'adjust.pain' | t }}</small>
+          </span>
+          <button type="button" class="link" [disabled]="applying" (click)="clearAdjust()">{{ 'adjust.undo' | t }}</button>
         </div>
 
         <p class="underfed" *ngIf="today.underFed as u">

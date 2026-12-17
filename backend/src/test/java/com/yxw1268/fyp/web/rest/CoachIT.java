@@ -37,6 +37,8 @@ import com.yxw1268.fyp.repository.UserRepository;
 import com.yxw1268.fyp.security.AuthoritiesConstants;
 import com.yxw1268.fyp.service.MlServiceClient;
 import com.yxw1268.fyp.service.UserService;
+import com.yxw1268.fyp.service.TrainingService;
+import com.yxw1268.fyp.service.plan.Lang;
 import com.yxw1268.fyp.service.coach.CoachService;
 import com.yxw1268.fyp.domain.FoodLog;
 import com.yxw1268.fyp.repository.FoodLogRepository;
@@ -115,6 +117,9 @@ class CoachIT {
 
     @Autowired
     private CoachTools coachTools;
+
+    @Autowired
+    private TrainingService trainingService;
 
     @Autowired
     private TransactionTemplate transactionTemplate;
@@ -526,6 +531,123 @@ class CoachIT {
         assertThat(act(alex, id, "confirm").get("ok").asBoolean()).isTrue();
     }
 
+    // ---------------------------------------------------------------- when today doesn't go to plan
+
+    /** The most recent day, no later than today, that the user's plan has a session on. */
+    private LocalDate lastSessionDay(User u) {
+        UserProfile profile = profileOf(u);
+        return transactionTemplate.execute(s -> {
+            UserProfile p = userProfileRepository.findById(profile.getId()).orElseThrow();
+            for (LocalDate d = TODAY; ; d = d.minusDays(1)) {
+                if (trainingService.day(p, d).training()) {
+                    return d;
+                }
+            }
+        });
+    }
+
+    @Test
+    void theCoachAdjustsTodayOnlyOnceConfirmedAndCanPutItBack() throws Exception {
+        User alex = userWithPlan();
+        LocalDate day = lastSessionDay(alex);
+        Long profileId = profileOf(alex).getId();
+        long id = transactionTemplate.execute(s -> {
+            UserProfile p = userProfileRepository.findById(profileId).orElseThrow();
+            CoachTools.Outcome outcome = coachTools.execute("adjust_today", Map.of("minutes", 25, "avoid", "knee"), p, day, "trace-adjust", true);
+            assertThat(outcome.result().get("awaitingConfirmation")).isEqualTo(true);
+            assertThat((Integer) outcome.result().get("minutes")).isLessThan((Integer) outcome.result().get("plannedMinutes"));
+            assertThat(outcome.action().getPreviewJson()).contains("knee").contains("Today only");
+            // nothing changes until the user confirms
+            assertThat(trainingService.overrideOn(p, day).isEmpty()).isTrue();
+            return outcome.action().getId();
+        });
+
+        assertThat(act(alex, id, "confirm").get("ok").asBoolean()).isTrue();
+        transactionTemplate.executeWithoutResult(s -> {
+            UserProfile p = userProfileRepository.findById(profileId).orElseThrow();
+            assertThat(trainingService.overrideOn(p, day).avoid()).isEqualTo("knee");
+            assertThat(trainingService.day(p, day).exercises()).allSatisfy(e ->
+                assertThat(com.yxw1268.fyp.service.training.ExerciseLibrary.get(e.id()).joints()).doesNotContain("knee")
+            );
+        });
+
+        assertThat(act(alex, id, "undo").get("ok").asBoolean()).isTrue();
+        transactionTemplate.executeWithoutResult(s ->
+            assertThat(trainingService.overrideOn(userProfileRepository.findById(profileId).orElseThrow(), day).isEmpty()).isTrue()
+        );
+    }
+
+    @Test
+    void theCoachChecksWhatItAdjusts() throws Exception {
+        User alex = userWithPlan();
+        Long profileId = profileOf(alex).getId();
+        transactionTemplate.executeWithoutResult(s -> {
+            UserProfile p = userProfileRepository.findById(profileId).orElseThrow();
+            assertThat(coachTools.execute("adjust_today", Map.of("avoid", "nose"), p, TODAY, "t", true).result()).containsKey("error");
+            assertThat(coachTools.execute("adjust_today", Map.of(), p, TODAY, "t", true).result()).containsKey("error");
+            assertThat(coachTools.execute("adjust_today", Map.of("clear", true), p, TODAY, "t", true).result()).containsEntry("unchanged", true);
+        });
+    }
+
+    @Test
+    void aSessionCanBeMovedToARestDayOfThisWeek() throws Exception {
+        User alex = userWithPlan();
+        JsonNode days = om.readTree(planRepository.findFirstByProfileIdOrderByCreatedAtDesc(profileOf(alex).getId()).orElseThrow().getDetailsJson()).get("days");
+        int from = -1;
+        int to = -1;
+        for (JsonNode d : days) {
+            if (d.get("training").asBoolean() && from < 0) from = d.get("day").asInt();
+            if (!d.get("training").asBoolean()) to = d.get("day").asInt();
+        }
+        int sessionsBefore = (int) java.util.stream.StreamSupport.stream(days.spliterator(), false).filter(d -> d.get("training").asBoolean()).count();
+
+        // onto a day that already has a session: refused
+        model(calls("set_week_constraint", Map.of("moveFrom", from, "moveTo", from == 6 ? 5 : from)), reply("answer", "Hmm."));
+        assertThat(say(alex, "move it").get("actions")).isEmpty();
+
+        model(calls("set_week_constraint", Map.of("moveFrom", from, "moveTo", to)), reply("answer", "Moved, once you confirm."));
+        JsonNode action = say(alex, "move it to a rest day").get("actions").get(0);
+        act(alex, action.get("id").asLong(), "confirm");
+        JsonNode after = om.readTree(planRepository.findFirstByProfileIdOrderByCreatedAtDesc(profileOf(alex).getId()).orElseThrow().getDetailsJson());
+        assertThat(after.get("days").get(from).get("training").asBoolean()).isFalse();
+        assertThat(after.get("days").get(to).get("training").asBoolean()).isTrue();
+        assertThat(java.util.stream.StreamSupport.stream(after.get("days").spliterator(), false).filter(d -> d.get("training").asBoolean())).hasSize(sessionsBefore);
+        assertThat(after.get("weekConstraint").get("moves").get(0).get("from").asInt()).isEqualTo(from);
+    }
+
+    @Test
+    void aMissedSessionIsRaisedTheNextDayWithARestDayToMoveItTo() throws Exception {
+        User alex = userWithPlan();
+        Long profileId = profileOf(alex).getId();
+        transactionTemplate.executeWithoutResult(s -> {
+            UserProfile p = userProfileRepository.findById(profileId).orElseThrow();
+            Lang en = Lang.EN;
+            // a day after a session, not a Sunday, with a rest day later in the week
+            LocalDate day = TODAY.minusDays(14);
+            while (!(CoachTools.dayIndex(day) > 0 && trainingService.day(p, day.minusDays(1)).training())) {
+                day = day.plusDays(1);
+            }
+            LocalDate today = day;
+            // someone who joined yesterday missed nothing
+            p.setCreatedAt(today.minusDays(1).atStartOfDay(ZoneOffset.UTC).toInstant());
+            assertThat(coachService.missedSession(p, today, List.of(), en)).isEmpty();
+
+            p.setCreatedAt(today.minusDays(20).atStartOfDay(ZoneOffset.UTC).toInstant());
+            var missed = coachService.missedSession(p, today, List.of(), en).orElseThrow();
+            assertThat(missed.text()).startsWith("Yesterday's");
+            assertThat(missed.suggestions()).last().isEqualTo("Let it go this week");
+
+            // called off yesterday: nothing to raise
+            ProgressLog off = new ProgressLog();
+            off.setProfile(p);
+            off.setLogDate(today.minusDays(1));
+            off.setCompletedWorkout(false);
+            off.setWorkoutSkipped(true);
+            off.setCreatedAt(Instant.now());
+            assertThat(coachService.missedSession(p, today, List.of(off), en)).isEmpty();
+        });
+    }
+
     // ---------------------------------------------------------------- notes
 
     @Test
@@ -706,6 +828,7 @@ class CoachIT {
         args.put("swap_meal", Map.of("day", 3, "slot", "dinner", "request", ""));
         args.put("set_week_constraint", Map.of("maxSessions", 2));
         args.put("update_preferences", Map.of("addDislikes", List.of("cilantro")));
+        LocalDate sessionDay = lastSessionDay(alex);
 
         transactionTemplate.executeWithoutResult(s -> {
             UserProfile p = userProfileRepository.findById(profile.getId()).orElseThrow();
@@ -727,6 +850,8 @@ class CoachIT {
                 Map<String, Object> result = coachTools.execute(tool, args.getOrDefault(tool, Map.of()), p, TODAY, "trace-contract-1", true).result();
                 assertSameShape("proposals." + tool, fixture.get("proposals").get(tool), om.valueToTree(result));
             }
+            Map<String, Object> adjusted = coachTools.execute("adjust_today", Map.of("minutes", 25), p, sessionDay, "trace-contract-1", true).result();
+            assertSameShape("proposals.adjust_today", fixture.get("proposals").get("adjust_today"), om.valueToTree(adjusted));
             Map<String, Object> unusual = coachTools.execute("log_checkin", Map.of("date", TODAY.toString(), "weightKg", 300.0), p, TODAY, "t", true).result();
             assertSameShape("proposals.log_checkin", fixture.get("proposals").get("log_checkin"), om.valueToTree(unusual));
         });

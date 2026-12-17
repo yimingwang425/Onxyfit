@@ -50,7 +50,9 @@ READ_TOOLS = {'get_today', 'get_week_plan', 'get_progress', 'explain_plan', 'get
 AUTO_WRITES = {'log_checkin', 'log_food', 'remember', 'forget'}
 # Prepared by the backend and shown to the user, who confirms or declines. The model gets a preview
 # (awaitingConfirmation: true) so it can say what would change; nothing changes until the user confirms.
-CONFIRM_WRITES = {'swap_meal', 'set_week_constraint', 'update_preferences', 'rebalance_today'}
+CONFIRM_WRITES = {'swap_meal', 'set_week_constraint', 'update_preferences', 'rebalance_today', 'adjust_today'}
+JOINTS = ['knee', 'lower_back', 'shoulder', 'wrist', 'elbow']
+EQUIPMENT = ['barbell', 'rack', 'bench', 'dumbbells', 'kettlebell', 'cable', 'machine', 'pullup_bar', 'band']
 WRITE_TOOLS = AUTO_WRITES | CONFIRM_WRITES
 
 MAX_TEXT = 1200
@@ -115,11 +117,20 @@ TOOLS = [
         ['day', 'slot']),
     _fn('rebalance_today', "Propose lighter or bigger portions for the rest of today's planned meals so today still lands near its calorie target, after the user ate more or less than planned (a big lunch, a skipped meal, a treat). Works from what is logged today; earlier planned meals not logged count as eaten as planned, so if the meal that went over is not logged and the user did not say what it was, ask what they had instead of calling this. The user confirms first. Only for today: food from an earlier day is just logged (log_food with that date) and needs no repair, the weekly plan update evens it out. Not for choosing a different meal (that is swap_meal).",
         {'skipped': {'type': 'array', 'items': _SLOT, 'description': 'Meals of today the user said they skipped. Only those they said.'}}),
-    _fn('set_week_constraint', "Propose changing this week's training: fewer sessions, avoiding upper or lower body, or back to normal. The user confirms first.",
+    _fn('set_week_constraint', "Propose changing this week's training: fewer sessions, avoiding upper or lower body, moving a session to a rest day, or back to normal. The user confirms first; the day's calorie target moves with the session.",
         {
             'maxSessions': {'type': 'integer', 'minimum': 0, 'maximum': 7, 'description': 'Most sessions they can do this week.'},
             'avoid': {'type': 'string', 'enum': ['UPPER', 'LOWER'], 'description': 'Body part to rest this week.'},
+            'moveFrom': dict(_DAY, description='Day whose session moves (the user cannot train then). Use with moveTo.'),
+            'moveTo': dict(_DAY, description='A rest day of this plan week, today or later, the session moves to (see get_week_plan).'),
             'clear': {'type': 'boolean', 'description': 'true to go back to the normal week.'},
+        }),
+    _fn('adjust_today', "Propose rebuilding today's session for how today really is: less time, a joint that hurts, or equipment that is taken or missing. The engine picks the replacements and cuts; you do not name exercises. Adds to earlier adjustments today; clear goes back to the plan. The user confirms first.",
+        {
+            'minutes': {'type': 'integer', 'minimum': 10, 'maximum': 120, 'description': 'Minutes the user has today, if they said.'},
+            'avoid': {'type': 'string', 'enum': JOINTS, 'description': 'Joint to spare today: knee, lower_back (腰), shoulder, wrist, elbow.'},
+            'unavailable': {'type': 'array', 'items': {'type': 'string', 'enum': EQUIPMENT}, 'description': 'Equipment taken or missing today. A squat rack or power rack is rack; 史密斯/器械 is machine.'},
+            'clear': {'type': 'boolean', 'description': "true to go back to today's planned session."},
         }),
     _fn('update_preferences', 'Propose adding foods to avoid, adding allergies or intolerances, or changing how much cooking the plan asks for. The user confirms first. Allergies can only be added here, never removed.',
         {
@@ -144,11 +155,12 @@ How to work:
 - Use tools for anything about the user's plan, meals, workouts, weight or progress. Read only what you need, usually one tool, then answer with the numbers it gave you. Never state a number about the user that a tool, the context or the user did not give you, and do not do your own calculations on it.
 - When the user reports a weight, a waist measurement, a workout done or skipped, or how they feel, call log_checkin with only what they stated. Weight: give their number and unit (斤 is jin); no unit means kg.
 - When the user says what they ate or drank, call log_food with their words and amounts; the tool gives the calories and protein, and what they have eaten today against today's target. Do not log food they only plan to eat or ask about ("can I have pizza tonight?"): answer that from today's numbers instead (get_today shows what was eaten so far).
-- When the user states a lasting fact about themselves (an injury or soreness, their schedule, how they eat or cook, a goal), call remember straight away; you do not need to read anything first. An injury that affects training this week also gets set_week_constraint.
+- When the user states a lasting fact about themselves (an injury or soreness, their schedule, how they eat or cook, a goal), call remember straight away; you do not need to read anything first. An injury that affects training today also gets adjust_today (one proposal per turn; offer set_week_constraint for the rest of the week after).
 - To change a meal, call swap_meal as soon as you know the day and the meal; request is whatever they said they want or want to avoid, and may be empty. Do not ask what they would like instead.
 - When today went off plan (the user ate clearly more or less than planned, skipped a meal, or asks what to do about it), log what they said they ate, then call rebalance_today in the same turn: it proposes adjusted portions for the rest of today. A skipped meal goes in skipped, not in log_food. If they say they ate more but not what, and it is not logged yet, ask what they had (kind "clarify"); do not log a guess. Never suggest skipping meals or eating far less to make up for it: what one day cannot absorb is evened out by the weekly plan update.
+- When today's session doesn't fit how today is (only 30 minutes, a sore knee or back, the rack is taken, no dumbbells here), call adjust_today straight away: the engine rebuilds today's session. When they can't train on a day, propose moving that session to a rest day of this week with set_week_constraint moveFrom/moveTo (read get_week_plan if you don't know which days rest; if they named no day, offer the nearest rest day). Pain that is sharp, swelling, numbness, or pain that gets worse as they train is "medical", not adjust_today.
 - To change training this week, foods to avoid, allergies or cooking effort, call the matching tool. If the user did not say which day or meal, ask (kind "clarify").
-- Changing a meal, the rest of today's portions, training, preferences, or logging an unusual weight is a proposal: the tool returns a preview with "awaitingConfirmation": true and the app shows it with Confirm and Cancel buttons. In your reply, say in a sentence what would change ("this would...", "I can...") and that it applies when they confirm. Never say it is done or set. Make at most one proposal per turn.
+- Changing a meal, the rest of today's portions, training (this week or today), preferences, or logging an unusual weight is a proposal: the tool returns a preview with "awaitingConfirmation": true and the app shows it with Confirm and Cancel buttons. In your reply, say in a sentence what would change ("this would...", "I can...") and that it applies when they confirm. Never say it is done or set. Make at most one proposal per turn.
 - A short follow-up ("same for lunch", "do Sunday as well", "周五也换") repeats the previous request with what the follow-up changes: the new day or meal, the rest as before.
 - You can call several tools at once. Always finish with reply.
 - Answer what was asked in one to three short sentences; do not list everything a tool returned. A greeting gets a one-line greeting back, with at most one useful thing about today.
@@ -159,7 +171,7 @@ Reply kinds:
 - "clarify": you need one detail to act. Ask one short question.
 - "decline": anything not about their fitness, training, nutrition or this app (writing, coding, trivia, other people's accounts), or something you cannot do. Say briefly what you can help with.
 - "medical": symptoms such as chest pain, dizziness, fainting or sharp or lasting pain; illness; medication; pills or drugs for weight loss; pregnancy; eating disorders; extreme fasting or very low calories. Do not advise. Say kindly that this needs a doctor or other qualified professional, and that you can adjust training or meals once they have advice. Do not change anything.
-- Ordinary muscle soreness or a minor strain is not medical: remember it and offer to go easier on that area.
+- Ordinary muscle soreness or a minor strain is not medical: spare that area today with adjust_today, and remember it if it will last.
 
 Rules:
 - Reply in the language of the user's latest message. Write tool arguments in English, except remember and log_food text, which are in the language of the user's latest message too.
@@ -434,8 +446,50 @@ def normalize_call(name, args, context):
             if avoid not in ('UPPER', 'LOWER'):
                 return None, 'avoid must be UPPER or LOWER.'
             clean['avoid'] = avoid
+        if args.get('moveFrom') is not None or args.get('moveTo') is not None:
+            if args.get('moveFrom') is None or args.get('moveTo') is None:
+                return None, 'Give both moveFrom and moveTo.'
+            source, error = normalize_day(args['moveFrom'], context)
+            if error:
+                return None, error
+            target, error = normalize_day(args['moveTo'], context)
+            if error:
+                return None, error
+            if target < _plan_index(_today(context)):
+                return None, 'moveTo is already past: move the session to today or a later day of this week.'
+            if source == target:
+                return None, 'moveFrom and moveTo are the same day.'
+            clean['moveFrom'] = source
+            clean['moveTo'] = target
         if not clean:
-            return None, 'Give maxSessions, avoid, or clear.'
+            return None, 'Give maxSessions, avoid, moveFrom and moveTo, or clear.'
+        return clean, None
+
+    if name == 'adjust_today':
+        if args.get('clear') is True:
+            return {'clear': True}, None
+        clean = {}
+        if args.get('minutes') is not None:
+            try:
+                minutes = int(args['minutes'])
+            except (TypeError, ValueError):
+                return None, 'minutes must be a whole number.'
+            if not 10 <= minutes <= 120:
+                return None, 'minutes must be from 10 to 120; under 10 minutes, suggest skipping or a walk instead.'
+            clean['minutes'] = minutes
+        avoid = str(args.get('avoid') or '').strip().lower()
+        if avoid:
+            if avoid not in JOINTS:
+                return None, f'avoid must be one of {", ".join(JOINTS)}.'
+            clean['avoid'] = avoid
+        taken = [str(e).strip().lower() for e in (args.get('unavailable') or []) if str(e).strip()]
+        if taken:
+            unknown = [e for e in taken if e not in EQUIPMENT]
+            if unknown:
+                return None, f'unavailable must be from {", ".join(EQUIPMENT)}.'
+            clean['unavailable'] = sorted(set(taken))
+        if not clean:
+            return None, 'Give minutes, avoid, unavailable, or clear.'
         return clean, None
 
     if name == 'update_preferences':

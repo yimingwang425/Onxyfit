@@ -298,7 +298,34 @@ public final class PlanEngine {
                 );
             }
         }
+
+        // a session moved to a rest day: the day's training and its food targets go with it
+        for (WeekConstraint.Move move : constraint.moves()) {
+            if (canMove(schedule, move)) {
+                schedule[move.to()] = schedule[move.from()];
+                schedule[move.from()] = REST;
+                reasons.add(
+                    lang.format(
+                        "This week only, as you asked: %s's session moves to %s.",
+                        "按你的要求，本周%s的训练挪到%s。",
+                        lang.day(move.from()),
+                        lang.day(move.to())
+                    )
+                );
+            }
+        }
         return schedule;
+    }
+
+    /** A move takes a day with a session to a rest day of the same week. */
+    public static boolean canMove(String[] schedule, WeekConstraint.Move move) {
+        return move.from() >= 0 &&
+            move.from() < 7 &&
+            move.to() >= 0 &&
+            move.to() < 7 &&
+            move.from() != move.to() &&
+            !REST.equals(schedule[move.from()]) &&
+            REST.equals(schedule[move.to()]);
     }
 
     /** Mifflin-St Jeor resting energy expenditure. */

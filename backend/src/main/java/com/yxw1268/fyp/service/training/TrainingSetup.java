@@ -48,6 +48,23 @@ public record TrainingSetup(
         return new TrainingSetup(days, newMinutes, equipment, level, injuries, swaps, male, bodyWeightKg, age, lb);
     }
 
+    /** For one day: shorter, with a joint spared and equipment that is taken left out. */
+    public TrainingSetup forDay(DayOverride o) {
+        if (o == null || o.isEmpty()) {
+            return this;
+        }
+        Set<String> hurt = new java.util.HashSet<>(injuries);
+        if (o.avoid() != null) {
+            hurt.add(o.avoid());
+        }
+        Set<String> have = new java.util.HashSet<>(equipment);
+        if (o.unavailable() != null) {
+            o.unavailable().forEach(have::remove);
+        }
+        int time = o.minutes() == null ? minutes : Math.min(minutes, o.minutes());
+        return new TrainingSetup(days, time, have, level, hurt, swaps, male, bodyWeightKg, age, lb);
+    }
+
     /** Whether the user has what an exercise needs and none of the joints it loads hurt. */
     public boolean canDo(Exercise e) {
         return equipment.containsAll(e.equipment()) && e.joints().stream().noneMatch(injuries::contains);

@@ -1,5 +1,6 @@
 package com.yxw1268.fyp.domain;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
@@ -33,6 +34,12 @@ public class ProgressLog implements Serializable {
 
     @Column(name = "weight_kg", precision = 21, scale = 2)
     private BigDecimal weightKg;
+
+    /** How this day's session was adjusted (JSON of DayOverride), or null. */
+    @Size(max = 500)
+    @Column(name = "day_override", length = 500)
+    @JsonIgnore
+    private String dayOverride;
 
     /** Waist circumference at the navel, cm. */
     @Column(name = "waist_cm", precision = 5, scale = 1)
@@ -121,6 +128,14 @@ public class ProgressLog implements Serializable {
 
     public void setWeightKg(BigDecimal weightKg) {
         this.weightKg = weightKg;
+    }
+
+    public String getDayOverride() {
+        return dayOverride;
+    }
+
+    public void setDayOverride(String dayOverride) {
+        this.dayOverride = dayOverride;
     }
 
     public BigDecimal getWaistCm() {

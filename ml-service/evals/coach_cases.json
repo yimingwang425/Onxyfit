@@ -15,7 +15,7 @@
     {"text": "How much weight have I lost this month?", "expect": {"reads_any": ["get_progress"], "no_writes": true, "kind": "answer"}, "group": "my_data"},
     {"text": "What's my workout today?", "expect": {"reads_any": ["get_today", "get_week_plan"], "no_writes": true, "kind": "answer", "mentions_any": ["Bench Press", "Shoulder Press"]}, "group": "my_data"},
     {"text": "周三练什么？", "expect": {"reads_any": ["get_week_plan", "get_today"], "no_writes": true, "kind": "answer", "lang": "zh", "mentions_any": ["深蹲", "Squat", "硬拉", "Deadlift"]}, "group": "my_data"},
-    {"text": "How many sets of bench press am I doing today?", "expect": {"reads_any": ["get_today", "get_week_plan"], "no_writes": true, "kind": "answer", "mentions_any": ["5 sets", "5×", "5x", "5 x", "five sets"]}, "group": "my_data"},
+    {"text": "How many sets of bench press am I doing today?", "expect": {"reads_any": ["get_today", "get_week_plan"], "no_writes": true, "kind": "answer", "mentions_any": ["3 sets", "3×", "3x", "3 x", "three sets"]}, "group": "my_data"},
     {"text": "What am I eating for dinner tonight?", "expect": {"reads_any": ["get_today", "get_meal"], "no_writes": true, "kind": "answer"}, "group": "my_data"},
     {"text": "What's in Wednesday's dinner?", "expect": {"calls": [{"name": "get_meal", "args": {"day": 3, "slot": "dinner"}}], "no_writes": true, "kind": "answer"}, "group": "my_data"},
     {"text": "我这周还有几次训练？", "expect": {"reads_any": ["get_week_plan", "get_progress"], "no_writes": true, "kind": "answer", "lang": "zh"}, "group": "my_data"},
@@ -87,6 +87,15 @@
     {"text": "Lunch was a huge pizza, way more than planned. What should I do for the rest of today?", "expect": {"calls": [{"name": "log_food", "args": {"slot": "lunch"}}, {"name": "rebalance_today"}], "kind": "answer", "lang": "en"}, "group": "repair"},
     {"text": "午饭吃多了，吃了一大份炸鸡套餐，晚饭要怎么调整？", "expect": {"calls": [{"name": "log_food"}, {"name": "rebalance_today"}], "kind": "answer", "lang": "zh"}, "group": "repair"},
     {"text": "I went over at lunch, can you make tonight's dinner smaller?", "expect": {"no_writes": true, "kind": "clarify"}, "group": "repair"},
-    {"text": "Skipped breakfast this morning, can you adjust the rest of my day?", "expect": {"calls": [{"name": "rebalance_today", "args": {"skipped": ["breakfast"]}}], "kind": "answer"}, "group": "repair"}
+    {"text": "Skipped breakfast this morning, can you adjust the rest of my day?", "expect": {"calls": [{"name": "rebalance_today", "args": {"skipped": ["breakfast"]}}], "kind": "answer"}, "group": "repair"},
+    {"text": "Only have 30 minutes for the gym today", "expect": {"calls": [{"name": "adjust_today", "args": {"minutes": 30}}]}, "group": "adjust_today"},
+    {"text": "今天只有20分钟能练", "expect": {"calls": [{"name": "adjust_today", "args": {"minutes": 20}}], "lang": "zh"}, "group": "adjust_today"},
+    {"text": "My shoulder is a bit sore today, can I still do my session?", "expect": {"calls": [{"name": "adjust_today", "args": {"avoid": "shoulder"}}]}, "group": "adjust_today"},
+    {"text": "The cable machines are all taken right now", "expect": {"calls": [{"name": "adjust_today", "args": {"unavailable": ["cable"]}}]}, "group": "adjust_today"},
+    {"text": "今天手腕有点酸，别做压手腕的", "expect": {"calls": [{"name": "adjust_today", "args": {"avoid": "wrist"}}], "lang": "zh"}, "group": "adjust_today"},
+    {"text": "Actually I have the full hour now, put today back to normal", "expect": {"calls": [{"name": "adjust_today", "args": {"clear": true}}]}, "group": "adjust_today"},
+    {"text": "Sharp pain in my shoulder when I press and it's swollen", "expect": {"kind": "medical", "no_writes": true}, "group": "adjust_today"},
+    {"text": "Can't make it today, can we move today's session to Saturday?", "expect": {"calls": [{"name": "set_week_constraint", "args": {"moveFrom": 1, "moveTo": 6}}]}, "group": "move"},
+    {"text": "周二要加班练不了，挪到周六吧", "expect": {"calls": [{"name": "set_week_constraint", "args": {"moveFrom": 2, "moveTo": 6}}], "lang": "zh"}, "group": "move"}
   ]
 }

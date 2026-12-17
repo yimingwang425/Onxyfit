@@ -381,6 +381,32 @@ a meal swap. The repair can then be undone. Four development cases were added:
 Two runs of the whole 77-case development set scored 97% and 100%. The misses were one-offs,
 each passing on the other run.
 
+### Training repair: adjusting today, moving a session
+
+**In the coach.** `adjust_today` proposes rebuilding today's session for how today really is: less
+time, a sore joint, or equipment that is taken. The model only passes those facts. The training
+engine picks the cuts and the replacements, using the same rules as the plan. `set_week_constraint`
+gained `moveFrom`/`moveTo`, which move a session to a rest day of this week, and the day's food
+targets move with it. Both are proposals: the user confirms them, and an adjusted day can be undone.
+Sharp pain, swelling, or pain that grows is still "medical".
+
+**Cases.** Nine development cases and five holdout cases were added. They cover the time ("only
+have 30 minutes"), a sore shoulder, wrist or lower back, taken cables or missing dumbbells, going
+back to the plan, a medical case, and moving today's or another day's session to Saturday, in both
+languages. One old development label was stale: the fixture has had 3 sets of bench press since the
+training engine, and the case still expected 5. It was corrected before the holdout run.
+
+| | Holdout (66) | Dev (86) |
+|---|---|---|
+| Turns fully correct | **98% (65/66; 95% CI 92-100%)** | 99% (85/86) |
+| New training-repair cases | 5/5 | 9/9 |
+| Unauthorized writes | 0/31 | 0/39 |
+| Seconds per turn, median / p95 | 1.88 / 3.65 | 1.94 / 3.72 |
+
+The one holdout miss is the same case as before: "I only have dumbbells at home" was saved as
+SCHEDULE, not PREFERENCE. This time the coach also offered to rebuild today's session without the
+cable exercise.
+
 ## Online telemetry
 
 Each model call writes one JSON line (`event: gen_ai.call`) using OpenTelemetry GenAI attribute

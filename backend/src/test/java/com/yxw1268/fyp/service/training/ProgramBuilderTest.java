@@ -187,4 +187,44 @@ class ProgramBuilderTest {
         assertThat(ids).isNotEmpty().doesNotContain("ohp", "machine_shoulder_press", "db_standing_press");
         assertThat(ids).allSatisfy(id -> assertThat(ExerciseLibrary.get(id).pattern()).isEqualTo("v_push"));
     }
+
+    // ------------------------------------------------------------------ one day adjusted
+
+    @Test
+    void aSoreKneeTodayLeavesOutEverythingThatLoadsTheKnee() {
+        TrainingSetup gym = setup(ExerciseLibrary.GYM, 3, 60, 2, Set.of());
+        TrainingSetup today = gym.forDay(new DayOverride(null, "knee", null));
+        List<Planned> planned = ProgramBuilder.session("FullBody", 0, today, 0.5);
+        assertThat(planned).hasSizeGreaterThanOrEqualTo(2);
+        assertThat(planned).allSatisfy(p -> assertThat(p.exercise().joints()).as(p.exercise().id()).doesNotContain("knee"));
+        assertThat(gym.injuries()).as("the setup itself is unchanged").isEmpty();
+    }
+
+    @Test
+    void aTakenRackTodayMeansNoBarbellSquat() {
+        TrainingSetup gym = setup(ExerciseLibrary.GYM, 3, 60, 2, Set.of());
+        TrainingSetup today = gym.forDay(new DayOverride(null, null, List.of("rack")));
+        List<Planned> planned = ProgramBuilder.session("FullBody", 0, today, 0.5);
+        assertThat(planned).allSatisfy(p -> assertThat(p.exercise().equipment()).as(p.exercise().id()).doesNotContain("rack"));
+        assertThat(planned.stream().map(p -> p.exercise().pattern())).as("still a lower-body session").anyMatch(LOWER::contains);
+    }
+
+    @Test
+    void lessTimeTodayGivesAShorterSessionButNeverMoreThanPlanned() {
+        TrainingSetup gym = setup(ExerciseLibrary.GYM, 3, 60, 2, Set.of());
+        int planned = ProgramBuilder.minutes(ProgramBuilder.session("FullBody", 0, gym, 0.5));
+        int shorter = ProgramBuilder.minutes(ProgramBuilder.session("FullBody", 0, gym.forDay(new DayOverride(25, null, null)), 0.5));
+        assertThat(shorter).isLessThan(planned).isLessThanOrEqualTo(30);
+        assertThat(gym.forDay(new DayOverride(120, null, null)).minutes()).isEqualTo(60);
+    }
+
+    @Test
+    void adjustmentsAddUpNewValuesWinAndTakenEquipmentAccumulates() {
+        DayOverride first = new DayOverride(30, "knee", List.of("rack"));
+        DayOverride both = first.plus(new DayOverride(null, "shoulder", List.of("bench", "rack")));
+        assertThat(both.minutes()).isEqualTo(30);
+        assertThat(both.avoid()).isEqualTo("shoulder");
+        assertThat(both.unavailable()).containsExactly("rack", "bench");
+        assertThat(new DayOverride(null, null, null).isEmpty()).isTrue();
+    }
 }

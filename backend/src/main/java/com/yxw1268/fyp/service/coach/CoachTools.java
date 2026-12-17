@@ -20,6 +20,8 @@ import com.yxw1268.fyp.service.MlServiceClient;
 import com.yxw1268.fyp.service.PlanRepairService;
 import com.yxw1268.fyp.service.PlanService;
 import com.yxw1268.fyp.service.TrainingService;
+import com.yxw1268.fyp.service.training.ProgramBuilder;
+import com.yxw1268.fyp.service.training.DayOverride;
 import com.yxw1268.fyp.service.ProgressLogService;
 import com.yxw1268.fyp.service.dto.PlanDTO;
 import com.yxw1268.fyp.service.plan.DayTarget;
@@ -76,7 +78,10 @@ public class CoachTools {
 
     public static final Set<String> READ_TOOLS = Set.of("get_today", "get_week_plan", "get_progress", "explain_plan", "get_meal", "open_page");
     public static final Set<String> AUTO_WRITES = Set.of("log_checkin", "log_food", "remember", "forget");
-    public static final Set<String> CONFIRM_WRITES = Set.of("swap_meal", "set_week_constraint", "update_preferences", "rebalance_today");
+    public static final Set<String> CONFIRM_WRITES = Set.of("swap_meal", "set_week_constraint", "update_preferences", "rebalance_today", "adjust_today");
+
+    /** Confirmed changes to one day that can still be undone afterwards. */
+    public static final Set<String> DAY_REPAIRS = Set.of("rebalance_today", "adjust_today");
 
     static final double MIN_WAIST_CM = 40;
     static final double MAX_WAIST_CM = 250;
@@ -216,12 +221,18 @@ public class CoachTools {
                 case "set_week_constraint" -> mayPropose ? proposeWeekConstraint(profile, a, traceId) : oneProposal();
                 case "update_preferences" -> mayPropose ? proposePreferences(profile, a, traceId) : oneProposal();
                 case "rebalance_today" -> mayPropose ? proposeRebalance(profile, today, a, traceId) : oneProposal();
+                case "adjust_today" -> mayPropose ? proposeAdjustToday(profile, today, a, traceId) : oneProposal();
                 default -> Outcome.error("There is no tool called " + tool + ".");
             };
         } catch (RuntimeException e) {
             LOG.warn("Coach tool {} failed: {}", tool, e.getMessage());
             return Outcome.error("That did not work. Tell the user it could not be done right now.");
         }
+    }
+
+    /** For the nudges: whether the user trained on a day. */
+    public boolean trainedOn(UserProfile profile, LocalDate date) {
+        return trainingService.trainedOn(profile, date);
     }
 
     private static Outcome oneProposal() {
@@ -900,14 +911,30 @@ public class CoachTools {
         } else {
             Integer sessions = integer(args.get("maxSessions")).filter(n -> n >= 0 && n <= 7).orElse(null);
             String avoid = args.get("avoid") instanceof String s && (WeekConstraint.UPPER.equals(s) || WeekConstraint.LOWER.equals(s)) ? s : null;
-            if (sessions == null && avoid == null) {
-                return Outcome.error("Give maxSessions (0 to 7), avoid (UPPER or LOWER), or clear.");
+            Integer moveFrom = integer(args.get("moveFrom")).filter(n -> n >= 0 && n <= 6).orElse(null);
+            Integer moveTo = integer(args.get("moveTo")).filter(n -> n >= 0 && n <= 6).orElse(null);
+            if (sessions == null && avoid == null && (moveFrom == null || moveTo == null)) {
+                return Outcome.error("Give maxSessions (0 to 7), avoid (UPPER or LOWER), moveFrom and moveTo, or clear.");
             }
             // a new request adds to what was already asked for this week
             constraint = new WeekConstraint(
                 sessions != null ? sessions : existing == null ? null : existing.maxSessions(),
-                avoid != null ? avoid : existing == null ? null : existing.avoid()
+                avoid != null ? avoid : existing == null ? null : existing.avoid(),
+                existing == null ? List.of() : existing.moves()
             );
+            if (moveFrom != null && moveTo != null) {
+                // checked against the week as it is now, with what was already asked
+                String[] week = TrainingService.schedule(planService.previewWeekConstraint(profile, constraint).orElseThrow().details());
+                WeekConstraint.Move move = new WeekConstraint.Move(moveFrom, moveTo);
+                if (!PlanEngine.canMove(week, move)) {
+                    return Outcome.error(
+                        ProgramBuilder.isSession(week[moveFrom])
+                            ? DAY_NAMES[moveTo] + " already has a session: pick a rest day of this week (see get_week_plan)."
+                            : DAY_NAMES[moveFrom] + " has no session to move."
+                    );
+                }
+                constraint = constraint.withMove(move);
+            }
             title = l.pick("Adjust this week's training", "调整本周训练");
         }
 
@@ -957,6 +984,7 @@ public class CoachTools {
         stored.put("clear", constraint == null);
         stored.put("maxSessions", constraint == null ? null : constraint.maxSessions());
         stored.put("avoid", constraint == null ? null : constraint.avoid());
+        stored.put("moves", constraint == null ? List.of() : constraint.moves().stream().map(m -> List.of(m.from(), m.to())).toList());
         CoachAction action = save(profile, "set_week_constraint", CoachAction.PENDING, stored, preview(title, lines), null, traceId, PROPOSAL_TTL);
 
         Map<String, Object> result = new LinkedHashMap<>();
@@ -964,6 +992,139 @@ public class CoachTools {
         result.put("sessionsPerWeek", training.size());
         result.put("avoid", constraint == null ? null : constraint.avoid());
         result.put("days", training.stream().map(d -> Map.of("weekday", DAY_NAMES[d.day()], "session", d.session())).toList());
+        return new Outcome(result, action, null);
+    }
+
+    private static List<WeekConstraint.Move> moves(Object stored) {
+        if (!(stored instanceof List<?> list)) {
+            return List.of();
+        }
+        List<WeekConstraint.Move> out = new ArrayList<>();
+        for (Object o : list) {
+            if (o instanceof List<?> pair && pair.size() == 2 && pair.get(0) instanceof Number a && pair.get(1) instanceof Number b) {
+                out.add(new WeekConstraint.Move(a.intValue(), b.intValue()));
+            }
+        }
+        return out;
+    }
+
+    // ------------------------------------------------------------------ today's session, as today is
+
+    private static final Map<String, String[]> JOINT_NAMES = Map.of(
+        "knee", new String[] { "knees", "膝盖" },
+        "lower_back", new String[] { "lower back", "腰" },
+        "shoulder", new String[] { "shoulders", "肩" },
+        "wrist", new String[] { "wrists", "手腕" },
+        "elbow", new String[] { "elbows", "肘" }
+    );
+    private static final Map<String, String[]> EQUIPMENT_NAMES = Map.of(
+        "barbell", new String[] { "barbell", "杠铃" },
+        "rack", new String[] { "rack", "深蹲架" },
+        "bench", new String[] { "bench", "卧推凳" },
+        "dumbbells", new String[] { "dumbbells", "哑铃" },
+        "kettlebell", new String[] { "kettlebell", "壶铃" },
+        "cable", new String[] { "cable", "龙门架" },
+        "machine", new String[] { "machines", "器械" },
+        "pullup_bar", new String[] { "pull-up bar", "单杠" },
+        "band", new String[] { "band", "弹力带" }
+    );
+
+    private static String named(Map<String, String[]> names, String key, Lang l) {
+        String[] n = names.get(key);
+        return n == null ? key : l.pick(n[0], n[1]);
+    }
+
+    private Outcome proposeAdjustToday(UserProfile profile, LocalDate today, Map<String, Object> args, String traceId) {
+        if (planService.currentDetails(profile).isEmpty()) {
+            return noPlan();
+        }
+        Lang l = lang(profile);
+        boolean clear = Boolean.TRUE.equals(args.get("clear"));
+        DayOverride more;
+        try {
+            more = TrainingService.checked(
+                integer(args.get("minutes")).orElse(null),
+                args.get("avoid") instanceof String a ? a : null,
+                args.get("unavailable") instanceof List<?> list ? list.stream().map(String::valueOf).toList() : null
+            );
+        } catch (org.springframework.web.server.ResponseStatusException e) {
+            return Outcome.error(e.getReason());
+        }
+        if (!clear && more.isEmpty()) {
+            return Outcome.error("Give minutes, avoid, unavailable, or clear.");
+        }
+        DayOverride stored = trainingService.overrideOn(profile, today);
+        if (clear && stored.isEmpty()) {
+            return Outcome.of(Map.of("unchanged", true, "note", "Today's session is already as planned."));
+        }
+        DayOverride next = clear ? new DayOverride(null, null, null) : stored.plus(more);
+        TrainingService.DayView view = trainingService.day(profile, today, next);
+        if (!view.training()) {
+            return Outcome.error("Today has no session to adjust. To train today anyway, the user can start one from the Train tab.");
+        }
+        boolean zh = l == Lang.ZH;
+        java.util.function.Function<Map<String, String>, String> name = n -> zh ? n.get("zh") : n.get("en");
+        List<String> exercises = view.exercises().stream().filter(TrainingService.ExerciseView::planned).map(x -> name.apply(x.name())).toList();
+        TrainingService.Adjust adj = view.adjust();
+
+        List<String> lines = new ArrayList<>();
+        if (adj == null) {
+            lines.add(l.format("Back to the planned session: about %d minutes", "恢复原计划：约 %d 分钟", view.minutes()));
+        } else {
+            lines.add(l.format("About %d minutes (planned %d)", "约 %d 分钟（原计划 %d 分钟）", view.minutes(), adj.plannedMinutes()));
+            if (adj.avoid() != null) {
+                lines.add(l.format("Sparing your %s today", "今天避开%s", named(JOINT_NAMES, adj.avoid(), l)));
+            }
+            if (!adj.unavailable().isEmpty()) {
+                lines.add(
+                    l.format(
+                        "Without: %s",
+                        "不用：%s",
+                        adj.unavailable().stream().map(e -> named(EQUIPMENT_NAMES, e, l)).collect(Collectors.joining(l.pick(", ", "、")))
+                    )
+                );
+            }
+            if (!adj.removed().isEmpty()) {
+                lines.add(l.format("Left out: %s", "去掉：%s", adj.removed().stream().map(name).collect(Collectors.joining(l.pick(", ", "、")))));
+            }
+            if (!adj.added().isEmpty()) {
+                lines.add(l.format("In their place: %s", "换上：%s", adj.added().stream().map(name).collect(Collectors.joining(l.pick(", ", "、")))));
+            }
+            if (adj.avoid() != null) {
+                lines.add(
+                    l.pick(
+                        "If the pain is sharp, swollen, or gets worse as you train, stop and get it checked.",
+                        "如果是尖锐的痛、肿，或者越练越疼，就停下来，找专业人士看看。"
+                    )
+                );
+            }
+            lines.add(l.pick("Today only: the rest of the week stays as planned.", "只对今天生效，本周其他训练不变。"));
+        }
+
+        Map<String, Object> storedArgs = new LinkedHashMap<>();
+        storedArgs.put("date", today.toString());
+        storedArgs.put("clear", clear);
+        storedArgs.put("minutes", more.minutes());
+        storedArgs.put("avoid", more.avoid());
+        storedArgs.put("unavailable", more.unavailable());
+        CoachAction action = save(
+            profile,
+            "adjust_today",
+            CoachAction.PENDING,
+            storedArgs,
+            preview(clear ? l.pick("Back to today's planned session", "恢复今天的原计划") : l.pick("Adjust today's session", "调整今天的训练"), lines),
+            null,
+            traceId,
+            PROPOSAL_TTL
+        );
+
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("awaitingConfirmation", true);
+        result.put("minutes", view.minutes());
+        result.put("plannedMinutes", adj == null ? view.minutes() : adj.plannedMinutes());
+        result.put("leftOut", adj == null ? List.of() : adj.removed().stream().map(name).toList());
+        result.put("added", adj == null ? List.of() : adj.added().stream().map(name).toList());
+        result.put("exercises", exercises);
         return new Outcome(result, action, null);
     }
 
@@ -1035,7 +1196,7 @@ public class CoachTools {
             case "set_week_constraint" -> {
                 WeekConstraint constraint = Boolean.TRUE.equals(args.get("clear"))
                     ? null
-                    : new WeekConstraint(integer(args.get("maxSessions")).orElse(null), args.get("avoid") instanceof String s ? s : null);
+                    : new WeekConstraint(integer(args.get("maxSessions")).orElse(null), args.get("avoid") instanceof String s ? s : null, moves(args.get("moves")));
                 return planService
                     .applyWeekConstraint(profile, constraint)
                     .map(plan ->
@@ -1076,6 +1237,26 @@ public class CoachTools {
             case "log_checkin" -> {
                 action.setUndoJson(applyCheckin(profile, args));
                 return new Applied(true, l.pick("Done. Your check-in is saved.", "好了，打卡已保存。"), null);
+            }
+            case "adjust_today" -> {
+                LocalDate date = LocalDate.parse((String) args.get("date"));
+                DayOverride more = new DayOverride(
+                    integer(args.get("minutes")).orElse(null),
+                    args.get("avoid") instanceof String a ? a : null,
+                    args.get("unavailable") instanceof List<?> list ? list.stream().map(String::valueOf).toList() : null
+                );
+                String before = trainingService.adjust(profile, date, more, Boolean.TRUE.equals(args.get("clear")));
+                Map<String, Object> undo = new LinkedHashMap<>();
+                undo.put("date", date.toString());
+                undo.put("before", before);
+                action.setUndoJson(json(undo));
+                return new Applied(
+                    true,
+                    Boolean.TRUE.equals(args.get("clear"))
+                        ? l.pick("Done. Today's session is back to the plan.", "好了，今天的训练已恢复原计划。")
+                        : l.pick("Done. Today's session is adjusted: open Train to start it.", "好了，今天的训练已调整，打开训练页就能开始。"),
+                    null
+                );
             }
             case "rebalance_today" -> {
                 LocalDate date = LocalDate.parse((String) args.get("date"));
@@ -1122,6 +1303,10 @@ public class CoachTools {
                 }
                 return true;
             }
+            case "adjust_today" -> {
+                trainingService.restoreOverride(profile, LocalDate.parse((String) undo.get("date")), undo.get("before") instanceof String b ? b : null);
+                return true;
+            }
             case "rebalance_today" -> {
                 return planRepairService.undo(profile, LocalDate.parse((String) undo.get("date"))).isPresent();
             }
@@ -1151,7 +1336,7 @@ public class CoachTools {
     // ------------------------------------------------------------------ helpers
 
     /** The weekday index of a date in the plan week, which runs Sunday (0) to Saturday (6). */
-    static int dayIndex(LocalDate date) {
+    public static int dayIndex(LocalDate date) {
         return date.getDayOfWeek().getValue() % 7;
     }
 

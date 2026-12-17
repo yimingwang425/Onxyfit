@@ -89,6 +89,25 @@ export interface TrainingDay {
   /** How many more kcal a training day has than a rest day. */
   fuelKcal: number | null;
   underFed: UnderFed | null;
+  /** How today was adjusted against the plan (less time, a joint spared, equipment taken), or null. */
+  adjust: DayAdjust | null;
+}
+
+/** Today as it actually is, against the plan. */
+export interface DayAdjust {
+  minutes: number | null;
+  avoid: string | null;
+  unavailable: string[];
+  plannedMinutes: number;
+  removed: Bilingual[];
+  added: Bilingual[];
+}
+
+export interface AdjustRequest {
+  minutes?: number;
+  avoid?: string;
+  unavailable?: string[];
+  clear?: boolean;
 }
 
 export interface TrainingWeekDay {
@@ -242,6 +261,11 @@ export class TrainingService {
   /** Not training today after all (true), or training again (false). */
   skip(skipped: boolean, date = localDateString()): Observable<TrainingDay> {
     return this.http.post<TrainingDay>(`${this.endpoint}/skip`, { localDate: date, skipped });
+  }
+
+  /** Adjust today's session (added to what was already adjusted), or clear to go back to the plan. */
+  adjust(request: AdjustRequest, date = localDateString()): Observable<TrainingDay> {
+    return this.http.post<TrainingDay>(`${this.endpoint}/adjust`, { localDate: date, ...request });
   }
 
   swap(from: string, to: string, date = localDateString()): Observable<TrainingDay> {

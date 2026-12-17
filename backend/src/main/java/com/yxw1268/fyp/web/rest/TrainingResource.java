@@ -83,6 +83,17 @@ public class TrainingResource {
         return trainingService.skip(login(), body.localDate(), !Boolean.FALSE.equals(body.skipped()));
     }
 
+    public record AdjustVM(LocalDate localDate, Integer minutes, String avoid, java.util.List<String> unavailable, Boolean clear) {}
+
+    /**
+     * Today, as it actually is: less time, a joint to spare, equipment that is taken (added to
+     * what was already adjusted), or clear to go back to the plan. Rebuilds today's session.
+     */
+    @PostMapping("/adjust")
+    public TrainingService.DayView adjust(@RequestBody AdjustVM body) {
+        return trainingService.adjust(login(), body.localDate(), body.minutes(), body.avoid(), body.unavailable(), Boolean.TRUE.equals(body.clear()));
+    }
+
     public record SwapVM(LocalDate localDate, String from, String to) {}
 
     @PostMapping("/swap")

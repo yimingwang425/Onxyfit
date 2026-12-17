@@ -170,3 +170,57 @@ h2.sub { font-size: var(--fs-headline); margin-bottom: 4px; }
   ion-icon { flex-shrink: 0; font-size: 16px; margin-top: 1px; }
 }
 .list.dim { opacity: 0.45; }
+
+// today as it actually is
+.session .links { display: flex; justify-content: center; gap: 4px; margin-top: 6px; .link { margin-top: 0; } }
+.adjust-panel {
+  margin-top: 14px;
+  padding: 12px;
+  border-radius: var(--radius-m);
+  background: var(--fill);
+  h3 { margin: 10px 0 6px; font-size: var(--fs-footnote); font-weight: 600; color: var(--ink-2); &:first-child { margin-top: 0; } }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    button {
+      height: 30px;
+      padding: 0 12px;
+      border: none;
+      border-radius: 999px;
+      background: var(--bg);
+      color: var(--ink);
+      font-size: var(--fs-footnote);
+      font-weight: 500;
+      &.on { background: var(--ink); color: var(--bg); }
+    }
+  }
+  .note { margin: 10px 0 0; font-size: var(--fs-caption); line-height: 1.35; color: var(--ink-3); }
+  .panel-actions {
+    display: flex;
+    gap: 8px;
+    button { flex: 1; height: 40px; margin-top: 10px; font-size: var(--fs-subhead); }
+    .secondary { background: var(--bg); }
+    .primary:disabled { opacity: 0.4; }
+  }
+}
+.adjusted {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 14px;
+  padding: 10px 12px;
+  border-radius: var(--radius-m);
+  background: var(--fill);
+  > ion-icon { flex-shrink: 0; font-size: 16px; margin-top: 1px; }
+  .adjusted-text {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    strong { font-size: var(--fs-footnote); font-weight: 600; }
+    small { font-size: var(--fs-caption); line-height: 1.35; color: var(--ink-2); }
+  }
+  .link { flex-shrink: 0; padding: 0 0 0 6px; border: none; background: none; font-size: var(--fs-footnote); font-weight: 600; color: var(--ink-2); }
+}

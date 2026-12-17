@@ -23,6 +23,7 @@ function exercise(overrides: Partial<TrainingExercise> = {}): TrainingExercise {
     seconds: null,
     reason: 'add_reps',
     params: { weightKg: 61.235, reps: [6, 6, 6] },
+    settings: {},
     levelUp: null,
     done: [],
     planned: true,
@@ -64,5 +65,14 @@ describe('TrainingText', () => {
     expect(text.plan(e, 'kg')).toBe('2 × 20–60 秒');
     expect(text.target(e, 'kg')).toBe('30 秒');
     expect(text.reason(e, 'kg')).toBe('比上次多坚持 5 秒。');
+  });
+
+  it('says why a load is held for pain or too little food, in both languages', () => {
+    i18n.lang.set('zh');
+    expect(text.reason(exercise({ reason: 'pain_hold' }), 'kg')).toContain('疼');
+    expect(text.reason(exercise({ reason: 'fuel_hold' }), 'kg')).toContain('吃得偏少');
+    i18n.lang.set('en');
+    expect(text.reason(exercise({ reason: 'fuel_hold' }), 'kg')).toContain('eaten little');
+    expect(text.list({ en: ['a', 'b'], zh: ['甲'] })).toEqual(['a', 'b']);
   });
 });

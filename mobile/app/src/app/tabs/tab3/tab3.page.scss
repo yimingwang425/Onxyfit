@@ -142,3 +142,31 @@ h2.sub { font-size: var(--fs-headline); margin-bottom: 4px; }
   font-size: var(--fs-footnote);
   font-weight: 600;
 }
+
+// food follows training
+.session {
+  .fuel { display: inline-flex; align-items: center; gap: 4px; font-size: var(--fs-footnote); color: var(--ink-2); ion-icon { font-size: 14px; } }
+  .skipped { margin-top: 10px; font-size: var(--fs-footnote); color: var(--ink); }
+  .link {
+    align-self: center;
+    margin-top: 8px;
+    padding: 6px 10px;
+    border: none;
+    background: none;
+    font-size: var(--fs-footnote);
+    font-weight: 600;
+    color: var(--ink-2);
+  }
+}
+.underfed {
+  display: flex;
+  gap: 8px;
+  margin: 14px 0 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-m);
+  background: var(--fill);
+  font-size: var(--fs-footnote);
+  line-height: 1.4;
+  ion-icon { flex-shrink: 0; font-size: 16px; margin-top: 1px; }
+}
+.list.dim { opacity: 0.45; }

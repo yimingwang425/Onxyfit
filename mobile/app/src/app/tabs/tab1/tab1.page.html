@@ -94,6 +94,9 @@
             <div class="bar" *ngIf="f.target"><i [style.width.%]="percent(f.eaten.proteinG, f.target.proteinG)"></i></div>
           </div>
         </div>
+        <p class="day-kind" *ngIf="f.target">
+          {{ (f.dayReason === 'skipped' ? 'food.daySkipped' : f.dayReason === 'extra' ? 'food.dayExtra' : f.training ? 'food.dayTraining' : 'food.dayRest') | t }}
+        </p>
         <div class="meal" *ngFor="let m of todaysMeals" [routerLink]="['/food']">
           <span class="meal-slot">{{ 'slot.' + m.slot | t }}</span>
           <span class="meal-name">{{ m.name }}</span>

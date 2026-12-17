@@ -247,3 +247,70 @@ h1 { margin: 0; font-size: var(--fs-title1); font-weight: 700; letter-spacing: -
     strong { font-weight: 600; white-space: nowrap; }
   }
 }
+
+// one cue per set
+.set-cue {
+  margin: 6px 0 0;
+  font-size: var(--fs-footnote);
+  color: var(--ink-2);
+  line-height: 1.4;
+  span { font-weight: 700; color: var(--ink); margin-right: 6px; }
+}
+.tools { flex-wrap: wrap; }
+.set ion-icon.hurt { color: #d9480f; }
+
+// how the set felt, inside the rest sheet
+.feedback {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 0.5px solid var(--line);
+  text-align: left;
+  .q { margin: 0 0 8px; font-size: var(--fs-subhead); font-weight: 600; }
+  .fb-row { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip.warn { color: #d9480f; }
+  .answer { display: flex; flex-direction: column; gap: 6px; }
+  .cause, .fix { margin: 0; font-size: var(--fs-footnote); line-height: 1.45; color: var(--ink); }
+  .cause span, .fix span { display: block; font-size: var(--fs-caption); font-weight: 700; color: var(--ink-2); text-transform: uppercase; letter-spacing: 0.02em; }
+  .fix { padding: 10px 12px; border-radius: var(--radius-m); background: var(--fill); font-weight: 500; }
+  .fb-actions { display: flex; flex-direction: column; align-items: stretch; gap: 6px; margin-top: 4px; }
+  .fb-actions .secondary { height: 40px; font-size: var(--fs-footnote); }
+  .fb-actions .link { align-self: flex-start; }
+}
+
+// the guide
+.sheet.guide {
+  max-height: 86vh;
+  section { margin-top: 16px; }
+  h3 { margin: 0 0 4px; font-size: var(--fs-caption); font-weight: 700; color: var(--ink-2); text-transform: uppercase; letter-spacing: 0.02em; }
+  p { margin: 0; font-size: var(--fs-subhead); line-height: 1.45; }
+  ol { margin: 0; padding-left: 18px; font-size: var(--fs-subhead); line-height: 1.45; li { margin-bottom: 4px; } }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; span { padding: 3px 10px; border-radius: 999px; background: var(--fill); font-size: var(--fs-footnote); font-weight: 600; } }
+  .mistake { padding: 8px 0; border-bottom: 0.5px solid var(--line); }
+  .mistake .bad { color: var(--ink-2); font-size: var(--fs-footnote); }
+  .mistake .bad::before { content: '✕ '; color: #d9480f; font-weight: 700; }
+  .mistake .good { font-weight: 500; }
+  .mistake .good::before { content: '✓ '; color: var(--good); font-weight: 700; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+}
+
+// setup notes
+.setting {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+  border-bottom: 0.5px solid var(--line);
+  span { font-size: var(--fs-body); }
+  input {
+    width: 120px;
+    height: 34px;
+    padding: 0 10px;
+    border: none;
+    border-radius: var(--radius-s);
+    background: var(--fill);
+    font-size: var(--fs-body);
+    text-align: right;
+    color: var(--ink);
+  }
+}

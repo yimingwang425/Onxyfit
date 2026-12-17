@@ -65,8 +65,12 @@ export interface FoodDay {
   date: string;
   entries: FoodEntry[];
   eaten: FoodTotals;
-  /** The plan's targets for the day; null without a plan. */
+  /** The plan's targets for the day; null without a plan. They follow whether the user trains today. */
   target: FoodTotals | null;
+  /** Whether the targets are a training day's. */
+  training?: boolean;
+  /** planned, skipped (not training on a planned day) or extra (trained on a rest day). */
+  dayReason?: 'planned' | 'skipped' | 'extra';
 }
 
 /** An item being edited: its numbers follow its weight, from the per-gram values it was read with. */

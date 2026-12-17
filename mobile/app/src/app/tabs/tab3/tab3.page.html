@@ -48,15 +48,29 @@
           <h2>{{ sessionName(today.session) }}</h2>
           <small>{{ 'train.meta' | t: { n: today.exercises.length, min: today.minutes } }}</small>
           <small class="recovery" *ngIf="today.recoveryWeek">{{ 'train.recovery' | t }}</small>
-          <button type="button" class="primary" *ngIf="!today.completed" (click)="start()">
-            <ion-icon name="play"></ion-icon>{{ (loggedSets ? 'train.resume' : 'train.start') | t }}
-          </button>
+          <small class="fuel" *ngIf="today.fuelKcal && today.dayReason !== 'skipped'"><ion-icon name="restaurant-outline"></ion-icon>{{ 'train.fuel' | t: { kcal: today.fuelKcal } }}</small>
+          <ng-container *ngIf="today.dayReason === 'skipped' && !today.completed">
+            <small class="skipped">{{ 'train.skippedNote' | t }}</small>
+            <button type="button" class="secondary" [disabled]="skipping" (click)="skip(false)">{{ 'train.trainAnyway' | t }}</button>
+          </ng-container>
+          <ng-container *ngIf="today.dayReason !== 'skipped'">
+            <button type="button" class="primary" *ngIf="!today.completed" (click)="start()">
+              <ion-icon name="play"></ion-icon>{{ (loggedSets ? 'train.resume' : 'train.start') | t }}
+            </button>
+            <button type="button" class="link" *ngIf="!today.completed && !loggedSets" [disabled]="skipping" (click)="skip(true)">{{ 'train.skipToday' | t }}</button>
+          </ng-container>
           <button type="button" class="secondary" *ngIf="today.completed" (click)="start()">
             <ion-icon name="checkmark-circle" class="good"></ion-icon>{{ 'train.doneToday' | t }}
           </button>
         </div>
 
-        <div class="list">
+        <p class="underfed" *ngIf="today.underFed as u">
+          <ion-icon name="alert-circle-outline"></ion-icon>
+          <span *ngIf="u.kind === 'kcal'">{{ 'train.underFedKcal' | t: { eaten: u.eatenKcal ?? '', target: u.targetKcal ?? '' } }}</span>
+          <span *ngIf="u.kind === 'protein'">{{ 'train.underFedProtein' | t: { g: u.proteinPerKg ?? '' } }}</span>
+        </p>
+
+        <div class="list" [class.dim]="today.dayReason === 'skipped'">
           <div class="row" *ngFor="let e of today.exercises; let i = index" (click)="start()">
             <span class="num">{{ i + 1 }}</span>
             <span class="row-text">

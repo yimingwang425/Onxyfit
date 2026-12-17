@@ -27,7 +27,10 @@
         <p class="why" *ngIf="text.reason(e, unit) as why">{{ why }}</p>
 
         <div class="tools">
-          <button type="button" class="chip" (click)="showCues = !showCues"><ion-icon name="information-circle-outline"></ion-icon>{{ 'wo.cues' | t }}</button>
+          <button type="button" class="chip" (click)="guide ? (showGuide = true) : (showCues = !showCues)"><ion-icon name="information-circle-outline"></ion-icon>{{ 'wo.guide' | t }}</button>
+          <button type="button" class="chip" *ngIf="guide?.settings?.length" (click)="openSettings()">
+            <ion-icon name="options-outline"></ion-icon>{{ settingsLine || ('st.note' | t) }}
+          </button>
           <button type="button" class="chip" (click)="openSwap()"><ion-icon name="swap-horizontal"></ion-icon>{{ 'wo.swap' | t }}</button>
         </div>
         <p class="cues" *ngIf="showCues">{{ text.name(e.cues) }}</p>
@@ -37,13 +40,14 @@
             <span class="n">{{ s.setIndex + 1 }}</span>
             <span *ngIf="e.load === 'time'">{{ s.seconds }} {{ 'wo.sec' | t }}</span>
             <span *ngIf="e.load !== 'time'"><ng-container *ngIf="s.weightKg != null">{{ load2(s.weightKg) }} × </ng-container>{{ s.reps }}</span>
-            <ion-icon name="checkmark"></ion-icon>
+            <ion-icon [name]="s.feel?.startsWith('pain:') ? 'alert-circle' : 'checkmark'" [class.hurt]="s.feel?.startsWith('pain:')"></ion-icon>
           </button>
         </div>
 
         <!-- entering a set -->
         <div class="entry" *ngIf="!exerciseDone">
           <span class="set-of">{{ (editing === null ? 'wo.setOf' : 'wo.setOf') | t: { n: setNumber, total: e.sets } }}</span>
+          <p class="set-cue" *ngIf="setCue"><span>{{ 'wo.setCue' | t }}</span>{{ setCue }}</p>
           <div class="steppers">
             <div class="stepper" *ngIf="e.load === 'weight'">
               <button type="button" (click)="step('weight', -1)" aria-label="-"><ion-icon name="remove"></ion-icon></button>
@@ -127,9 +131,101 @@
         <ng-container *ngIf="!exerciseDone">{{ text.name(e.name) }} · {{ 'wo.setOf' | t: { n: setNumber, total: e.sets } }}</ng-container>
         <ng-container *ngIf="exerciseDone && nextExercise">{{ 'wo.upNext' | t: { name: text.name(nextExercise.name) } }}</ng-container>
       </p>
+
+      <!-- how did that set feel? optional, one or two taps -->
+      <div class="feedback" *ngIf="feedback">
+        <ng-container *ngIf="feedback === 'ask'">
+          <p class="q">{{ 'fb.ask' | t }}</p>
+          <div class="fb-row">
+            <button type="button" class="chip" (click)="feel('target')">{{ 'fb.target' | t }}</button>
+            <button type="button" class="chip" *ngIf="feltPlaces.length" (click)="feel('elsewhere')">{{ 'fb.elsewhere' | t }}</button>
+            <button type="button" class="chip warn" (click)="feel('pain')">{{ 'fb.pain' | t }}</button>
+          </div>
+        </ng-container>
+        <ng-container *ngIf="feedback === 'elsewhere'">
+          <p class="q">{{ 'fb.where' | t }}</p>
+          <div class="fb-row">
+            <button type="button" class="chip" *ngFor="let p of feltPlaces" (click)="feltAt(p)">{{ 'm.' + p | t }}</button>
+          </div>
+        </ng-container>
+        <ng-container *ngIf="feedback === 'pain'">
+          <p class="q">{{ 'fb.where' | t }}</p>
+          <div class="fb-row">
+            <button type="button" class="chip" *ngFor="let p of painPlaces" (click)="feltAt(p)">{{ 'pain.' + p | t }}</button>
+          </div>
+        </ng-container>
+        <div class="answer" *ngIf="feedback === 'fixed' && feltFix as f">
+          <p class="cause"><span>{{ 'm.' + feedbackPlace | t }} · {{ 'fb.why' | t }}</span>{{ text.name(f.cause) }}</p>
+          <p class="fix"><span>{{ 'fb.next' | t }}</span>{{ text.name(f.fix) }}</p>
+        </div>
+        <div class="answer" *ngIf="feedback === 'hurt'">
+          <p class="cause">{{ 'fb.painNote' | t }}</p>
+          <div class="fb-actions">
+            <button type="button" class="secondary" *ngIf="sparable" (click)="swapSparing()">{{ 'fb.swapSparing' | t: { joint: ('pain.' + feedbackPlace | t) } }}</button>
+            <button type="button" class="secondary" *ngIf="!sparable" (click)="swapSparing()">{{ 'wo.swap' | t }}</button>
+            <button type="button" class="link" *ngIf="sparable && !avoidedJoint" (click)="avoidAlways()">{{ 'fb.avoidAlways' | t: { joint: ('pain.' + feedbackPlace | t) } }}</button>
+            <p class="meta" *ngIf="avoidedJoint">{{ 'fb.avoided' | t: { joint: ('pain.' + feedbackPlace | t) } }}</p>
+          </div>
+        </div>
+        <p class="meta" *ngIf="feedback === 'thanks'">{{ 'fb.thanks' | t }} {{ targetMuscles }}</p>
+      </div>
+
       <div class="row-buttons">
         <button type="button" class="secondary" (click)="extendRest()">{{ 'wo.plus30' | t }}</button>
         <button type="button" class="primary" (click)="endRest()">{{ 'wo.skip' | t }}</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- how to do it -->
+  <div class="sheet-backdrop" *ngIf="showGuide && guide as g" (click)="showGuide = false">
+    <div class="sheet guide" (click)="$event.stopPropagation()">
+      <h2>{{ text.name(current?.name) }}</h2>
+      <section>
+        <h3>{{ 'g.setup' | t }}</h3>
+        <p>{{ text.name(g.setup) }}</p>
+      </section>
+      <section>
+        <h3>{{ 'g.steps' | t }}</h3>
+        <ol><li *ngFor="let step of text.list(g.steps)">{{ step }}</li></ol>
+      </section>
+      <section>
+        <h3>{{ 'g.target' | t }}</h3>
+        <div class="tags"><span *ngFor="let m of g.target">{{ 'm.' + m | t }}</span></div>
+      </section>
+      <section>
+        <h3>{{ 'g.mistakes' | t }}</h3>
+        <div class="mistake" *ngFor="let m of g.mistakes">
+          <p class="bad">{{ text.name(m) }}</p>
+          <p class="good">{{ text.name(m.fix) }}</p>
+        </div>
+      </section>
+      <section class="two">
+        <div>
+          <h3>{{ 'g.breathing' | t }}</h3>
+          <p>{{ text.name(g.breathing) }}</p>
+        </div>
+        <div *ngIf="g.tempo">
+          <h3>{{ 'g.tempo' | t }}</h3>
+          <p>{{ tempoText(g) }}</p>
+        </div>
+      </section>
+      <button type="button" class="secondary wide" (click)="showGuide = false">{{ 'common.ok' | t }}</button>
+    </div>
+  </div>
+
+  <!-- setup notes -->
+  <div class="sheet-backdrop" *ngIf="settingsDraft" (click)="settingsDraft = null">
+    <div class="sheet" (click)="$event.stopPropagation()">
+      <h2>{{ 'st.title' | t }}</h2>
+      <p class="meta">{{ 'st.hint' | t }}</p>
+      <label class="setting" *ngFor="let k of settingKeys()">
+        <span>{{ 'set.' + k | t }}</span>
+        <input type="text" maxlength="24" [value]="settingsDraft[k]" (input)="settingsDraft[k] = $any($event.target).value" [placeholder]="'st.placeholder' | t" />
+      </label>
+      <div class="row-buttons">
+        <button type="button" class="secondary" (click)="settingsDraft = null">{{ 'common.cancel' | t }}</button>
+        <button type="button" class="primary" (click)="saveSettings()">{{ 'st.save' | t }}</button>
       </div>
     </div>
   </div>

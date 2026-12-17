@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, map, of } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { localDateString } from './progress.service';
 
@@ -14,7 +14,26 @@ export interface SetDone {
   weightKg: number | null;
   reps: number | null;
   seconds: number | null;
+  /** How the set felt, if the user said: 'target', 'elsewhere:<place>' or 'pain:<place>'. */
+  feel?: string | null;
 }
+
+/** How to do an exercise well, as the guide library has it. */
+export interface ExerciseGuide {
+  setup: Bilingual;
+  steps: { en: string[]; zh: string[] };
+  mistakes: { id: string; en: string; zh: string; fix: Bilingual }[];
+  target: string[];
+  wrongFeel: { where: string; cause: Bilingual; fix: Bilingual }[];
+  breathing: Bilingual;
+  /** Seconds down, paused and up; null for a hold. */
+  tempo: [number, number, number] | null;
+  /** What is worth noting between sessions: seat, grip... */
+  settings: string[];
+}
+
+/** Places a set can hurt. */
+export const PAIN_PLACES = ['knee', 'lower_back', 'shoulder', 'wrist', 'elbow', 'neck', 'hip', 'other'] as const;
 
 /** One exercise of a session with what to do today; loads always in kg, on the user's own grid. */
 export interface TrainingExercise {
@@ -41,6 +60,16 @@ export interface TrainingExercise {
   levelUp: string | null;
   done: SetDone[];
   planned: boolean;
+  /** How the user set it up last time: { seat: '4' }. */
+  settings: Record<string, string>;
+}
+
+/** Too little eaten lately to add weight today. */
+export interface UnderFed {
+  kind: 'kcal' | 'protein';
+  eatenKcal: number | null;
+  targetKcal: number | null;
+  proteinPerKg: number | null;
 }
 
 export interface TrainingDay {
@@ -53,6 +82,11 @@ export interface TrainingDay {
   unit: 'kg' | 'lb';
   completed: boolean;
   exercises: TrainingExercise[];
+  /** planned, skipped (not training on a planned day) or extra (training on a rest day). */
+  dayReason: 'planned' | 'skipped' | 'extra';
+  /** How many more kcal a training day has than a rest day. */
+  fuelKcal: number | null;
+  underFed: UnderFed | null;
 }
 
 export interface TrainingWeekDay {
@@ -155,7 +189,12 @@ export class TrainingService {
     return this.http.get<TrainingWeek>(`${this.endpoint}/week`, { params: { date } });
   }
 
-  logSet(exerciseId: string, setIndex: number, done: { weightKg?: number | null; reps?: number | null; seconds?: number | null }, date = localDateString()) {
+  logSet(
+    exerciseId: string,
+    setIndex: number,
+    done: { weightKg?: number | null; reps?: number | null; seconds?: number | null; feel?: string },
+    date = localDateString()
+  ) {
     return this.http.post<SetDone>(`${this.endpoint}/sets`, { localDate: date, exerciseId, setIndex, ...done });
   }
 
@@ -167,8 +206,40 @@ export class TrainingService {
     return this.http.post<TrainingSummary>(`${this.endpoint}/finish`, { localDate: date });
   }
 
-  alternatives(exerciseId: string): Observable<Alternative[]> {
-    return this.http.get<Alternative[]>(`${this.endpoint}/alternatives`, { params: { exerciseId } });
+  /** @param avoid a joint to spare, after a set that hurt it */
+  alternatives(exerciseId: string, avoid?: string): Observable<Alternative[]> {
+    return this.http.get<Alternative[]>(`${this.endpoint}/alternatives`, { params: avoid ? { exerciseId, avoid } : { exerciseId } });
+  }
+
+  private guideCache = new Map<string, ExerciseGuide>();
+
+  /** The guides of these exercises; each is fetched once. */
+  guides(ids: string[]): Observable<Record<string, ExerciseGuide>> {
+    const missing = ids.filter(id => !this.guideCache.has(id));
+    const fromCache = () => {
+      const out: Record<string, ExerciseGuide> = {};
+      ids.forEach(id => {
+        const g = this.guideCache.get(id);
+        if (g) out[id] = g;
+      });
+      return out;
+    };
+    if (!missing.length) return of(fromCache());
+    return this.http.get<Record<string, ExerciseGuide>>(`${this.endpoint}/guides`, { params: { ids: missing.join(',') } }).pipe(
+      map(found => {
+        Object.entries(found).forEach(([id, g]) => this.guideCache.set(id, g));
+        return fromCache();
+      })
+    );
+  }
+
+  saveSettings(exerciseId: string, values: Record<string, string>): Observable<Record<string, string>> {
+    return this.http.put<Record<string, string>>(`${this.endpoint}/settings/${exerciseId}`, values);
+  }
+
+  /** Not training today after all (true), or training again (false). */
+  skip(skipped: boolean, date = localDateString()): Observable<TrainingDay> {
+    return this.http.post<TrainingDay>(`${this.endpoint}/skip`, { localDate: date, skipped });
   }
 
   swap(from: string, to: string, date = localDateString()): Observable<TrainingDay> {

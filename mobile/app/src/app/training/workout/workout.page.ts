@@ -3,9 +3,33 @@ import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { AlertController, IonContent, IonIcon, IonSpinner } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
-import { add, checkmark, chevronBack, chevronForward, close, informationCircleOutline, remove, swapHorizontal, trophyOutline, trendingUp } from 'ionicons/icons';
+import {
+  add,
+  alertCircle,
+  checkmark,
+  chevronBack,
+  chevronForward,
+  close,
+  informationCircleOutline,
+  optionsOutline,
+  remove,
+  swapHorizontal,
+  trophyOutline,
+  trendingUp,
+} from 'ionicons/icons';
 import { I18n, TPipe } from '../../i18n/i18n.service';
-import { Alternative, TrainingDay, TrainingExercise, TrainingService, TrainingSummary, displayLoad, toKg } from '../../services/training.service';
+import {
+  Alternative,
+  ExerciseGuide,
+  JOINTS,
+  PAIN_PLACES,
+  TrainingDay,
+  TrainingExercise,
+  TrainingService,
+  TrainingSummary,
+  displayLoad,
+  toKg,
+} from '../../services/training.service';
 import { localDateString } from '../../services/progress.service';
 import { TrainingText } from '../training-text';
 
@@ -44,7 +68,25 @@ export class WorkoutPage implements OnDestroy {
   private advanceAfterRest = false;
 
   alternatives: Alternative[] | null = null;
+  /** The exercise the swap sheet is for: usually the current one, or one that just hurt. */
+  private swapFrom: TrainingExercise | null = null;
   swapping = false;
+
+  /** How to do each of today's exercises, by id. */
+  guides: Record<string, ExerciseGuide> = {};
+  showGuide = false;
+  /** The setup being noted for the current exercise, or null. */
+  settingsDraft: Record<string, string> | null = null;
+
+  /**
+   * Asking how the set just logged felt, while resting: 'ask', then 'elsewhere' (where?) or
+   * 'pain' (where?), then the answer: a fix for a place, or what happens after pain.
+   */
+  feedback: 'ask' | 'elsewhere' | 'pain' | 'fixed' | 'hurt' | 'thanks' | null = null;
+  feedbackFor: { exercise: TrainingExercise; setIndex: number; body: { weightKg?: number | null; reps?: number | null; seconds?: number | null } } | null = null;
+  feedbackPlace: string | null = null;
+  avoidedJoint = false;
+  readonly painPlaces = PAIN_PLACES;
   finishing = false;
   summary: TrainingSummary | null = null;
 
@@ -57,7 +99,7 @@ export class WorkoutPage implements OnDestroy {
     private router: Router,
     private alerts: AlertController
   ) {
-    addIcons({ add, checkmark, chevronBack, chevronForward, close, informationCircleOutline, remove, swapHorizontal, trophyOutline, trendingUp });
+    addIcons({ add, alertCircle, checkmark, chevronBack, chevronForward, close, informationCircleOutline, optionsOutline, remove, swapHorizontal, trophyOutline, trendingUp });
   }
 
   ionViewWillEnter() {
@@ -73,6 +115,7 @@ export class WorkoutPage implements OnDestroy {
       next: day => {
         this.day = day;
         this.loading = false;
+        this.loadGuides();
         if (firstTime) {
           const next = day.exercises.findIndex(e => e.done.length < e.sets);
           this.index = next >= 0 ? next : 0;
@@ -85,6 +128,157 @@ export class WorkoutPage implements OnDestroy {
         this.error = true;
       },
     });
+  }
+
+  private loadGuides() {
+    if (!this.day) return;
+    this.training.guides(this.day.exercises.map(e => e.id)).subscribe({
+      next: g => (this.guides = { ...this.guides, ...g }),
+      error: () => {},
+    });
+  }
+
+  get guide(): ExerciseGuide | null {
+    return this.current ? this.guides[this.current.id] ?? null : null;
+  }
+
+  /** One cue per set, in movement order, so each set has one thing to think about. */
+  get setCue(): string {
+    const steps = this.text.list(this.guide?.steps);
+    return steps.length ? steps[(this.setNumber - 1) % steps.length] : '';
+  }
+
+  /** The saved setup as one line: "Seat 4 · Grip 81 cm". */
+  get settingsLine(): string {
+    const e = this.current;
+    const g = this.guide;
+    if (!e || !g) return '';
+    return g.settings
+      .filter(k => e.settings?.[k])
+      .map(k => `${this.i18n.t('set.' + k)} ${e.settings[k]}`)
+      .join(' · ');
+  }
+
+  tempoText(g: ExerciseGuide): string {
+    if (!g.tempo) return '';
+    const [down, pause, up] = g.tempo;
+    return this.i18n.t('g.tempoText', { down, pause, up });
+  }
+
+  // ------------------------------------------------------------------ setup notes
+
+  openSettings() {
+    const e = this.current;
+    const g = this.guide;
+    if (!e || !g?.settings.length) return;
+    const draft: Record<string, string> = {};
+    g.settings.forEach(k => (draft[k] = e.settings?.[k] ?? ''));
+    this.settingsDraft = draft;
+  }
+
+  saveSettings() {
+    const e = this.current;
+    if (!e || !this.settingsDraft) return;
+    const values = this.settingsDraft;
+    this.training.saveSettings(e.id, values).subscribe({
+      next: kept => {
+        e.settings = kept;
+        this.settingsDraft = null;
+      },
+      error: () => this.notSaved(),
+    });
+  }
+
+  settingKeys(): string[] {
+    return this.settingsDraft ? Object.keys(this.settingsDraft) : [];
+  }
+
+  // ------------------------------------------------------------------ how the set felt
+
+  guideOf(e: TrainingExercise | undefined | null): ExerciseGuide | null {
+    return e ? this.guides[e.id] ?? null : null;
+  }
+
+  /** The usual cause and fix for feeling the exercise somewhere it shouldn't be. */
+  get feltFix() {
+    const g = this.guideOf(this.feedbackFor?.exercise);
+    return g?.wrongFeel.find(w => w.where === this.feedbackPlace) ?? null;
+  }
+
+  get targetMuscles(): string {
+    const g = this.guideOf(this.feedbackFor?.exercise);
+    return (g?.target ?? []).map(m => this.i18n.t('m.' + m)).join(' · ');
+  }
+
+  get feltPlaces(): string[] {
+    return (this.guideOf(this.feedbackFor?.exercise)?.wrongFeel ?? []).map(w => w.where);
+  }
+
+  /** Whether a joint that hurt can be spared from now on: one the setup knows. */
+  get sparable(): boolean {
+    return !!this.feedbackPlace && (JOINTS as readonly string[]).includes(this.feedbackPlace);
+  }
+
+  feel(answer: 'target' | 'elsewhere' | 'pain') {
+    if (answer === 'target') {
+      this.sendFeel('target');
+      this.feedback = 'thanks';
+      return;
+    }
+    this.feedback = answer;
+  }
+
+  feltAt(place: string) {
+    this.feedbackPlace = place;
+    if (this.feedback === 'pain') {
+      this.sendFeel('pain:' + place);
+      this.avoidedJoint = false;
+      this.feedback = 'hurt';
+    } else {
+      this.sendFeel('elsewhere:' + place);
+      this.feedback = 'fixed';
+    }
+  }
+
+  private sendFeel(feel: string) {
+    const f = this.feedbackFor;
+    if (!f) return;
+    this.training.logSet(f.exercise.id, f.setIndex, { ...f.body, feel }, this.date).subscribe({
+      next: saved => {
+        const set = f.exercise.done.find(s => s.setIndex === saved.setIndex);
+        if (set) set.feel = saved.feel;
+      },
+      error: () => {},
+    });
+  }
+
+  /** From now on the whole plan goes easy on this joint. */
+  avoidAlways() {
+    const joint = this.feedbackPlace;
+    if (!joint) return;
+    this.training.setup().subscribe({
+      next: setup => {
+        const injuries = Array.from(new Set([...(setup.injuries ?? []), joint]));
+        this.training.saveSetup({ injuries }).subscribe({
+          next: () => (this.avoidedJoint = true),
+          error: () => this.notSaved(),
+        });
+      },
+      error: () => this.notSaved(),
+    });
+  }
+
+  swapSparing() {
+    const f = this.feedbackFor;
+    const joint = this.feedbackPlace;
+    this.endRest();
+    if (f) this.openSwap(f.exercise, joint && (JOINTS as readonly string[]).includes(joint) ? joint : undefined);
+  }
+
+  private resetFeedback() {
+    this.feedback = null;
+    this.feedbackFor = null;
+    this.feedbackPlace = null;
   }
 
   get unit(): 'kg' | 'lb' {
@@ -137,6 +331,8 @@ export class WorkoutPage implements OnDestroy {
     this.index = i;
     this.editing = null;
     this.showCues = false;
+    this.showGuide = false;
+    this.settingsDraft = null;
     this.alternatives = null;
     this.prefill();
   }
@@ -174,6 +370,9 @@ export class WorkoutPage implements OnDestroy {
         this.editing = null;
         this.prefill();
         if (corrected) return;
+        this.resetFeedback();
+        this.feedbackFor = { exercise: e, setIndex: saved.setIndex, body };
+        this.feedback = 'ask';
         const lastOfExercise = e.done.length >= e.sets;
         const lastOfWorkout = lastOfExercise && !this.nextExercise;
         if (!lastOfWorkout) this.startRest(e.restSeconds, lastOfExercise);
@@ -219,6 +418,7 @@ export class WorkoutPage implements OnDestroy {
   endRest() {
     this.stopTimer();
     this.restLeft = 0;
+    this.resetFeedback();
     if (this.advanceAfterRest) {
       this.advanceAfterRest = false;
       this.go(this.index + 1);
@@ -238,12 +438,13 @@ export class WorkoutPage implements OnDestroy {
 
   // ------------------------------------------------------------------ swap
 
-  openSwap() {
-    const e = this.current;
+  openSwap(from?: TrainingExercise, avoid?: string) {
+    const e = from ?? this.current;
     if (!e) return;
+    this.swapFrom = e;
     this.alternatives = [];
     this.swapping = true;
-    this.training.alternatives(e.id).subscribe({
+    this.training.alternatives(e.id, avoid).subscribe({
       next: list => {
         this.alternatives = list;
         this.swapping = false;
@@ -257,7 +458,7 @@ export class WorkoutPage implements OnDestroy {
   }
 
   swapTo(alt: Alternative) {
-    const e = this.current;
+    const e = this.swapFrom ?? this.current;
     if (!e) return;
     this.swapping = true;
     this.training.swap(e.id, alt.id, this.date).subscribe({

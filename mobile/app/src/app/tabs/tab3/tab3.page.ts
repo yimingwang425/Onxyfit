@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { IonContent, IonIcon, IonRefresher, IonRefresherContent, IonSpinner } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
-import { barbellOutline, checkmarkCircle, chevronForward, moonOutline, optionsOutline, play } from 'ionicons/icons';
+import { alertCircleOutline, barbellOutline, checkmarkCircle, chevronForward, moonOutline, optionsOutline, play, restaurantOutline } from 'ionicons/icons';
 import { forkJoin } from 'rxjs';
 import { I18n, TPipe } from '../../i18n/i18n.service';
 import { TrainingDay, TrainingService, TrainingWeek, TrainingWeekDay } from '../../services/training.service';
@@ -37,7 +37,7 @@ export class Tab3Page {
     private i18n: I18n,
     private router: Router
   ) {
-    addIcons({ barbellOutline, checkmarkCircle, chevronForward, moonOutline, optionsOutline, play });
+    addIcons({ alertCircleOutline, barbellOutline, checkmarkCircle, chevronForward, moonOutline, optionsOutline, play, restaurantOutline });
   }
 
   ionViewWillEnter() {
@@ -93,5 +93,19 @@ export class Tab3Page {
 
   start() {
     this.router.navigate(['/workout']);
+  }
+
+  skipping = false;
+
+  /** Not training today (or training after all): today's food targets follow on the server. */
+  skip(skipped: boolean) {
+    this.skipping = true;
+    this.training.skip(skipped).subscribe({
+      next: day => {
+        this.today = day;
+        this.skipping = false;
+      },
+      error: () => (this.skipping = false),
+    });
   }
 }

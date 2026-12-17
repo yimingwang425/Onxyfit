@@ -15,6 +15,12 @@ export class TrainingText {
     return (this.i18n.lang() === 'zh' ? text.zh : text.en) || text.en;
   }
 
+  /** A list in the app's language. */
+  list(text: { en: string[]; zh: string[] } | null | undefined): string[] {
+    if (!text) return [];
+    return (this.i18n.lang() === 'zh' ? text.zh : text.en) || text.en || [];
+  }
+
   unit(unit: 'kg' | 'lb'): string {
     return unit;
   }

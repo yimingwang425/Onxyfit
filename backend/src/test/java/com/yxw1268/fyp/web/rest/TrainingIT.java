@@ -136,6 +136,20 @@ class TrainingIT {
         assertThat(first.get("weightKg").asDouble()).isPositive();
         assertThat(first.get("name").get("en").asText()).isNotBlank();
         assertThat(first.get("cues").get("zh").asText()).isNotBlank();
+
+        // warm-ups: lighter than the work load, rising, and only on the first heavy lift of the session
+        int warmed = 0;
+        for (JsonNode e : day.get("exercises")) {
+            JsonNode ramp = e.get("warmups");
+            if (ramp.isEmpty()) continue;
+            warmed++;
+            double previous = 0;
+            for (JsonNode w : ramp) {
+                assertThat(w.get("weightKg").asDouble()).isGreaterThan(previous).isLessThan(e.get("weightKg").asDouble());
+                previous = w.get("weightKg").asDouble();
+            }
+        }
+        assertThat(warmed).isBetween(0, 2);
     }
 
     @Test

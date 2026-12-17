@@ -314,6 +314,40 @@ public final class Progression {
         return copy;
     }
 
+    /** One warm-up set: done before the work sets, never logged or used for progression. */
+    public record Warmup(double weightKg, int reps) {}
+
+    // share of the work load, reps: enough to rehearse the movement without tiring it
+    private static final double[][] RAMP = { { 0.5, 8 }, { 0.7, 5 }, { 0.85, 2 } };
+    private static final int EMPTY_BAR_REPS = 10;
+
+    /**
+     * Warm-up sets for a compound lift's work load, on the real plate grid: the empty bar first for
+     * a barbell, then about 50%, 70% and 85%, each lighter than the next and than the work load.
+     * Fewer than two is not worth a ramp: the lift is light enough to start on.
+     */
+    public static List<Warmup> warmups(Exercise e, Double workKg, boolean lb) {
+        if (!e.weighted() || !e.compound() || workKg == null) {
+            return List.of();
+        }
+        Implement implement = Implement.of(e);
+        List<Warmup> ramp = new ArrayList<>();
+        if (implement == Implement.BARBELL) {
+            ramp.add(new Warmup(implement.roundDown(0, lb), EMPTY_BAR_REPS));
+        }
+        for (double[] r : RAMP) {
+            double kg = implement.roundDown(workKg * r[0], lb);
+            double last = ramp.isEmpty() ? 0 : ramp.get(ramp.size() - 1).weightKg();
+            if (kg > last + 1e-6 && kg < workKg - 1e-6) {
+                ramp.add(new Warmup(kg, (int) r[1]));
+            }
+        }
+        if (!ramp.isEmpty() && ramp.get(0).weightKg() >= workKg - 1e-6) {
+            ramp.remove(0);
+        }
+        return ramp.size() < 2 ? List.of() : List.copyOf(ramp);
+    }
+
     /** What a load is made of decides its smallest step and lightest weight. */
     enum Implement {
         // kilograms: step, lightest; pounds: step, lightest

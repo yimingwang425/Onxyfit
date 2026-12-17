@@ -35,6 +35,18 @@
         </div>
         <p class="cues" *ngIf="showCues">{{ text.name(e.cues) }}</p>
 
+        <!-- warm-up: tap each as it is done; nothing is logged -->
+        <div class="warmup" *ngIf="e.warmups?.length && !e.done.length">
+          <span class="eyebrow">{{ 'wo.warmup' | t }}</span>
+          <div class="sets">
+            <button type="button" *ngFor="let w of e.warmups; let i = index" class="set warm" [class.ticked]="warmedUp(e, i)" (click)="tickWarmup(e, i)">
+              <span>{{ load2(w.weightKg) }} × {{ w.reps }}</span>
+              <ion-icon [name]="warmedUp(e, i) ? 'checkmark' : 'ellipse-outline'"></ion-icon>
+            </button>
+          </div>
+          <p class="hint">{{ 'wo.warmupHint' | t }}</p>
+        </div>
+
         <div class="sets" *ngIf="e.done.length">
           <button type="button" *ngFor="let s of e.done" class="set" [class.editing]="editing === s.setIndex" (click)="edit(s.setIndex)">
             <span class="n">{{ s.setIndex + 1 }}</span>

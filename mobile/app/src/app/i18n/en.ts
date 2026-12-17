@@ -353,6 +353,8 @@ export const EN = {
   "set.rack_height": "Rack height",
   "set.safety_pins": "Safety pins",
   "set.range_stop": "Range stop",
+  "wo.warmup": "Warm-up",
+  "wo.warmupHint": "Lighter sets to groove the movement. Not logged.",
 };
 
 export type Messages = Record<keyof typeof EN, string>;

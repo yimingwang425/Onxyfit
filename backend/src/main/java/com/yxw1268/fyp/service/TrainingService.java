@@ -118,7 +118,8 @@ public class TrainingService {
         String levelUp,
         List<SetView> done,
         boolean planned,
-        Map<String, String> settings
+        Map<String, String> settings,
+        List<Progression.Warmup> warmups
     ) {}
 
     /**
@@ -382,9 +383,21 @@ public class TrainingService {
         List<Planned> planned = ProgramBuilder.session(type, ProgramBuilder.occurrence(schedule, index), setup, intensity(profile));
         Map<String, List<LoggedSet>> history = history(profile, ids(planned), date, HISTORY_DAYS);
         List<ExerciseView> exercises = new ArrayList<>();
+        // warm up the first heavy lift of each half of the body: what follows is already warm
+        boolean upperWarm = false;
+        boolean lowerWarm = false;
         for (Planned p : planned) {
-            Target target = Progression.next(p, history.getOrDefault(p.exercise().id(), List.of()), setup, plan.recoveryWeek(), fuel != null);
-            exercises.add(view(p, target, done(today, p.exercise().id()), true, setup.lb(), settings));
+            Exercise e = p.exercise();
+            Target target = Progression.next(p, history.getOrDefault(e.id(), List.of()), setup, plan.recoveryWeek(), fuel != null);
+            List<Progression.Warmup> warmups = List.of();
+            if (!(e.lowerBody() ? lowerWarm : upperWarm)) {
+                warmups = Progression.warmups(e, target.weightKg(), setup.lb());
+                if (!warmups.isEmpty()) {
+                    if (e.lowerBody()) lowerWarm = true;
+                    else upperWarm = true;
+                }
+            }
+            exercises.add(view(p, target, done(today, e.id()), true, setup.lb(), settings, warmups));
         }
         exercises.addAll(extras(exercises, today, setup.lb(), settings));
         return new DayView(
@@ -1001,7 +1014,8 @@ public class TrainingService {
                             null,
                             done,
                             false,
-                            settings.getOrDefault(e.id(), Map.of())
+                            settings.getOrDefault(e.id(), Map.of()),
+                            List.of()
                         )
                     );
                 });
@@ -1010,7 +1024,15 @@ public class TrainingService {
         return extra;
     }
 
-    private static ExerciseView view(Planned p, Target t, List<SetView> done, boolean planned, boolean lb, Map<String, Map<String, String>> settings) {
+    private static ExerciseView view(
+        Planned p,
+        Target t,
+        List<SetView> done,
+        boolean planned,
+        boolean lb,
+        Map<String, Map<String, String>> settings,
+        List<Progression.Warmup> warmups
+    ) {
         Exercise e = p.exercise();
         return new ExerciseView(
             e.id(),
@@ -1034,7 +1056,8 @@ public class TrainingService {
             t.levelUp(),
             done,
             planned,
-            settings.getOrDefault(e.id(), Map.of())
+            settings.getOrDefault(e.id(), Map.of()),
+            warmups
         );
     }
 

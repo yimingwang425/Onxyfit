@@ -347,4 +347,6 @@ export const ZH: Partial<Messages> = {
   "set.rack_height": "架子高度",
   "set.safety_pins": "保护杆",
   "set.range_stop": "幅度限位",
+  "wo.warmup": "热身组",
+  "wo.warmupHint": "先用轻重量把动作找顺，不计入记录。",
 };

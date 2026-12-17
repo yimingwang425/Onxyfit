@@ -62,6 +62,8 @@ export interface TrainingExercise {
   planned: boolean;
   /** How the user set it up last time: { seat: '4' }. */
   settings: Record<string, string>;
+  /** Lighter sets before the work sets of the first heavy lift; never logged. */
+  warmups?: { weightKg: number; reps: number }[];
 }
 
 /** Too little eaten lately to add weight today. */

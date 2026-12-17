@@ -10,6 +10,7 @@ import {
   chevronBack,
   chevronForward,
   close,
+  ellipseOutline,
   informationCircleOutline,
   optionsOutline,
   remove,
@@ -59,6 +60,7 @@ export class WorkoutPage implements OnDestroy {
   editing: number | null = null;
   saving = false;
   showCues = false;
+  private warm = new Set<string>();
 
   /** Rest between sets: when it ends, and what is left, in seconds. */
   restEndsAt = 0;
@@ -99,7 +101,7 @@ export class WorkoutPage implements OnDestroy {
     private router: Router,
     private alerts: AlertController
   ) {
-    addIcons({ add, alertCircle, checkmark, chevronBack, chevronForward, close, informationCircleOutline, optionsOutline, remove, swapHorizontal, trophyOutline, trendingUp });
+    addIcons({ add, alertCircle, checkmark, chevronBack, chevronForward, close, ellipseOutline, informationCircleOutline, optionsOutline, remove, swapHorizontal, trophyOutline, trendingUp });
   }
 
   ionViewWillEnter() {
@@ -283,6 +285,16 @@ export class WorkoutPage implements OnDestroy {
 
   get unit(): 'kg' | 'lb' {
     return this.day?.unit ?? 'kg';
+  }
+
+  warmedUp(e: TrainingExercise, i: number): boolean {
+    return this.warm.has(e.id + ':' + i);
+  }
+
+  tickWarmup(e: TrainingExercise, i: number) {
+    const key = e.id + ':' + i;
+    if (this.warm.has(key)) this.warm.delete(key);
+    else this.warm.add(key);
   }
 
   get current(): TrainingExercise | null {

@@ -1,5 +1,6 @@
 package com.yxw1268.fyp.service.plan;
 
+import com.yxw1268.fyp.domain.enumeration.Goal;
 import java.util.List;
 
 /**
@@ -19,6 +20,78 @@ public final class WeeklyReport {
 
     /** As above, written in the given language; the changes are expected in that language already. */
     public static String compose(WeekSummary week, List<String> changes, PlanTargets thisWeek, Lang lang) {
+        return compose(week, changes, thisWeek, lang, null, BodySignals.NONE, 0);
+    }
+
+    /**
+     * As above, adding what strength and food say: that muscle is being kept while weight comes
+     * off, and how the protein eaten compares with the target.
+     *
+     * @param goal the user's goal, or null
+     * @param weightKg body weight, for protein per kg; 0 leaves the protein line out
+     */
+    public static String compose(
+        WeekSummary week,
+        List<String> changes,
+        PlanTargets thisWeek,
+        Lang lang,
+        Goal goal,
+        BodySignals signals,
+        double weightKg
+    ) {
+        String report = base(week, changes, thisWeek, lang);
+        StringBuilder more = new StringBuilder();
+        Double trend = week.weightTrendKgPerWeek();
+        if (goal == Goal.LOSE && trend != null && trend < -0.1 && signals.strengthHolding()) {
+            append(
+                more,
+                lang.pick(
+                    "Weight is coming off while your main lifts hold or rise: you are keeping your muscle.",
+                    "体重在下降，主项力量保持住或还在涨：说明肌肉在保住。"
+                )
+            );
+        }
+        if (signals.proteinPerKg() != null && weightKg > 0) {
+            double target = Math.round(thisWeek.proteinG() / weightKg * 10) / 10.0;
+            append(
+                more,
+                signals.proteinPerKg() < target - 0.2
+                    ? lang.format(
+                        "On the %d days you logged food, protein averaged %.1f g per kg against a target of %.1f: it's the part of eating that keeps muscle.",
+                        "记录饮食的 %d 天里，蛋白质平均每公斤体重 %.1f g，目标是 %.1f g：这是保住肌肉最关键的一项。",
+                        signals.proteinDays(),
+                        signals.proteinPerKg(),
+                        target
+                    )
+                    : lang.format(
+                        "On the %d days you logged food, protein averaged %.1f g per kg: on target.",
+                        "记录饮食的 %d 天里，蛋白质平均每公斤体重 %.1f g：达标。",
+                        signals.proteinDays(),
+                        signals.proteinPerKg()
+                    )
+            );
+        }
+        if (more.length() == 0) {
+            return report;
+        }
+        // the closing "this week" sentence stays last
+        StringBuilder out = new StringBuilder(report);
+        String closing = lastSentence(report, lang);
+        out.setLength(report.length() - closing.length());
+        String head = out.toString().stripTrailing();
+        StringBuilder joined = new StringBuilder(head);
+        append(joined, more.toString());
+        append(joined, closing);
+        return joined.toString();
+    }
+
+    private static String lastSentence(String report, Lang lang) {
+        String marker = lang.pick("This week:", "本周：");
+        int i = report.lastIndexOf(marker);
+        return i >= 0 ? report.substring(i) : "";
+    }
+
+    private static String base(WeekSummary week, List<String> changes, PlanTargets thisWeek, Lang lang) {
         StringBuilder report = new StringBuilder();
         // A change can also come from something the summary doesn't count, like how the user felt
         boolean checkedIn = week.sessionsCompleted() > 0 || week.weighIns() > 0 || !changes.isEmpty();

@@ -442,6 +442,101 @@ public final class PlanEngine {
         return new AdaptiveState(adjustment, offset, recoveryWeek, List.copyOf(reasons));
     }
 
+    // ------------------------------------------------------------------ the scale, the bar and the plate together
+
+    /** Losing more than this share of body weight a week costs muscle: the deficit is eased. */
+    static final double FAST_LOSS_SHARE = 0.01;
+    /** Gaining more than this share a week, with no lift going up, is mostly fat: the surplus is trimmed. */
+    static final double FAST_GAIN_SHARE = 0.005;
+    static final int FAST_LOSS_EASE_KCAL = 100;
+    static final int STRENGTH_LOSS_EASE_KCAL = 150;
+    static final int SLOW_GAIN_TRIM_KCAL = 100;
+
+    /**
+     * The weekly update looked at weight alone; this looks at weight, strength and food together
+     * and corrects what weight alone gets wrong. Runs after {@link #adapt} on a plan that has run
+     * its week. Every change adds a reason.
+     *
+     * <ul>
+     *   <li>Losing: more than 1% of body weight a week eases the deficit by at least 100 kcal.
+     *   <li>Losing: most main lifts falling means too big a deficit or too little recovery: 150 kcal
+     *       more and one step lighter training.
+     *   <li>Gaining: more than 0.5% a week with no lift going up trims the surplus by 100 kcal.
+     * </ul>
+     *
+     * @param trendKgPerWeek the weight trend, or null when there is none yet
+     * @param weightKg the latest body weight
+     */
+    public static AdaptiveState crossCheck(
+        AdaptiveState state,
+        Goal goal,
+        Double trendKgPerWeek,
+        double weightKg,
+        BodySignals signals,
+        int previousAdjustment,
+        Lang lang
+    ) {
+        int adjustment = state.calorieAdjustmentKcal();
+        int offset = state.trainingOffset();
+        List<String> reasons = new ArrayList<>(state.reasons());
+
+        if (goal == Goal.LOSE && trendKgPerWeek != null && weightKg > 0 && -trendKgPerWeek > FAST_LOSS_SHARE * weightKg) {
+            int wanted = clamp(previousAdjustment + FAST_LOSS_EASE_KCAL, -MAX_CALORIE_ADJUSTMENT, MAX_CALORIE_ADJUSTMENT);
+            if (wanted > adjustment) {
+                adjustment = wanted;
+                reasons.add(
+                    lang.format(
+                        "You lost %.1f%% of your body weight in a week. Above 1%% more of it tends to be muscle, so your calories go up %d kcal.",
+                        "体重一周降了 %.1f%%。超过 1%% 时掉的更多是肌肉，所以热量目标上调 %d kcal。",
+                        100 * -trendKgPerWeek / weightKg,
+                        adjustment - previousAdjustment
+                    )
+                );
+            }
+        }
+        if (goal == Goal.LOSE && signals.strengthFalling()) {
+            int before = adjustment;
+            adjustment = clamp(adjustment + STRENGTH_LOSS_EASE_KCAL, -MAX_CALORIE_ADJUSTMENT, MAX_CALORIE_ADJUSTMENT);
+            boolean lighter = offset > MIN_TRAINING_OFFSET;
+            if (lighter) {
+                offset--;
+            }
+            if (adjustment > before || lighter) {
+                reasons.add(
+                    lang.format(
+                        "%d of your %d main lifts dropped over four weeks. While losing weight that usually means too big a deficit or too little recovery: %d kcal more a day and a slightly lighter week.",
+                        "近四周 %2$d 个主项里有 %1$d 个力量下降。减脂期出现这种情况，通常是热量缺口太大或恢复不够：每天多吃 %3$d kcal，本周训练稍轻一些。",
+                        signals.liftsDown(),
+                        signals.liftsTracked(),
+                        adjustment - before
+                    )
+                );
+            }
+        }
+        if (
+            goal == Goal.GAIN &&
+            trendKgPerWeek != null &&
+            weightKg > 0 &&
+            trendKgPerWeek > FAST_GAIN_SHARE * weightKg &&
+            signals.liftsTracked() >= 2 &&
+            signals.liftsUp() == 0
+        ) {
+            int before = adjustment;
+            adjustment = clamp(adjustment - SLOW_GAIN_TRIM_KCAL, -MAX_CALORIE_ADJUSTMENT, MAX_CALORIE_ADJUSTMENT);
+            if (adjustment < before) {
+                reasons.add(
+                    lang.format(
+                        "You gained %.1f kg in a week but none of your main lifts went up, so more of it is fat than muscle: %d kcal less a day.",
+                        "体重一周涨了 %.1f kg，但主项力量都没涨，多出来的更可能是脂肪：每天少吃 %d kcal。",
+                        trendKgPerWeek,
+                        before - adjustment
+                    )
+                );
+            }
+        }
+        return new AdaptiveState(adjustment, offset, state.recoveryWeek(), List.copyOf(reasons));
+    }
+
     /**
      * Whether a plan has been followed long enough for its results to mean something.
      */

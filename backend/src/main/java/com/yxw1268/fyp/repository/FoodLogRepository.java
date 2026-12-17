@@ -14,6 +14,8 @@ import org.springframework.stereotype.Repository;
 public interface FoodLogRepository extends JpaRepository<FoodLog, Long> {
     List<FoodLog> findByProfileIdAndLogDateOrderByCreatedAtAscIdAsc(Long profileId, LocalDate logDate);
 
+    List<FoodLog> findByProfileIdAndLogDateBetweenOrderByLogDateAsc(Long profileId, LocalDate from, LocalDate to);
+
     Optional<FoodLog> findByIdAndProfileId(Long id, Long profileId);
 
     @Modifying

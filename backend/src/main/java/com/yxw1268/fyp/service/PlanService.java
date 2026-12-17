@@ -1,5 +1,15 @@
 package com.yxw1268.fyp.service;
 
+import com.yxw1268.fyp.domain.FoodLog;
+import com.yxw1268.fyp.repository.FoodLogRepository;
+import com.yxw1268.fyp.repository.WorkoutSetRepository;
+import com.yxw1268.fyp.service.plan.BodySignals;
+import com.yxw1268.fyp.service.training.Exercise;
+import com.yxw1268.fyp.service.training.ExerciseLibrary;
+import com.yxw1268.fyp.service.training.Progression;
+import java.util.ArrayList;
+import java.util.NavigableMap;
+import java.util.TreeMap;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.yxw1268.fyp.domain.Plan;
@@ -66,13 +76,20 @@ public class PlanService {
     private final MlServiceClient mlServiceClient;
     private final ObjectMapper objectMapper;
 
+    private final WorkoutSetRepository workoutSetRepository;
+    private final FoodLogRepository foodLogRepository;
+
     public PlanService(
         PlanRepository planRepository,
         ProgressLogRepository progressLogRepository,
         UserProfileRepository userProfileRepository,
         PlanMapper planMapper,
-        MlServiceClient mlServiceClient
+        MlServiceClient mlServiceClient,
+        WorkoutSetRepository workoutSetRepository,
+        FoodLogRepository foodLogRepository
     ) {
+        this.workoutSetRepository = workoutSetRepository;
+        this.foodLogRepository = foodLogRepository;
         this.planRepository = planRepository;
         this.progressLogRepository = progressLogRepository;
         this.userProfileRepository = userProfileRepository;
@@ -230,11 +247,24 @@ public class PlanService {
 
         // Plans made before the engine existed carry no details, and start from scratch.
         AdaptiveState state = AdaptiveState.INITIAL;
+        BodySignals signals = BodySignals.NONE;
         List<LogEntry> logs = List.of();
         if (previousDetails != null) {
             logs = recentLogs(profile, now);
             Plan prev = previous.orElseThrow();
             state = PlanEngine.adapt(previousDetails, prev.getCaloriesKcal(), prev.getCreatedAt(), logs, now, Lang.of(profile.getLocale()));
+            if (PlanEngine.hasRunItsWeek(prev.getCreatedAt(), now)) {
+                signals = bodySignals(profile, LocalDate.ofInstant(now, ZoneOffset.UTC));
+                state = PlanEngine.crossCheck(
+                    state,
+                    profile.getGoal(),
+                    PlanEngine.weeklyWeightTrend(logs, LocalDate.ofInstant(now, ZoneOffset.UTC)),
+                    profile.getWeightKg() == null ? 0 : profile.getWeightKg().doubleValue(),
+                    signals,
+                    previousDetails.calorieAdjustmentKcal(),
+                    Lang.of(profile.getLocale())
+                );
+            }
         }
         // Something the user asked for "this week only" lasts until the plan has run its week
         WeekConstraint constraint = previousDetails != null && !PlanEngine.hasRunItsWeek(previous.orElseThrow().getCreatedAt(), now)
@@ -262,7 +292,15 @@ public class PlanService {
         // A report is written when a plan has run its week; regenerating mid-week keeps the one in place.
         if (previousDetails != null && PlanEngine.hasRunItsWeek(previous.orElseThrow().getCreatedAt(), now)) {
             plan.setWeeklyReport(
-                WeeklyReport.compose(PlanEngine.summarize(previousDetails, logs, now), state.reasons(), targets, Lang.of(profile.getLocale()))
+                WeeklyReport.compose(
+                    PlanEngine.summarize(previousDetails, logs, now),
+                    state.reasons(),
+                    targets,
+                    Lang.of(profile.getLocale()),
+                    profile.getGoal(),
+                    signals,
+                    profile.getWeightKg() == null ? 0 : profile.getWeightKg().doubleValue()
+                )
             );
         } else {
             plan.setWeeklyReport(previous.map(Plan::getWeeklyReport).orElse(null));
@@ -507,6 +545,34 @@ public class PlanService {
             LOG.warn("Unreadable details on plan {}: {}", plan.getId(), e.getMessage());
             return null;
         }
+    }
+
+    /**
+     * What the training and food logs of the last weeks say: the direction of each compound lift's
+     * estimated max, and the protein eaten on days with enough food logged.
+     */
+    BodySignals bodySignals(UserProfile profile, LocalDate today) {
+        Map<String, NavigableMap<LocalDate, Double>> lifts = new HashMap<>();
+        workoutSetRepository
+            .findByProfileIdAndLogDateBetweenOrderByLogDateAscIdAsc(profile.getId(), today.minusDays(BodySignals.STRENGTH_WINDOW_DAYS - 1L), today)
+            .forEach(s -> {
+                Exercise e = ExerciseLibrary.find(s.getExerciseId()).orElse(null);
+                if (e == null || !e.compound() || !e.weighted() || s.getWeightKg() == null || s.getWeightKg() <= 0 || s.getReps() == null || s.getReps() <= 0) {
+                    return;
+                }
+                lifts.computeIfAbsent(e.id(), k -> new TreeMap<>()).merge(s.getLogDate(), Progression.e1rm(s.getWeightKg(), s.getReps()), Math::max);
+            });
+        Map<LocalDate, List<FoodLog>> food = new TreeMap<>();
+        foodLogRepository
+            .findByProfileIdAndLogDateBetweenOrderByLogDateAsc(profile.getId(), today.minusDays(7), today.minusDays(1))
+            .forEach(f -> food.computeIfAbsent(f.getLogDate(), d -> new ArrayList<>()).add(f));
+        Map<LocalDate, Double> protein = new TreeMap<>();
+        food.forEach((d, entries) -> {
+            if (entries.size() >= 2) {
+                protein.put(d, entries.stream().mapToDouble(f -> f.getProteinG() == null ? 0 : f.getProteinG()).sum());
+            }
+        });
+        return BodySignals.of(lifts, protein, profile.getWeightKg() == null ? 0 : profile.getWeightKg().doubleValue());
     }
 
     private List<LogEntry> recentLogs(UserProfile profile, Instant now) {

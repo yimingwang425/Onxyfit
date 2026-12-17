@@ -114,6 +114,21 @@ h1 { margin: 0; font-size: var(--fs-title1); font-weight: 700; letter-spacing: -
 }
 
 .entry { margin-top: 22px; }
+.chip.pace { margin-top: 12px; }
+.pacer {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: var(--radius-m, 14px);
+  background: var(--fill, #f3f3f3);
+  .pacer-top { display: flex; align-items: center; gap: 10px; }
+  strong { font-size: var(--fs-title3, 20px); font-weight: 700; color: var(--ink); min-width: 64px; }
+  span { flex: 1; font-size: var(--fs-footnote); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+  .track { margin-top: 10px; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+  .track span { display: block; height: 100%; width: 0; background: var(--ink); animation-name: pace-fill; animation-timing-function: linear; animation-fill-mode: forwards; }
+  .track[data-phase='hold'] span { background: var(--ink-3); }
+  .track[data-phase='ready'] span { background: var(--ink-3); }
+}
+@keyframes pace-fill { from { width: 0; } to { width: 100%; } }
 .set-of { font-size: var(--fs-footnote); font-weight: 600; color: var(--ink-2); }
 .steppers { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
 .stepper {

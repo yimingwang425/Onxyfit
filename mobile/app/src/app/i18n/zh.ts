@@ -349,4 +349,8 @@ export const ZH: Partial<Messages> = {
   "set.range_stop": "幅度限位",
   "wo.warmup": "热身组",
   "wo.warmupHint": "先用轻重量把动作找顺，不计入记录。",
+  "wo.pace": "节奏引导 {tempo}",
+  "wo.paceRep": "第 {n} / {total} 次",
+  "wo.paceStop": "停止",
+  "wo.paceVoice": "语音开关",
 };

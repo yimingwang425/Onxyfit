@@ -13,12 +13,16 @@ import {
   ellipseOutline,
   informationCircleOutline,
   optionsOutline,
+  pulseOutline,
   remove,
   swapHorizontal,
   trophyOutline,
   trendingUp,
+  volumeHighOutline,
+  volumeMuteOutline,
 } from 'ionicons/icons';
 import { I18n, TPipe } from '../../i18n/i18n.service';
+import { TempoPacer } from '../tempo-pacer';
 import {
   Alternative,
   ExerciseGuide,
@@ -99,9 +103,10 @@ export class WorkoutPage implements OnDestroy {
     readonly text: TrainingText,
     private i18n: I18n,
     private router: Router,
-    private alerts: AlertController
+    private alerts: AlertController,
+    readonly pacer: TempoPacer
   ) {
-    addIcons({ add, alertCircle, checkmark, chevronBack, chevronForward, close, ellipseOutline, informationCircleOutline, optionsOutline, remove, swapHorizontal, trophyOutline, trendingUp });
+    addIcons({ add, alertCircle, checkmark, chevronBack, chevronForward, close, ellipseOutline, informationCircleOutline, optionsOutline, pulseOutline, remove, swapHorizontal, trophyOutline, trendingUp, volumeHighOutline, volumeMuteOutline });
   }
 
   ionViewWillEnter() {
@@ -109,6 +114,7 @@ export class WorkoutPage implements OnDestroy {
   }
 
   ngOnDestroy() {
+    this.pacer.stop();
     this.stopTimer();
   }
 
@@ -159,6 +165,19 @@ export class WorkoutPage implements OnDestroy {
       .filter(k => e.settings?.[k])
       .map(k => `${this.i18n.t('set.' + k)} ${e.settings[k]}`)
       .join(' · ');
+  }
+
+  /** Counts the set's reps to the exercise's tempo; stopping early keeps the reps done. */
+  pace() {
+    const tempo = this.guide?.tempo;
+    if (!tempo) return;
+    this.pacer.start(tempo, this.reps, this.i18n.lang(), n => (this.reps = n));
+  }
+
+  stopPace() {
+    const n = this.pacer.rep();
+    this.pacer.stop();
+    if (n > 0) this.reps = n;
   }
 
   tempoText(g: ExerciseGuide): string {
@@ -340,6 +359,7 @@ export class WorkoutPage implements OnDestroy {
 
   go(i: number) {
     if (!this.day || i < 0 || i >= this.day.exercises.length) return;
+    this.pacer.stop();
     this.index = i;
     this.editing = null;
     this.showCues = false;
@@ -365,6 +385,7 @@ export class WorkoutPage implements OnDestroy {
   logSet() {
     const e = this.current;
     if (!e || this.saving) return;
+    if (this.pacer.running) this.stopPace();
     const index = this.editing ?? e.done.length;
     const body =
       e.load === 'time'

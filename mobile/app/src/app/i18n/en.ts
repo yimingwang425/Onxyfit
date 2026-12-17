@@ -355,6 +355,10 @@ export const EN = {
   "set.range_stop": "Range stop",
   "wo.warmup": "Warm-up",
   "wo.warmupHint": "Lighter sets to groove the movement. Not logged.",
+  "wo.pace": "Pace reps {tempo}",
+  "wo.paceRep": "Rep {n} of {total}",
+  "wo.paceStop": "Stop",
+  "wo.paceVoice": "Voice on or off",
 };
 
 export type Messages = Record<keyof typeof EN, string>;

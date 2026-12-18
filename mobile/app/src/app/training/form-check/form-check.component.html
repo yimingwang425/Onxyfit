@@ -1,0 +1,87 @@
+<div class="fc" [class.dark]="stage() === 'live' || stage() === 'loading'">
+  <header>
+    <button type="button" class="icon" (click)="close()" [attr.aria-label]="'common.close' | t"><ion-icon name="close-outline"></ion-icon></button>
+    <div class="title">
+      <strong>{{ 'fc.title' | t }}</strong>
+      <span>{{ name }}</span>
+    </div>
+    <span class="beta">Beta</span>
+  </header>
+
+  <!-- before the camera: where to put the phone, and what happens to the video -->
+  <div class="intro" *ngIf="stage() === 'intro'">
+    <!-- the camera should see this: the move from the side -->
+    <app-move-demo [exercise]="exercise" [tempo]="tempo" [compact]="true"></app-move-demo>
+    <div class="tip"><ion-icon name="body-outline"></ion-icon><p>{{ 'fc.tip.side.' + family | t }}</p></div>
+    <div class="tip"><ion-icon name="resize-outline"></ion-icon><p>{{ 'fc.tip.whole' | t }}</p></div>
+    <div class="tip"><ion-icon name="phone-portrait-outline"></ion-icon><p>{{ 'fc.tip.phone' | t }}</p></div>
+    <div class="tip private"><ion-icon name="lock-closed-outline"></ion-icon><p>{{ 'fc.private' | t }}</p></div>
+    <p class="note">{{ 'fc.reference' | t }}</p>
+    <div class="actions">
+      <button type="button" class="secondary" (click)="toggleCamera()">
+        <ion-icon name="camera-reverse-outline"></ion-icon>{{ (back() ? 'fc.camBack' : 'fc.camFront') | t }}
+      </button>
+      <button type="button" class="primary" (click)="start()">{{ 'fc.start' | t }}</button>
+    </div>
+  </div>
+
+  <div class="center" *ngIf="stage() === 'loading'">
+    <div class="spinner"></div>
+    <p>{{ 'fc.loading' | t }}</p>
+  </div>
+
+  <!-- live: the video, the tracked body, the count -->
+  <div class="live" *ngIf="stage() === 'live'">
+    <div class="frame">
+      <div class="stage" [style.--ar]="ratio()">
+        <video #video playsinline muted [class.mirror]="!back()"></video>
+        <canvas #overlay [class.mirror]="!back()"></canvas>
+        <div class="hud">
+          <div class="count">
+            <strong>{{ live()?.reps ?? 0 }}</strong>
+            <span>{{ 'fc.reps' | t }}</span>
+          </div>
+          <div class="meter"><span [style.height.%]="100 * (live()?.progress ?? 0)"></span></div>
+        </div>
+        <p class="banner warn" *ngIf="lost()">{{ 'fc.lost' | t }}</p>
+        <p class="banner warn" *ngIf="!lost() && live()?.turnSideways">{{ 'fc.turn' | t }}</p>
+        <p class="banner" *ngIf="!lost() && !live()?.turnSideways && lastRep(live()) as word" [class.ok]="!live()?.last?.faults?.length && live()?.last?.full">
+          {{ word }}
+        </p>
+      </div>
+    </div>
+    <button type="button" class="primary finish" (click)="finish()">{{ 'fc.finish' | t }}</button>
+  </div>
+
+  <!-- what the set looked like -->
+  <div class="summary" *ngIf="stage() === 'summary' && summary() as s">
+    <div class="big">
+      <strong>{{ s.reps.length }}</strong>
+      <span *ngIf="s.reps.length">{{ 'fc.counted' | t: { full: s.full } }}</span>
+    </div>
+    <div class="bars" *ngIf="s.reps.length" [attr.aria-label]="'fc.depthBars' | t">
+      <span *ngFor="let r of s.reps" [class.short]="!r.full" [class.fault]="r.faults.length" [style.height.%]="20 + 80 * (r.depth > 1.15 ? 1.15 : r.depth) / 1.15"></span>
+    </div>
+    <ul class="findings">
+      <li *ngFor="let f of s.findings" [class.good]="f.level === 'good'">
+        <ion-icon [name]="f.level === 'good' ? 'checkmark-circle' : 'alert-circle'"></ion-icon>
+        <span>{{ finding(f) }}</span>
+      </li>
+    </ul>
+    <p class="note">{{ 'fc.reference' | t }}</p>
+    <div class="actions">
+      <button type="button" class="secondary" (click)="again()">{{ 'fc.again' | t }}</button>
+      <button type="button" class="primary" *ngIf="s.reps.length" (click)="use()">{{ 'fc.use' | t: { n: s.reps.length } }}</button>
+      <button type="button" class="primary" *ngIf="!s.reps.length" (click)="close()">{{ 'common.ok' | t }}</button>
+    </div>
+  </div>
+
+  <div class="center" *ngIf="stage() === 'error'">
+    <ion-icon name="alert-circle"></ion-icon>
+    <p>{{ error() | t }}</p>
+    <div class="actions">
+      <button type="button" class="secondary" (click)="close()">{{ 'common.close' | t }}</button>
+      <button type="button" class="primary" (click)="start()">{{ 'common.retry' | t }}</button>
+    </div>
+  </div>
+</div>

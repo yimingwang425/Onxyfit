@@ -125,6 +125,11 @@ export function audit(id: string, d: Demo): string[] {
   if (id === 'barbell_rdl' || id === 'db_rdl') {
     if (work.torso < 65) fail(`at the bottom the torso is only ${work.torso.toFixed(0)}° forward`);
     if (angleAt(work.hip, work.near.knee, work.near.ankle) < 150) fail('at the bottom the knees bend too much: that is a squat, not a hinge');
+    for (const t of [0.25, 0.5, 0.75]) {
+      const f = figure(mixPose(d.rest, d.work, t), view);
+      const knee = angleAt(f.hip, f.near.knee, f.near.ankle);
+      if (knee < 145) fail(`t=${t}: the knees bend to ${knee.toFixed(0)}° on the way down`);
+    }
     near(work.near.hand[0], midfoot(work), 0.04, 'at the bottom the weight drifts away from mid-foot');
     near(work.near.shoulder[0], work.near.hand[0], 0.06, 'at the bottom the arms do not hang straight down');
   }

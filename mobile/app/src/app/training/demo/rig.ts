@@ -262,13 +262,35 @@ function mixLimb(a: Limb, b: Limb, t: number): Limb {
   };
 }
 
+/**
+ * Where the hips are between two poses. With a foot planted on the same spot in both, the hips
+ * swing around it (distance and angle mixed separately), the way a hinge pushes them back or a
+ * push-up rotates about the toes; a straight line would bend the knees on the way.
+ */
+function hipPath(a: Pose, b: Pose, t: number): Vec {
+  const la = a.legs.near;
+  const lb = b.legs.near;
+  const planted = la.to && lb.to && !la.a && !lb.a && !la.rel && !lb.rel && !la.straight && Math.abs(la.to[0] - lb.to[0]) < 1e-6 && Math.abs(la.to[1] - lb.to[1]) < 1e-6;
+  if (!planted) return mixVec(a.hip, b.hip, t) as Vec;
+  const c = la.to!;
+  const ra = len(sub(a.hip, c));
+  const rb = len(sub(b.hip, c));
+  const ta = Math.atan2(a.hip[1] - c[1], a.hip[0] - c[0]);
+  let tb = Math.atan2(b.hip[1] - c[1], b.hip[0] - c[0]);
+  if (tb - ta > Math.PI) tb -= 2 * Math.PI;
+  if (ta - tb > Math.PI) tb += 2 * Math.PI;
+  const r = mix(ra, rb, t);
+  const th = mix(ta, tb, t);
+  return [c[0] + r * Math.cos(th), c[1] + r * Math.sin(th)];
+}
+
 export function mixPose(a: Pose, b: Pose, t: number): Pose {
   const pair = (x: { near: Limb; far?: Limb }, y: { near: Limb; far?: Limb }) => ({
     near: mixLimb(x.near, y.near, t),
     far: x.far && y.far ? mixLimb(x.far, y.far, t) : x.far,
   });
   return {
-    hip: mixVec(a.hip, b.hip, t) as Vec,
+    hip: hipPath(a, b, t),
     torso: mix(a.torso, b.torso, t),
     head: mix(a.head ?? 0, b.head ?? 0, t),
     torsoScale: mix(a.torsoScale ?? 1, b.torsoScale ?? 1, t),

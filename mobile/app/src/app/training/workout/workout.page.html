@@ -33,6 +33,7 @@
           <button type="button" class="chip" *ngIf="guide?.settings?.length" (click)="openSettings()">
             <ion-icon name="options-outline"></ion-icon>{{ settingsLine || ('st.note' | t) }}
           </button>
+          <button type="button" class="chip" *ngIf="canCheckForm(e)" (click)="formCheck = true"><ion-icon name="videocam-outline"></ion-icon>{{ 'wo.formCheck' | t }}</button>
           <button type="button" class="chip" (click)="openSwap()"><ion-icon name="swap-horizontal"></ion-icon>{{ 'wo.swap' | t }}</button>
         </div>
         <p class="cues" *ngIf="showCues">{{ text.name(e.cues) }}</p>
@@ -281,3 +282,12 @@
     </div>
   </div>
 </ion-content>
+
+<!-- camera form check (Beta): counts the set on the phone; the count can fill the reps -->
+<app-form-check
+  *ngIf="formCheck && current as e"
+  [exercise]="e.id"
+  [name]="text.name(e.name)"
+  [tempo]="guide?.tempo ?? null"
+  (done)="formChecked($event)"
+></app-form-check>

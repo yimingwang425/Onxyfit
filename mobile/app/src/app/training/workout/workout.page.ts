@@ -18,6 +18,7 @@ import {
   swapHorizontal,
   trophyOutline,
   trendingUp,
+  videocamOutline,
   volumeHighOutline,
   volumeMuteOutline,
 } from 'ionicons/icons';
@@ -38,6 +39,7 @@ import {
 import { localDateString } from '../../services/progress.service';
 import { TrainingText } from '../training-text';
 import { MoveDemoComponent } from '../demo/move-demo.component';
+import { FormCheckComponent } from '../form-check/form-check.component';
 
 /**
  * The workout, one set at a time: the load and reps to do, already filled in from the engine's
@@ -49,7 +51,7 @@ import { MoveDemoComponent } from '../demo/move-demo.component';
   templateUrl: 'workout.page.html',
   styleUrls: ['workout.page.scss'],
   standalone: true,
-  imports: [CommonModule, IonContent, IonIcon, IonSpinner, TPipe, MoveDemoComponent],
+  imports: [CommonModule, IonContent, IonIcon, IonSpinner, TPipe, MoveDemoComponent, FormCheckComponent],
 })
 export class WorkoutPage implements OnDestroy {
   day: TrainingDay | null = null;
@@ -82,6 +84,8 @@ export class WorkoutPage implements OnDestroy {
   /** How to do each of today's exercises, by id. */
   guides: Record<string, ExerciseGuide> = {};
   showGuide = false;
+  /** The camera form check is open over the workout. */
+  formCheck = false;
   /** The setup being noted for the current exercise, or null. */
   settingsDraft: Record<string, string> | null = null;
 
@@ -107,7 +111,7 @@ export class WorkoutPage implements OnDestroy {
     private alerts: AlertController,
     readonly pacer: TempoPacer
   ) {
-    addIcons({ add, alertCircle, checkmark, chevronBack, chevronForward, close, ellipseOutline, informationCircleOutline, optionsOutline, pulseOutline, remove, swapHorizontal, trophyOutline, trendingUp, volumeHighOutline, volumeMuteOutline });
+    addIcons({ add, alertCircle, checkmark, chevronBack, chevronForward, close, ellipseOutline, informationCircleOutline, optionsOutline, pulseOutline, remove, swapHorizontal, trophyOutline, trendingUp, videocamOutline, volumeHighOutline, volumeMuteOutline });
   }
 
   ionViewWillEnter() {
@@ -179,6 +183,16 @@ export class WorkoutPage implements OnDestroy {
     const n = this.pacer.rep();
     this.pacer.stop();
     if (n > 0) this.reps = n;
+  }
+
+  canCheckForm(e: TrainingExercise): boolean {
+    return FormCheckComponent.supports(e.id) && !this.exerciseDone;
+  }
+
+  /** The form check closed; the reps it counted fill the set (still editable before saving). */
+  formChecked(reps: number | null) {
+    this.formCheck = false;
+    if (reps != null && reps > 0) this.reps = reps;
   }
 
   tempoText(g: ExerciseGuide): string {

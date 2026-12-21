@@ -55,6 +55,7 @@ public final class Progression {
     public static final String ADD_TIME = "add_time"; // timed: five seconds more
     public static final String PAIN_HOLD = "pain_hold"; // a set hurt last time: nothing harder until it doesn't
     public static final String FUEL_HOLD = "fuel_hold"; // too little eaten lately: no heavier load today
+    public static final String PRO_HOLD = "pro_hold"; // free plan: same as last time; raising it is the user's call
 
     static final double DELOAD_FACTOR = 0.9;
     static final int SECONDS_STEP = 5;
@@ -82,6 +83,37 @@ public final class Progression {
      * lowers a suggestion: they only stop it going up.
      */
     public static Target next(Planned planned, List<LoggedSet> history, TrainingSetup setup, boolean recoveryWeek, boolean underFed) {
+        return next(planned, history, setup, recoveryWeek, underFed, true);
+    }
+
+    /**
+     * As above. Without {@code autoProgress} (the free plan) a step up (more load, a rep, five
+     * seconds or a harder variation) becomes last session again, marked {@link #PRO_HOLD}: the
+     * user raises it by logging more. Corrections still apply: the first session's calibration,
+     * deloads after misses, and every hold above.
+     */
+    public static Target next(
+        Planned planned,
+        List<LoggedSet> history,
+        TrainingSetup setup,
+        boolean recoveryWeek,
+        boolean underFed,
+        boolean autoProgress
+    ) {
+        Target target = adjusted(planned, history, setup, recoveryWeek, underFed);
+        if (autoProgress || !STEPS_UP.contains(target.reason())) {
+            return target;
+        }
+        List<List<LoggedSet>> sessions = sessionsNewestFirst(history);
+        if (sessions.isEmpty() || !harder(target, sessions.get(0))) {
+            return target;
+        }
+        return repeatOf(planned, sessions.get(0), PRO_HOLD);
+    }
+
+    private static final java.util.Set<String> STEPS_UP = java.util.Set.of(INCREASE, ADD_REPS, LEVEL_UP, ADD_TIME);
+
+    private static Target adjusted(Planned planned, List<LoggedSet> history, TrainingSetup setup, boolean recoveryWeek, boolean underFed) {
         Target target = base(planned, history, setup, recoveryWeek);
         List<List<LoggedSet>> sessions = sessionsNewestFirst(history);
         if (sessions.isEmpty()) {

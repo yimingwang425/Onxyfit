@@ -2,6 +2,7 @@ package com.yxw1268.fyp.service;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.yxw1268.fyp.service.billing.BillingService;
 import com.yxw1268.fyp.service.training.DayOverride;
 import com.yxw1268.fyp.domain.UserProfile;
 import com.yxw1268.fyp.domain.WorkoutSet;
@@ -243,6 +244,7 @@ public class TrainingService {
     private final ProgressLogRepository progressLogRepository;
     private final FoodLogRepository foodLogRepository;
     private final ObjectMapper objectMapper;
+    private final BillingService billingService;
 
     public TrainingService(
         UserProfileRepository userProfileRepository,
@@ -251,8 +253,10 @@ public class TrainingService {
         ProgressLogService progressLogService,
         ProgressLogRepository progressLogRepository,
         FoodLogRepository foodLogRepository,
-        ObjectMapper objectMapper
+        ObjectMapper objectMapper,
+        BillingService billingService
     ) {
+        this.billingService = billingService;
         this.userProfileRepository = userProfileRepository;
         this.setRepository = setRepository;
         this.planService = planService;
@@ -260,6 +264,11 @@ public class TrainingService {
         this.progressLogRepository = progressLogRepository;
         this.foodLogRepository = foodLogRepository;
         this.objectMapper = objectMapper;
+    }
+
+    /** Whether the next session's targets step up by themselves (Pro) or repeat the last one (free). */
+    private boolean autoProgress(UserProfile profile) {
+        return profile.getUser() == null || billingService.isPro(profile.getUser().getLogin());
     }
 
     // ------------------------------------------------------------------ setup
@@ -429,13 +438,14 @@ public class TrainingService {
             );
         }
         Map<String, List<LoggedSet>> history = history(profile, ids(planned), date, HISTORY_DAYS);
+        boolean autoProgress = autoProgress(profile);
         List<ExerciseView> exercises = new ArrayList<>();
         // warm up the first heavy lift of each half of the body: what follows is already warm
         boolean upperWarm = false;
         boolean lowerWarm = false;
         for (Planned p : planned) {
             Exercise e = p.exercise();
-            Target target = Progression.next(p, history.getOrDefault(e.id(), List.of()), setup, plan.recoveryWeek(), fuel != null);
+            Target target = Progression.next(p, history.getOrDefault(e.id(), List.of()), setup, plan.recoveryWeek(), fuel != null, autoProgress);
             List<Progression.Warmup> warmups = List.of();
             if (!(e.lowerBody() ? lowerWarm : upperWarm)) {
                 warmups = Progression.warmups(e, target.weightKg(), setup.lb());
@@ -793,6 +803,7 @@ public class TrainingService {
         int reps = 0;
         double volume = 0;
         Map<String, String> newSwaps = new LinkedHashMap<>(setup.swaps());
+        boolean autoProgress = autoProgress(profile);
         for (String id : ids) {
             Exercise e = ExerciseLibrary.find(id).orElse(null);
             if (e == null) {
@@ -830,7 +841,7 @@ public class TrainingService {
                 .orElseGet(() -> ProgramBuilder.plan(e, Role.SECONDARY, setup, intensity(profile)));
             List<LoggedSet> withToday = new ArrayList<>(earlier.getOrDefault(id, List.of()));
             mine.forEach(s -> withToday.add(logged(s)));
-            Target t = Progression.next(planned, withToday, setup, false);
+            Target t = Progression.next(planned, withToday, setup, false, false, autoProgress);
             next.add(new NextTime(id, e.name(), t.weightKg(), t.reps(), t.seconds(), t.reason()));
             if (t.levelUp() != null) {
                 Exercise harder = ExerciseLibrary.find(t.levelUp()).orElse(null);

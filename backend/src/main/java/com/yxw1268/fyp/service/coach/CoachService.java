@@ -14,6 +14,7 @@ import com.yxw1268.fyp.repository.UserProfileRepository;
 import com.yxw1268.fyp.service.AiFeedbackService;
 import com.yxw1268.fyp.service.MlServiceClient;
 import com.yxw1268.fyp.service.PlanService;
+import com.yxw1268.fyp.service.billing.BillingService;
 import com.yxw1268.fyp.service.dto.PlanDTO;
 import com.yxw1268.fyp.service.plan.Lang;
 import com.yxw1268.fyp.service.plan.DayTarget;
@@ -57,6 +58,8 @@ public class CoachService {
 
     public static final int MAX_MESSAGE_LENGTH = 500;
     public static final int DAILY_MESSAGE_LIMIT = 60;
+    /** The kind of a reply that stands in for one the free plan does not include. */
+    public static final String PRO_REQUIRED = "pro_required";
     static final int MAX_STEPS = 4;
     static final int HISTORY_MESSAGES = 12;
     static final Duration HISTORY_WINDOW = Duration.ofDays(2);
@@ -107,6 +110,7 @@ public class CoachService {
     private final ProgressLogRepository progressLogRepository;
     private final PlanService planService;
     private final AiFeedbackService aiFeedbackService;
+    private final BillingService billingService;
 
     public CoachService(
         CoachTools tools,
@@ -117,8 +121,10 @@ public class CoachService {
         CoachNoteRepository noteRepository,
         ProgressLogRepository progressLogRepository,
         PlanService planService,
-        AiFeedbackService aiFeedbackService
+        AiFeedbackService aiFeedbackService,
+        BillingService billingService
     ) {
+        this.billingService = billingService;
         this.tools = tools;
         this.mlServiceClient = mlServiceClient;
         this.userProfileRepository = userProfileRepository;
@@ -156,6 +162,18 @@ public class CoachService {
             return transientReply(
                 zh ? "今天的消息数已经用完了，明天会重置。打卡和计划页面照常可用。" : "You've reached today's message limit. It resets tomorrow; the rest of the app works as usual.",
                 "limit"
+            );
+        }
+        int free = billingService.freeCoachMessagesPerDay();
+        if (
+            !billingService.isPro(login) &&
+            messageRepository.countByProfileIdAndSenderAndCreatedAtAfter(profile.getId(), CoachMessage.USER, dayStart) >= free
+        ) {
+            return transientReply(
+                zh
+                    ? "免费版每天可以和教练聊 " + free + " 条，今天的已经用完了。打卡、记录和计划照常可用；升级 Pro 可以不限次数。"
+                    : "The free plan includes " + free + " coach messages a day, and today's are used. Logging and your plan work as usual; Pro has no limit.",
+                PRO_REQUIRED
             );
         }
 
@@ -436,6 +454,10 @@ public class CoachService {
     public Optional<Nudge> nudge(String login, LocalDate clientDate) {
         Optional<UserProfile> profileOpt = userProfileRepository.findOneByUserLogin(login);
         if (profileOpt.isEmpty()) {
+            return Optional.empty();
+        }
+        // following up unprompted is part of Pro
+        if (!billingService.isPro(login)) {
             return Optional.empty();
         }
         UserProfile profile = profileOpt.orElseThrow();

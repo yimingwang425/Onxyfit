@@ -262,6 +262,8 @@ export class FoodLogPage {
       },
       error: (e: HttpErrorResponse) => {
         this.repairBusy = false;
+        // a Pro feature: the paywall opens, and the proposal stays for when they come back
+        if (e.status === 402) return;
         this.repair = null;
         this.error = this.message(e, 'fl.errAdjust');
       },

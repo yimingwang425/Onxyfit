@@ -5,9 +5,10 @@ import { Router } from '@angular/router';
 import { AuthService } from '../../services/auth';
 import { UserProfileService } from '../../services/user-profile'; 
 import { addIcons } from 'ionicons';
-import { settingsOutline, chevronForward, personOutline, statsChartOutline, chatbubbleEllipsesOutline, bookmarkOutline } from 'ionicons/icons';
+import { settingsOutline, chevronForward, personOutline, statsChartOutline, chatbubbleEllipsesOutline, bookmarkOutline, sparklesOutline } from 'ionicons/icons';
+import { BillingService, daysLeft } from '../../services/billing.service';
 
-import { TPipe } from '../../i18n/i18n.service';
+import { I18n, TPipe } from '../../i18n/i18n.service';
 
 @Component({
   selector: 'app-tab4',
@@ -28,9 +29,11 @@ export class Tab4Page implements OnInit, OnDestroy {
   constructor(
     private auth: AuthService, 
     private router: Router,
-    private userProfileService: UserProfileService 
+    private userProfileService: UserProfileService,
+    readonly billing: BillingService,
+    private i18n: I18n
   ) {
-    addIcons({ settingsOutline, chevronForward, personOutline, statsChartOutline, chatbubbleEllipsesOutline, bookmarkOutline });
+    addIcons({ settingsOutline, chevronForward, personOutline, statsChartOutline, chatbubbleEllipsesOutline, bookmarkOutline, sparklesOutline });
   }
 
   private profileUpdatedHandler = (ev: any) => {
@@ -51,6 +54,20 @@ export class Tab4Page implements OnInit, OnDestroy {
     this.pickAvatar();
     this.loadProfile();
     this.loadAIPlanInfo();
+    this.billing.refresh().subscribe({ error: () => undefined });
+  }
+
+  /** Where the plan stands, at a glance: beta, trial days, active, or an upgrade prompt. */
+  get proStatus(): string {
+    const s = this.billing.status();
+    if (!s) return '';
+    if (!s.enforced) return this.i18n.t('pro.row.beta');
+    if (s.status === 'TRIAL') return this.i18n.t('pro.row.trial', { n: daysLeft(s.trialEndsAt) });
+    return this.i18n.t(s.pro ? 'pro.row.active' : 'pro.row.free');
+  }
+
+  goToPro() {
+    this.router.navigate(['/pro']);
   }
 
   private loadAIPlanInfo() {

@@ -362,3 +362,15 @@ ion-footer {
     background: #fff;
   }
 }
+
+.pro-link {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: var(--fs-footnote);
+  font-weight: 600;
+  text-decoration: none;
+}

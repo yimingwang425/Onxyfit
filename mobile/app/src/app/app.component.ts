@@ -5,6 +5,7 @@ import { Router } from '@angular/router';
 import { AuthService } from './services/auth';
 import { I18n } from './i18n/i18n.service';
 import { UserProfileService } from './services/user-profile';
+import { BillingService, ProGate } from './services/billing.service';
 
 @Component({
   selector: 'app-root',
@@ -23,9 +24,17 @@ export class AppComponent {
     private router: Router,
     private auth: AuthService,
     i18n: I18n,
-    profiles: UserProfileService
+    profiles: UserProfileService,
+    billing: BillingService,
+    gate: ProGate
   ) {
     this.initializeApp();
+    // the plan decides which upgrade prompts show; the server enforces it either way
+    if (this.auth.isLoggedIn()) billing.refresh().subscribe({ error: () => undefined });
+    // a Pro feature the server turned down: show what Pro is, for that feature
+    gate.required.subscribe(feature => {
+      if (!this.router.url.startsWith('/pro')) this.router.navigate(['/pro'], { queryParams: { feature } });
+    });
     // what the server writes follows the app's language: on start, and whenever it changes
     effect(() => {
       const lang = i18n.lang();

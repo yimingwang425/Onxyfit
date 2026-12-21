@@ -176,6 +176,37 @@ class ProgressionSimulationTest {
         assertThat(stay.levelUp()).isNull();
     }
 
+    @Test
+    void theFreePlanRepeatsLastSessionButStillCorrects() {
+        TrainingSetup setup = new TrainingSetup(3, 60, ExerciseLibrary.GYM, 2, Set.of(), Map.of(), true, 75, 30, false);
+        Planned bench = ProgramBuilder.plan(ExerciseLibrary.get("bench_press"), Role.MAIN, setup, 0.5);
+
+        // every set at the top: Pro adds weight, the free plan repeats the session
+        assertThat(Progression.next(bench, atTop(bench, 60.0), setup, false, false, true).reason()).isEqualTo(Progression.INCREASE);
+        Target same = Progression.next(bench, atTop(bench, 60.0), setup, false, false, false);
+        assertThat(same.reason()).isEqualTo(Progression.PRO_HOLD);
+        assertThat(same.weightKg()).isEqualTo(60.0);
+        assertThat(same.reps()).isEqualTo(bench.high());
+
+        // the user raising it themselves carries on from what they logged
+        assertThat(Progression.next(bench, atTop(bench, 62.5), setup, false, false, false).weightKg()).isEqualTo(62.5);
+
+        // missing twice still deloads: corrections are not a Pro feature
+        List<LoggedSet> missed = new ArrayList<>();
+        for (int i = 0; i < bench.sets(); i++) missed.add(new LoggedSet(START.minusDays(3), i, 60.0, bench.low() - 2, null));
+        for (int i = 0; i < bench.sets(); i++) missed.add(new LoggedSet(START, i, 60.0, bench.low() - 2, null));
+        assertThat(Progression.next(bench, missed, setup, false, false, false).reason()).isEqualTo(Progression.DELOAD);
+
+        // a mastered bodyweight exercise is not moved on to its harder version
+        TrainingSetup home = new TrainingSetup(3, 60, Set.of(), 1, Set.of(), Map.of(), true, 75, 30, false);
+        Planned incline = ProgramBuilder.plan(ExerciseLibrary.get("incline_push_up"), Role.MAIN, home, 0.5);
+        List<LoggedSet> mastered = new ArrayList<>();
+        for (int i = 0; i < incline.sets(); i++) mastered.add(new LoggedSet(START, i, null, incline.high(), null));
+        Target stay = Progression.next(incline, mastered, home, false, false, false);
+        assertThat(stay.reason()).isEqualTo(Progression.PRO_HOLD);
+        assertThat(stay.levelUp()).isNull();
+    }
+
     /** A session with every set at the top of the range, after an earlier one (so not the first). */
     private static List<LoggedSet> atTop(Planned p, double load) {
         List<LoggedSet> sets = new ArrayList<>();

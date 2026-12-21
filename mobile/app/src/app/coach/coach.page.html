@@ -29,8 +29,9 @@
     <p class="load-failed" *ngIf="loadFailed">{{ 'coach.loadFailed' | t }}</p>
 
     <ng-container *ngFor="let m of messages">
-      <div class="bubble" [class.user]="m.sender === 'user'" [class.coach]="m.sender === 'coach'" [class.medical]="m.kind === 'medical'" [class.muted]="m.kind === 'unavailable' || m.kind === 'limit'">
+      <div class="bubble" [class.user]="m.sender === 'user'" [class.coach]="m.sender === 'coach'" [class.medical]="m.kind === 'medical'" [class.muted]="m.kind === 'unavailable' || m.kind === 'limit' || m.kind === 'pro_required'">
         <p>{{ m.text }}</p>
+        <a class="pro-link" *ngIf="m.kind === 'pro_required'" [routerLink]="['/pro']" [queryParams]="{ feature: 'coach' }">{{ 'pro.learn' | t }}</a>
 
         <div class="action" *ngFor="let a of m.actions" [class.pending]="a.confirmable" [class.applied]="isApplied(a)">
           <div class="action-head">

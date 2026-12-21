@@ -3,6 +3,7 @@ package com.yxw1268.fyp.web.rest;
 import com.yxw1268.fyp.domain.UserProfile;
 import com.yxw1268.fyp.repository.UserProfileRepository;
 import com.yxw1268.fyp.security.SecurityUtils;
+import com.yxw1268.fyp.service.billing.BillingService;
 import com.yxw1268.fyp.service.FoodLogService;
 import com.yxw1268.fyp.service.PlanRepairService;
 import com.yxw1268.fyp.service.dto.PlanDTO;
@@ -21,9 +22,11 @@ public class PlanRepairResource {
 
     private final PlanRepairService planRepairService;
     private final UserProfileRepository userProfileRepository;
+    private final BillingService billingService;
 
-    public PlanRepairResource(PlanRepairService planRepairService, UserProfileRepository userProfileRepository) {
+    public PlanRepairResource(PlanRepairService planRepairService, UserProfileRepository userProfileRepository, BillingService billingService) {
         this.planRepairService = planRepairService;
+        this.billingService = billingService;
         this.userProfileRepository = userProfileRepository;
     }
 
@@ -38,8 +41,11 @@ public class PlanRepairResource {
 
     @PostMapping("/apply")
     public AppliedVM apply(@RequestBody DateVM body) {
+        // the preview is free: seeing what would change is how the free plan learns what Pro does
+        UserProfile profile = profile();
+        billingService.requirePro(profile.getUser().getLogin(), BillingService.REPAIR);
         return planRepairService
-            .apply(profile(), FoodLogService.date(body.localDate()))
+            .apply(profile, FoodLogService.date(body.localDate()))
             .map(a -> new AppliedVM(a.proposal(), a.plan()))
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.CONFLICT, "Today is already on track, so nothing was changed."));
     }

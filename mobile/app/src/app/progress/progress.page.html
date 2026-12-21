@@ -41,7 +41,13 @@
           </div>
           <p class="sub">{{ (trend!.expenditureFromFood ? 'prog.burnFromFood' : 'prog.burnFromPlan') | t: { formula: kcal(trend!.formulaKcal) } }}</p>
         </ng-container>
-        <ng-template #burnPending><p class="hint">{{ 'prog.burnPending' | t }}</p></ng-template>
+        <ng-template #burnPending>
+          <div class="locked" *ngIf="trend!.insightLocked; else burnWait">
+            <p>{{ 'prog.burnLocked' | t }}</p>
+            <a class="pill" [routerLink]="['/pro']" [queryParams]="{ feature: 'insight' }">{{ 'pro.learn' | t }}</a>
+          </div>
+          <ng-template #burnWait><p class="hint">{{ 'prog.burnPending' | t }}</p></ng-template>
+        </ng-template>
         <p class="foot-note" *ngIf="intakeGap !== null">
           {{ (intakeGap > 50 ? 'prog.intakeOver' : intakeGap < -50 ? 'prog.intakeUnder' : 'prog.intakeOn') | t: { days: trend!.loggedDays, avg: kcal(trend!.loggedAvgKcal), target: kcal(trend!.targetAvgKcal), gap: kcal(abs(intakeGap)) } }}
         </p>

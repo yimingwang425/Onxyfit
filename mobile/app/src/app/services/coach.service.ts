@@ -29,7 +29,7 @@ export interface CoachAction {
   traceId?: string | null;
 }
 
-export type CoachKind = 'answer' | 'general' | 'clarify' | 'decline' | 'medical' | 'unavailable' | 'limit';
+export type CoachKind = 'answer' | 'general' | 'clarify' | 'decline' | 'medical' | 'unavailable' | 'limit' | 'pro_required';
 
 export interface CoachMessage {
   /** Null for replies the server did not keep (a limit reached, an empty message). */

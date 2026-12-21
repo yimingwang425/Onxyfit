@@ -1,5 +1,6 @@
 import { Component, ElementRef, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { AlertController, IonContent, IonIcon, IonRefresher, IonRefresherContent, IonSpinner } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import { checkmarkCircle } from 'ionicons/icons';
@@ -35,7 +36,7 @@ const CM_PER_IN = 2.54;
   templateUrl: './progress.page.html',
   styleUrls: ['./progress.page.scss'],
   standalone: true,
-  imports: [CommonModule, IonContent, IonSpinner, IonIcon, IonRefresher, IonRefresherContent, TPipe],
+  imports: [CommonModule, RouterLink, IonContent, IonSpinner, IonIcon, IonRefresher, IonRefresherContent, TPipe],
 })
 export class ProgressPage {
   @ViewChild('weightCanvas') private weightCanvas?: ElementRef<HTMLCanvasElement>;

@@ -81,6 +81,8 @@ public class PlanService {
     private final WorkoutSetRepository workoutSetRepository;
     private final FoodLogRepository foodLogRepository;
 
+    private final com.yxw1268.fyp.service.billing.BillingService billingService;
+
     public PlanService(
         PlanRepository planRepository,
         ProgressLogRepository progressLogRepository,
@@ -88,8 +90,10 @@ public class PlanService {
         PlanMapper planMapper,
         MlServiceClient mlServiceClient,
         WorkoutSetRepository workoutSetRepository,
-        FoodLogRepository foodLogRepository
+        FoodLogRepository foodLogRepository,
+        com.yxw1268.fyp.service.billing.BillingService billingService
     ) {
+        this.billingService = billingService;
         this.workoutSetRepository = workoutSetRepository;
         this.foodLogRepository = foodLogRepository;
         this.planRepository = planRepository;
@@ -617,6 +621,8 @@ public class PlanService {
      * @param targetAvgKcal what the plan asked for on those days
      * @param waist waist measurements, oldest first
      * @param waistChangeCm the waist over four weeks, null without two measurements two weeks apart
+     * @param insightLocked the measured maintenance is a Pro feature and this account is on the free plan:
+     *     it is left out (the weight trend and the intake comparison stay)
      */
     public record BodyTrend(
         List<EnergyModel.Point> points,
@@ -632,7 +638,8 @@ public class PlanService {
         Integer loggedAvgKcal,
         Integer targetAvgKcal,
         List<WaistPoint> waist,
-        Double waistChangeCm
+        Double waistChangeCm,
+        boolean insightLocked
     ) {}
 
     public record WaistPoint(LocalDate date, double cm) {}
@@ -662,7 +669,8 @@ public class PlanService {
             : (int) Math.round(lastTwoWeeks.stream().mapToDouble(l -> planned.apply(l.date())).average().orElse(0));
 
         boolean fromFood = recent != null && recent.loggedDays() >= FOOD_LOG_DAYS_FOR_EXPENDITURE;
-        boolean showExpenditure = recent != null && recent.maintenanceReady() && (fromFood || details != null);
+        boolean locked = profile.getUser() != null && !billingService.isPro(profile.getUser().getLogin());
+        boolean showExpenditure = !locked && recent != null && recent.maintenanceReady() && (fromFood || details != null);
         int weighIns = recent == null ? 0 : recent.weighIns();
 
         NavigableMap<LocalDate, Double> waistByDay = new TreeMap<>();
@@ -688,7 +696,8 @@ public class PlanService {
             loggedAvg,
             targetAvg,
             waistByDay.entrySet().stream().map(e -> new WaistPoint(e.getKey(), e.getValue())).toList(),
-            BodySignals.waistChange(waistByDay, today)
+            BodySignals.waistChange(waistByDay, today),
+            locked
         );
     }
 

@@ -36,6 +36,8 @@ export interface BodyTrend {
   targetAvgKcal: number | null;
   waist: { date: string; cm: number }[];
   waistChangeCm: number | null;
+  /** The measured maintenance is Pro and this account is on the free plan: it is left out. */
+  insightLocked?: boolean;
 }
 
 export type Mood = 'Energetic' | 'Neutral' | 'Tired' | 'Stressed';

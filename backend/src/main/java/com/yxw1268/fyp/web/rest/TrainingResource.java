@@ -2,6 +2,7 @@ package com.yxw1268.fyp.web.rest;
 
 import com.yxw1268.fyp.security.SecurityUtils;
 import com.yxw1268.fyp.service.TrainingService;
+import com.yxw1268.fyp.service.billing.BillingService;
 import com.yxw1268.fyp.service.training.ExerciseGuides;
 import java.time.LocalDate;
 import java.util.List;
@@ -20,9 +21,11 @@ import org.springframework.web.server.ResponseStatusException;
 public class TrainingResource {
 
     private final TrainingService trainingService;
+    private final BillingService billingService;
 
-    public TrainingResource(TrainingService trainingService) {
+    public TrainingResource(TrainingService trainingService, BillingService billingService) {
         this.trainingService = trainingService;
+        this.billingService = billingService;
     }
 
     @GetMapping("/day")
@@ -91,6 +94,12 @@ public class TrainingResource {
      */
     @PostMapping("/adjust")
     public TrainingService.DayView adjust(@RequestBody AdjustVM body) {
+        // sparing a sore joint is safety and stays free; rebuilding the session around less time or
+        // taken equipment is plan repair, a Pro feature (swapping one exercise by hand stays free)
+        boolean clear = Boolean.TRUE.equals(body.clear());
+        if (!clear && (body.minutes() != null || (body.unavailable() != null && !body.unavailable().isEmpty()))) {
+            billingService.requirePro(login(), BillingService.REPAIR);
+        }
         return trainingService.adjust(login(), body.localDate(), body.minutes(), body.avoid(), body.unavailable(), Boolean.TRUE.equals(body.clear()));
     }
 

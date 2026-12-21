@@ -1,0 +1,47 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-buttons slot="start"><ion-back-button defaultHref="/tabs/tab4" text=""></ion-back-button></ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="page">
+    <h1>OnyxFit <span class="pro">Pro</span></h1>
+    <p class="lede">{{ (feature ? 'pro.lede.' + feature : 'pro.lede') | t }}</p>
+    <p class="standing" *ngIf="!loading && standing">{{ standing }}</p>
+    <div class="center" *ngIf="loading"><ion-spinner name="crescent"></ion-spinner></div>
+
+    <ul class="features">
+      <li *ngFor="let f of features" [class.lead]="f === feature">
+        <span class="icon"><ion-icon [name]="icons[f]"></ion-icon></span>
+        <span class="text">
+          <strong>{{ 'pro.f.' + f | t }}</strong>
+          <small>{{ 'pro.f.' + f + '.d' | t: { n: billing.status()?.freeCoachMessagesPerDay ?? 3 } }}</small>
+        </span>
+      </li>
+    </ul>
+
+    <p class="free">{{ 'pro.alwaysFree' | t }}</p>
+
+    <ng-container *ngIf="canBuy">
+      <div class="plans" role="radiogroup">
+        <button type="button" *ngFor="let p of prices" role="radio" [attr.aria-checked]="plan === p.plan" [class.on]="plan === p.plan" (click)="plan = p.plan">
+          <span class="plan-top">
+            <span class="plan-name">{{ 'pro.plan.' + p.plan | t }}</span>
+            <span class="save" *ngIf="p.savePct">{{ 'pro.save' | t: { n: p.savePct } }}</span>
+          </span>
+          <span class="plan-price">{{ p.amount }}<small>{{ 'pro.per.' + p.plan | t }}</small></span>
+          <span class="plan-sub" *ngIf="p.perMonth">{{ 'pro.perMonth' | t: { price: p.perMonth } }}</span>
+          <span class="tick" *ngIf="plan === p.plan"><ion-icon name="checkmark"></ion-icon></span>
+        </button>
+      </div>
+      <button type="button" class="cta" (click)="buy()">{{ (billing.status()?.status === 'TRIAL' ? 'pro.keep' : 'pro.get') | t }}</button>
+      <p class="fine">{{ 'pro.fine' | t }}</p>
+    </ng-container>
+
+    <div class="links" *ngIf="billing.status()?.enforced">
+      <button type="button" class="link" (click)="restore()" [disabled]="restoring">{{ 'pro.restore' | t }}</button>
+      <button type="button" class="link" *ngIf="billing.status()?.status === 'ACTIVE' || billing.status()?.status === 'GRACE'" (click)="manage()">{{ 'pro.manage' | t }}</button>
+    </div>
+  </div>
+</ion-content>

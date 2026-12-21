@@ -90,3 +90,15 @@ h2 { margin: 0 0 6px; font-size: var(--fs-headline); font-weight: 700; letter-sp
   &.done { background: var(--ink); color: var(--bg); }
   &.future { background: transparent; color: var(--ink-3); }
 }
+
+.locked {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px;
+  border-radius: var(--radius-m);
+  background: var(--fill);
+  p { margin: 0; font-size: var(--fs-footnote); color: var(--ink-2); line-height: 1.4; }
+  a.pill { display: inline-flex; align-items: center; justify-content: center; line-height: 1; text-decoration: none; }
+}

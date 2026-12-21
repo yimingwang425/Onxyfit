@@ -192,3 +192,10 @@ ion-toolbar {
   from { opacity: 0; transform: translateY(10px); }
   to { opacity: 1; transform: translateY(0); }
 }
+.icon-box.pro { background: #000; color: #fff; }
+.item-status {
+  margin-right: 6px;
+  font-size: var(--fs-footnote);
+  color: var(--ink-2);
+  &.cta { color: var(--ink); font-weight: 700; }
+}

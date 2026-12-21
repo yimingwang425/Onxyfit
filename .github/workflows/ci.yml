@@ -64,5 +64,7 @@ jobs:
           cache: npm
           cache-dependency-path: mobile/app/package-lock.json
       - run: npm ci
+      - name: Unit tests (includes the demo audit and the form-check replays)
+        run: npx ng test --watch=false --browsers=ChromeHeadlessCI
       - name: Build
         run: npx ng build --configuration production

@@ -20,15 +20,14 @@ def fake_response(status=200, body=None, text=''):
 
 
 def test_routes_need_the_internal_token(client):
-    assert client.post('/api/assistant/intent', json={'text': 'hi'}).status_code == 401
+    assert client.post('/api/coach/step', json={}).status_code == 401
     assert client.get('/internal/metrics').status_code == 401
     assert client.get('/health').status_code == 200
 
 
 def test_the_callers_trace_id_is_kept_and_returned(client, monkeypatch):
-    monkeypatch.setattr(service, 'chat_completion', lambda *a, **k: None)
     trace = 'abcdef12-3456-7890-abcd-ef1234567890'
-    response = client.post('/api/assistant/intent', headers={**HEADERS, 'X-Trace-Id': trace}, json={'text': 'swap dinner'})
+    response = client.get('/internal/metrics', headers={**HEADERS, 'X-Trace-Id': trace})
     assert response.headers['X-Trace-Id'] == trace
 
 
@@ -36,10 +35,10 @@ def test_a_model_call_records_tokens_and_latency(monkeypatch):
     body = {'choices': [{'message': {'content': '{"intent": "refuse"}'}, 'finish_reason': 'stop'}],
             'usage': {'prompt_tokens': 420, 'completion_tokens': 37}}
     monkeypatch.setattr(service.requests, 'post', lambda *a, **k: fake_response(200, body))
-    with telemetry.generation('assistant_intent'):
+    with telemetry.generation('coach_step'):
         text = service.chat_completion([{'role': 'user', 'content': 'x'}], max_tokens=10, temperature=0, timeout=5)
     assert text == '{"intent": "refuse"}'
-    calls = telemetry.metrics.snapshot()['tasks']['assistant_intent']['llm_calls']
+    calls = telemetry.metrics.snapshot()['tasks']['coach_step']['llm_calls']
     assert calls['outcomes'] == {'ok': 1}
     assert (calls['input_tokens'], calls['output_tokens']) == (420, 37)
 
@@ -49,18 +48,6 @@ def test_a_provider_error_is_recorded_as_such(monkeypatch):
     with telemetry.generation('meal_swap'):
         assert service.chat_completion([], max_tokens=10, temperature=0, timeout=5) is None
     assert telemetry.metrics.snapshot()['tasks']['meal_swap']['llm_calls']['outcomes'] == {'http_error': 1}
-
-
-def test_intent_classification_shows_up_in_metrics(client, monkeypatch):
-    answers = iter(['{"intent": "swap_meal", "day": "Wednesday", "slot": "dinner"}', 'not json', None])
-    monkeypatch.setattr(service, 'chat_completion', lambda *a, **k: next(answers))
-    got = [client.post('/api/assistant/intent', headers=HEADERS, json={'text': t, 'today': 1}).get_json()['intent']
-           for t in ('change wednesday dinner', 'garbage', 'anything')]
-    assert got == ['swap_meal', 'refuse', 'unavailable']
-    gens = client.get('/internal/metrics', headers=HEADERS).get_json()['tasks']['assistant_intent']['generations']
-    assert gens['labels'] == {'swap_meal': 1, 'refuse': 1, 'unavailable': 1}
-    assert gens['rejections'] == {'invalid_response': 1}
-    assert gens['status'] == {'ok': 2, 'llm_unavailable': 1}
 
 
 def _item(name, *foods):

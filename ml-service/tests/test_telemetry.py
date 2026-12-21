@@ -29,11 +29,11 @@ def test_a_failed_generation_lowers_the_success_rate():
     assert gens['status'] == {'ok': 2, 'restrictions': 1, 'llm_unavailable': 1}
 
 
-def test_labels_record_the_mix_of_intents():
+def test_labels_record_the_mix_of_outcomes():
     for label in ('refuse', 'swap_meal', 'refuse'):
-        with telemetry.generation('assistant_intent') as gen:
+        with telemetry.generation('coach_step') as gen:
             gen.finish('ok', label=label)
-    assert telemetry.metrics.snapshot()['tasks']['assistant_intent']['generations']['labels'] == {'refuse': 2, 'swap_meal': 1}
+    assert telemetry.metrics.snapshot()['tasks']['coach_step']['generations']['labels'] == {'refuse': 2, 'swap_meal': 1}
 
 
 def test_cost_is_unknown_rather_than_guessed_without_prices(monkeypatch):
@@ -53,10 +53,10 @@ def test_cache_hits_are_priced_separately_and_counted(monkeypatch):
     # DeepSeek reports cache hits in its own field as well as OpenAI's
     assert telemetry.cached_tokens({'prompt_cache_hit_tokens': 640}) == 640
     assert telemetry.cached_tokens({'prompt_tokens_details': {'cached_tokens': 512}}) == 512
-    with telemetry.generation('assistant_intent'):
+    with telemetry.generation('coach_step'):
         telemetry.record_call(model='m', base_url='https://api.deepseek.com', latency_s=0.5, outcome='ok',
                               usage={'prompt_tokens': 800, 'completion_tokens': 20, 'prompt_cache_hit_tokens': 600})
-    calls = telemetry.metrics.snapshot()['tasks']['assistant_intent']['llm_calls']
+    calls = telemetry.metrics.snapshot()['tasks']['coach_step']['llm_calls']
     assert calls['cache_hit_rate'] == 0.75
 
 
@@ -69,7 +69,7 @@ def test_only_safe_trace_ids_are_accepted():
 
 def test_records_are_one_json_line_without_user_content(monkeypatch, capsys):
     monkeypatch.setattr(telemetry, 'LOG_ENABLED', True)
-    with telemetry.generation('assistant_intent') as gen:
+    with telemetry.generation('coach_step') as gen:
         telemetry.record_call(model='m', base_url='x', latency_s=0.1, outcome='ok')
         gen.finish('ok', label='refuse')
     lines = [json.loads(line) for line in capsys.readouterr().out.strip().splitlines()]

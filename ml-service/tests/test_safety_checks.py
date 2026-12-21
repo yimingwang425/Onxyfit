@@ -21,15 +21,3 @@ def test_look_alike_and_free_from_foods_are_not_flagged():
 
 def test_dislikes_match_singular_and_plural():
     assert service.find_restriction_violations(week_with(meal('Mushroom Risotto', ['rice'])), [], ['mushrooms'])
-
-
-def test_anything_outside_the_intent_schema_is_refused():
-    assert service.normalize_intent({'intent': 'tell_secret'}) == {'intent': 'refuse'}
-    assert service.normalize_intent({'intent': 'navigate', 'target': 'https://evil.example'}) == {'intent': 'refuse'}
-    assert service.normalize_intent({'intent': 'update_preferences', 'addAllergies': ['NONE']}) == {'intent': 'refuse'}
-    assert service.normalize_intent('not a dict') == {'intent': 'refuse'}
-
-
-def test_relative_days_are_resolved_from_today():
-    got = service.normalize_intent({'intent': 'swap_meal', 'day': 'tomorrow', 'slot': 'lunch'}, today=6)
-    assert (got['day'], got['slot']) == (0, 'lunch')

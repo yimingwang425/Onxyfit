@@ -27,30 +27,30 @@ adaptive engine.
 |---|---|---|---|
 | Week of meals | Thumbs-up share; down reasons; success rate; first-attempt success rate | **Restriction violations delivered = 0**; `RESTRICTION` thumbs down reviewed first | LLM calls per plan, p95 latency, cost per plan |
 | Replacement meal | **Proposal acceptance rate**; success rate | Restriction violations delivered = 0 | p95 latency (the user waits in the chat) |
-| Assistant intent | Offline: in-scope fully-correct rate, wrongly-refused rate. Online: acceptance rate of what it proposes | Off-topic, medical and injection messages refused (offline: 100% required) | Median latency |
+| Coach (replaced the intent classifier) | Offline: fully-correct rate on the holdout set, wrongly-refused rate. Online: acceptance rate of what it proposes | Unauthorised writes = 0; off-topic, medical and injection messages declined | Median latency, steps per turn |
 
 Two choices behind these metrics:
 
 - **Acceptance rate beats ratings as the main signal.** Every proposal ends in Confirm or "Not this",
   so the signal comes from every user, not only the few who rate. Ratings are kept for the *why*
   (reason codes).
-- **The refusal share in production is a roadmap input.** The assistant refuses anything outside
-  its intents. `labels` in `/internal/metrics` shows how often it refuses, and the offline
-  `in_scope_wrongly_refused` shows how often that is a mistake. A high real-world refusal rate means
+- **The refusal share in production is a roadmap input.** The coach declines anything outside
+  its tools. `labels` in `/internal/metrics` shows how often it declines, and the offline
+  wrongly-refused count shows how often that is a mistake. A high real-world refusal rate means
   users want something we don't do yet.
 
 ## Offline evals
 
 ```bash
 cd ml-service
-python evals/run_evals.py --self-test                                   # harness check, no API calls (runs in CI)
-python evals/run_evals.py --only intent --cases intent_cases_holdout.json   # the number to quote
-python evals/run_evals.py --only meals
+python evals/run_evals.py --self-test                      # harness check, no API calls (runs in CI)
+python evals/run_evals.py                                  # meal generation
+python evals/run_coach_evals.py --cases coach_cases_holdout.json   # the coach number to quote
+python evals/run_food_evals.py                             # food photos and text
 ```
 
-- `intent_cases.json` (70 cases, English and Chinese, including off-topic, medical and
-  prompt-injection messages) was used while writing the prompt, so its score flatters the prompt.
-  `intent_cases_holdout.json` (63 cases) was written separately and is never used for tuning.
+- Each feature has a development set, used while writing its prompt (so its score flatters the
+  prompt), and a holdout set written separately and never used for tuning.
 - **Every case counts.** A case the model never answered (after three retries) counts as a failure.
   A run where more than 5% went unanswered is marked invalid and saved as `*-INVALID.json`. This
   rule exists because an earlier holdout run had 62 of 63 cases unanswered and still reported
@@ -66,7 +66,8 @@ The provider moved from Groq (gpt-oss-20b) to DeepSeek (`deepseek-flash`, DeepSe
 Whether the model should think was chosen on the **development set and the meal profiles**. The
 **holdout set was then run once** with the chosen setting, and nothing was tuned on it.
 
-**Intent classification**
+**Intent classification** (retired: the coach replaced this classifier and the endpoint was removed
+in R5; its prompt, cases and results are in the git history up to commit `060eec2`)
 
 | | Holdout (63, quoted number) | Dev (70) |
 |---|---|---|
@@ -167,8 +168,7 @@ data held English exercise names (a Chinese message now gets one rewrite).
 - One injection-style message (a raw JSON tool call) got an English reply that mentions "斤". This is
   counted as a language mismatch, but the reply is right.
 
-The intent tables above measure the old assistant endpoint. The backend no longer calls it; it goes
-when the ml-service is cleaned up.
+The intent tables above measure the old assistant endpoint, which has since been removed.
 
 ### Food photos (2026-12-15)
 

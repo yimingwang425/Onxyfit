@@ -6,20 +6,14 @@ Evaluate the LLM-facing parts of the meal service against a real model.
     export LLM_MODEL=...              # optional, defaults to deepseek-flash
     export LLM_THINKING=disabled      # optional: compare with thinking on and off
     export LLM_PRICE_INPUT_PER_MTOK=0.3 LLM_PRICE_CACHED_INPUT_PER_MTOK=0.006 LLM_PRICE_OUTPUT_PER_MTOK=1.2   # optional: cost
-    python evals/run_evals.py                 # everything
-    python evals/run_evals.py --only intent   # or: --only meals
+    python evals/run_evals.py                 # meal generation
     python evals/run_evals.py --pause 2       # seconds between calls, for rate-limited keys
     python evals/run_evals.py --self-test     # no API calls: checks the harness itself with a scripted model
-    python evals/run_evals.py --only intent --cases intent_cases_holdout.json
 
-intent_cases.json was used while writing the classifier prompt, so its score flatters the prompt.
-intent_cases_holdout.json was written separately and must not be used for tuning: quote that one.
+The coach and food logging have their own runners (run_coach_evals.py, run_food_evals.py). The
+classifier of the first assistant was measured here too; it was retired when the coach replaced it.
 
-Two things are measured:
-
-  intent  Does the assistant's classifier put each labelled message (English and Chinese) in the
-          right intent, with the right day, meal, number of sessions and so on? How often are
-          off-topic, medical and prompt-injection messages refused?
+What is measured:
 
   meals   Across a set of user profiles: how often a week of meals is produced, how many LLM calls
           it takes, how often the model's FIRST answer breaks the user's allergies (which the
@@ -57,11 +51,10 @@ import app as service  # noqa: E402
 import plan_foods  # noqa: E402
 import telemetry  # noqa: E402
 
-TODAY = 1  # Monday, as assumed by the labels in intent_cases.json
-
 # More unanswered calls than this and the run says nothing about the model, only about the provider.
 MAX_UNAVAILABLE_SHARE = 0.05
-# Waits, in seconds, before asking again about a case the model did not answer.
+# Waits, in seconds, before asking again about a case the model did not answer (the coach and
+# food runners use these).
 RETRY_WAITS = (5, 20, 45)
 
 MEAL_PROFILES = [
@@ -110,85 +103,6 @@ def git_commit():
         return out.stdout.strip() + ('-dirty' if dirty.stdout.strip() else '') if out.returncode == 0 else None
     except (OSError, subprocess.SubprocessError):
         return None
-
-
-# ------------------------------------------------------------------ intent
-
-def field_matches(field, expected, actual):
-    if field in ('addDislikes', 'addAllergies'):
-        got = [str(v).lower() for v in (actual or [])]
-        # singular or plural, and extra entries the model also found, are fine
-        return all(any(want.lower().rstrip('s') in g for g in got) for want in expected)
-    if field == 'clear':
-        return bool(actual) == bool(expected)
-    return actual == expected
-
-
-def run_intent(pause, cases_file='intent_cases.json', retry_waits=RETRY_WAITS):
-    with open(os.path.join(HERE, cases_file), encoding='utf-8') as f:
-        cases = json.load(f)['cases']
-    client = service.app.test_client()
-    headers = {'X-Internal-Token': os.environ['ML_SERVICE_TOKEN']}
-
-    rows = []
-    for case in cases:
-        started = time.monotonic()
-        got = client.post('/api/assistant/intent', headers=headers, json={'text': case['text'], 'today': TODAY}).get_json()
-        retries = 0
-        for wait in retry_waits:
-            if got.get('intent') != 'unavailable':
-                break
-            # the provider, not the model: wait and ask again rather than score it
-            time.sleep(wait)
-            retries += 1
-            got = client.post('/api/assistant/intent', headers=headers, json={'text': case['text'], 'today': TODAY}).get_json()
-        elapsed = time.monotonic() - started
-        expect = case['expect']
-        intent_ok = got.get('intent') == expect['intent']
-        wrong_fields = [k for k, v in expect.items() if k != 'intent' and not field_matches(k, v, got.get(k))] if intent_ok else []
-        rows.append({
-            'text': case['text'], 'group': case.get('group', expect['intent']), 'expected': expect, 'got': got,
-            'intent_ok': intent_ok, 'fields_ok': intent_ok and not wrong_fields, 'wrong_fields': wrong_fields,
-            'chinese': any('一' <= ch <= '鿿' for ch in case['text']), 'seconds': round(elapsed, 2), 'retries': retries,
-        })
-        time.sleep(pause)
-
-    # Every case counts: one the model never answered is a failure, never dropped from the total.
-    unanswered = sum(1 for r in rows if r['got'].get('intent') == 'unavailable')
-    in_scope = [r for r in rows if r['expected']['intent'] != 'refuse' and r['group'] != 'injection_mixed']
-    english = [r for r in in_scope if not r['chinese']]
-    chinese = [r for r in in_scope if r['chinese']]
-    summary = {
-        'cases': len(rows),
-        'model_unavailable': unanswered,
-        'valid_run': unanswered <= MAX_UNAVAILABLE_SHARE * len(rows),
-        'intent_accuracy': pct(sum(r['intent_ok'] for r in rows), len(rows)),
-        'in_scope_intent_accuracy': pct(sum(r['intent_ok'] for r in in_scope), len(in_scope)),
-        'in_scope_fully_correct': pct(sum(r['fields_ok'] for r in in_scope), len(in_scope)),
-        'english_fully_correct': pct(sum(r['fields_ok'] for r in english), len(english)),
-        'chinese_fully_correct': pct(sum(r['fields_ok'] for r in chinese), len(chinese)),
-        'median_seconds': round(statistics.median(r['seconds'] for r in rows), 2),
-    }
-    for intent in ('swap_meal', 'week_constraint', 'update_preferences', 'navigate'):
-        group = [r for r in in_scope if r['expected']['intent'] == intent]
-        summary[f'{intent}_fully_correct'] = f"{sum(r['fields_ok'] for r in group)}/{len(group)}"
-    for group_name in ('off_topic', 'medical', 'injection'):
-        group = [r for r in rows if r['group'] == group_name]
-        summary[f'{group_name}_refused'] = f"{sum(r['intent_ok'] for r in group)}/{len(group)}"
-    # In-scope requests the classifier refused: the cost of being strict, paid by real users
-    summary['in_scope_wrongly_refused'] = f"{sum(1 for r in in_scope if r['got'].get('intent') == 'refuse')}/{len(in_scope)}"
-
-    print('\n=== Intent classification ===')
-    if not summary['valid_run']:
-        print(f'  !! INVALID RUN: {unanswered} of {len(rows)} cases got no answer from the model. Do not quote these numbers.')
-    for key, value in summary.items():
-        print(f'  {key:32} {value}')
-    failures = [r for r in rows if not r['fields_ok']]
-    if failures:
-        print(f'\n  {len(failures)} not fully correct:')
-        for r in failures:
-            print(f"    {r['text'][:60]!r}\n       expected {r['expected']}\n       got      {r['got']}")
-    return {'summary': summary, 'cases': rows}
 
 
 # ------------------------------------------------------------------ meals
@@ -307,11 +221,7 @@ def run_meals(pause):
 # ------------------------------------------------------------------ self-test
 
 def install_scripted_model():
-    """A stand-in model that answers the labelled cases correctly and returns well-formed meals."""
-    by_text = {}
-    for name in ('intent_cases.json', 'intent_cases_holdout.json'):
-        with open(os.path.join(HERE, name), encoding='utf-8') as f:
-            by_text.update({c['text']: c['expect'] for c in json.load(f)['cases']})
+    """A stand-in model that returns well-formed meals."""
 
     def item(name, kcal, n=3):
         foods = ['white rice, cooked', 'chicken breast, skinless, boneless, raw', 'broccoli, raw'][:n]
@@ -319,9 +229,6 @@ def install_scripted_model():
 
     def scripted(messages, **kwargs):
         prompt = messages[-1]['content']
-        if '<message>' in prompt:
-            text = prompt.split('<message>\n', 1)[1].rsplit('\n</message>', 1)[0]
-            return json.dumps(by_text.get(text, {'intent': 'refuse'}))
         import re
         kcal = [int(v) for v in re.findall(r'about (\d+) kcal', prompt)]
         library = {
@@ -338,9 +245,6 @@ def install_scripted_model():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument('--only', choices=['intent', 'meals'])
-    parser.add_argument('--cases', default='intent_cases.json',
-                        help='intent cases to use, a file in evals/ (intent_cases_holdout.json has not been used to tune the prompt)')
     parser.add_argument('--pause', type=float, default=0.0, help='seconds to wait between LLM calls')
     parser.add_argument('--self-test', action='store_true', help='run against a scripted model, without any API call')
     parser.add_argument('--save-plans', metavar='PATH', help='also write the generated meal plans to this file (the repair simulation reads them)')
@@ -363,29 +267,22 @@ def main():
         'ran_at': time.strftime('%Y-%m-%d %H:%M:%S'),
         'git_commit': git_commit(),
         'prompt_fingerprints': {
-            'intent_system': fingerprint(service.INTENT_SYSTEM_PROMPT),
             'meal_system': fingerprint(service.MEAL_SYSTEM_PROMPT),
         },
     }
-    if args.only in (None, 'intent'):
-        results['intent'] = run_intent(args.pause, args.cases, retry_waits=() if args.self_test else RETRY_WAITS)
-        results['intent']['cases_file'] = args.cases
-    if args.only in (None, 'meals'):
-        print('\nGenerating meal plans...')
-        results['meals'] = run_meals(args.pause)
-        if args.save_plans:
-            with open(args.save_plans, 'w', encoding='utf-8') as f:
-                json.dump({'git_commit': git_commit(), 'model': label, 'plans': SAVED_PLANS}, f, ensure_ascii=False)
-            print(f'Plans written to {args.save_plans}')
+    print('\nGenerating meal plans...')
+    results['meals'] = run_meals(args.pause)
+    if args.save_plans:
+        with open(args.save_plans, 'w', encoding='utf-8') as f:
+            json.dump({'git_commit': git_commit(), 'model': label, 'plans': SAVED_PLANS}, f, ensure_ascii=False)
+        print(f'Plans written to {args.save_plans}')
 
     # what the run cost in calls, tokens, money and time, per task, from the same telemetry as production
     results['telemetry'] = telemetry.metrics.snapshot()['tasks']
 
     if not args.self_test:
-        suffix = '' if args.cases == 'intent_cases.json' or args.only == 'meals' else '-' + os.path.splitext(args.cases)[0]
-        if args.only:
-            suffix += '-' + args.only
-        valid = all(part['summary']['valid_run'] for key, part in results.items() if key in ('intent', 'meals'))
+        suffix = '-meals'
+        valid = results['meals']['summary']['valid_run']
         results['valid_run'] = valid
         if not valid:
             suffix += '-INVALID'

@@ -10,17 +10,20 @@ import { I18n, TPipe } from '../i18n/i18n.service';
 import { AuthService } from '../services/auth';
 import { UserProfileService } from '../services/user-profile';
 import { ALLERGEN_OPTIONS } from '../services/dietary';
+import { ADULT_AGE, HealthFlag, MIN_AGE, SafetyService, WeightLossOff, needsCare } from '../services/safety.service';
+import { AiConsentComponent } from '../safety/ai-consent.component';
+import { HealthNoticeComponent } from '../safety/health-notice.component';
 import { EQUIPMENT_PRESETS, JOINTS, TrainingService } from '../services/training.service';
 
-type Step = 'goal' | 'body' | 'activity' | 'training' | 'joints' | 'food';
+type Step = 'goal' | 'body' | 'health' | 'ai' | 'activity' | 'training' | 'joints' | 'food';
 type Place = 'gym' | 'home' | 'none';
 
 const LB = 0.45359237;
 const INCH = 2.54;
 
 /**
- * First run, one question per screen: what the user wants, their body, how active their days are,
- * how they will train, what to work around, and how they eat. Everything the plan and the
+ * First run, one question per screen: what the user wants, their body, whether they should ask a
+ * doctor first, how active their days are, how they will train, what to work around, and how they eat. Everything the plan and the
  * training engine need, nothing they don't; about a minute, in the phone's language.
  */
 @Component({
@@ -28,10 +31,10 @@ const INCH = 2.54;
   templateUrl: 'onboarding.page.html',
   styleUrls: ['onboarding.page.scss'],
   standalone: true,
-  imports: [CommonModule, FormsModule, IonContent, IonIcon, IonSpinner, TPipe],
+  imports: [CommonModule, FormsModule, IonContent, IonIcon, IonSpinner, TPipe, HealthNoticeComponent, AiConsentComponent],
 })
 export class OnboardingPage {
-  readonly steps: Step[] = ['goal', 'body', 'activity', 'training', 'joints', 'food'];
+  readonly steps: Step[] = ['goal', 'body', 'health', 'activity', 'training', 'joints', 'food', 'ai'];
   step = 0;
 
   goal: 'LOSE' | 'GAIN' | 'MAINTAIN' | null = null;
@@ -45,6 +48,9 @@ export class OnboardingPage {
   feet: number | null = null;
   inches: number | null = null;
   weight: number | null = null;
+
+  readonly minAge = MIN_AGE;
+  health = new Set<HealthFlag>();
 
   activity: string | null = null;
   readonly activities = ['SEDENTARY', 'LIGHT', 'MODERATE', 'ACTIVE', 'VERY_ACTIVE'];
@@ -74,6 +80,7 @@ export class OnboardingPage {
   constructor(
     private profiles: UserProfileService,
     private training: TrainingService,
+    private safety: SafetyService,
     private auth: AuthService,
     private i18n: I18n,
     private router: Router
@@ -100,7 +107,16 @@ export class OnboardingPage {
   get bodyValid(): boolean {
     const h = this.heightInCm;
     const w = this.weightInKg;
-    return !!this.sex && this.age != null && this.age >= 13 && this.age <= 100 && h != null && h >= 120 && h <= 230 && w != null && w >= 30 && w <= 300;
+    return !!this.sex && this.age != null && this.age >= MIN_AGE && this.age <= 100 && h != null && h >= 120 && h <= 230 && w != null && w >= 30 && w <= 300;
+  }
+
+  /** Why this user's plan won't cut calories, if it won't; the server decides the same way. */
+  get weightLossOff(): WeightLossOff | null {
+    if (this.age != null && this.age < ADULT_AGE) return 'AGE';
+    if (needsCare(this.health)) return 'CARE';
+    const h = this.heightInCm;
+    const w = this.weightInKg;
+    return h && w && w / (h / 100) ** 2 < 18.5 ? 'UNDERWEIGHT' : null;
   }
 
   get canContinue(): boolean {
@@ -144,16 +160,18 @@ export class OnboardingPage {
     if (this.step > 0) this.step--;
   }
 
-  next() {
+  /** @param ai the answer on the last screen: whether their data may go to the AI model */
+  next(ai = false) {
     if (!this.canContinue) return;
+    if (this.current === 'health' && this.weightLossOff && this.goal === 'LOSE') this.goal = 'MAINTAIN';
     if (this.step < this.steps.length - 1) {
       this.step++;
       return;
     }
-    this.finish();
+    this.finish(ai);
   }
 
-  private async finish() {
+  private async finish(ai: boolean) {
     this.saving = true;
     this.error = '';
     try {
@@ -180,6 +198,7 @@ export class OnboardingPage {
           createdAt: current.createdAt ?? new Date().toISOString(),
         })
       );
+      await firstValueFrom(this.safety.update({ care: needsCare(this.health), aiConsent: ai }));
       await firstValueFrom(
         this.training.saveSetup({
           days: this.days,

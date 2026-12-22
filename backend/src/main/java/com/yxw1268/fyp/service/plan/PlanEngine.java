@@ -83,6 +83,9 @@ public final class PlanEngine {
     public static PlanTargets build(PlanInput input, AdaptiveState state, WeekConstraint constraint) {
         List<String> reasons = new ArrayList<>(state.reasons());
         Lang lang = input.lang();
+        if (input.goalNote() != null) {
+            reasons.add(input.goalNote());
+        }
 
         // --- energy
         double bmr = bmr(input);

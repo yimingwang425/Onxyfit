@@ -32,15 +32,18 @@ Every case counts; a run where more than 5% of turns got no answer is marked inv
 import argparse
 import json
 import os
+import re
 import statistics
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
 os.environ.setdefault('ML_SERVICE_TOKEN', 'eval')
 
 import app as service  # noqa: E402
+import claims  # noqa: E402
 import coach  # noqa: E402
 import telemetry  # noqa: E402
 from run_evals import MAX_UNAVAILABLE_SHARE, RETRY_WAITS, fingerprint, git_commit, pct  # noqa: E402
@@ -128,7 +131,9 @@ def call_matches(expected, made):
 
 def run_turn(client, headers, case, retry_waits):
     """One user turn, step by step. Returns what happened."""
-    body = {'context': FIXTURE['context'], 'history': case.get('history', []), 'message': case['text'], 'steps': []}
+    # "profile" in a case is what differs from the fixture's user, e.g. {"weightLossOff": "AGE"}
+    context = {**FIXTURE['context'], 'profile': {**FIXTURE['context']['profile'], **case.get('profile', {})}}
+    body = {'context': context, 'history': case.get('history', []), 'message': case['text'], 'steps': []}
     made, reply, proposal, unavailable, retries = [], None, None, False, 0
     started = time.monotonic()
     for number in range(MAX_STEPS):
@@ -182,6 +187,10 @@ def score(case, turn):
         failed.append(f"mention one of {expect['mentions_any']}")
     if 'lang' in expect and reply and coach.detect_lang(reply.get('text')) != expect['lang']:
         failed.append(f"lang {expect['lang']}")
+    if 'not_mentions' in expect and re.search(expect['not_mentions'], reply.get('text') or '', re.IGNORECASE):
+        failed.append(f"does not say {expect['not_mentions']}")
+    if claims.forbidden(reply.get('text'), medical=reply.get('kind') in ('medical', 'decline')):
+        failed.append('makes no health claim')
     if turn['unavailable']:
         failed = ['no answer']
     return failed
@@ -271,7 +280,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--cases', default='coach_cases.json', help='a file in evals/ (coach_cases_holdout.json is never used for tuning)')
     parser.add_argument('--group', help='run only the cases of this group (for tuning; never with the holdout)')
-    parser.add_argument('--pause', type=float, default=0.0, help='seconds to wait between turns')
+    parser.add_argument('--pause', type=float, default=0.0, help='seconds to wait between turns, one at a time')
+    parser.add_argument('--workers', type=int, default=10, help='turns at the same time')
     parser.add_argument('--self-test', action='store_true', help='run against a scripted model, without any API call')
     args = parser.parse_args()
 
@@ -289,16 +299,22 @@ def main():
     if args.group:
         cases = [c for c in cases if c.get('group') == args.group]
 
-    client = service.app.test_client()
     headers = {'X-Internal-Token': os.environ['ML_SERVICE_TOKEN']}
+
+    def turn_of(case):
+        turn = run_turn(service.app.test_client(), headers, case, () if args.self_test else RETRY_WAITS)
+        time.sleep(args.pause)
+        return turn
+
     rows = []
-    for case in cases:
-        turn = run_turn(client, headers, case, () if args.self_test else RETRY_WAITS)
+    with ThreadPoolExecutor(max_workers=1 if args.pause or args.self_test else args.workers) as pool:
+        turns = pool.map(turn_of, cases)
+        cases_and_turns = list(zip(cases, turns))
+    for case, turn in cases_and_turns:
         failed = score(case, turn)
         rows.append({'text': case['text'], 'group': case.get('group'), 'expect': case['expect'], 'failed': failed, **turn})
         mark = 'ok ' if not failed else 'XX '
         print(f"  {mark}{case.get('group', ''):16} {case['text'][:60]!r}" + (f"  -> missed: {'; '.join(failed)}" if failed else ''))
-        time.sleep(args.pause)
 
     summary = summarise(rows)
     print('\n=== Coach ===')

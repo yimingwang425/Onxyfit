@@ -55,8 +55,8 @@ import org.springframework.transaction.annotation.Transactional;
 @WithMockUser(authorities = AuthoritiesConstants.ADMIN)
 class UserProfileResourceIT {
 
-    private static final Integer DEFAULT_AGE = 10;
-    private static final Integer UPDATED_AGE = 11;
+    private static final Integer DEFAULT_AGE = 30;
+    private static final Integer UPDATED_AGE = 31;
 
     private static final BigDecimal DEFAULT_HEIGHT_CM = new BigDecimal(80);
     private static final BigDecimal UPDATED_HEIGHT_CM = new BigDecimal(81);

@@ -119,10 +119,11 @@ class FoodLogIT {
             .dietPref(DietPref.BALANCED)
             .metabolicProfile(MetabolicProfile.PROFILE_1)
             .createdAt(Instant.now());
+        profile.setAiConsentAt(java.time.Instant.now());
         profile.setUser(u);
         userProfileRepository.saveAndFlush(profile);
         if (withPlan) {
-            when(mlServiceClient.mealPlan(any())).thenReturn(Map.of("weeklyMealPlan", week(), "status", "ok"));
+            when(mlServiceClient.mealPlan(any(), any())).thenReturn(Map.of("weeklyMealPlan", week(), "status", "ok"));
             mockMvc.perform(post("/api/plans/generate").with(as(u))).andExpect(status().isOk());
         }
         return u;
@@ -210,12 +211,12 @@ class FoodLogIT {
         draft.put("items", List.of(item("Rice", 200, 260, 5.4, "table")));
         draft.put("totals", Map.of("kcal", 260));
         draft.put("traceId", "t-1");
-        when(mlServiceClient.foodEstimate(any(), anyString())).thenReturn(draft);
+        when(mlServiceClient.foodEstimate(any(), any(), anyString())).thenReturn(draft);
 
         JsonNode got = json(send(sam, "/api/food-log/estimate", Map.of("image", "/9j/AAAA", "lang", "zh")).andExpect(status().isOk()));
         assertThat(got.get("items").get(0).get("name").asText()).isEqualTo("Rice");
         ArgumentCaptor<Map<String, Object>> request = ArgumentCaptor.forClass(Map.class);
-        verify(mlServiceClient).foodEstimate(request.capture(), anyString());
+        verify(mlServiceClient).foodEstimate(any(), request.capture(), anyString());
         assertThat(request.getValue()).containsEntry("image", "/9j/AAAA").containsEntry("lang", "zh");
         assertThat(foodLogRepository.findAll().stream().filter(f -> f.getProfile().getUser().getLogin().equals(sam.getLogin()))).isEmpty();
     }
@@ -224,15 +225,15 @@ class FoodLogIT {
     void anEstimateNeedsAPhotoOrWordsAndExplainsFailures() throws Exception {
         User sam = newUser(false);
         send(sam, "/api/food-log/estimate", Map.of("text", "  ")).andExpect(status().isBadRequest());
-        verify(mlServiceClient, never()).foodEstimate(any(), anyString());
+        verify(mlServiceClient, never()).foodEstimate(any(), any(), anyString());
 
-        when(mlServiceClient.foodEstimate(any(), anyString())).thenThrow(HttpClientErrorException.create(HttpStatus.UNPROCESSABLE_ENTITY, "x", null, null, null));
+        when(mlServiceClient.foodEstimate(any(), any(), anyString())).thenThrow(HttpClientErrorException.create(HttpStatus.UNPROCESSABLE_ENTITY, "x", null, null, null));
         send(sam, "/api/food-log/estimate", Map.of("text", "the usual"))
             .andExpect(status().isUnprocessableEntity())
             // the app shows this to the user as it is
             .andExpect(jsonPath("$.detail").value("Couldn't read a meal from that. Try another photo or describe it."));
 
-        doThrow(new IllegalStateException("down")).when(mlServiceClient).foodEstimate(any(), anyString());
+        doThrow(new IllegalStateException("down")).when(mlServiceClient).foodEstimate(any(), any(), anyString());
         send(sam, "/api/food-log/estimate", Map.of("text", "an apple")).andExpect(status().isServiceUnavailable());
     }
 

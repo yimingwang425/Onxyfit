@@ -47,7 +47,7 @@ public class MlServiceClient {
     }
 
     /** Ask for a week of meals that meet the given targets. */
-    public Map<String, Object> mealPlan(Map<String, Object> request) {
+    public Map<String, Object> mealPlan(AiConsent consent, Map<String, Object> request) {
         return post(mealPlanTemplate, "/api/meal-plan", request);
     }
 
@@ -55,7 +55,7 @@ public class MlServiceClient {
      * The next step of a coach turn: tool calls to run, or the reply. Every step of one turn is
      * sent under the same trace id, so the turn's model calls can be found together.
      */
-    public Map<String, Object> coachStep(Map<String, Object> request, String traceId) {
+    public Map<String, Object> coachStep(AiConsent consent, Map<String, Object> request, String traceId) {
         return post(coachTemplate, "/api/coach/step", request, traceId);
     }
 
@@ -63,7 +63,7 @@ public class MlServiceClient {
      * Read a meal from a photo and/or a description: {"isFood", "items", "totals", "fromTable", "note"}.
      * Throws HttpClientErrorException with 422 when the model gave no usable answer.
      */
-    public Map<String, Object> foodEstimate(Map<String, Object> request, String traceId) {
+    public Map<String, Object> foodEstimate(AiConsent consent, Map<String, Object> request, String traceId) {
         return post(foodTemplate, "/api/food/estimate", request, traceId);
     }
 
@@ -71,7 +71,7 @@ public class MlServiceClient {
      * The dishes on a menu with what each holds: {"isMenu", "typical", "dishes", "unread", "lang"}.
      * Throws HttpClientErrorException with 422 when the model gave no usable answer.
      */
-    public Map<String, Object> menuRead(Map<String, Object> request, String traceId) {
+    public Map<String, Object> menuRead(AiConsent consent, Map<String, Object> request, String traceId) {
         return post(foodTemplate, "/api/menu/read", request, traceId);
     }
 
@@ -81,7 +81,7 @@ public class MlServiceClient {
     }
 
     /** Ask for one meal to replace another. */
-    public Map<String, Object> mealSwap(Map<String, Object> request) {
+    public Map<String, Object> mealSwap(AiConsent consent, Map<String, Object> request) {
         return post(swapTemplate, "/api/meal-swap", request);
     }
 

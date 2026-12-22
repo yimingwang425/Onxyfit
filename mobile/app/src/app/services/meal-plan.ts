@@ -42,7 +42,7 @@ export interface DailyPlan {
   /** True when no meals could be generated for this day; the meal slots are placeholders. */
   unavailable?: boolean;
   /** Why, when unavailable: the user's restrictions could not be met, or the service failed. */
-  unavailableReason?: 'restrictions' | 'service';
+  unavailableReason?: 'restrictions' | 'consent' | 'service';
 }
 
 export interface WeeklyPlan {
@@ -202,7 +202,7 @@ export class MealPlanService {
       aiData: aiPlan,
       aiSuggestedCalories: aiPlan.details?.days?.[dayOfWeek]?.calories ?? aiPlan.caloriesKcal,
       unavailable: true,
-      unavailableReason: aiPlan.mealStatus === 'restrictions' ? 'restrictions' : 'service'
+      unavailableReason: aiPlan.mealStatus === 'restrictions' || aiPlan.mealStatus === 'consent' ? aiPlan.mealStatus : 'service'
     };
   }
 

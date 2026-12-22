@@ -229,7 +229,7 @@ export class OrderPage {
   }
 
   private message(e: HttpErrorResponse, fallback: string): string {
-    if (e.status === 402) return '';
+    if (e.status === 402 || e.status === 403) return '';
     if (e.status === 0) return this.i18n.t('fl.errOffline');
     if (e.status === 422) return this.i18n.t('order.notMenu');
     if (e.status === 429) return this.i18n.t('order.errLimit');

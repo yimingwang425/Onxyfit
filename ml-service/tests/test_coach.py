@@ -332,3 +332,11 @@ def test_moving_a_session_needs_both_days_and_not_into_the_past():
     assert coach.normalize_call('set_week_constraint', {'moveFrom': 'Monday'}, CONTEXT)[0] is None
     assert coach.normalize_call('set_week_constraint', {'moveFrom': 'Monday', 'moveTo': 'Sunday'}, CONTEXT)[0] is None
     assert coach.normalize_call('set_week_constraint', {'moveFrom': 'Tuesday', 'moveTo': 'Tuesday'}, CONTEXT)[0] is None
+
+
+def test_a_health_claim_is_sent_back_and_never_shown():
+    claim = {'content': None, 'tool_calls': [call('reply', kind='general', text='Oats lower your blood sugar.')]}
+    fixed = {'content': None, 'tool_calls': [call('reply', kind='general', text='Oats are a filling breakfast.')]}
+    assert coach.step(body('are oats good?'), FakeLlm(claim, fixed))['text'] == 'Oats are a filling breakfast.'
+    out = coach.step(body('are oats good?'), FakeLlm(claim, claim, claim))
+    assert out['fallback'] and out['kind'] == 'medical' and 'blood' not in out['text']

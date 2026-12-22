@@ -6,6 +6,7 @@ import com.yxw1268.fyp.domain.UserProfile;
 import com.yxw1268.fyp.domain.WorkoutSet;
 import com.yxw1268.fyp.repository.UserProfileRepository;
 import com.yxw1268.fyp.repository.WorkoutSetRepository;
+import com.yxw1268.fyp.service.AiConsentRequiredException;
 import com.yxw1268.fyp.service.DailyCounter;
 import com.yxw1268.fyp.service.TrainingService;
 import com.yxw1268.fyp.service.billing.BillingService;
@@ -183,6 +184,8 @@ public class McpService {
                 case "undo_change" -> change(args, id -> coachService.undo(login, id));
                 default -> COACH_TOOLS.contains(name) ? coachTool(name, args, profile, login, today) : toolError("There is no tool called " + name + ".");
             };
+        } catch (AiConsentRequiredException e) {
+            return toolError(e.getMessage());
         } catch (ResponseStatusException e) {
             return toolError(e.getReason() == null ? "That could not be done." : e.getReason());
         } catch (RuntimeException e) {

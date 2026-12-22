@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterModule, Router } from '@angular/router';
+import { RouterModule, Router, RouterLink } from '@angular/router';
 import {
   IonHeader,
   IonToolbar,
@@ -26,6 +26,7 @@ import { I18n, LangSetting, TPipe } from '../../i18n/i18n.service';
   selector: 'app-settings',
   standalone: true,
   imports: [
+    RouterLink,
     CommonModule, 
     RouterModule,
     IonHeader,
@@ -73,15 +74,6 @@ export class SettingsPage {
         { text: this.i18n.t('common.cancel'), role: 'cancel' },
         { text: this.i18n.t('common.ok'), handler: (value: LangSetting) => this.i18n.set(value) },
       ],
-    });
-    await alert.present();
-  }
-
-  async showHealthDisclaimer() {
-    const alert = await this.alertCtrl.create({
-      header: this.i18n.t('settings.disclaimer'),
-      message: `${this.i18n.t('disclaimer.health')}\n\n${this.i18n.t('disclaimer.allergy')}`,
-      buttons: [this.i18n.t('common.ok')]
     });
     await alert.present();
   }

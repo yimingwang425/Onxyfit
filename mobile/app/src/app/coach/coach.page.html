@@ -3,7 +3,7 @@
     <ion-buttons slot="start">
       <ion-back-button defaultHref="/tabs/tab1" color="dark"></ion-back-button>
     </ion-buttons>
-    <ion-title>{{ 'coach.title' | t }}</ion-title>
+    <ion-title>{{ 'coach.title' | t }}<span class="ai-tag">{{ 'ai.tag' | t }}</span></ion-title>
     <ion-buttons slot="end">
       <a class="notes-link" [routerLink]="['/coach/notes']" [attr.aria-label]="'coach.notes' | t">
         <ion-icon name="bookmark-outline"></ion-icon>

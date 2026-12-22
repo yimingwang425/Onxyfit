@@ -14,6 +14,8 @@ import com.yxw1268.fyp.repository.CoachActionRepository;
 import com.yxw1268.fyp.repository.CoachNoteRepository;
 import com.yxw1268.fyp.repository.ProgressLogRepository;
 import com.yxw1268.fyp.repository.UserProfileRepository;
+import com.yxw1268.fyp.service.AiConsent;
+import com.yxw1268.fyp.service.AiConsentRequiredException;
 import com.yxw1268.fyp.service.DietaryRestrictions;
 import com.yxw1268.fyp.service.FoodLogService;
 import com.yxw1268.fyp.service.MlServiceClient;
@@ -30,6 +32,7 @@ import com.yxw1268.fyp.service.plan.PlanDetails;
 import com.yxw1268.fyp.service.plan.PlanEngine;
 import com.yxw1268.fyp.service.plan.Lang;
 import com.yxw1268.fyp.service.plan.PlanTargets;
+import com.yxw1268.fyp.service.plan.SafeGoal;
 import com.yxw1268.fyp.service.plan.WeekConstraint;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -166,8 +169,11 @@ public class CoachTools {
     @Transactional(readOnly = true)
     public Map<String, Object> context(UserProfile profile, LocalDate today) {
         Map<String, Object> p = new LinkedHashMap<>();
-        p.put("name", profile.getUser() != null && profile.getUser().getFirstName() != null ? profile.getUser().getFirstName() : null);
-        p.put("goal", profile.getGoal() == null ? null : profile.getGoal().name());
+        SafeGoal safe = SafeGoal.of(profile);
+        p.put("goal", safe.goal() == null ? null : safe.goal().name());
+        if (safe.held() != null) {
+            p.put("weightLossOff", safe.held().name());
+        }
         p.put("dietPref", profile.getDietPref() == null ? null : profile.getDietPref().name());
         p.put("cookingEffort", (profile.getCookingEffort() == null ? CookingEffort.SIMPLE : profile.getCookingEffort()).name());
         p.put("allergies", DietaryRestrictions.parseAllergies(profile.getAllergies()).stream().map(Enum::name).toList());
@@ -388,7 +394,7 @@ public class CoachTools {
         }
         PlanDetails details = detailsOpt.orElseThrow();
         Map<String, Object> result = new LinkedHashMap<>();
-        result.put("goal", profile.getGoal() == null ? null : profile.getGoal().name());
+        result.put("goal", SafeGoal.of(profile).goal() == null ? null : SafeGoal.of(profile).goal().name());
         result.put("averageCalories", planOpt.orElseThrow().getCaloriesKcal());
         result.put("formulaMaintenanceKcal", details.formulaMaintenanceKcal());
         result.put("learnedAdjustmentKcal", details.calorieAdjustmentKcal());
@@ -519,7 +525,7 @@ public class CoachTools {
         String slot = args.get("slot") instanceof String sl && FoodLogService.SLOTS.contains(sl) ? sl : null;
         Map<String, Object> draft;
         try {
-            draft = foodLogService.draft(new LinkedHashMap<>(Map.of("text", text.length() > 300 ? text.substring(0, 300) : text)), traceId);
+            draft = foodLogService.draft(AiConsent.require(profile), new LinkedHashMap<>(Map.of("text", text.length() > 300 ? text.substring(0, 300) : text)), traceId);
         } catch (ResponseStatusException e) {
             return Outcome.error(
                 e.getStatusCode().value() == 422
@@ -752,7 +758,9 @@ public class CoachTools {
 
         Map<String, Object> response;
         try {
-            response = mlServiceClient.mealSwap(request);
+            response = mlServiceClient.mealSwap(AiConsent.require(profile), request);
+        } catch (AiConsentRequiredException e) {
+            return Outcome.error(e.getMessage());
         } catch (RuntimeException e) {
             LOG.warn("Meal swap call failed: {}", e.getMessage());
             return Outcome.error("No replacement could be made right now. Tell the user to try again in a moment.");

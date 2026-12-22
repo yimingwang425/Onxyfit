@@ -30,6 +30,7 @@ import com.yxw1268.fyp.service.plan.LogEntry;
 import com.yxw1268.fyp.service.plan.PlanDetails;
 import com.yxw1268.fyp.service.plan.PlanEngine;
 import com.yxw1268.fyp.service.plan.PlanInput;
+import com.yxw1268.fyp.service.plan.SafeGoal;
 import com.yxw1268.fyp.service.plan.PlanTargets;
 import com.yxw1268.fyp.service.plan.WeekConstraint;
 import com.yxw1268.fyp.service.plan.WeeklyReport;
@@ -70,6 +71,8 @@ public class PlanService {
 
     private static final String MEALS_OK = "ok";
     private static final String MEALS_UNAVAILABLE = "llm_unavailable";
+    /** The user has not agreed to AI processing; the numbers and the training plan need none. */
+    private static final String MEALS_NEED_CONSENT = "consent";
 
     private final PlanRepository planRepository;
     private final ProgressLogRepository progressLogRepository;
@@ -263,7 +266,7 @@ public class PlanService {
                 signals = bodySignals(profile, LocalDate.ofInstant(now, ZoneOffset.UTC));
                 state = PlanEngine.crossCheck(
                     state,
-                    profile.getGoal(),
+                    SafeGoal.of(profile).goal(),
                     PlanEngine.weeklyWeightTrend(logs, LocalDate.ofInstant(now, ZoneOffset.UTC)),
                     profile.getWeightKg() == null ? 0 : profile.getWeightKg().doubleValue(),
                     signals,
@@ -307,7 +310,7 @@ public class PlanService {
                     state.reasons(),
                     targets,
                     Lang.of(profile.getLocale()),
-                    profile.getGoal(),
+                    SafeGoal.of(profile).goal(),
                     signals,
                     profile.getWeightKg() == null ? 0 : profile.getWeightKg().doubleValue()
                 )
@@ -539,10 +542,11 @@ public class PlanService {
             profile.getWeightKg().doubleValue(),
             profile.getMetabolicProfile() == MetabolicProfile.PROFILE_1,
             profile.getActivityLevel(),
-            profile.getGoal(),
+            SafeGoal.of(profile).goal(),
             profile.getDietPref(),
             profile.getTrainingDays(),
-            Lang.of(profile.getLocale())
+            Lang.of(profile.getLocale()),
+            SafeGoal.note(profile)
         );
     }
 
@@ -759,6 +763,10 @@ public class PlanService {
      */
     @SuppressWarnings("unchecked")
     private String attachMeals(Plan plan, UserProfile profile, List<DayTarget> days) {
+        Optional<AiConsent> consent = AiConsent.of(profile);
+        if (consent.isEmpty()) {
+            return MEALS_NEED_CONSENT;
+        }
         DayTarget rest = days.stream().filter(day -> !day.training()).findFirst().orElse(days.get(0));
         DayTarget training = days.stream().filter(DayTarget::training).findFirst().orElse(rest);
 
@@ -777,7 +785,7 @@ public class PlanService {
         request.put("locale", Lang.of(profile.getLocale()) == Lang.ZH ? "zh" : "en");
 
         try {
-            Map<String, Object> response = mlServiceClient.mealPlan(request);
+            Map<String, Object> response = mlServiceClient.mealPlan(consent.orElseThrow(), request);
             Object meals = response.get("weeklyMealPlan");
             if (meals instanceof Map<?, ?> week && !week.isEmpty()) {
                 plan.setMealPlanJson(objectMapper.writeValueAsString(meals));

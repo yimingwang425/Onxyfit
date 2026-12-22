@@ -124,10 +124,11 @@ class OrderIT {
             .dietPref(DietPref.BALANCED)
             .metabolicProfile(MetabolicProfile.PROFILE_1)
             .createdAt(Instant.now());
+        profile.setAiConsentAt(java.time.Instant.now());
         profile.setUser(u);
         userProfileRepository.saveAndFlush(profile);
         if (withPlan) {
-            when(mlServiceClient.mealPlan(any())).thenReturn(Map.of("weeklyMealPlan", week(), "status", "ok"));
+            when(mlServiceClient.mealPlan(any(), any())).thenReturn(Map.of("weeklyMealPlan", week(), "status", "ok"));
             mockMvc.perform(post("/api/plans/generate").with(as(u))).andExpect(status().isOk());
         }
         return u;
@@ -281,9 +282,9 @@ class OrderIT {
         send(sam, "/api/order/read", Map.of("text", " ")).andExpect(status().isBadRequest());
         send(sam, "/api/order/choose", Map.of("slot", "brunch", "dishes", List.of(dish("x")))).andExpect(status().isBadRequest());
         send(sam, "/api/order/choose", Map.of("slot", "lunch", "dishes", List.of())).andExpect(status().isBadRequest());
-        when(mlServiceClient.menuRead(any(), anyString())).thenThrow(HttpClientErrorException.create(HttpStatus.UNPROCESSABLE_ENTITY, "x", null, null, null));
+        when(mlServiceClient.menuRead(any(), any(), anyString())).thenThrow(HttpClientErrorException.create(HttpStatus.UNPROCESSABLE_ENTITY, "x", null, null, null));
         send(sam, "/api/order/read", Map.of("text", "???")).andExpect(status().isUnprocessableEntity());
-        doThrow(new IllegalStateException("down")).when(mlServiceClient).menuRead(any(), anyString());
+        doThrow(new IllegalStateException("down")).when(mlServiceClient).menuRead(any(), any(), anyString());
         send(sam, "/api/order/read", Map.of("text", "a noodle shop")).andExpect(status().isServiceUnavailable());
         mockMvc.perform(get("/api/order/budget?slot=lunch")).andExpect(status().isUnauthorized());
     }
@@ -296,9 +297,9 @@ class OrderIT {
         trial.setTrialEndsAt(Instant.now().minusSeconds(60));
         subscriptionRepository.saveAndFlush(trial);
 
-        when(mlServiceClient.menuRead(any(), anyString())).thenReturn(Map.of("isMenu", false, "dishes", List.of()));
+        when(mlServiceClient.menuRead(any(), any(), anyString())).thenReturn(Map.of("isMenu", false, "dishes", List.of()));
         send(sam, "/api/order/read", Map.of("text", "hello")).andExpect(status().isOk());
-        when(mlServiceClient.menuRead(any(), anyString())).thenReturn(Map.of("isMenu", true, "dishes", List.of(dish("Chicken rice"))));
+        when(mlServiceClient.menuRead(any(), any(), anyString())).thenReturn(Map.of("isMenu", true, "dishes", List.of(dish("Chicken rice"))));
         send(sam, "/api/order/read", Map.of("text", "a noodle shop")).andExpect(status().isOk());
         send(sam, "/api/order/read", Map.of("text", "a noodle shop"))
             .andExpect(status().isPaymentRequired())

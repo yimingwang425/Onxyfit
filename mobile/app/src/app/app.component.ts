@@ -6,6 +6,7 @@ import { AuthService } from './services/auth';
 import { I18n } from './i18n/i18n.service';
 import { UserProfileService } from './services/user-profile';
 import { BillingService, ProGate } from './services/billing.service';
+import { AiConsentGate } from './services/safety.service';
 
 @Component({
   selector: 'app-root',
@@ -26,7 +27,8 @@ export class AppComponent {
     i18n: I18n,
     profiles: UserProfileService,
     billing: BillingService,
-    gate: ProGate
+    gate: ProGate,
+    consent: AiConsentGate
   ) {
     this.initializeApp();
     // the plan decides which upgrade prompts show; the server enforces it either way
@@ -34,6 +36,10 @@ export class AppComponent {
     // a Pro feature the server turned down: show what Pro is, for that feature
     gate.required.subscribe(feature => {
       if (!this.router.url.startsWith('/pro')) this.router.navigate(['/pro'], { queryParams: { feature } });
+    });
+    // something needed the AI and it is off: ask, with what it means
+    consent.required.subscribe(() => {
+      if (!this.router.url.startsWith('/safety')) this.router.navigate(['/safety'], { queryParams: { ai: 1 } });
     });
     // what the server writes follows the app's language: on start, and whenever it changes
     effect(() => {

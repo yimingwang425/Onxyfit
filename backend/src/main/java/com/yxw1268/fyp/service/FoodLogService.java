@@ -122,7 +122,7 @@ public class FoodLogService {
     // No transaction: the model call takes seconds and must not hold a database connection
     @Transactional(propagation = Propagation.NOT_SUPPORTED)
     public Map<String, Object> estimate(String login, String image, String text, String lang) {
-        profile(login);
+        AiConsent consent = AiConsent.require(profile(login));
         boolean hasImage = image != null && !image.isBlank();
         String description = text == null ? null : text.strip();
         if (!hasImage && (description == null || description.isEmpty())) {
@@ -145,14 +145,14 @@ public class FoodLogService {
         if ("zh".equals(lang) || "en".equals(lang)) {
             request.put("lang", lang);
         }
-        return draft(request, UUID.randomUUID().toString());
+        return draft(consent, request, UUID.randomUUID().toString());
     }
 
     /** Ask the meal service; a draft, or a 422 / 503 the app can explain. */
     @Transactional(propagation = Propagation.NOT_SUPPORTED)
-    public Map<String, Object> draft(Map<String, Object> request, String traceId) {
+    public Map<String, Object> draft(AiConsent consent, Map<String, Object> request, String traceId) {
         try {
-            return mlServiceClient.foodEstimate(request, traceId);
+            return mlServiceClient.foodEstimate(consent, request, traceId);
         } catch (HttpClientErrorException e) {
             if (e.getStatusCode().value() == 422) {
                 throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, "Couldn't read a meal from that. Try another photo or describe it.");

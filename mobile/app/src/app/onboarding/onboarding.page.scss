@@ -123,6 +123,8 @@ input {
   padding: 12px 20px calc(var(--ion-safe-area-bottom) + 14px);
   background: linear-gradient(to top, var(--bg) 75%, rgba(255, 255, 255, 0));
 }
+.lead.off { margin: 16px 0 0; color: var(--ink); font-weight: 600; }
+.second { width: 100%; height: 44px; margin-top: 4px; border: none; background: none; color: var(--ink); font-size: var(--fs-subhead); font-weight: 600; }
 .error { margin: 0 0 8px; font-size: var(--fs-footnote); color: #d92d20; text-align: center; }
 .primary {
   width: 100%;

@@ -9,6 +9,7 @@ import com.yxw1268.fyp.domain.enumeration.Goal;
  *
  * @param trainingDays the training days a week the user chose, or null to derive them from their activity level
  * @param lang the language the plan's explanations are written in
+ * @param goalNote why the goal here is not the one the user asked for (see SafeGoal), or null
  */
 public record PlanInput(
     int age,
@@ -19,7 +20,8 @@ public record PlanInput(
     Goal goal,
     DietPref dietPref,
     Integer trainingDays,
-    Lang lang
+    Lang lang,
+    String goalNote
 ) {
     public PlanInput {
         lang = lang == null ? Lang.EN : lang;
@@ -33,12 +35,26 @@ public record PlanInput(
         ActivityLevel activityLevel,
         Goal goal,
         DietPref dietPref,
+        Integer trainingDays,
+        Lang lang
+    ) {
+        this(age, heightCm, weightKg, male, activityLevel, goal, dietPref, trainingDays, lang, null);
+    }
+
+    public PlanInput(
+        int age,
+        double heightCm,
+        double weightKg,
+        boolean male,
+        ActivityLevel activityLevel,
+        Goal goal,
+        DietPref dietPref,
         Integer trainingDays
     ) {
-        this(age, heightCm, weightKg, male, activityLevel, goal, dietPref, trainingDays, Lang.EN);
+        this(age, heightCm, weightKg, male, activityLevel, goal, dietPref, trainingDays, Lang.EN, null);
     }
 
     public PlanInput(int age, double heightCm, double weightKg, boolean male, ActivityLevel activityLevel, Goal goal, DietPref dietPref) {
-        this(age, heightCm, weightKg, male, activityLevel, goal, dietPref, null, Lang.EN);
+        this(age, heightCm, weightKg, male, activityLevel, goal, dietPref, null, Lang.EN, null);
     }
 }

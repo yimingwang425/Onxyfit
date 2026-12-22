@@ -176,12 +176,13 @@ class CoachIT {
             .dietPref(DietPref.BALANCED)
             .metabolicProfile(MetabolicProfile.PROFILE_1)
             .createdAt(Instant.now());
+        profile.setAiConsentAt(java.time.Instant.now());
         profile.setUser(u);
         profile.setAllergies("PEANUT");
         profile.setFoodDislikes("mushrooms");
         userProfileRepository.saveAndFlush(profile);
 
-        when(mlServiceClient.mealPlan(any())).thenReturn(Map.of("weeklyMealPlan", week(), "status", "ok"));
+        when(mlServiceClient.mealPlan(any(), any())).thenReturn(Map.of("weeklyMealPlan", week(), "status", "ok"));
         mockMvc.perform(post("/api/plans/generate").with(as(u))).andExpect(status().isOk());
         return u;
     }
@@ -223,7 +224,7 @@ class CoachIT {
 
     @SafeVarargs
     private void model(Map<String, Object> first, Map<String, Object>... rest) {
-        when(mlServiceClient.coachStep(any(), anyString())).thenReturn(first, rest);
+        when(mlServiceClient.coachStep(any(), any(), anyString())).thenReturn(first, rest);
     }
 
     private JsonNode say(User u, String text) throws Exception {
@@ -256,7 +257,7 @@ class CoachIT {
     @SuppressWarnings("unchecked")
     private List<Map<String, Object>> sentSteps() {
         ArgumentCaptor<Map<String, Object>> body = ArgumentCaptor.forClass(Map.class);
-        verify(mlServiceClient, org.mockito.Mockito.atLeastOnce()).coachStep(body.capture(), anyString());
+        verify(mlServiceClient, org.mockito.Mockito.atLeastOnce()).coachStep(any(), body.capture(), anyString());
         return body.getAllValues();
     }
 
@@ -298,7 +299,8 @@ class CoachIT {
         @SuppressWarnings("unchecked")
         Map<String, Object> context = (Map<String, Object>) sent.get(0).get("context");
         assertThat(context.get("today")).isEqualTo(TODAY.toString());
-        assertThat(((Map<?, ?>) context.get("profile")).get("name")).isEqualTo("Alex");
+        // the model provider is told nothing that names the user
+        assertThat(context.toString()).doesNotContain("Alex").doesNotContain("@");
     }
 
     @Test
@@ -308,7 +310,7 @@ class CoachIT {
         JsonNode answer = say(alex, "how am I doing");
 
         ArgumentCaptor<String> traces = ArgumentCaptor.forClass(String.class);
-        verify(mlServiceClient, times(3)).coachStep(any(), traces.capture());
+        verify(mlServiceClient, times(3)).coachStep(any(), any(), traces.capture());
         assertThat(traces.getAllValues()).containsOnly(traces.getValue());
         assertThat(answer.get("traceId").asText()).isEqualTo(traces.getValue());
     }
@@ -393,7 +395,7 @@ class CoachIT {
     @Test
     void aMealSwapIsProposedAndOnlyAppliedOnConfirm() throws Exception {
         User alex = userWithPlan();
-        when(mlServiceClient.mealSwap(any())).thenReturn(Map.of("meal", meal("Chicken Stir-fry", 690), "status", "ok", "traceId", "swap-trace-0001"));
+        when(mlServiceClient.mealSwap(any(), any())).thenReturn(Map.of("meal", meal("Chicken Stir-fry", 690), "status", "ok", "traceId", "swap-trace-0001"));
         model(calls("swap_meal", Map.of("day", 3, "slot", "dinner", "request", "no oven")), reply("answer", "Wednesday dinner would become Chicken Stir-fry."));
 
         JsonNode action = say(alex, "change wednesday dinner, no oven").get("actions").get(0);
@@ -404,7 +406,7 @@ class CoachIT {
 
         @SuppressWarnings("unchecked")
         ArgumentCaptor<Map<String, Object>> swapRequest = ArgumentCaptor.forClass(Map.class);
-        verify(mlServiceClient).mealSwap(swapRequest.capture());
+        verify(mlServiceClient).mealSwap(any(), swapRequest.capture());
         assertThat(swapRequest.getValue().get("request")).isEqualTo("no oven");
         assertThat(swapRequest.getValue().get("allergies")).isEqualTo(List.of("PEANUT"));
 
@@ -726,7 +728,7 @@ class CoachIT {
     @Test
     void whenTheModelIsUnreachableTheUserIsToldAndChangesAlreadyMadeStay() throws Exception {
         User alex = userWithPlan();
-        when(mlServiceClient.coachStep(any(), anyString()))
+        when(mlServiceClient.coachStep(any(), any(), anyString()))
             .thenReturn(calls("log_checkin", Map.of("date", TODAY.toString(), "weightKg", 79.8)))
             .thenThrow(new IllegalStateException("down"));
         JsonNode answer = say(alex, "79.8");
@@ -749,7 +751,7 @@ class CoachIT {
         }
         JsonNode answer = say(alex, "hi");
         assertThat(answer.get("kind").asText()).isEqualTo("limit");
-        verify(mlServiceClient, never()).coachStep(any(), anyString());
+        verify(mlServiceClient, never()).coachStep(any(), any(), anyString());
     }
 
     @Test
@@ -845,8 +847,8 @@ class CoachIT {
         log.setMood("Energetic");
         log.setCreatedAt(Instant.now());
         progressLogRepository.save(log);
-        when(mlServiceClient.mealSwap(any())).thenReturn(Map.of("meal", meal("Stir-fry", 690), "status", "ok"));
-        when(mlServiceClient.foodEstimate(any(), anyString())).thenReturn(noodleDraft());
+        when(mlServiceClient.mealSwap(any(), any())).thenReturn(Map.of("meal", meal("Stir-fry", 690), "status", "ok"));
+        when(mlServiceClient.foodEstimate(any(), any(), anyString())).thenReturn(noodleDraft());
         when(mlServiceClient.rebalance(any())).thenReturn(lighterDinner());
 
         Map<String, Map<String, Object>> args = new LinkedHashMap<>();
@@ -909,7 +911,7 @@ class CoachIT {
     @SuppressWarnings("unchecked")
     void foodTheUserMentionsIsLoggedAndCanBeUndone() throws Exception {
         User alex = userWithPlan();
-        when(mlServiceClient.foodEstimate(any(), anyString())).thenReturn(noodleDraft());
+        when(mlServiceClient.foodEstimate(any(), any(), anyString())).thenReturn(noodleDraft());
         model(calls("log_food", Map.of("text", "一碗牛肉面", "date", TODAY.toString(), "slot", "lunch")), reply("answer", "记下了。"));
         JsonNode action = say(alex, "中午吃了一碗牛肉面").get("actions").get(0);
 
@@ -925,7 +927,7 @@ class CoachIT {
         });
         // the model's words went to the food service, which gives the numbers
         ArgumentCaptor<Map<String, Object>> request = ArgumentCaptor.forClass(Map.class);
-        verify(mlServiceClient).foodEstimate(request.capture(), anyString());
+        verify(mlServiceClient).foodEstimate(any(), request.capture(), anyString());
         assertThat(request.getValue()).containsEntry("text", "一碗牛肉面");
 
         // the next step sees what was eaten today
@@ -945,7 +947,7 @@ class CoachIT {
     @SuppressWarnings("unchecked")
     void foodThatCannotBeReadIsAnErrorForTheModelNotAFailedTurn() throws Exception {
         User alex = userWithPlan();
-        when(mlServiceClient.foodEstimate(any(), anyString())).thenThrow(
+        when(mlServiceClient.foodEstimate(any(), any(), anyString())).thenThrow(
             org.springframework.web.client.HttpClientErrorException.create(org.springframework.http.HttpStatus.UNPROCESSABLE_ENTITY, "x", null, null, null)
         );
         model(calls("log_food", Map.of("text", "the usual", "date", TODAY.toString())), reply("clarify", "What did you have?"));

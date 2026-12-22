@@ -381,9 +381,10 @@ class McpIT {
             .dietPref(DietPref.BALANCED)
             .metabolicProfile(MetabolicProfile.PROFILE_1)
             .createdAt(Instant.now());
+        profile.setAiConsentAt(java.time.Instant.now());
         profile.setUser(u);
         userProfileRepository.saveAndFlush(profile);
-        when(mlServiceClient.mealPlan(any())).thenReturn(Map.of("weeklyMealPlan", new HashMap<>(), "status", "ok"));
+        when(mlServiceClient.mealPlan(any(), any())).thenReturn(Map.of("weeklyMealPlan", new HashMap<>(), "status", "ok"));
         mockMvc.perform(post("/api/plans/generate").with(as(u))).andExpect(status().isOk());
         return u;
     }

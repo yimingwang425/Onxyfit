@@ -4,6 +4,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 
 import { AuthInterceptor } from './auth.interceptor';
 import { ProFeature, ProGate } from './billing.service';
+import { AiConsentGate } from './safety.service';
 
 describe('AuthInterceptor', () => {
   let http: HttpClient;
@@ -51,5 +52,15 @@ describe('AuthInterceptor', () => {
     http.get('/api/x').subscribe({ error: () => undefined });
     backend.expectOne('/api/x').flush({}, { status: 409, statusText: 'Conflict' });
     expect(raised).toEqual([]);
+  });
+
+  it('asks for consent when the server needs it, and not for any other 403', () => {
+    let asked = 0;
+    TestBed.inject(AiConsentGate).required.subscribe(() => asked++);
+    http.post('/api/order/read', {}).subscribe({ error: () => undefined });
+    backend.expectOne('/api/order/read').flush({ type: 'ai_consent_required' }, { status: 403, statusText: 'Forbidden' });
+    http.get('/api/admin').subscribe({ error: () => undefined });
+    backend.expectOne('/api/admin').flush({}, { status: 403, statusText: 'Forbidden' });
+    expect(asked).toBe(1);
   });
 });

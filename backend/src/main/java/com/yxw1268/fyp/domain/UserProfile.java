@@ -126,6 +126,18 @@ public class UserProfile implements Serializable {
     @Column(name = "unit_system", length = 8)
     private String unitSystem;
 
+    /** The plan must not cut calories (pregnancy or an eating disorder history; which one is not stored). */
+    @Column(name = "care_mode")
+    private Boolean careMode;
+
+    /** When the user read the health notice; null if never. */
+    @Column(name = "health_notice_at")
+    private Instant healthNoticeAt;
+
+    /** When the user agreed to their data being sent to the AI model provider; null if not, or withdrawn. */
+    @Column(name = "ai_consent_at")
+    private Instant aiConsentAt;
+
     /** The app's language (en, zh), for content written on the server; null means English. */
     @Size(max = 8)
     @Column(name = "locale", length = 8)
@@ -149,6 +161,30 @@ public class UserProfile implements Serializable {
 
     public void setId(Long id) {
         this.id = id;
+    }
+
+    public Boolean getCareMode() {
+        return this.careMode;
+    }
+
+    public void setCareMode(Boolean careMode) {
+        this.careMode = careMode;
+    }
+
+    public Instant getHealthNoticeAt() {
+        return this.healthNoticeAt;
+    }
+
+    public void setHealthNoticeAt(Instant healthNoticeAt) {
+        this.healthNoticeAt = healthNoticeAt;
+    }
+
+    public Instant getAiConsentAt() {
+        return this.aiConsentAt;
+    }
+
+    public void setAiConsentAt(Instant aiConsentAt) {
+        this.aiConsentAt = aiConsentAt;
     }
 
     public Integer getAge() {

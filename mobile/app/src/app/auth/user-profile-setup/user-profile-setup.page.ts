@@ -24,6 +24,7 @@ import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
 import { UserProfileService } from '../../services/user-profile';
+import { ADULT_AGE, MIN_AGE, SafetyService } from '../../services/safety.service';
 import { AuthService } from '../../services/auth';
 import { PlanService } from '../../services/plan.service';
 import { ALLERGEN_OPTIONS, COOKING_EFFORT_OPTIONS, parseAllergies } from '../../services/dietary';
@@ -61,7 +62,7 @@ export class UserProfileSetupPage implements OnInit {
   readonly i18n = inject(I18n);
   form = this.fb.group({
     displayName: [''],
-    age: [null as number | null, [Validators.required, Validators.min(10), Validators.max(100)]],
+    age: [null as number | null, [Validators.required, Validators.min(MIN_AGE), Validators.max(100)]],
     heightCm: [null as number | null, [Validators.required, Validators.min(80), Validators.max(380)]],
     weightKg: [null as number | null, [Validators.required, Validators.min(10)]],
     activityLevel: [null as string | null, [Validators.required]],
@@ -80,7 +81,12 @@ export class UserProfileSetupPage implements OnInit {
   private fullProfile: any = {};
 
   readonly activityOptions = ['SEDENTARY', 'LIGHT', 'MODERATE', 'ACTIVE', 'VERY_ACTIVE'];
-  readonly goalOptions = ['LOSE', 'MAINTAIN', 'GAIN'];
+  /** Losing weight is left out where the server would not plan for it anyway (see SafeGoal). */
+  get goalOptions(): string[] {
+    const age = Number(this.form.value.age);
+    const care = this.safety.state()?.care;
+    return (age && age < ADULT_AGE) || care ? ['MAINTAIN', 'GAIN'] : ['LOSE', 'MAINTAIN', 'GAIN'];
+  }
   readonly dietOptions = ['BALANCED', 'HIGH_PROTEIN', 'VEGETARIAN', 'NO_PREFERENCE'];
 
   cookingOptions = COOKING_EFFORT_OPTIONS;
@@ -94,6 +100,7 @@ export class UserProfileSetupPage implements OnInit {
   constructor(
     private fb: FormBuilder,
     private userProfileService: UserProfileService,
+    private safety: SafetyService,
     private authService: AuthService,
     private planService: PlanService,
     private router: Router,
@@ -111,6 +118,7 @@ export class UserProfileSetupPage implements OnInit {
   ngOnInit(): void {
     this.returnFrom = this.route.snapshot.queryParamMap.get('from');
     this.loadExistingData();
+    this.safety.load().subscribe({ error: () => undefined });
   }
 
   loadExistingData() {

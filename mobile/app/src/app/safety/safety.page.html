@@ -1,0 +1,42 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-buttons slot="start" *ngIf="noticeRead"><ion-back-button defaultHref="/tabs/tab4" color="dark" text=""></ion-back-button></ion-buttons>
+    <ion-title>{{ 'safety.title' | t }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="page">
+    <p class="error" *ngIf="error" role="alert">{{ error }}</p>
+
+    <section class="ai" [class.first]="asked">
+      <div class="head">
+        <div>
+          <h2>{{ 'ai.title' | t }}</h2>
+          <p>{{ (asked && !aiOn ? 'ai.asked' : 'ai.lead') | t }}</p>
+        </div>
+        <ion-toggle [checked]="aiOn" [disabled]="saving" (ionChange)="setAi($event.detail.checked)" [attr.aria-label]="'ai.title' | t"></ion-toggle>
+      </div>
+      <app-ai-consent></app-ai-consent>
+    </section>
+
+    <section class="health">
+      <h2>{{ 'hn.title' | t }}</h2>
+      <p>{{ 'hn.lead' | t }}</p>
+      <ng-container *ngIf="editing; else read">
+        <app-health-notice [(value)]="flags"></app-health-notice>
+        <button type="button" class="primary" [disabled]="saving" (click)="saveNotice()">{{ (flags.size ? 'hn.understood' : 'hn.none') | t }}</button>
+      </ng-container>
+      <ng-template #read>
+        <p class="state">{{ (care ? 'hn.careOn' : 'hn.careOff') | t }}</p>
+        <button type="button" class="ghost" (click)="editing = true">{{ 'hn.change' | t }}</button>
+      </ng-template>
+    </section>
+
+    <section>
+      <h2>{{ 'settings.disclaimer' | t }}</h2>
+      <p>{{ 'disclaimer.health' | t }}</p>
+      <p>{{ 'disclaimer.allergy' | t }}</p>
+    </section>
+  </div>
+</ion-content>

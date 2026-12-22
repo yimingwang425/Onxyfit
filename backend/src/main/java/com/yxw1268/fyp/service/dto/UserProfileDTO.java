@@ -19,8 +19,9 @@ public class UserProfileDTO implements Serializable {
 
     private Long id;
 
+    /** From 16: a younger user's health data would need a parent's consent (GDPR art. 8, PIPL art. 31). */
     @NotNull
-    @Min(value = 10)
+    @Min(value = 16)
     @Max(value = 100)
     private Integer age;
 

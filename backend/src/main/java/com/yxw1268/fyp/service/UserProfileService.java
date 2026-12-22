@@ -73,6 +73,10 @@ public class UserProfileService {
         if (updated.getExerciseSettings() == null) updated.setExerciseSettings(existing.getExerciseSettings());
         if (updated.getUnitSystem() == null) updated.setUnitSystem(existing.getUnitSystem());
         if (updated.getLocale() == null) updated.setLocale(existing.getLocale());
+        // never taken from a profile update: only SafetyService writes these
+        updated.setCareMode(existing.getCareMode());
+        updated.setHealthNoticeAt(existing.getHealthNoticeAt());
+        updated.setAiConsentAt(existing.getAiConsentAt());
     }
 
     /**

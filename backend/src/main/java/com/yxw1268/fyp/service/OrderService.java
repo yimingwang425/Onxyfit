@@ -154,7 +154,7 @@ public class OrderService {
 
     /** The dishes on a menu. The photo is passed on to the meal service and not kept. */
     public Map<String, Object> read(String login, String image, String text) {
-        profile(login);
+        AiConsent consent = AiConsent.require(profile(login));
         boolean hasImage = image != null && !image.isBlank();
         String words = text == null ? "" : text.strip();
         if (!hasImage && words.isEmpty()) {
@@ -176,7 +176,7 @@ public class OrderService {
         if (!words.isEmpty()) {
             request.put("text", words.length() > MAX_TEXT ? words.substring(0, MAX_TEXT) : words);
         }
-        Map<String, Object> menu = ask(() -> mlServiceClient.menuRead(request, UUID.randomUUID().toString()));
+        Map<String, Object> menu = ask(() -> mlServiceClient.menuRead(consent, request, UUID.randomUUID().toString()));
         if (menu.get("dishes") instanceof List<?> dishes && !dishes.isEmpty()) {
             // a menu that could not be read does not use up the free one
             reads.allows(login, "read", MAX_READS_PER_DAY);

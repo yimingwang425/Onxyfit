@@ -29,8 +29,9 @@
   <!-- the meals of one day: today's with calories, a day of the week without -->
   <ng-template #dayMeals let-plan let-dow="dow" let-withKcal="withKcal">
     <div class="unavailable-box" *ngIf="plan.unavailable">
-      <p>{{ (plan.unavailableReason === 'restrictions' ? 'eat.noMealsRestrictions' : 'eat.noMeals') | t }}</p>
-      <button type="button" class="retry-btn" (click)="retry()">{{ 'common.retry' | t }}</button>
+      <p>{{ (plan.unavailableReason === 'restrictions' ? 'eat.noMealsRestrictions' : plan.unavailableReason === 'consent' ? 'eat.noMealsConsent' : 'eat.noMeals') | t }}</p>
+      <button type="button" class="retry-btn" *ngIf="plan.unavailableReason !== 'consent'" (click)="retry()">{{ 'common.retry' | t }}</button>
+      <button type="button" class="retry-btn" *ngIf="plan.unavailableReason === 'consent'" [routerLink]="['/safety']" [queryParams]="{ ai: 1 }">{{ 'eat.turnOnAi' | t }}</button>
     </div>
     <div class="meal-card" *ngFor="let s of slots" (click)="openMealDetails(plan[s.key], s.key, dow)">
       <div class="meal-icon-box">
@@ -61,7 +62,7 @@
     <div *ngSwitchCase="'today'">
       <div *ngIf="!isLoadingToday && todaysPlan" class="plan-list fade-in" [class.no-meals]="todaysPlan.unavailable">
         <div class="date-header">
-          <span class="sub-label">{{ 'eat.todaysMenu' | t }}</span>
+          <span class="sub-label">{{ 'eat.todaysMenu' | t }}<span class="ai-tag" *ngIf="!todaysPlan.unavailable">{{ 'ai.tag' | t }}</span></span>
         </div>
         <button type="button" class="log-food" [routerLink]="['/food']">
           <ion-icon name="camera-outline"></ion-icon>
@@ -83,7 +84,7 @@
 
         <div *ngIf="selectedDayPlan" class="plan-list" [class.no-meals]="selectedDayPlan.unavailable">
           <div class="date-header">
-            <span class="sub-label">{{ 'eat.planFor' | t: { day: dayLabel(weeklyPlan[selectedDayIndex].day, 'long') } }}</span>
+            <span class="sub-label">{{ 'eat.planFor' | t: { day: dayLabel(weeklyPlan[selectedDayIndex].day, 'long') } }}<span class="ai-tag" *ngIf="!selectedDayPlan.unavailable">{{ 'ai.tag' | t }}</span></span>
           </div>
           <ng-container *ngTemplateOutlet="shopping"></ng-container>
           <ng-container *ngTemplateOutlet="dayMeals; context: { $implicit: selectedDayPlan, dow: selectedDow, withKcal: false }"></ng-container>

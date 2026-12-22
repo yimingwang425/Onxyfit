@@ -11,6 +11,7 @@ import com.yxw1268.fyp.repository.CoachMessageRepository;
 import com.yxw1268.fyp.repository.CoachNoteRepository;
 import com.yxw1268.fyp.repository.ProgressLogRepository;
 import com.yxw1268.fyp.repository.UserProfileRepository;
+import com.yxw1268.fyp.service.AiConsent;
 import com.yxw1268.fyp.service.AiFeedbackService;
 import com.yxw1268.fyp.service.MlServiceClient;
 import com.yxw1268.fyp.service.PlanService;
@@ -157,6 +158,7 @@ public class CoachService {
             return transientReply(NO_PROFILE, "decline");
         }
         UserProfile profile = profileOpt.orElseThrow();
+        AiConsent consent = AiConsent.require(profile);
         Instant dayStart = LocalDate.now(ZoneOffset.UTC).atStartOfDay(ZoneOffset.UTC).toInstant();
         if (messageRepository.countByProfileIdAndSenderAndCreatedAtAfter(profile.getId(), CoachMessage.USER, dayStart) >= DAILY_MESSAGE_LIMIT) {
             return transientReply(
@@ -199,7 +201,7 @@ public class CoachService {
             body.put("final", step == MAX_STEPS - 1);
             Map<String, Object> next;
             try {
-                next = mlServiceClient.coachStep(body, traceId);
+                next = mlServiceClient.coachStep(consent, body, traceId);
             } catch (RuntimeException e) {
                 LOG.warn("Coach step failed: {}", e.getMessage());
                 break;

@@ -134,6 +134,7 @@ class AdaptivePlanIT {
             .dietPref(DietPref.BALANCED)
             .metabolicProfile(MetabolicProfile.PROFILE_1)
             .createdAt(Instant.now());
+        profile.setAiConsentAt(java.time.Instant.now());
         profile.setUser(owner);
         return userProfileRepository.saveAndFlush(profile);
     }
@@ -176,7 +177,7 @@ class AdaptivePlanIT {
     }
 
     private void mealsAvailable() {
-        when(mlServiceClient.mealPlan(any())).thenReturn(Map.of("weeklyMealPlan", Map.of("0", Map.of("breakfast", Map.of("name", "Oats")))));
+        when(mlServiceClient.mealPlan(any(), any())).thenReturn(Map.of("weeklyMealPlan", Map.of("0", Map.of("breakfast", Map.of("name", "Oats")))));
     }
 
     // ---------------------------------------------------------------- check-ins
@@ -268,7 +269,7 @@ class AdaptivePlanIT {
         assertThat(plan.get("mealPlan").get("0").get("breakfast").get("name").asText()).isEqualTo("Oats");
 
         ArgumentCaptor<Map<String, Object>> sent = ArgumentCaptor.forClass(Map.class);
-        verify(mlServiceClient).mealPlan(sent.capture());
+        verify(mlServiceClient).mealPlan(any(), sent.capture());
         Map<String, Object> request = sent.getValue();
         assertThat(((Map<String, Object>) request.get("restDay")).get("calories")).isEqualTo(sunday.get("calories").asInt());
         assertThat(request.get("trainingFuelKcal")).isEqualTo(monday.get("calories").asInt() - sunday.get("calories").asInt());
@@ -281,7 +282,7 @@ class AdaptivePlanIT {
     void planIsStillCreatedWhenMealsCannotBeGenerated() throws Exception {
         User alice = createUser();
         createProfile(alice, Goal.MAINTAIN);
-        when(mlServiceClient.mealPlan(any())).thenThrow(new IllegalStateException("ML service down"));
+        when(mlServiceClient.mealPlan(any(), any())).thenThrow(new IllegalStateException("ML service down"));
 
         JsonNode plan = generate(alice);
 
@@ -641,7 +642,7 @@ class AdaptivePlanIT {
     void mealsCanBeGeneratedLaterWithoutTouchingThePlan() throws Exception {
         User alice = createUser();
         createProfile(alice, Goal.LOSE);
-        when(mlServiceClient.mealPlan(any())).thenReturn(new HashMap<>(Map.of("status", "invalid_response")));
+        when(mlServiceClient.mealPlan(any(), any())).thenReturn(new HashMap<>(Map.of("status", "invalid_response")));
 
         JsonNode first = generate(alice);
         assertThat(first.get("mealStatus").asText()).isEqualTo("invalid_response");
@@ -667,7 +668,7 @@ class AdaptivePlanIT {
         mealsAvailable();
         generate(alice);
 
-        when(mlServiceClient.mealPlan(any())).thenThrow(new IllegalStateException("down"));
+        when(mlServiceClient.mealPlan(any(), any())).thenThrow(new IllegalStateException("down"));
         mockMvc
             .perform(post("/api/plans/current/meals").with(as(alice)))
             .andExpect(status().isOk())
@@ -708,7 +709,7 @@ class AdaptivePlanIT {
         planService.regenerateWeekly(userProfileRepository.findOneByUserLogin(away.getLogin()).orElseThrow());
 
         // 2 calls for the first plans, then 1 more: the active user's
-        verify(mlServiceClient, times(3)).mealPlan(any());
+        verify(mlServiceClient, times(3)).mealPlan(any(), any());
         Plan activePlan = planRepository.findFirstByProfileIdOrderByCreatedAtDesc(activeProfile.getId()).orElseThrow();
         Plan awayPlan = planRepository.findFirstByProfileIdOrderByCreatedAtDesc(awayProfile.getId()).orElseThrow();
         assertThat(activePlan.getMealPlanJson()).isNotNull();

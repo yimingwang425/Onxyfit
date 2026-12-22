@@ -102,7 +102,7 @@
           <button type="button" class="ghost" (click)="pickPhoto()"><ion-icon name="add-outline"></ion-icon>{{ (typical ? 'order.realMenu' : 'order.anotherPage') | t }}</button>
           <button type="button" class="ghost" (click)="startOver()"><ion-icon name="refresh-outline"></ion-icon>{{ 'order.startOver' | t }}</button>
         </div>
-        <p class="fine">{{ 'order.estimates' | t }}</p>
+        <p class="fine"><span class="ai-tag">{{ 'ai.tag' | t }}</span>{{ 'order.estimates' | t }}</p>
       </ng-container>
     </ng-container>
     <input #photoInput type="file" accept="image/*" hidden (change)="onPhoto($event)" />

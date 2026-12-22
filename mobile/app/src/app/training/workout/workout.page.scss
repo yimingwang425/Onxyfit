@@ -185,6 +185,8 @@ h1 { margin: 0; font-size: var(--fs-title1); font-weight: 700; letter-spacing: -
   bottom: 0;
   padding: 12px 16px calc(var(--ion-safe-area-bottom) + 12px);
   background: linear-gradient(to top, var(--bg) 75%, rgba(255, 255, 255, 0));
+  display: flex;
+  gap: 10px;
   &.static { position: static; padding-left: 0; padding-right: 0; background: none; margin-top: 24px; }
 }
 .primary, .secondary {
@@ -225,6 +227,19 @@ h1 { margin: 0; font-size: var(--fs-title1); font-weight: 700; letter-spacing: -
   grid-template-columns: 1fr 2fr;
   gap: 10px;
   margin-top: 18px;
+  &.three { grid-template-columns: 54px 1fr 1.6fr; }
+}
+.talk {
+  flex-shrink: 0;
+  width: 54px;
+  height: 54px;
+  border: none;
+  border-radius: 50%;
+  background: var(--fill);
+  color: var(--ink);
+  font-size: 24px;
+  display: grid;
+  place-items: center;
 }
 .alt-list { display: flex; flex-direction: column; margin-top: 10px; }
 .alt {

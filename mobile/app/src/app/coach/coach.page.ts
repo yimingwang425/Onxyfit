@@ -6,12 +6,14 @@ import {
   IonHeader, IonToolbar, IonTitle, IonContent, IonButtons, IonBackButton, IonFooter, IonSpinner, IonIcon
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
-import { arrowUp, chevronForward, thumbsUpOutline, thumbsDownOutline, thumbsUp, thumbsDown, bookmarkOutline, arrowUndoOutline, checkmarkCircle } from 'ionicons/icons';
+import { arrowUp, chevronForward, thumbsUpOutline, thumbsDownOutline, thumbsUp, thumbsDown, bookmarkOutline, arrowUndoOutline, checkmarkCircle, mic } from 'ionicons/icons';
 import { TPipe, I18n } from '../i18n/i18n.service';
 import { MealIngredientsPipe, MealNamePipe, MealStepsPipe } from '../i18n/meal-text';
 import { COACH_PAGES, CoachAction, CoachMessage, CoachService } from '../services/coach.service';
 import { AiFeedbackService } from '../services/ai-feedback.service';
 import { PlanService } from '../services/plan.service';
+import { Listener } from '../voice/listener';
+import { VoiceCardComponent } from '../voice/voice-card.component';
 
 /** A message as shown: the server's, plus what the user did with it on this screen. */
 interface ShownMessage extends CoachMessage {
@@ -42,7 +44,7 @@ const STATUSES = ['CONFIRMED', 'DECLINED', 'EXPIRED', 'UNDONE', 'FAILED'];
   templateUrl: './coach.page.html',
   styleUrls: ['./coach.page.scss'],
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, IonHeader, IonToolbar, IonTitle, IonContent, IonButtons, IonBackButton, IonFooter, IonSpinner, IonIcon, TPipe, MealNamePipe, MealStepsPipe, MealIngredientsPipe],
+  imports: [CommonModule, FormsModule, RouterLink, IonHeader, IonToolbar, IonTitle, IonContent, IonButtons, IonBackButton, IonFooter, IonSpinner, IonIcon, TPipe, MealNamePipe, MealStepsPipe, MealIngredientsPipe, VoiceCardComponent],
 })
 export class CoachPage {
   @ViewChild(IonContent) private content?: IonContent;
@@ -56,6 +58,9 @@ export class CoachPage {
   sending = false;
   loading = false;
   loadFailed = false;
+  /** Listening for a message instead of typing it. */
+  talking = false;
+  readonly canListen: boolean;
 
   constructor(
     private coach: CoachService,
@@ -63,9 +68,11 @@ export class CoachPage {
     private planService: PlanService,
     private route: ActivatedRoute,
     private router: Router,
-    readonly i18n: I18n
+    readonly i18n: I18n,
+    listener: Listener
   ) {
-    addIcons({ arrowUp, chevronForward, thumbsUpOutline, thumbsDownOutline, thumbsUp, thumbsDown, bookmarkOutline, arrowUndoOutline, checkmarkCircle });
+    this.canListen = listener.supported;
+    addIcons({ arrowUp, chevronForward, thumbsUpOutline, thumbsDownOutline, thumbsUp, thumbsDown, bookmarkOutline, arrowUndoOutline, checkmarkCircle, mic });
   }
 
   ionViewWillEnter() {
@@ -77,10 +84,15 @@ export class CoachPage {
       // opened from a meal: the user only has to say what they want instead
       this.draft = this.i18n.t('coach.changeMeal', { day: this.i18n.date(new Date(2023, 0, 1 + day), { weekday: 'long' }), slot: this.i18n.t('slot.' + slot) });
     }
+    if (params.has('talk') && this.canListen) this.talking = true;
     if (params.keys.length > 0) {
       this.router.navigate([], { relativeTo: this.route, queryParams: {}, replaceUrl: true });
     }
     this.loadHistory(say);
+  }
+
+  ionViewWillLeave() {
+    this.talking = false;
   }
 
   private loadHistory(then?: string | null) {
@@ -92,7 +104,7 @@ export class CoachPage {
         this.loading = false;
         this.scrollDown(0);
         if (then) this.send(then);
-        else setTimeout(() => this.input?.nativeElement.focus(), 300);
+        else if (!this.talking) setTimeout(() => this.input?.nativeElement.focus(), 300);
       },
       error: () => {
         this.loading = false;
@@ -110,6 +122,13 @@ export class CoachPage {
   useExample(example: string) {
     this.draft = example;
     this.input?.nativeElement.focus();
+  }
+
+  /** Shown before it is sent, so a word heard wrong can be fixed. */
+  dictated(text: string) {
+    this.talking = false;
+    this.draft = text.slice(0, this.maxLength);
+    setTimeout(() => this.input?.nativeElement.focus());
   }
 
   send(text?: string) {

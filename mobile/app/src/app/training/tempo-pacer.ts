@@ -91,12 +91,36 @@ export class TempoPacer {
   }
 
   private say(text: string) {
-    if (!this.voice || typeof speechSynthesis === 'undefined' || typeof SpeechSynthesisUtterance === 'undefined') return;
+    this.utter(text, this.lang, 1.15);
+  }
+
+  /** Says a sentence, with the same voice switch. Resolves when it has been said, or at once with the voice off. */
+  speak(text: string, lang: 'en' | 'zh'): Promise<void> {
+    return new Promise(resolve => {
+      const u = this.utter(text, lang, 1.05);
+      if (!u) return resolve();
+      // some phones never report the end
+      const timer = setTimeout(resolve, 1500 + text.length * (lang === 'zh' ? 260 : 90));
+      u.onend = u.onerror = () => {
+        clearTimeout(timer);
+        resolve();
+      };
+    });
+  }
+
+  /** Stop talking. */
+  hush() {
+    if (typeof speechSynthesis !== 'undefined') speechSynthesis.cancel();
+  }
+
+  private utter(text: string, lang: 'en' | 'zh', rate: number): SpeechSynthesisUtterance | null {
+    if (!this.voice || typeof speechSynthesis === 'undefined' || typeof SpeechSynthesisUtterance === 'undefined') return null;
     const u = new SpeechSynthesisUtterance(text);
-    u.lang = this.lang === 'zh' ? 'zh-CN' : 'en-US';
-    u.rate = 1.15;
+    u.lang = lang === 'zh' ? 'zh-CN' : 'en-US';
+    u.rate = rate;
     speechSynthesis.cancel();
     speechSynthesis.speak(u);
+    return u;
   }
 
   private buzz(ms: number) {

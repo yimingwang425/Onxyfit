@@ -16,7 +16,9 @@ import {
   restaurantOutline,
   scaleOutline,
   sparklesOutline,
+  micOutline,
 } from 'ionicons/icons';
+import { Listener } from '../../voice/listener';
 import { UserProfileService } from '../../services/user-profile';
 import { PlanService } from '../../services/plan.service';
 import { CheckIn, Mood, ProgressService, localDateString } from '../../services/progress.service';
@@ -95,6 +97,8 @@ export class Tab1Page {
   /** Check-ins of the last weeks, oldest first. */
   private checkIns: CheckIn[] = [];
 
+  readonly canListen: boolean;
+
   constructor(
     private alertCtrl: AlertController,
     private userProfileService: UserProfileService,
@@ -106,8 +110,10 @@ export class Tab1Page {
     private training: TrainingService,
     private safety: SafetyService,
     private i18n: I18n,
-    private router: Router
+    private router: Router,
+    listener: Listener
   ) {
+    this.canListen = listener.supported;
     addIcons({
       barbellOutline,
       cameraOutline,
@@ -116,6 +122,7 @@ export class Tab1Page {
       checkmark,
       checkmarkCircle,
       chevronForward,
+      micOutline,
       moonOutline,
       restaurantOutline,
       scaleOutline,
@@ -187,6 +194,11 @@ export class Tab1Page {
 
   openCoach() {
     this.router.navigate(['/coach']);
+  }
+
+  /** Say it to the coach instead of typing. */
+  talk() {
+    this.router.navigate(['/coach'], { queryParams: { talk: 1 } });
   }
 
   openFood() {

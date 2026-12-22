@@ -11,6 +11,9 @@
     <div class="ask" role="button" tabindex="0" (click)="openCoach()" (keydown.enter)="openCoach()">
       <ion-icon name="chatbubble-ellipses-outline"></ion-icon>
       <span>{{ 'home.ask' | t }}</span>
+      <button type="button" class="ask-cam" *ngIf="canListen" [attr.aria-label]="'v.speak' | t" (click)="$event.stopPropagation(); talk()">
+        <ion-icon name="mic-outline"></ion-icon>
+      </button>
       <button type="button" class="ask-cam" [attr.aria-label]="'home.photo' | t" (click)="$event.stopPropagation(); openFood()">
         <ion-icon name="camera-outline"></ion-icon>
       </button>

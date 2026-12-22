@@ -1,0 +1,36 @@
+{
+ "summary": {
+  "phrases": 141,
+  "right": 98.6,
+  "asked": 0.7,
+  "missed": 0.7,
+  "wrong": 0
+ },
+ "notRight": [
+  {
+   "phrase": "我已经做了7个了",
+   "label": {
+    "do": "set",
+    "reps": 7
+   },
+   "heard": {
+    "do": "set",
+    "reps": 7,
+    "sure": false
+   },
+   "outcome": "asked"
+  },
+  {
+   "phrase": "做十五个",
+   "label": {
+    "do": "none"
+   },
+   "heard": {
+    "do": "set",
+    "reps": 15,
+    "sure": false
+   },
+   "outcome": "missed"
+  }
+ ]
+}

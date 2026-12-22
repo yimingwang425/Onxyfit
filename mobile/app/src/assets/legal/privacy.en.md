@@ -51,6 +51,12 @@ Representatives in the EU, the UK or China: {{representatives}}
 
 Pose recognition runs entirely on your device. We never receive video, images or body landmarks.
 
+### Voice input
+
+When you talk to log a set or to message the coach, the speech service built into your phone or browser (from Apple, Google or the phone maker) turns the sound into text. It may do this on its servers, under its own privacy policy. We ask you to tick a box and agree before the first use.
+
+We never receive the sound and don't keep it. The text is first understood on your phone. When it becomes a log, we keep only the weight, the reps and where it hurts. When you ask the coach something, that sentence and the exercise you are doing are sent to the coach as a message (see section 4). To stop using it, turn off microphone access in your phone's settings.
+
 ## 4. AI features
 
 The coach, meals, meal swaps, food logging by photo or text, and menu help use an AI model from DeepSeek. We first tell you what is sent and to whom, and you tick the box and agree yourself. **Until you do, we send it nothing.**
@@ -102,6 +108,8 @@ We don't sell personal data or share it for advertising. These companies help us
 
 **AI assistants you connect.** If you create a token under Connect an AI assistant and give it to a tool such as Claude or Cursor, that tool can read and change your plan and records under its own privacy policy. You can revoke the token at any time.
 
+**Your phone's speech service.** See Voice input in section 3. It is used only after you agree and tap the microphone.
+
 We may also provide data where the law requires it, or in a merger or sale, in which case we'll tell you beforehand.
 
 ## 7. Transfers to other countries
@@ -119,7 +127,7 @@ Safeguards we use: {{transfer}}. You can ask us for a copy.
 | Injuries the coach remembers | 30 days; other notes until you delete them |
 | Support conversations | 1 year after the last message |
 | Verification codes | Valid for 10 minutes; expired records are cleared daily |
-| Food and menu photos, camera video | Not kept |
+| Food and menu photos, camera video, voice recordings | Not kept |
 | Service logs | {{logRetention}} |
 | Database backups | {{backupRetention}} |
 

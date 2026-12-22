@@ -1,4 +1,4 @@
-import { Component, OnDestroy } from '@angular/core';
+import { Component, OnDestroy, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { AlertController, IonContent, IonIcon, IonSpinner } from '@ionic/angular/standalone';
@@ -22,6 +22,7 @@ import {
   volumeHighOutline,
   volumeMuteOutline,
 } from 'ionicons/icons';
+import { mic } from 'ionicons/icons';
 import { I18n, TPipe } from '../../i18n/i18n.service';
 import { TempoPacer } from '../tempo-pacer';
 import {
@@ -29,6 +30,7 @@ import {
   ExerciseGuide,
   JOINTS,
   PAIN_PLACES,
+  SetDone,
   TrainingDay,
   TrainingExercise,
   TrainingService,
@@ -40,6 +42,11 @@ import { localDateString } from '../../services/progress.service';
 import { TrainingText } from '../training-text';
 import { MoveDemoComponent } from '../demo/move-demo.component';
 import { FormCheckComponent } from '../form-check/form-check.component';
+import { CoachService } from '../../services/coach.service';
+import { KeepAwake } from '../../services/keep-awake';
+import { Listener } from '../../voice/listener';
+import { VoiceCardComponent, voiceAgreed } from '../../voice/voice-card.component';
+import { WorkoutVoice } from './workout-voice';
 
 /**
  * The workout, one set at a time: the load and reps to do, already filled in from the engine's
@@ -51,7 +58,7 @@ import { FormCheckComponent } from '../form-check/form-check.component';
   templateUrl: 'workout.page.html',
   styleUrls: ['workout.page.scss'],
   standalone: true,
-  imports: [CommonModule, IonContent, IonIcon, IonSpinner, TPipe, MoveDemoComponent, FormCheckComponent],
+  imports: [CommonModule, IonContent, IonIcon, IonSpinner, TPipe, MoveDemoComponent, FormCheckComponent, VoiceCardComponent],
 })
 export class WorkoutPage implements OnDestroy {
   day: TrainingDay | null = null;
@@ -101,6 +108,14 @@ export class WorkoutPage implements OnDestroy {
   finishing = false;
   summary: TrainingSummary | null = null;
 
+  /** The last set logged on this visit, with when; for "undo" and "that was 7". */
+  private lastLogged: { exercise: TrainingExercise; set: SetDone; at: number } | null = null;
+
+  @ViewChild(VoiceCardComponent) private voiceCard?: VoiceCardComponent;
+  readonly voice: WorkoutVoice;
+  readonly canListen: boolean;
+  private readonly awake = new KeepAwake();
+
   private readonly date = localDateString();
 
   constructor(
@@ -109,16 +124,28 @@ export class WorkoutPage implements OnDestroy {
     private i18n: I18n,
     private router: Router,
     private alerts: AlertController,
-    readonly pacer: TempoPacer
+    readonly pacer: TempoPacer,
+    coach: CoachService,
+    listener: Listener
   ) {
-    addIcons({ add, alertCircle, checkmark, chevronBack, chevronForward, close, ellipseOutline, informationCircleOutline, optionsOutline, pulseOutline, remove, swapHorizontal, trophyOutline, trendingUp, videocamOutline, volumeHighOutline, volumeMuteOutline });
+    this.canListen = listener.supported;
+    this.voice = new WorkoutVoice(this, coach, i18n, () => this.voiceCard?.listen(true));
+    addIcons({ add, alertCircle, checkmark, chevronBack, chevronForward, close, ellipseOutline, informationCircleOutline, mic, optionsOutline, pulseOutline, remove, swapHorizontal, trophyOutline, trendingUp, videocamOutline, volumeHighOutline, volumeMuteOutline });
   }
 
   ionViewWillEnter() {
+    this.awake.on();
     this.load(true);
   }
 
+  ionViewWillLeave() {
+    this.awake.off();
+    this.voice.destroy();
+  }
+
   ngOnDestroy() {
+    this.awake.off();
+    this.voice.destroy();
     this.pacer.stop();
     this.stopTimer();
   }
@@ -361,15 +388,16 @@ export class WorkoutPage implements OnDestroy {
 
   /** Fill the inputs: the set being corrected, else the last set done today, else the suggestion. */
   private prefill() {
-    const e = this.current;
-    if (!e) return;
-    const from = this.editing !== null ? e.done.find(s => s.setIndex === this.editing) : e.done[e.done.length - 1];
+    if (this.current) Object.assign(this, this.valuesFor(this.current, this.editing));
+  }
+
+  valuesFor(e: TrainingExercise, editing: number | null = null): { weight: number; reps: number; seconds: number } {
+    const from = editing !== null ? e.done.find(s => s.setIndex === editing) : e.done[e.done.length - 1];
     const kg = from?.weightKg ?? e.weightKg;
-    this.weight = kg != null ? Number(displayLoad(kg, this.unit)) : 0;
-    this.reps = from?.reps ?? e.reps ?? e.low;
-    this.seconds = from?.seconds ?? e.seconds ?? e.low;
+    let reps = from?.reps ?? e.reps ?? e.low;
     // after a set at the target, the next one aims for the target again, not what was just done
-    if (this.editing === null && from && e.reps != null && (from.reps ?? 0) > e.reps) this.reps = e.reps;
+    if (editing === null && from && e.reps != null && (from.reps ?? 0) > e.reps) reps = e.reps;
+    return { weight: kg != null ? Number(displayLoad(kg, this.unit)) : 0, reps, seconds: from?.seconds ?? e.seconds ?? e.low };
   }
 
   go(i: number) {
@@ -397,7 +425,7 @@ export class WorkoutPage implements OnDestroy {
     this.prefill();
   }
 
-  logSet() {
+  logSet(then?: (saved: SetDone) => void) {
     const e = this.current;
     if (!e || this.saving) return;
     if (this.pacer.running) this.stopPace();
@@ -410,10 +438,7 @@ export class WorkoutPage implements OnDestroy {
     this.training.logSet(e.id, index, body, this.date).subscribe({
       next: saved => {
         this.saving = false;
-        const done = e.done.filter(s => s.setIndex !== saved.setIndex);
-        done.push(saved);
-        done.sort((a, b) => a.setIndex - b.setIndex);
-        e.done = done;
+        this.keepSet(e, saved);
         const corrected = this.editing !== null;
         this.editing = null;
         this.prefill();
@@ -424,12 +449,140 @@ export class WorkoutPage implements OnDestroy {
         const lastOfExercise = e.done.length >= e.sets;
         const lastOfWorkout = lastOfExercise && !this.nextExercise;
         if (!lastOfWorkout) this.startRest(e.restSeconds, lastOfExercise);
+        this.lastLogged = { exercise: e, set: saved, at: Date.now() };
+        then?.(saved);
       },
       error: () => {
         this.saving = false;
         this.notSaved();
       },
     });
+  }
+
+  private keepSet(e: TrainingExercise, saved: SetDone) {
+    e.done = [...e.done.filter(s => s.setIndex !== saved.setIndex), saved].sort((a, b) => a.setIndex - b.setIndex);
+  }
+
+  // ------------------------------------------------------------------ steps the voice takes (workout-voice.ts)
+
+  get resting(): boolean {
+    return this.restLeft > 0;
+  }
+
+  /** The exercise the next set belongs to: while resting after the last set of one, that is the next one. */
+  get upcoming(): TrainingExercise | null {
+    return (this.advanceAfterRest ? this.nextExercise : null) ?? this.current;
+  }
+
+  /** Nothing is left to log here, so another set would be an extra one. */
+  get allSetsDone(): boolean {
+    const e = this.upcoming;
+    return !!e && e.done.length >= e.sets;
+  }
+
+  /** The set "undo" and "that was 7" are about; without `at` when it is from before this visit. */
+  get lastSet(): { exercise: TrainingExercise; set: SetDone; at?: number } | null {
+    const l = this.lastLogged;
+    if (l) {
+      const set = l.exercise.done.find(s => s.setIndex === l.set.setIndex);
+      if (set) return { exercise: l.exercise, set, at: l.at };
+    }
+    const e = this.current;
+    return e?.done.length ? { exercise: e, set: e.done[e.done.length - 1] } : null;
+  }
+
+  /** Show the next exercise already, while the rest goes on. @param stay stay on this one instead */
+  moveOn(stay = false) {
+    this.editing = null;
+    if (this.advanceAfterRest) {
+      this.advanceAfterRest = false;
+      if (!stay) this.go(this.index + 1);
+    }
+  }
+
+  /** End the rest, or with none, go on when this exercise is done. @param toLog a set is about to be logged */
+  startNext(toLog = false) {
+    this.editing = null;
+    if (this.resting) this.endRest();
+    else if (this.exerciseDone && !toLog && this.nextExercise) this.go(this.index + 1);
+    if (toLog && this.exerciseDone) this.addSet();
+  }
+
+  setValues(v: { weight?: number; reps?: number; seconds?: number }) {
+    if (v.weight !== undefined) this.weight = v.weight;
+    if (v.reps !== undefined) this.reps = v.reps;
+    if (v.seconds !== undefined) this.seconds = v.seconds;
+  }
+
+  changeSet(e: TrainingExercise, set: SetDone, v: { weight?: number; reps?: number; seconds?: number }, then: (saved: SetDone) => void) {
+    const body = {
+      weightKg: v.weight !== undefined && e.load === 'weight' ? toKg(v.weight, this.unit) : set.weightKg,
+      reps: v.reps ?? set.reps,
+      seconds: v.seconds ?? set.seconds,
+      ...(set.feel ? { feel: set.feel } : {}),
+    };
+    this.training.logSet(e.id, set.setIndex, body, this.date).subscribe({
+      next: saved => {
+        this.keepSet(e, saved);
+        if (this.feedbackFor?.exercise === e && this.feedbackFor.setIndex === saved.setIndex) this.feedbackFor.body = body;
+        if (this.current === e) this.prefill();
+        then(saved);
+      },
+      error: () => this.notSaved(),
+    });
+  }
+
+  removeSet(e: TrainingExercise, set: SetDone, then: () => void) {
+    this.training.deleteSet(e.id, set.setIndex, this.date).subscribe({
+      next: () => {
+        e.done = e.done.filter(s => s.setIndex !== set.setIndex);
+        this.lastLogged = null;
+        this.stopTimer();
+        this.restLeft = 0;
+        this.advanceAfterRest = false;
+        this.resetFeedback();
+        this.go(this.day?.exercises.indexOf(e) ?? this.index);
+        then();
+      },
+      error: () => this.notSaved(),
+    });
+  }
+
+  rest(seconds: number) {
+    if (this.resting) {
+      this.restEndsAt += seconds * 1000;
+      this.tick();
+    } else {
+      this.startRest(seconds, false);
+    }
+  }
+
+  /** A joint hurts: kept with the last set, then the same choices as the buttons give. */
+  hurts(place: string) {
+    const last = this.lastSet;
+    if (this.resting && this.feedbackFor) {
+      this.feedback = 'pain';
+      this.feltAt(place);
+      return;
+    }
+    if (last) {
+      this.feedbackFor = { exercise: last.exercise, setIndex: last.set.setIndex, body: { weightKg: last.set.weightKg, reps: last.set.reps, seconds: last.set.seconds } };
+      this.sendFeel('pain:' + place);
+      this.resetFeedback();
+    }
+    this.openSwap(undefined, (JOINTS as readonly string[]).includes(place) ? place : undefined);
+  }
+
+  /** The next set in a sentence. */
+  plan(): string {
+    const e = this.current;
+    if (!e) return '';
+    if (this.exerciseDone) return this.i18n.t('wo.allDone');
+    return this.i18n.t('v.plan', { name: this.text.name(e.name), n: this.setNumber, total: e.sets, set: this.voice.setText({ weight: this.weight, reps: this.reps, seconds: this.seconds }, e) });
+  }
+
+  openCoach() {
+    this.router.navigate(['/coach']);
   }
 
   addSet() {
@@ -455,6 +608,8 @@ export class WorkoutPage implements OnDestroy {
     if (this.restLeft === 0 && this.timer) {
       navigator.vibrate?.([200, 100, 200]);
       this.endRest();
+      // for those who talk to it, it says what comes next, so the phone can stay where it is
+      if (this.canListen && voiceAgreed() && !this.voice.open()) this.pacer.speak(this.plan(), this.i18n.lang());
     }
   }
 
@@ -592,6 +747,7 @@ export class WorkoutPage implements OnDestroy {
   }
 
   private async notSaved() {
+    this.voice.close();
     const alert = await this.alerts.create({
       header: this.i18n.t('common.notSaved'),
       message: this.i18n.t('common.notSavedMessage'),

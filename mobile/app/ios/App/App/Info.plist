@@ -24,8 +24,12 @@
 	<true/>
 	<key>NSCameraUsageDescription</key>
 	<string>Take photos of meals and menus, and check your exercise form. 用于拍摄餐食和菜单，以及检查训练动作。</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Hear what you say to log a set or talk to the coach. 用于听你说的话，记录训练或和教练对话。</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Choose photos of meals and menus to read. 用于选择餐食和菜单照片。</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Turn what you say into text with Apple's speech recognition. 用苹果的语音识别把你说的话转成文字。</string>
 	<key>UILaunchStoryboardName</key>
 	<string>LaunchScreen</string>
 	<key>UIMainStoryboardFile</key>

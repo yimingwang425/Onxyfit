@@ -106,7 +106,8 @@ curl https://onyxfit-backend-production.up.railway.app/management/health
 ## 5. 上架 App Store / Google Play 之前（还没做）
 
 - 包名已定为 `app.onyxfit`（对应域名 onyx-fit.app；Android 包名不允许连字符），显示名 `OnyxFit`。**上架后不能再改**，要换就在第一次提交前换。
-- iOS 的相机和相册用途说明已加，还没在真机上验证。
+- iOS 的相机、相册、麦克风和语音识别用途说明已加，还没在真机上验证。
+- 新增了语音识别插件：在 Mac 上到 `mobile/app` 运行 `npm ci && npx cap sync ios`，它会更新 `Podfile.lock`。真机要试：中英文识别、念回的声音、边放音乐边说话。
 - Android 工程还没生成（`npx cap add android`）。
 - 原生壳的来源（`capacitor://localhost`、`https://localhost`）要加进 CORS。
 - 合规清单见 [compliance.md](compliance.md)：隐私政策、用户协议、数据删除说明的页面；中国大陆分发还需要 App 备案。

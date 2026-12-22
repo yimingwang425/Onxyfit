@@ -325,6 +325,44 @@ is a help beside search and the user's own foods, never the only way, and a fail
 same change in one tap. It stops after five such readings the user left alone. Not measured yet: saving logs
 `swapped=…`, a count only.
 
+### Talking to the workout (2026-12-22)
+
+```bash
+cd mobile/app
+node evals/voice.mjs                      # 141 dev phrases; CI runs this with --check
+node evals/voice.mjs --holdout2           # used for tuning since its first run
+node evals/voice.mjs --holdout2 --model   # the same phrases, read by the language model
+```
+
+The phone's own speech service turns speech into text. Rules on the phone (`src/app/voice/understand.ts`)
+turn the text into one step. Only questions go to the coach.
+
+**Test.** Each case starts from a meaning ("60 kg for 8, just done"); the model words it the way speech
+recognition would write it, half in Chinese and half in English. The label comes first, so it does not
+depend on the parser. Bar set before the first holdout run: at most 1% of phrases change a record
+wrongly without asking, and at least 85% are understood.
+
+| First run on phrases nobody had read | Understood | Changed a record wrongly, without asking |
+|---|---|---|
+| Rules, holdout 1 (282) | 86% | **7.4%** (21) |
+| Rules, holdout 2 (282), after fixing what holdout 1 showed | **92%** (95% CI 88-95%) | **2.1%** (6; 95% CI 1.0-4.6%) |
+| Language model, holdout 2 | 81% | 13.5% (38), and 0.7 s a phrase |
+
+- **The 1% bar was missed both times.** Two of the last 6 are phrases no listener could tell apart ("five at
+  seventy" was meant as a plan). The others were real, such as "dinner at 5 though" logged as 5 reps.
+- So the rule for logging without asking was made stricter: any word that is not about the set means asking
+  first. On the same phrases that leaves 2 of 282, but those phrases were used to make the change. **The
+  version in the app has not been measured on fresh phrases.** `make_voice_phrases.py --holdout3` writes them.
+- The model got one prompt and no tuning. Its usual mistake was logging a set when the user asked for
+  something else and mentioned the numbers. It also needs a connection, consent and most of a second.
+
+**What this means for the product.** A wrong log is always possible, so every set is read back at once with an
+undo. A number far from the screen (16 for 60) and a second report within 20 seconds are asked first. 68个
+is offered as 60 for 8, because that is how 六十，八个 is often written down.
+
+**Not measured.** Hearing: these are written phrases, not recordings, so gym noise, accents and a phone on the floor
+are untested. Nothing has run on a real iPhone or Android phone.
+
 ### Meal plan nutrition: the model proposes, a solver decides (2026-12-14)
 
 **The problem.** A weekly plan is only worth following if its numbers are true. Until now each

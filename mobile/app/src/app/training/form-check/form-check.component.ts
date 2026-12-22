@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { IonIcon } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import { checkmarkCircle, closeOutline, lockClosedOutline, phonePortraitOutline, alertCircle, cameraReverseOutline, bodyOutline, resizeOutline } from 'ionicons/icons';
+import { KeepAwake } from '../../services/keep-awake';
 import { I18n, TPipe } from '../../i18n/i18n.service';
 import { FORM_CHECK, FormAnalyzer, FrameState, Landmark, Summary } from './pose-analysis';
 import { PoseModel, loadPoseModel } from './pose-model';
@@ -57,7 +58,7 @@ export class FormCheckComponent implements OnDestroy {
   private started = 0;
   /** Whether the body was measurable, frame by frame, over the last two seconds. */
   private recent: { t: number; seen: boolean }[] = [];
-  private wake: { release(): Promise<void> } | null = null;
+  private readonly awake = new KeepAwake();
 
   constructor() {
     addIcons({ checkmarkCircle, closeOutline, lockClosedOutline, phonePortraitOutline, alertCircle, cameraReverseOutline, bodyOutline, resizeOutline });
@@ -93,7 +94,7 @@ export class FormCheckComponent implements OnDestroy {
       this.analyzer = new FormAnalyzer(this.exercise, this.ratio(), this.tempo);
       this.started = performance.now();
       this.recent = [];
-      this.keepAwake();
+      this.awake.on();
       this.zone.runOutsideAngular(() => this.loop());
     } catch (e) {
       this.stop();
@@ -205,20 +206,11 @@ export class FormCheckComponent implements OnDestroy {
     return r.faults.length ? this.i18n.t(`fc.short.${r.faults[0]}`) : r.full ? this.i18n.t('fc.short.good') : this.i18n.t('fc.short.partial');
   }
 
-  private async keepAwake() {
-    try {
-      this.wake = (await (navigator as unknown as { wakeLock?: { request(t: 'screen'): Promise<{ release(): Promise<void> }> } }).wakeLock?.request('screen')) ?? null;
-    } catch {
-      this.wake = null;
-    }
-  }
-
   private stop() {
     cancelAnimationFrame(this.frame);
     this.stream?.getTracks().forEach(t => t.stop());
     this.stream = null;
-    this.wake?.release().catch(() => undefined);
-    this.wake = null;
+    this.awake.off();
   }
 
   ngOnDestroy() {

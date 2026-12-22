@@ -117,6 +117,7 @@
       </div>
 
       <footer class="foot">
+        <button type="button" class="talk" *ngIf="canListen" (click)="voice.start()" [attr.aria-label]="'v.speak' | t"><ion-icon name="mic"></ion-icon></button>
         <button type="button" class="primary" *ngIf="!exerciseDone" [disabled]="saving" (click)="logSet()">{{ 'wo.doneSet' | t }}</button>
         <button type="button" class="primary" *ngIf="exerciseDone && nextExercise" (click)="go(index + 1)">{{ 'wo.upNext' | t: { name: text.name(nextExercise.name) } }}</button>
         <button type="button" class="primary" *ngIf="exerciseDone && !nextExercise" [disabled]="finishing" (click)="finish()">{{ 'wo.finish' | t }}</button>
@@ -204,7 +205,8 @@
         <p class="meta" *ngIf="feedback === 'thanks'">{{ 'fb.thanks' | t }} {{ targetMuscles }}</p>
       </div>
 
-      <div class="row-buttons">
+      <div class="row-buttons" [class.three]="canListen">
+        <button type="button" class="talk" *ngIf="canListen" (click)="voice.start()" [attr.aria-label]="'v.speak' | t"><ion-icon name="mic"></ion-icon></button>
         <button type="button" class="secondary" (click)="extendRest()">{{ 'wo.plus30' | t }}</button>
         <button type="button" class="primary" (click)="endRest()">{{ 'wo.skip' | t }}</button>
       </div>
@@ -282,6 +284,20 @@
     </div>
   </div>
 </ion-content>
+
+<!-- talking to the workout -->
+<app-voice-card
+  *ngIf="voice.open()"
+  [reply]="voice.reply()"
+  [hint]="'v.hint' | t"
+  [speaks]="true"
+  [aloud]="pacer.voice"
+  (started)="voice.listening()"
+  (heard)="voice.hear($event)"
+  (act)="voice.tap($event)"
+  (toggleVoice)="pacer.toggleVoice()"
+  (closed)="voice.close()"
+></app-voice-card>
 
 <!-- camera form check (Beta): counts the set on the phone; the count can fill the reps -->
 <app-form-check

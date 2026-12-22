@@ -115,8 +115,13 @@
       autocomplete="off"
       enterkeyhint="send"
     />
-    <button type="submit" [attr.aria-label]="'coach.send' | t" [disabled]="sending || !draft.trim()">
+    <button type="button" class="mic" *ngIf="canListen && !draft.trim()" (click)="talking = true" [attr.aria-label]="'v.speak' | t">
+      <ion-icon name="mic"></ion-icon>
+    </button>
+    <button type="submit" *ngIf="!canListen || draft.trim()" [attr.aria-label]="'coach.send' | t" [disabled]="sending || !draft.trim()">
       <ion-icon name="arrow-up"></ion-icon>
     </button>
   </form>
 </ion-footer>
+
+<app-voice-card *ngIf="talking" [hint]="'v.coachHint' | t" (heard)="dictated($event)" (closed)="talking = false"></app-voice-card>

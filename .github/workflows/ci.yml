@@ -69,5 +69,7 @@ jobs:
       - run: npm ci
       - name: Unit tests (includes the demo audit and the form-check replays)
         run: npx ng test --watch=false --browsers=ChromeHeadlessCI
+      - name: Voice logging understands the tuning phrases
+        run: node evals/voice.mjs --check
       - name: Build
         run: npx ng build --configuration production

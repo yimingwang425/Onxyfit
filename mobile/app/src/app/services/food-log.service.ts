@@ -25,6 +25,28 @@ export interface FoodItem {
   /** table: from the nutrition table; estimate: the model's own numbers; plan: the plan's meal; user: typed in. */
   source: 'table' | 'estimate' | 'plan' | 'user';
   confidence?: 'high' | 'medium' | 'low';
+  /** The food's name in the nutrition table, when it has one. */
+  match?: string | null;
+  /** Photos only: the weight read from the photo, before this user's own portions were applied. */
+  modelGrams?: number;
+  /** How many of the user's corrections the suggested weight rests on, when it was adjusted. */
+  learnedFrom?: number;
+}
+
+/** A meal the user has logged more than once, with the weights of the last time. */
+export interface UsualMeal {
+  title: string;
+  slot: MealSlot | null;
+  times: number;
+  kcal: number;
+  proteinG: number;
+  fromTable: number | null;
+  items: FoodItem[];
+}
+
+/** The usual meals to offer for a meal of the day: its own first, then the rest, most often first. */
+export function usualFor(meals: UsualMeal[], slot: MealSlot, most = 3): UsualMeal[] {
+  return [...meals.filter((m) => m.slot === slot), ...meals.filter((m) => m.slot !== slot)].slice(0, most);
 }
 
 export interface FoodTotals {
@@ -52,7 +74,7 @@ export interface FoodEntry {
   slot: MealSlot | null;
   title: string;
   /** SKIPPED: the user skipped this meal, so it does not count as eaten as planned. */
-  source: 'PHOTO' | 'TEXT' | 'PLAN' | 'COACH' | 'MENU' | 'SKIPPED';
+  source: 'PHOTO' | 'TEXT' | 'PLAN' | 'COACH' | 'MENU' | 'USUAL' | 'SKIPPED';
   kcal: number;
   proteinG: number;
   carbG: number;
@@ -199,7 +221,7 @@ export class FoodLogService {
     return this.http.post<FoodDraft>(`${this.endpoint}/estimate`, { ...input, lang: foodLang() });
   }
 
-  save(entry: { slot: MealSlot | null; source: 'PHOTO' | 'TEXT' | 'MENU'; title?: string; items: EditableItem[]; fromTable: number | null }): Observable<FoodEntry> {
+  save(entry: { slot: MealSlot | null; source: 'PHOTO' | 'TEXT' | 'MENU' | 'USUAL'; title?: string; items: EditableItem[]; fromTable: number | null }): Observable<FoodEntry> {
     const items = entry.items.map((i) => ({
       name: i.name,
       grams: i.grams,
@@ -209,6 +231,9 @@ export class FoodLogService {
       carbG: i.carbG,
       fatG: i.fatG,
       source: i.source,
+      match: i.match,
+      modelGrams: i.modelGrams,
+      learnedFrom: i.learnedFrom,
     }));
     return this.http.post<FoodEntry>(this.endpoint, {
       localDate: localDateString(),
@@ -218,6 +243,11 @@ export class FoodLogService {
       items,
       fromTable: entry.fromTable,
     });
+  }
+
+  /** Meals logged more than once, most often first. */
+  usual(): Observable<UsualMeal[]> {
+    return this.http.get<UsualMeal[]>(`${this.endpoint}/usual`);
   }
 
   /** Log the plan's meal for a slot today, with the plan's own numbers. */

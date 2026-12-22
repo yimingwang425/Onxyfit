@@ -29,7 +29,7 @@ Representatives in the EU, the UK or China: {{representatives}}
 | Body data ★ | Age, the sex option used to estimate metabolism, height, weight, waist | Working out calories and training, showing trends | For a plan, all but waist |
 | Goals and preferences | Goal, activity level, diet, foods you avoid, cooking effort, training days, equipment, experience | Building your plan | Goal, activity level and diet |
 | Health-related ★ | Allergies, joints to spare, injuries you tell the coach about, and whether your plan may cut calories | Avoiding unsuitable food, exercises and weight loss | Optional, but matters for safety |
-| Daily records ★ | Food, weights and reps, how a set felt, mood, notes | Tracking progress and adjusting the plan | Optional |
+| Daily records ★ | Food, weights and reps, how a set felt, mood, notes, and the weights read from a photo next to the ones you corrected | Tracking progress, adjusting the plan, and making the next photo estimate closer to your portions | Optional |
 | Coach conversations ★ | Your messages, the coach's replies, what the coach remembers | Answering you and fitting the plan to you | Optional |
 | Photos | Food and menu photos | Recognising food and dishes | Optional |
 | Support messages | What you write to us, with your language, app version and type of device system | Helping you | Optional |

@@ -288,6 +288,80 @@ class FoodLogIT {
         send(sam, "/api/food-log", badSlot).andExpect(status().isBadRequest());
     }
 
+    private static Map<String, Object> read(String name, String match, double model, double shown, double saved) {
+        Map<String, Object> item = item(name, saved, (int) (saved * 1.3), 5, "table");
+        item.put("match", match);
+        item.put("modelGrams", model);
+        item.put("estimatedGrams", shown);
+        return item;
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void theNextPhotoIsReadWithTheUsersOwnCorrections() throws Exception {
+        User sam = newUser(false);
+        User other = newUser(false);
+        when(mlServiceClient.foodEstimate(any(), any(), anyString())).thenReturn(Map.of("isFood", false));
+        send(sam, "/api/food-log", saveBody(read("米饭", "white rice", 100, 100, 200), read("Tofu", null, 80, 80, 80))).andExpect(status().isOk());
+        send(sam, "/api/food-log", saveBody(read("Rice", "white rice", 110, 150, 150))).andExpect(status().isOk());
+        // described in words: its weights say nothing about reading photos
+        Map<String, Object> words = saveBody(read("Rice", "white rice", 300, 300, 100));
+        words.put("source", "TEXT");
+        send(sam, "/api/food-log", words).andExpect(status().isOk());
+
+        send(sam, "/api/food-log/estimate", Map.of("image", "/9j/AAAA")).andExpect(status().isOk());
+        send(sam, "/api/food-log/estimate", Map.of("text", "rice")).andExpect(status().isOk());
+        send(other, "/api/food-log/estimate", Map.of("image", "/9j/AAAA")).andExpect(status().isOk());
+        ArgumentCaptor<Map<String, Object>> request = ArgumentCaptor.forClass(Map.class);
+        verify(mlServiceClient, org.mockito.Mockito.times(3)).foodEstimate(any(), request.capture(), anyString());
+        assertThat((List<Map<String, Object>>) request.getAllValues().get(0).get("portions")).containsExactly(
+            Map.of("food", "white rice", "modelGrams", 100.0, "grams", 200.0, "corrected", true),
+            Map.of("food", "tofu", "modelGrams", 80.0, "grams", 80.0, "corrected", false),
+            Map.of("food", "white rice", "modelGrams", 110.0, "grams", 150.0, "corrected", false)
+        );
+        assertThat(request.getAllValues().get(1)).doesNotContainKey("portions");
+        assertThat(request.getAllValues().get(2)).doesNotContainKey("portions");
+    }
+
+    @Test
+    void aMealLoggedTwiceCanBeLoggedAgainWithoutAPhoto() throws Exception {
+        User sam = newUser(false);
+        send(sam, "/api/food-log", saveBody(read("Rice", "white rice", 100, 100, 200), read("Tofu", "tofu", 80, 80, 80))).andExpect(status().isOk());
+        send(sam, "/api/food-log", saveBody(read("Apple", "apple", 150, 150, 150))).andExpect(status().isOk());
+        assertThat(json(mockMvc.perform(get("/api/food-log/usual").with(as(sam))).andExpect(status().isOk()))).isEmpty();
+
+        // the same foods in another order, language and weight
+        send(sam, "/api/food-log", saveBody(read("豆腐", "tofu", 90, 90, 100), read("米饭", "white rice", 100, 180, 180))).andExpect(status().isOk());
+        JsonNode usual = json(mockMvc.perform(get("/api/food-log/usual").with(as(sam))).andExpect(status().isOk()));
+        assertThat(usual).hasSize(1);
+        JsonNode meal = usual.get(0);
+        assertThat(meal.get("times").asInt()).isEqualTo(2);
+        assertThat(meal.get("slot").asText()).isEqualTo("lunch");
+        assertThat(meal.get("items").get(1).get("grams").asDouble()).isEqualTo(180.0);
+        assertThat(meal.get("items").get(1).has("modelGrams")).isFalse();
+
+        Map<String, Object> again = saveBody(read("豆腐", "tofu", 90, 100, 100), read("米饭", "white rice", 100, 180, 180));
+        again.put("source", "USUAL");
+        JsonNode saved = json(send(sam, "/api/food-log", again).andExpect(status().isOk()));
+        assertThat(saved.get("source").asText()).isEqualTo("USUAL");
+        assertThat(saved.get("items").get(0).has("modelGrams")).isFalse();
+        assertThat(json(mockMvc.perform(get("/api/food-log/usual").with(as(sam)))).get(0).get("times").asInt()).isEqualTo(3);
+        assertThat(json(mockMvc.perform(get("/api/food-log/usual").with(as(newUser(false)))))).isEmpty();
+    }
+
+    @Test
+    void theLongestEntryStillFits() throws Exception {
+        User sam = newUser(false);
+        Object[] items = new Object[12];
+        for (int i = 0; i < 12; i++) {
+            Map<String, Object> item = read("\"".repeat(60), "\"n".repeat(60), 1999.9, 1500, 1999.9);
+            item.put("kcal", 5000);
+            item.put("source", "estimate");
+            items[i] = item;
+        }
+        send(sam, "/api/food-log", saveBody(items)).andExpect(status().isOk());
+    }
+
     @Test
     void onlyTheOwnerCanDeleteAnEntry() throws Exception {
         User sam = newUser(false);

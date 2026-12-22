@@ -17,6 +17,8 @@ public class FoodLog implements Serializable {
     private static final long serialVersionUID = 1L;
 
     public static final String PHOTO = "PHOTO";
+    /** A meal the user often has, logged again without reading a photo. */
+    public static final String USUAL = "USUAL";
     public static final String TEXT = "TEXT";
     public static final String PLAN = "PLAN";
     public static final String COACH = "COACH";

@@ -243,6 +243,53 @@ chatbot, and the app is built to match:
 - "No worse than asking directly": passed (34% vs 37%; CIs overlap).
 - Main ingredient ≥ 80%: just missed (77%, CI 65-86%).
 
+### Personal portions: learning from the user's corrections (2026-12-22)
+
+```bash
+cd ml-service
+python evals/run_portion_sim.py --fit      # the constants, from the dev dishes
+python evals/run_portion_sim.py --check    # the table below; runs in CI, no API calls
+```
+
+**Where the photo error comes from.** On the saved results above, putting the true weight on every food
+that could be matched to a weighed ingredient takes the median calorie error from 34% to 13% on
+holdout 2 (25% to 10% on dev, 38% to 20% on holdout 1). Weight is most of the problem. And the weight
+errors repeat by food: over all 180 dishes they differ about as much between foods (log sd 0.49) as within
+one food (0.51). Mixed greens are read about 2.5 times too heavy, almonds about half too light.
+
+**What was built** (`ml-service/portions.py`). For each food, a user's corrections give two readings: the
+photo with its usual bias removed, and the portion they usually have. Both are pulled towards "nothing
+known" while corrections are few, and averaged by how certain each is. No model is involved, and earlier
+meals are never sent to one. Only photos are adjusted; what a user describes in words is used as said.
+
+**Simulated users, real errors.** No public data follows one person's meals, so the users are simulated:
+400 per scenario, each eating one food 12 times. The model's weight errors are the measured ones, replayed
+food by food from the 120 holdout dishes (29 foods, 175 weighed portions). Constants were fitted on dev.
+
+| Median weight error, meals 9-12 | Photo alone | Copy the last weight | Personal | Off by more than 50%: photo → personal |
+|---|---|---|---|---|
+| Same portions, corrects often | 41% | 9% | 10% | 44% → 7% |
+| **Typical: some variation, corrects half of wrong weights** | **43%** | 29% | **20%** | 45% → 13% |
+| Rarely corrects (1 in 5) | 42% | 31% | 25% | 44% → 25% |
+| Portions vary a lot | 43% | 55% | 31% | 44% → 26% |
+| Careless corrections | 42% | 34% | 22% | 44% → 16% |
+| Nothing to learn (random portions and errors) | 40% | 68% | 39% | 40% → 37% |
+
+**Read this with care**
+- It shows the arithmetic works if people behave as assumed. How much portions vary, how often people
+  correct, and that their corrections are close to the truth are assumptions. It is not evidence from users.
+- The holdout errors were replayed twice. After the first run (typical: 20%) one change was chosen on dev:
+  each food's own photo error is now estimated too. That moved "portions vary a lot" from 34% to 31% and
+  the rest by a point or less.
+- It fixes weight, not recognition. A food the model names differently from one photo to the next is learned
+  as two foods, and a food it misses stays missed.
+- The range shown keeps its measured factors (0.5 to 1.9). It was not narrowed for users with corrections.
+- If a user's own idea of a weight is off, the app learns that idea.
+
+**Online.** Saving a photo logs `personal=… photo_off=… shown_off=…`: for adjusted foods, how far the
+photo's weight and the adjusted one were from what was saved. It favours whichever weight was on screen, since
+many people save without checking. A fair test needs a group that keeps seeing the photo's weight.
+
 ### Meal plan nutrition: the model proposes, a solver decides (2026-12-14)
 
 **The problem.** A weekly plan is only worth following if its numbers are true. Until now each

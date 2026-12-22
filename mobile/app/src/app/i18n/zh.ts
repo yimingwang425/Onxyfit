@@ -460,7 +460,7 @@ export const ZH: Partial<Messages> = {
   "fl.likely": "大约 {low}–{high}",
   "fl.discard": "放弃",
   "fl.notFood": "这看起来不像食物或饮料。",
-  "fl.photoHint": "照片很难判断分量。改一下你知道的重量，数字会跟着变。",
+  "fl.photoHint": "照片很难判断分量。改一下你知道的重量，数字会跟着变，下次也会估得更准。",
   "fl.estimated": "估算",
   "fl.estimatedHint": "营养表里没有：数字为估算",
   "fl.unsure": "不确定",
@@ -1019,4 +1019,7 @@ export const ZH: Partial<Messages> = {
   "hc.leadBoth": "以下内容是新增的，或在你上次同意之后有更新，请阅读后确认。",
   "del.sub": "你有正在生效的 Pro 订阅。注销账户不会取消订阅，之后仍会扣款，请先取消。",
   "del.manage": "管理订阅",
+  "fl.usual": "常吃的",
+  "fl.personal": "按你以前改过的重量设定。",
+  "fl.usePhoto": "改用照片估的 {g} g",
 };

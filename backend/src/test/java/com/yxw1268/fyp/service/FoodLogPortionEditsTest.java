@@ -29,6 +29,14 @@ class FoodLogPortionEditsTest {
     }
 
     @Test
+    void adjustedWeightsAreComparedWithThePhotosOwn() {
+        Map<String, Object> rice = item(180.0, 200.0);
+        rice.put("modelGrams", 100.0);
+        rice.put("learnedFrom", 3);
+        assertThat(FoodLogService.portionEdits(List.of(rice, item(50.0, 50.0)))).endsWith(" personal=1 photo_off=0.50 shown_off=0.10");
+    }
+
+    @Test
     void nothingToReportWithoutSuggestedWeights() {
         assertThat(FoodLogService.portionEdits(List.of(item(null, 100.0)))).isNull();
     }

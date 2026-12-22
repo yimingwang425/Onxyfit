@@ -9,11 +9,11 @@ import {
 import { addIcons } from 'ionicons';
 import {
   cameraOutline, createOutline, trashOutline, calendarOutline, chatbubbleEllipsesOutline, closeOutline, checkmarkOutline,
-  removeCircleOutline, swapVerticalOutline, receiptOutline
+  removeCircleOutline, swapVerticalOutline, receiptOutline, repeatOutline
 } from 'ionicons/icons';
 import {
-  EditableItem, FoodDay, FoodDraft, FoodEntry, FoodLogService, MealSlot, RepairProposal, SLOTS,
-  editable, photoToJpegBase64, repairChanges, slotForNow, sumItems, withGrams
+  EditableItem, FoodDay, FoodDraft, FoodEntry, FoodLogService, MealSlot, RepairProposal, SLOTS, UsualMeal,
+  editable, photoToJpegBase64, repairChanges, slotForNow, sumItems, usualFor, withGrams
 } from '../services/food-log.service';
 import { PlanService } from '../services/plan.service';
 import { I18n, TPipe } from '../i18n/i18n.service';
@@ -32,6 +32,7 @@ const SOURCE_ICONS: Record<FoodEntry['source'], string> = {
   PLAN: 'calendar-outline',
   COACH: 'chatbubble-ellipses-outline',
   MENU: 'receipt-outline',
+  USUAL: 'repeat-outline',
   SKIPPED: 'remove-circle-outline',
 };
 
@@ -64,12 +65,15 @@ export class FoodLogPage {
   planned: Partial<Record<MealSlot, PlannedMeal>> = {};
   loggingPlanned = false;
 
+  /** Meals the user has logged more than once. */
+  usual: UsualMeal[] = [];
+
   describing = false;
   text = '';
 
   reading = false;
   draft: FoodDraft | null = null;
-  draftSource: 'PHOTO' | 'TEXT' = 'TEXT';
+  draftSource: 'PHOTO' | 'TEXT' | 'USUAL' = 'TEXT';
   items: EditableItem[] = [];
   /** A local preview of the photo being read; it is not uploaded anywhere but to be read. */
   preview: string | null = null;
@@ -95,7 +99,7 @@ export class FoodLogPage {
   ) {
     addIcons({
       cameraOutline, createOutline, trashOutline, calendarOutline, chatbubbleEllipsesOutline, closeOutline, checkmarkOutline,
-      removeCircleOutline, swapVerticalOutline, receiptOutline,
+      removeCircleOutline, swapVerticalOutline, receiptOutline, repeatOutline,
     });
   }
 
@@ -106,6 +110,7 @@ export class FoodLogPage {
     }
     this.loadDay();
     this.loadPlanned();
+    this.loadUsual();
     if (this.route.snapshot.queryParamMap.get('logged')) {
       // back from ordering: the pick is saved, so see whether the rest of today should change
       this.router.navigate([], { queryParams: { logged: null }, queryParamsHandling: 'merge', replaceUrl: true });
@@ -154,6 +159,27 @@ export class FoodLogPage {
         }
       },
     });
+  }
+
+  private loadUsual() {
+    this.food.usual().subscribe({
+      next: (meals) => (this.usual = meals),
+      error: () => (this.usual = []), // only a shortcut: the page works without it
+    });
+  }
+
+  get usualForSlot(): UsualMeal[] {
+    return usualFor(this.usual, this.slot);
+  }
+
+  /** Open a usual meal to check, with the weights of the last time. No photo and no model. */
+  pickUsual(meal: UsualMeal) {
+    this.discard();
+    this.error = null;
+    this.describing = false;
+    this.draftSource = 'USUAL';
+    this.draft = { isFood: true, items: meal.items, totals: null, fromTable: meal.fromTable, note: '' };
+    this.items = meal.items.map(editable);
   }
 
   get plannedForSlot(): PlannedMeal | null {
@@ -379,6 +405,11 @@ export class FoodLogPage {
     }
   }
 
+  /** Whether the weight shown comes from the user's own corrections rather than the photo. */
+  personal(item: EditableItem): boolean {
+    return !!item.learnedFrom && !!item.modelGrams && item.grams === item.estimatedGrams;
+  }
+
   removeItem(index: number) {
     this.items.splice(index, 1);
   }
@@ -422,6 +453,7 @@ export class FoodLogPage {
         this.text = '';
         this.describing = false;
         this.loadDay();
+        this.loadUsual();
         this.checkRepair();
       },
       error: (e: HttpErrorResponse) => {

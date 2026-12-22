@@ -466,7 +466,7 @@ export const EN = {
   "fl.likely": "likely {low}–{high}",
   "fl.discard": "Discard",
   "fl.notFood": "That doesn't look like food or drink.",
-  "fl.photoHint": "Portions are hard to judge from a photo. Fix any weight you know and the numbers follow.",
+  "fl.photoHint": "Portions are hard to judge from a photo. Fix any weight you know: the numbers follow, and the next photo starts closer.",
   "fl.estimated": "estimated",
   "fl.estimatedHint": "Not in the nutrition table: the numbers are estimated",
   "fl.unsure": "unsure",
@@ -1025,6 +1025,9 @@ export const EN = {
   "hc.leadBoth": "These have changed or are new since you last agreed. Please read them and confirm.",
   "del.sub": "You have a Pro subscription. Deleting your account does not cancel it, and you would still be charged. Cancel it first.",
   "del.manage": "Manage subscription",
+  "fl.usual": "Logged before",
+  "fl.personal": "Set from weights you corrected before.",
+  "fl.usePhoto": "Use the photo's {g} g",
 };
 
 export type Messages = Record<keyof typeof EN, string>;

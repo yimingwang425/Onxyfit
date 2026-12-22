@@ -14,6 +14,7 @@ import os
 import re
 from concurrent.futures import ThreadPoolExecutor
 
+import portions
 from coach import detect_lang
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -159,6 +160,7 @@ def nutrition(items, table=TABLE, calorie_range=CALORIE_RANGE):
             'source': 'table' if item.get('match') in table else 'estimate',
             'kcal': round(values['kcal']), 'proteinG': round(values['protein'], 1),
             'carbG': round(values['carb'], 1), 'fatG': round(values['fat'], 1),
+            **{k: item[k] for k in ('modelGrams', 'learnedFrom') if k in item},
         })
     kcal = totals['kcal']
     return {
@@ -218,12 +220,13 @@ def _scaled(item, factor):
     return dict(item, grams=round(grams, 1) if grams < 10 else round(grams))
 
 
-def estimate(llm, image_b64=None, text=None, lang=None, gen=None, max_attempts=2):
+def estimate(llm, image_b64=None, text=None, lang=None, gen=None, max_attempts=2, past=None):
     """
     A draft log for a photo and/or a description, and a status: ({"isFood", "items", "totals",
     "fromTable", "note", "lang", "basis"}, "ok"), or (None, "unavailable") when the model could not
     be reached, or (None, "unusable") when it never gave a usable answer.
     llm: a function (messages) -> response text or None.
+    past: this user's earlier meals, from portions.history(); used here only, never sent to the model.
     """
     lang = lang if lang in ('zh', 'en') else (detect_lang(text) if text else 'en')
     messages = build_messages(image_b64, text, lang)
@@ -248,6 +251,9 @@ def estimate(llm, image_b64=None, text=None, lang=None, gen=None, max_attempts=2
     if whole and itemised_kcal > 0:
         factor = min(MAX_SCALE, max(1 / MAX_SCALE, (itemised_kcal + whole) / 2 / itemised_kcal))
         items = [_scaled(i, factor) for i in items]
+    if image_b64 and not text:
+        # what the user says they ate is theirs; only weights read from a photo alone are adjusted
+        items = portions.personalise(items, past or {})
     found = nutrition(items, calorie_range=CALORIE_RANGE if image_b64 else None)
     return {'isFood': True, **found, 'note': parsed['note'], 'lang': lang,
             'basis': {'itemisedKcal': itemised_kcal, 'wholeMealKcal': round(whole) if whole else None}}, 'ok'

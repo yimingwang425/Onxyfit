@@ -12,6 +12,7 @@ import coach
 import food
 import menu
 import plan_foods
+import portions
 import telemetry
 
 app = Flask(__name__)
@@ -1139,7 +1140,8 @@ def _food_llm(messages):
 def food_estimate():
     """
     A draft food log from a photo and/or a description. Nothing is stored here, and the photo is
-    never logged. Body: {"image": base64 JPEG (or a data URL), "text": str, "lang": "en" | "zh"}.
+    never logged. Body: {"image": base64 JPEG (or a data URL), "text": str, "lang": "en" | "zh",
+    "portions": the user's earlier photo meals, oldest first: [{"food", "modelGrams", "grams", "corrected"}]}.
     """
     body = request.get_json(silent=True)
     if not isinstance(body, dict):
@@ -1154,7 +1156,7 @@ def food_estimate():
     if image is None and text is None:
         return jsonify({"error": "image or text is required"}), 400
     with telemetry.generation('food_estimate') as gen:
-        result, status = food.estimate(_food_llm, image, text, body.get('lang'), gen)
+        result, status = food.estimate(_food_llm, image, text, body.get('lang'), gen, past=portions.history(body.get('portions')))
         if result is None:
             gen.finish(status)
             if status == 'unavailable':

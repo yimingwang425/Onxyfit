@@ -65,6 +65,15 @@
     </div>
     <input #photoInput type="file" accept="image/*" capture="environment" hidden (change)="onPhoto($event)" />
 
+    <!-- meals logged before: no photo and no model -->
+    <section class="usual" *ngIf="usualForSlot.length && !draft && !reading && !describing">
+      <h2>{{ 'fl.usual' | t }}</h2>
+      <button type="button" *ngFor="let m of usualForSlot" (click)="pickUsual(m)">
+        <span class="usual-title">{{ m.title }}</span>
+        <small>{{ m.kcal | number }} kcal · P {{ m.proteinG | number: '1.0-0' }} g</small>
+      </button>
+    </section>
+
     <div class="describe" *ngIf="describing && !draft && !reading">
       <textarea [(ngModel)]="text" maxlength="300" rows="2"
                 [placeholder]="'fl.placeholder' | t"></textarea>
@@ -129,7 +138,7 @@
       <div class="draft-head">
         <img *ngIf="preview" [src]="preview" [alt]="'fl.yourPhoto' | t" />
         <div class="draft-total" *ngIf="draft.isFood">
-          <span class="kcal">{{ draftSource === 'PHOTO' && !edited ? '≈ ' : '' }}{{ totals.kcal | number }} kcal<span class="ai-tag">{{ 'ai.tag' | t }}</span></span>
+          <span class="kcal">{{ draftSource === 'PHOTO' && !edited ? '≈ ' : '' }}{{ totals.kcal | number }} kcal<span class="ai-tag" *ngIf="draftSource !== 'USUAL'">{{ 'ai.tag' | t }}</span></span>
           <span class="range" *ngIf="range as r">{{ 'fl.likely' | t: { low: (r.low | number) ?? '', high: (r.high | number) ?? '' } }}</span>
           <span class="macros">P {{ totals.proteinG | number: '1.0-0' }} g · C {{ totals.carbG | number: '1.0-0' }} g · F {{ totals.fatG | number: '1.0-0' }} g</span>
         </div>
@@ -149,6 +158,10 @@
           <span class="badge unsure" *ngIf="item.confidence === 'low'">{{ 'fl.unsure' | t }}</span>
           <span class="item-kcal">{{ item.kcal }} kcal · P {{ item.proteinG | number: '1.0-0' }} g</span>
         </div>
+        <p class="personal" *ngIf="personal(item)">
+          {{ 'fl.personal' | t }}
+          <button type="button" class="link" (click)="setGrams(i, item.modelGrams!)">{{ 'fl.usePhoto' | t: { g: item.modelGrams! } }}</button>
+        </p>
         <div class="item-grams" *ngIf="item.grams !== null">
           <button type="button" [attr.aria-label]="'fl.half' | t" (click)="scale(i, 0.5)">½</button>
           <input type="number" inputmode="decimal" min="1" max="2000" [ngModel]="item.grams"

@@ -34,6 +34,8 @@ jobs:
           TELEMETRY_LOG: '0'
       - name: Plan repair simulation (real saved plans, no API calls)
         run: python evals/run_repair_sim.py --check
+      - name: Personal portions simulation (real measured errors, no API calls)
+        run: python evals/run_portion_sim.py --check
 
   backend:
     name: Backend (Spring Boot)

@@ -27,7 +27,7 @@ If you like your assistant, keep it: OnyxFit is also an [MCP server](docs/mcp.md
 Language models are good at understanding "I had beef noodles and only have half an hour", and unreliable at arithmetic. So each does its own job:
 
 - **Meal plans.** The LLM picks dishes and foods from a USDA-based table; a solver sets the grams.
-- **Food logging.** The LLM recognises a photo or sentence; the result is mostly table lookups, shown as an editable estimate with a range.
+- **Food logging.** The LLM recognises a photo or sentence; the result is mostly table lookups, shown as an editable estimate with a range. Weights the user corrects shape the next photo's estimate.
 - **Ordering.** The LLM reads the menu and sizes up each dish; a search picks what fits the rest of the day, with changes worth asking for ("half the rice").
 - **Coach.** An agent with typed tools. Logs can be undone; plan changes are proposals the user confirms. Numbers in replies are checked against the data it read.
 - **Training.** No LLM. A rule engine handles equipment, volume, double progression, deloads and sore joints.
@@ -48,6 +48,7 @@ Offline results, with misses included. Method, intervals and history are in [doc
 | Photo calorie error, median, lab-weighed dishes | 34%, against 37% asking the model directly; the intervals overlap |
 | Menu picks that fit the day, holdout set | 81% (42/52; 95% CI 68–89%), against 54% asking the model directly |
 | Main ingredient found in a photo | 77%, **below our 80% bar** |
+| Weight error after a user's corrections (simulated users, measured photo errors) | 20%, from 43% |
 | Coach cost (v1 run) | About $0.34 per 1,000 messages |
 
 These measure the system, not health outcomes: there is no user study yet, and the adaptation results come from simulated users.

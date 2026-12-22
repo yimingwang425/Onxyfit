@@ -65,6 +65,12 @@ public class FoodLogResource {
         return foodLogService.day(login(), date);
     }
 
+    /** Meals logged more than once, to log again without a photo. */
+    @GetMapping("/usual")
+    public List<FoodLogService.UsualMeal> usual() {
+        return foodLogService.usual(login());
+    }
+
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable("id") Long id) {
         foodLogService.delete(login(), id);

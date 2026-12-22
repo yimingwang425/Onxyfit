@@ -46,6 +46,16 @@ In:
 - Today's log: list, delete, totals vs today's targets on the home screen.
 - Coach: `get_today` includes what was eaten today.
 
+Added 2026-12-22:
+- **Personal portions.** Weights the user corrects are remembered per food and shape the next photo's
+  suggestion. An adjusted weight says so and one tap goes back to the photo's own. Learned from the saved
+  entries themselves (the last 180 days), so deleting an entry also forgets it. How and how well:
+  [ai-quality.md](ai-quality.md), "Personal portions".
+- **Logged before.** A meal logged twice or more in 60 days can be opened again with its last weights, checked
+  and saved. No photo, no model call.
+
+Next: change a food the model got wrong (today it can only be removed).
+
 Out (v1): barcode scanning, restaurant menus (since built: [prd-order.md](prd-order.md)), a searchable food database screen, feeding intake into
 the adaptive plan engine (next: the engine learns from weight trend; intake would let it explain *why*).
 

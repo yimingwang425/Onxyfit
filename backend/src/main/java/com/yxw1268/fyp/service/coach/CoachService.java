@@ -679,7 +679,7 @@ public class CoachService {
         );
     }
 
-    ActionView actionView(CoachAction action) {
+    public ActionView actionView(CoachAction action) {
         Map<String, Object> preview = tools.map(action.getPreviewJson());
         boolean expired = CoachAction.PENDING.equals(action.getStatus()) && !isConfirmable(action);
         List<String> lines = preview.get("lines") instanceof List<?> l ? l.stream().map(String::valueOf).toList() : List.of();

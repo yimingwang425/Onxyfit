@@ -35,6 +35,11 @@ export const routes: Routes = [
     loadComponent: () => import('./training/setup/training-setup.page').then(m => m.TrainingSetupPage)
   },
   {
+    path: 'connect',
+    canActivate: [AuthGuard],
+    loadComponent: () => import('./connect/connect.page').then(m => m.ConnectPage)
+  },
+  {
     path: 'pro',
     canActivate: [AuthGuard],
     loadComponent: () => import('./pro/pro.page').then(m => m.ProPage)

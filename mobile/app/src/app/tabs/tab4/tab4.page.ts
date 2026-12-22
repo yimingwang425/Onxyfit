@@ -5,7 +5,7 @@ import { Router } from '@angular/router';
 import { AuthService } from '../../services/auth';
 import { UserProfileService } from '../../services/user-profile'; 
 import { addIcons } from 'ionicons';
-import { settingsOutline, chevronForward, personOutline, statsChartOutline, chatbubbleEllipsesOutline, bookmarkOutline, sparklesOutline } from 'ionicons/icons';
+import { settingsOutline, chevronForward, personOutline, statsChartOutline, chatbubbleEllipsesOutline, bookmarkOutline, sparklesOutline, linkOutline } from 'ionicons/icons';
 import { BillingService, daysLeft } from '../../services/billing.service';
 
 import { I18n, TPipe } from '../../i18n/i18n.service';
@@ -33,7 +33,7 @@ export class Tab4Page implements OnInit, OnDestroy {
     readonly billing: BillingService,
     private i18n: I18n
   ) {
-    addIcons({ settingsOutline, chevronForward, personOutline, statsChartOutline, chatbubbleEllipsesOutline, bookmarkOutline, sparklesOutline });
+    addIcons({ settingsOutline, chevronForward, personOutline, statsChartOutline, chatbubbleEllipsesOutline, bookmarkOutline, sparklesOutline, linkOutline });
   }
 
   private profileUpdatedHandler = (ev: any) => {
@@ -64,6 +64,10 @@ export class Tab4Page implements OnInit, OnDestroy {
     if (!s.enforced) return this.i18n.t('pro.row.beta');
     if (s.status === 'TRIAL') return this.i18n.t('pro.row.trial', { n: daysLeft(s.trialEndsAt) });
     return this.i18n.t(s.pro ? 'pro.row.active' : 'pro.row.free');
+  }
+
+  goToConnect() {
+    this.router.navigate(['/connect']);
   }
 
   goToPro() {

@@ -1,0 +1,56 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-buttons slot="start"><ion-back-button defaultHref="/tabs/tab4" text=""></ion-back-button></ion-buttons>
+    <ion-title>{{ 'connect.title' | t }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="page">
+    <p class="lede">{{ 'connect.lede' | t }}</p>
+    <ul class="examples">
+      <li>{{ 'connect.ex1' | t }}</li>
+      <li>{{ 'connect.ex2' | t }}</li>
+      <li>{{ 'connect.ex3' | t }}</li>
+    </ul>
+
+    <section>
+      <h3>{{ 'connect.step1' | t }}</h3>
+      <div class="new" *ngIf="!fresh">
+        <input type="text" maxlength="40" [(ngModel)]="name" [attr.aria-label]="'connect.name' | t" [placeholder]="'connect.name' | t" />
+        <button type="button" class="primary" (click)="create()" [disabled]="creating || tokens.length >= 5">{{ 'connect.create' | t }}</button>
+      </div>
+      <div class="fresh" *ngIf="fresh">
+        <code>{{ fresh }}</code>
+        <button type="button" class="ghost" (click)="copy(fresh)">{{ 'connect.copy' | t }}</button>
+        <p class="warn">{{ 'connect.once' | t }}</p>
+      </div>
+    </section>
+
+    <section>
+      <h3>{{ 'connect.step2' | t }}</h3>
+      <div class="seg">
+        <button type="button" *ngFor="let c of clients" [class.on]="client === c" (click)="client = c">{{ 'connect.client.' + c | t }}</button>
+      </div>
+      <p class="note">{{ 'connect.where.' + client | t }}</p>
+      <pre class="snippet">{{ setup }}</pre>
+      <button type="button" class="ghost" (click)="copy(setup)">{{ 'connect.copy' | t }}</button>
+      <p class="note">{{ 'connect.web' | t }}</p>
+    </section>
+
+    <section>
+      <h3>{{ 'connect.tokens' | t }}</h3>
+      <div class="center" *ngIf="loading"><ion-spinner name="crescent"></ion-spinner></div>
+      <p class="note" *ngIf="!loading && !tokens.length">{{ 'connect.none' | t }}</p>
+      <div class="token" *ngFor="let t of tokens">
+        <span class="token-text">
+          <strong>{{ t.name }}</strong>
+          <small>ofx_••••{{ t.hint }} · {{ used(t.lastUsedAt) }}</small>
+        </span>
+        <button type="button" class="revoke" (click)="revoke(t)">{{ 'connect.revoke' | t }}</button>
+      </div>
+    </section>
+
+    <p class="fine">{{ 'connect.fine' | t }}</p>
+  </div>
+</ion-content>

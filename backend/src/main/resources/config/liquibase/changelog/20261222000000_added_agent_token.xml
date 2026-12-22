@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <!--
+        Personal access tokens for AI assistants (MCP). Only a SHA-256 of the token is stored; the
+        token itself is shown once, when it is made. Works on /api/mcp only. Deleted with the account.
+    -->
+    <changeSet id="20261222000000-1" author="onyxfit">
+        <createTable tableName="agent_token">
+            <column name="id" type="bigint">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="user_id" type="bigint">
+                <constraints nullable="false"/>
+            </column>
+            <column name="name" type="varchar(40)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="token_hash" type="varchar(64)">
+                <constraints nullable="false" unique="true" uniqueConstraintName="ux_agent_token__token_hash"/>
+            </column>
+            <column name="hint" type="varchar(12)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="${datetimeType}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="last_used_at" type="${datetimeType}"/>
+        </createTable>
+        <addForeignKeyConstraint baseColumnNames="user_id" baseTableName="agent_token"
+                                 constraintName="fk_agent_token__user_id"
+                                 referencedColumnNames="id" referencedTableName="jhi_user"
+                                 onDelete="CASCADE"/>
+        <createIndex indexName="ix_agent_token__user_id" tableName="agent_token">
+            <column name="user_id"/>
+        </createIndex>
+    </changeSet>
+</databaseChangeLog>

@@ -116,7 +116,7 @@ jhipster:
     allow-credentials: true
     max-age: 1800
   mail: # specific JHipster mail property, for standard properties see MailProperties
-    base-url: http://my-server-url-to-change # Modify according to your server's URL
+    base-url: ${APP_BASE_URL:https://onyx-fit.app} # the app's address, for links in emails
   logging:
     use-json-format: false # By default, logs are not in Json format
     logstash: # Forward logs to logstash over a socket, used by LoggingConfiguration
@@ -136,6 +136,6 @@ jhipster:
 # application:
 app:
   ml-service:
-    url: https://onyxfit-ml.onrender.com
+    url: ${ML_SERVICE_URL:https://onyxfit-ml.onrender.com}
     # Shared secret sent to the ML service; must match ML_SERVICE_TOKEN on that service
     token: ${ML_SERVICE_TOKEN:}

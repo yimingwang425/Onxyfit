@@ -1166,6 +1166,31 @@ def food_estimate():
     return jsonify(result)
 
 
+@app.route('/api/food/alternatives', methods=['POST'])
+def food_alternatives():
+    """
+    What a wrongly read food may be instead: {"foods": [names from the nutrition table]}, most likely first.
+    Body: {"image": base64 JPEG, "wrong": str, "others": [str]}. Like the photo, nothing is stored or logged.
+    """
+    body = request.get_json(silent=True)
+    if not isinstance(body, dict):
+        return jsonify({"error": "invalid body"}), 400
+    image, error = _clean_image(body.get('image'))
+    if error:
+        return error
+    wrong = body.get('wrong')
+    if not isinstance(wrong, str) or not wrong.strip():
+        return jsonify({"error": "wrong is required"}), 400
+    others = body.get('others') if isinstance(body.get('others'), list) else []
+    others = [o.strip()[:60] for o in others if isinstance(o, str) and o.strip()][:food.MAX_ITEMS]
+    with telemetry.generation('food_alternatives') as gen:
+        found, status = food.alternatives(_food_llm, image, wrong.strip()[:60], others, gen)
+        gen.finish(status if found is None else 'ok')
+    if found is None:
+        return jsonify({"error": status}), 503 if status == 'unavailable' else 422
+    return jsonify({"foods": found})
+
+
 def _clean_image(image):
     """(base64, None) for an image sent as base64 or a data URL, or (None, an error response)."""
     if not isinstance(image, str):

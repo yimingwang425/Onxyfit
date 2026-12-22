@@ -177,7 +177,7 @@ class FoodLogIT {
     }
 
     private JsonNode json(ResultActions result) throws Exception {
-        return om.readTree(result.andReturn().getResponse().getContentAsString());
+        return om.readTree(result.andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8));
     }
 
     private static Map<String, Object> item(String name, double grams, int kcal, double protein, String source) {
@@ -349,6 +349,72 @@ class FoodLogIT {
         assertThat(json(mockMvc.perform(get("/api/food-log/usual").with(as(newUser(false)))))).isEmpty();
     }
 
+    private static Map<String, Object> swapped(String readAs, String name, String match, double grams, int kcal) {
+        Map<String, Object> item = item(name, grams, kcal, 10, "table");
+        item.put("match", match);
+        item.put("readAs", readAs);
+        item.put("modelGrams", grams);
+        item.put("estimatedGrams", grams);
+        return item;
+    }
+
+    @Test
+    void aFoodTheUserReplacedIsOfferedWhenItIsReadThatWayAgain() throws Exception {
+        User sam = newUser(false);
+        when(mlServiceClient.foodEstimate(any(), any(), anyString())).thenReturn(
+            Map.of("isFood", true, "items", List.of(Map.of("name", "炒蛋", "match", "scrambled eggs", "grams", 120), Map.of("name", "Toast", "match", "toast", "grams", 40)))
+        );
+        send(sam, "/api/food-log", saveBody(swapped("Scrambled eggs", "Egg whites", "egg whites", 200, 104))).andExpect(status().isOk());
+
+        JsonNode items = json(send(sam, "/api/food-log/estimate", Map.of("image", "/9j/AAAA")).andExpect(status().isOk())).get("items");
+        assertThat(items.get(0).get("name").asText()).isEqualTo("炒蛋");
+        assertThat(items.get(0).get("swap").get("match").asText()).isEqualTo("egg whites");
+        assertThat(items.get(0).get("swap").get("kcal").asDouble()).isEqualTo(52.0);
+        assertThat(items.get(1).has("swap")).isFalse();
+        // only for reading photos, and only for this user
+        assertThat(json(send(sam, "/api/food-log/estimate", Map.of("text", "eggs"))).get("items").get(0).has("swap")).isFalse();
+        assertThat(json(send(newUser(false), "/api/food-log/estimate", Map.of("image", "/9j/AAAA"))).get("items").get(0).has("swap")).isFalse();
+        // the replaced food's weight is not learned from
+        ArgumentCaptor<Map<String, Object>> request = ArgumentCaptor.forClass(Map.class);
+        verify(mlServiceClient, org.mockito.Mockito.times(3)).foodEstimate(any(), request.capture(), anyString());
+        assertThat(request.getAllValues().get(0)).doesNotContainKey("portions");
+
+        // read right five times since: no longer offered
+        for (int i = 0; i < 5; i++) {
+            send(sam, "/api/food-log", saveBody(read("Scrambled eggs", "scrambled eggs", 100, 100, 100))).andExpect(status().isOk());
+        }
+        assertThat(json(send(sam, "/api/food-log/estimate", Map.of("image", "/9j/AAAA"))).get("items").get(0).has("swap")).isFalse();
+    }
+
+    @Test
+    void theFoodsLoggedMostComeFirstWithTheirNumbersPer100Grams() throws Exception {
+        User sam = newUser(false);
+        send(sam, "/api/food-log", saveBody(read("Apple", "apple", 150, 150, 150), read("Rice", "white rice", 100, 100, 100))).andExpect(status().isOk());
+        send(sam, "/api/food-log", saveBody(read("米饭", "white rice", 200, 200, 200))).andExpect(status().isOk());
+        JsonNode foods = json(mockMvc.perform(get("/api/food-log/foods").with(as(sam))).andExpect(status().isOk()));
+        assertThat(foods.findValuesAsText("match")).containsExactly("white rice", "apple");
+        assertThat(foods.get(0).get("name").asText()).isEqualTo("米饭");
+        assertThat(foods.get(0).get("grams").asDouble()).isEqualTo(200.0);
+        assertThat(foods.get(0).get("kcal").asDouble()).isEqualTo(130.0);
+        assertThat(foods.get(0).get("times").asInt()).isEqualTo(2);
+    }
+
+    @Test
+    void anotherLookAtThePhotoIsAHelpNotACondition() throws Exception {
+        User sam = newUser(false);
+        Map<String, Object> body = Map.of("image", "/9j/AAAA", "wrong", "scrambled eggs", "others", List.of("toast"));
+        when(mlServiceClient.foodAlternatives(any(), any(), anyString())).thenReturn(Map.of("foods", List.of("egg whites", "tofu")));
+        assertThat(json(send(sam, "/api/food-log/alternatives", body).andExpect(status().isOk())).get(0).asText()).isEqualTo("egg whites");
+        when(mlServiceClient.foodAlternatives(any(), any(), anyString())).thenThrow(new IllegalStateException("down"));
+        assertThat(json(send(sam, "/api/food-log/alternatives", body).andExpect(status().isOk()))).isEmpty();
+        send(sam, "/api/food-log/alternatives", Map.of("wrong", "eggs")).andExpect(status().isBadRequest());
+
+        UserProfile profile = userProfileRepository.findOneByUserLogin(sam.getLogin()).orElseThrow();
+        profile.setAiConsentAt(null);
+        userProfileRepository.saveAndFlush(profile);
+        send(sam, "/api/food-log/alternatives", body).andExpect(status().isForbidden());
+    }
+
     @Test
     void theLongestEntryStillFits() throws Exception {
         User sam = newUser(false);
@@ -357,6 +423,9 @@ class FoodLogIT {
             Map<String, Object> item = read("\"".repeat(60), "\"n".repeat(60), 1999.9, 1500, 1999.9);
             item.put("kcal", 5000);
             item.put("source", "estimate");
+            if (i % 2 == 0) {
+                item.put("readAs", "\\".repeat(70));
+            }
             items[i] = item;
         }
         send(sam, "/api/food-log", saveBody(items)).andExpect(status().isOk());

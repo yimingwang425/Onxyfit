@@ -29,7 +29,7 @@ Representatives in the EU, the UK or China: {{representatives}}
 | Body data ★ | Age, the sex option used to estimate metabolism, height, weight, waist | Working out calories and training, showing trends | For a plan, all but waist |
 | Goals and preferences | Goal, activity level, diet, foods you avoid, cooking effort, training days, equipment, experience | Building your plan | Goal, activity level and diet |
 | Health-related ★ | Allergies, joints to spare, injuries you tell the coach about, and whether your plan may cut calories | Avoiding unsuitable food, exercises and weight loss | Optional, but matters for safety |
-| Daily records ★ | Food, weights and reps, how a set felt, mood, notes, and the weights read from a photo next to the ones you corrected | Tracking progress, adjusting the plan, and making the next photo estimate closer to your portions | Optional |
+| Daily records ★ | Food, weights and reps, how a set felt, mood, notes, and the foods and weights read from a photo next to what you corrected | Tracking progress, adjusting the plan, and reading your next photo better | Optional |
 | Coach conversations ★ | Your messages, the coach's replies, what the coach remembers | Answering you and fitting the plan to you | Optional |
 | Photos | Food and menu photos | Recognising food and dishes | Optional |
 | Support messages | What you write to us, with your language, app version and type of device system | Helping you | Optional |
@@ -59,7 +59,7 @@ The coach, meals, meal swaps, food logging by photo or text, and menu help use a
 |---|---|
 | Meals and swaps | Calorie and nutrition targets, which days you train, diet, allergies, foods you avoid, cooking effort, what you asked for in a swap |
 | Coach | Your message and the recent conversation; goal, diet, allergies and foods you avoid; whether weight loss is off and the broad reason (age, the health notice or low weight, never which condition); what the coach remembers; and the plan, food, training, weight, waist and mood records needed to answer |
-| Food logging | The food photo or your description |
+| Food logging | The food photo or your description; when you change a food that was read wrong, that photo again with the names of the foods found |
 | Menu help | The menu photo, text or name of the place |
 
 - **Never sent:** your email, name, account number or password. If you write personal details in a message, they are sent with it.

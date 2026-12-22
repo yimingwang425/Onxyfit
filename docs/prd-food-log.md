@@ -54,7 +54,11 @@ Added 2026-12-22:
 - **Logged before.** A meal logged twice or more in 60 days can be opened again with its last weights, checked
   and saved. No photo, no model call.
 
-Next: change a food the model got wrong (today it can only be removed).
+- **Change or add a food.** A food read wrong can be changed, and one the photo missed added. Search covers the 550
+  foods of the nutrition table in Chinese and English, on the phone. Before typing, it offers the foods the user logs
+  and, for a photo, what a second look suggests. A food the table lacks is estimated from its name. The change
+  can be undone, and is offered again the next time a photo is read the same way. It is never made by itself.
+  Results: [ai-quality.md](ai-quality.md), "Changing a food that was read wrong".
 
 Out (v1): barcode scanning, restaurant menus (since built: [prd-order.md](prd-order.md)), a searchable food database screen, feeding intake into
 the adaptive plan engine (next: the engine learns from weight trend; intake would let it explain *why*).

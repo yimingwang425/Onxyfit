@@ -15,6 +15,7 @@ import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashSet;
@@ -49,6 +50,10 @@ public class FoodLogService {
 
     private static final Logger LOG = LoggerFactory.getLogger(FoodLogService.class);
 
+    /** How many of the latest readings of a food are looked at for what the user changed it to. */
+    private static final int SWAP_READINGS = 5;
+    private static final int MAX_KNOWN = 10;
+
     public static final Set<String> SLOTS = Set.of("breakfast", "lunch", "dinner", "snack");
     static final int MAX_ITEMS = 12;
     static final int MAX_ENTRIES_PER_DAY = 30;
@@ -68,6 +73,7 @@ public class FoodLogService {
      * @param food the food's name in the nutrition table, when it has one
      * @param modelGrams the weight read from the photo, before the user's own portions were applied
      * @param corrected whether the user changed the weight they were shown
+     * @param readAs what the photo was read as, when the user said it was this food instead
      */
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record Item(
@@ -80,10 +86,16 @@ public class FoodLogService {
         String source,
         String food,
         Double modelGrams,
-        Boolean corrected
+        Boolean corrected,
+        String readAs
     ) {
         public Item(String name, Double grams, int kcal, double proteinG, double carbG, double fatG, String source) {
-            this(name, grams, kcal, proteinG, carbG, fatG, source, null, null, null);
+            this(name, grams, kcal, proteinG, carbG, fatG, source, null, null, null, null);
+        }
+
+        /** Without what is only of use for reading the next photo. */
+        Item asEaten() {
+            return new Item(name, grams, kcal, proteinG, carbG, fatG, source, food, null, null, null);
         }
 
         /** What the food is remembered by, in either language when the table has it. */
@@ -91,6 +103,24 @@ public class FoodLogService {
             return (food != null ? food : name).toLowerCase(java.util.Locale.ROOT);
         }
     }
+
+    /**
+     * A food the user has logged, with its numbers per 100 g.
+     *
+     * @param match its name in the nutrition table, or null
+     * @param grams the weight of the last time
+     */
+    public record KnownFood(
+        String name,
+        String match,
+        String source,
+        double grams,
+        double kcal,
+        double proteinG,
+        double carbG,
+        double fatG,
+        int times
+    ) {}
 
     /** A meal the user has logged more than once, with the weights of the last time. */
     public record UsualMeal(String title, String slot, int times, int kcal, double proteinG, Double fromTable, List<Item> items) {}
@@ -176,11 +206,12 @@ public class FoodLogService {
             description = description.substring(0, MAX_TEXT);
         }
         countEstimate(login);
+        List<Item> earlier = hasImage ? photoItems(profile) : List.of();
         Map<String, Object> request = new LinkedHashMap<>();
         if (hasImage) {
             request.put("image", image);
             // used by our own service to adjust the weights; not sent to the model
-            List<Map<String, Object>> portions = portions(profile);
+            List<Map<String, Object>> portions = portions(earlier);
             if (!portions.isEmpty()) {
                 request.put("portions", portions);
             }
@@ -191,30 +222,126 @@ public class FoodLogService {
         if ("zh".equals(lang) || "en".equals(lang)) {
             request.put("lang", lang);
         }
-        return draft(consent, request, UUID.randomUUID().toString());
+        return withSwaps(draft(consent, request, UUID.randomUUID().toString()), earlier);
     }
 
-    /** The weights of the user's earlier photo meals, oldest first: read from the photo, saved, and whether they changed it. */
-    private List<Map<String, Object>> portions(UserProfile profile) {
-        List<FoodLog> logs = new ArrayList<>(
-            repository.findTop200ByProfileIdAndSourceInAndLogDateGreaterThanEqualOrderByIdDesc(
-                profile.getId(),
-                List.of(FoodLog.PHOTO),
-                LocalDate.now(ZoneOffset.UTC).minusDays(PORTION_DAYS)
-            )
+    /**
+     * What a food in the photo may be instead, when the user says it was read wrong: names from the
+     * nutrition table. The photo is sent again from the phone; it is not kept here either.
+     */
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
+    public List<String> alternatives(String login, String image, String wrong, List<String> others) {
+        AiConsent consent = AiConsent.require(profile(login));
+        if (image == null || image.isBlank() || wrong == null || wrong.isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "The photo and the food are needed.");
+        }
+        if (image.length() > MAX_IMAGE_CHARS) {
+            throw new ResponseStatusException(HttpStatus.PAYLOAD_TOO_LARGE, "The photo is too large.");
+        }
+        countEstimate(login);
+        List<String> rest = others == null ? List.of() : others.stream().filter(o -> o != null && !o.isBlank()).limit(MAX_ITEMS).toList();
+        String traceId = UUID.randomUUID().toString();
+        try {
+            Object foods = mlServiceClient.foodAlternatives(consent, Map.of("image", image, "wrong", wrong, "others", rest), traceId).get("foods");
+            return foods instanceof List<?> list ? list.stream().filter(String.class::isInstance).map(String.class::cast).toList() : List.of();
+        } catch (RuntimeException e) {
+            // the user can still search, so this is no reason to stop them
+            LOG.warn("food alternatives failed: {} trace_id={}", e.getMessage(), traceId);
+            return List.of();
+        }
+    }
+
+    /**
+     * Where the user recently said this reading was another food, the draft's item offers that food as
+     * "swap". Only an offer: the same mistake need not be made twice. Five readings kept in a row end it.
+     */
+    private Map<String, Object> withSwaps(Map<String, Object> draft, List<Item> earlier) {
+        if (!(draft.get("items") instanceof List<?> items) || earlier.stream().allMatch(i -> i.readAs() == null)) {
+            return draft;
+        }
+        Map<String, List<Item>> readings = new LinkedHashMap<>();
+        for (Item item : earlier) {
+            if (item.readAs() != null || item.modelGrams() != null) {
+                readings.computeIfAbsent(item.readAs() != null ? item.readAs() : item.key(), k -> new ArrayList<>()).add(item);
+            }
+        }
+        List<Object> out = new ArrayList<>();
+        for (Object o : items) {
+            KnownFood swap = null;
+            if (o instanceof Map<?, ?> m) {
+                Object read = m.get("match") instanceof String match ? match : m.get("name");
+                List<Item> past = readings.getOrDefault(String.valueOf(read).toLowerCase(java.util.Locale.ROOT), List.of());
+                swap = past
+                    .subList(Math.max(0, past.size() - SWAP_READINGS), past.size())
+                    .stream()
+                    .filter(i -> i.readAs() != null)
+                    .reduce((first, second) -> second)
+                    .map(i -> known(i, 1))
+                    .orElse(null);
+            }
+            if (swap == null) {
+                out.add(o);
+            } else {
+                Map<String, Object> item = objectMapper.convertValue(o, new TypeReference<LinkedHashMap<String, Object>>() {});
+                item.put("swap", swap);
+                out.add(item);
+            }
+        }
+        Map<String, Object> result = new LinkedHashMap<>(draft);
+        result.put("items", out);
+        return result;
+    }
+
+    private static KnownFood known(Item i, int times) {
+        double per100 = 100 / i.grams();
+        return new KnownFood(
+            i.name(), i.food(), i.source(), i.grams(), round1(i.kcal() * per100), round1(i.proteinG() * per100), round1(i.carbG() * per100), round1(i.fatG() * per100), times
         );
-        Collections.reverse(logs);
-        List<Map<String, Object>> portions = new ArrayList<>();
-        for (FoodLog log : logs) {
+    }
+
+    /** The foods the user logs most, to pick from when a photo was read wrong or missed one. */
+    @Transactional(readOnly = true)
+    public List<KnownFood> foods(String login) {
+        Map<String, List<Item>> foods = new LinkedHashMap<>();
+        for (FoodLog log : logs(profile(login), USUAL_SOURCES, USUAL_DAYS)) {
             for (Item item : itemsOf(log)) {
-                if (item.modelGrams() != null && item.grams() != null) {
-                    portions.add(
-                        Map.of("food", item.key(), "modelGrams", item.modelGrams(), "grams", item.grams(), "corrected", Boolean.TRUE.equals(item.corrected()))
-                    );
+                if (item.grams() != null && item.grams() > 0) {
+                    foods.computeIfAbsent(item.key(), k -> new ArrayList<>()).add(item);
                 }
             }
         }
-        return portions;
+        return foods
+            .values()
+            .stream()
+            .sorted(Comparator.comparingInt((List<Item> same) -> same.size()).reversed())
+            .limit(MAX_KNOWN)
+            .map(same -> known(same.get(0), same.size()))
+            .toList();
+    }
+
+    /** The latest entries of these kinds, newest first. */
+    private List<FoodLog> logs(UserProfile profile, Collection<String> sources, int days) {
+        return repository.findTop200ByProfileIdAndSourceInAndLogDateGreaterThanEqualOrderByIdDesc(
+            profile.getId(),
+            sources,
+            LocalDate.now(ZoneOffset.UTC).minusDays(days)
+        );
+    }
+
+    /** Every food of the user's earlier photo meals, oldest first. */
+    private List<Item> photoItems(UserProfile profile) {
+        List<FoodLog> logs = new ArrayList<>(logs(profile, List.of(FoodLog.PHOTO), PORTION_DAYS));
+        Collections.reverse(logs);
+        return logs.stream().flatMap(l -> itemsOf(l).stream()).filter(i -> i.grams() != null && i.grams() > 0).toList();
+    }
+
+    /** The weights of the user's earlier photo meals, oldest first: read from the photo, saved, and whether they changed it. */
+    private static List<Map<String, Object>> portions(List<Item> earlier) {
+        return earlier
+            .stream()
+            .filter(i -> i.modelGrams() != null)
+            .map(i -> Map.<String, Object>of("food", i.key(), "modelGrams", i.modelGrams(), "grams", i.grams(), "corrected", Boolean.TRUE.equals(i.corrected())))
+            .toList();
     }
 
     /**
@@ -223,11 +350,7 @@ public class FoodLogService {
      */
     @Transactional(readOnly = true)
     public List<UsualMeal> usual(String login) {
-        List<FoodLog> logs = repository.findTop200ByProfileIdAndSourceInAndLogDateGreaterThanEqualOrderByIdDesc(
-            profile(login).getId(),
-            USUAL_SOURCES,
-            LocalDate.now(ZoneOffset.UTC).minusDays(USUAL_DAYS)
-        );
+        List<FoodLog> logs = logs(profile(login), USUAL_SOURCES, USUAL_DAYS);
         Map<Set<String>, List<FoodLog>> meals = new LinkedHashMap<>();
         for (FoodLog log : logs) {
             Set<String> foods = itemsOf(log).stream().map(Item::key).collect(Collectors.toSet());
@@ -243,11 +366,7 @@ public class FoodLogService {
             .limit(MAX_USUAL)
             .map(same -> {
                 FoodLog last = same.get(0);
-                // what was read from the photo then says nothing about the next one
-                List<Item> items = itemsOf(last)
-                    .stream()
-                    .map(i -> new Item(i.name(), i.grams(), i.kcal(), i.proteinG(), i.carbG(), i.fatG(), i.source(), i.food(), null, null))
-                    .toList();
+                List<Item> items = itemsOf(last).stream().map(Item::asEaten).toList();
                 return new UsualMeal(last.getTitle(), usualSlot(same), same.size(), last.getKcal(), orZero(last.getProteinG()), last.getFromTable(), items);
             })
             .toList();
@@ -319,6 +438,7 @@ public class FoodLogService {
     static String portionEdits(List<Map<String, Object>> rawItems) {
         int suggested = 0;
         int changed = 0;
+        long swapped = rawItems.stream().filter(r -> r.get("readAs") instanceof String).count();
         List<Double> ratios = new ArrayList<>();
         List<Double> photoOff = new ArrayList<>();
         List<Double> shownOff = new ArrayList<>();
@@ -340,6 +460,9 @@ public class FoodLogService {
             return null;
         }
         String edits = String.format(java.util.Locale.ROOT, "items=%d changed=%d median_ratio=%.2f", suggested, changed, median(ratios));
+        if (swapped > 0) {
+            edits += " swapped=" + swapped;
+        }
         return photoOff.isEmpty()
             ? edits
             : edits + String.format(java.util.Locale.ROOT, " personal=%d photo_off=%.2f shown_off=%.2f", photoOff.size(), median(photoOff), median(shownOff));
@@ -585,7 +708,8 @@ public class FoodLogService {
         }
         List<Item> items = new ArrayList<>();
         for (Map<String, Object> r : raw) {
-            String name = r.get("name") instanceof String n ? n.strip() : "";
+            // no quotes or backslashes, so twelve of the longest names still fit the column
+            String name = r.get("name") instanceof String n ? plain(n) : "";
             if (name.isEmpty()) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Every food needs a name.");
             }
@@ -601,8 +725,13 @@ public class FoodLogService {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Those numbers don't look right for " + name + ".");
             }
             String source = r.get("source") instanceof String s && Set.of("table", "estimate", "plan", "user").contains(s) ? s : "user";
-            String food = r.get("match") instanceof String m ? m.replaceAll("[\"\\\\]", "").strip() : "";
-            Double read = fromPhoto && grams != null ? weight(r.get("modelGrams")) : null;
+            String food = cut(r.get("match"), 60);
+            // a food the user put in place of what was read: its weight says nothing about reading either food
+            String readAs = fromPhoto ? cut(r.get("readAs"), 60) : null;
+            if (readAs != null) {
+                readAs = readAs.toLowerCase(java.util.Locale.ROOT);
+            }
+            Double read = fromPhoto && grams != null && readAs == null ? weight(r.get("modelGrams")) : null;
             Double shown = weight(r.get("estimatedGrams"));
             items.add(
                 new Item(
@@ -613,13 +742,24 @@ public class FoodLogService {
                     round1(carb),
                     round1(fat),
                     source,
-                    food.isEmpty() ? null : food.substring(0, Math.min(60, food.length())),
+                    food,
                     read,
-                    read == null || shown == null ? null : Math.abs(grams / shown - 1) > 0.02
+                    read == null || shown == null ? null : Math.abs(grams / shown - 1) > 0.02,
+                    readAs
                 )
             );
         }
         return items;
+    }
+
+    private static String plain(String text) {
+        return text.replace('"', '\'').replace('\\', '/').strip();
+    }
+
+    /** The text, at most this long; null when there is none. */
+    private static String cut(Object value, int most) {
+        String text = value instanceof String s ? plain(s) : "";
+        return text.isEmpty() ? null : text.substring(0, Math.min(most, text.length()));
     }
 
     private static Double weight(Object value) {

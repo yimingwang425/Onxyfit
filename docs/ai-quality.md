@@ -281,7 +281,7 @@ food by food from the 120 holdout dishes (29 foods, 175 weighed portions). Const
 - The holdout errors were replayed twice. After the first run (typical: 20%) one change was chosen on dev:
   each food's own photo error is now estimated too. That moved "portions vary a lot" from 34% to 31% and
   the rest by a point or less.
-- It fixes weight, not recognition. A food the model names differently from one photo to the next is learned
+- It fixes weight, not recognition (for that, see the next section). A food the model names differently from one photo to the next is learned
   as two foods, and a food it misses stays missed.
 - The range shown keeps its measured factors (0.5 to 1.9). It was not narrowed for users with corrections.
 - If a user's own idea of a weight is off, the app learns that idea.
@@ -289,6 +289,41 @@ food by food from the 120 holdout dishes (29 foods, 175 weighed portions). Const
 **Online.** Saving a photo logs `personal=… photo_off=… shown_off=…`: for adjusted foods, how far the
 photo's weight and the adjusted one were from what was saved. It favours whichever weight was on screen, since
 many people save without checking. A fair test needs a group that keeps seeing the photo's weight.
+
+### Changing a food that was read wrong (2026-12-22)
+
+```bash
+cd ml-service
+python evals/run_food_swap_evals.py             # wrong foods on the 60 dev dishes
+python evals/run_food_swap_evals.py --holdout   # on the 120 holdout dishes: quote this
+```
+
+When the user says a food is wrong, the photo is looked at once more, told what it is not, and up to 4
+other foods are offered. It is a separate question, so the prompt measured for reading photos is untouched.
+
+**Test.** The mistakes are real: every food of 15 g or more that the saved results list but the weighed plate
+does not have, on plates where a weighed food was missed. A hit is any of the 4 being a missed food. The
+comparison is a fixed list of the 4 foods missed most often on dev. Bar set before the first run: the
+second look's 95% interval must lie above that list's rate on the holdout.
+
+| Holdout (105 mistakes, 57 dishes, run once) | Second look | Fixed list |
+|---|---|---|
+| Right food among 4 | **37% (95% CI 28-47%)** | 26% |
+| Right food first | 19% | |
+| Seconds, median / p95 | 1.0 / 1.2 | |
+
+- It passed, narrowly. It was right alone on 26 mistakes and the list alone on 14, and mistakes on one
+  plate are not independent, so the real margin is less certain than the interval suggests.
+- On dev it did worse than the list (50% against 61%), but the list was picked from those same dishes.
+- Some mistakes have no right answer, since the model listed a food where there was none. So 100% is out of reach.
+- One prompt change was tried on dev (more varied candidates: 47% to 50%, within noise) and kept.
+
+**What this means for the product.** Two times in three the answer is not among the four. So the second look
+is a help beside search and the user's own foods, never the only way, and a failed call shows nothing.
+
+**Remembered mistakes are offered, not applied.** After a change, the next photo read the same way offers the
+same change in one tap. It stops after five such readings the user left alone. Not measured yet: saving logs
+`swapped=…`, a count only.
 
 ### Meal plan nutrition: the model proposes, a solver decides (2026-12-14)
 

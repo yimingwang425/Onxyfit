@@ -37,6 +37,13 @@ class FoodLogPortionEditsTest {
     }
 
     @Test
+    void replacedFoodsAreCounted() {
+        Map<String, Object> eggs = item(100.0, 100.0);
+        eggs.put("readAs", "scrambled eggs");
+        assertThat(FoodLogService.portionEdits(List.of(eggs))).endsWith(" swapped=1");
+    }
+
+    @Test
     void nothingToReportWithoutSuggestedWeights() {
         assertThat(FoodLogService.portionEdits(List.of(item(null, 100.0)))).isNull();
     }

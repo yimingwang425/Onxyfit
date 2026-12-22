@@ -3,6 +3,7 @@ import { langFor } from '../i18n/i18n.service';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
+import { PickFood } from './food-table';
 import { localDateString } from './progress.service';
 
 export type MealSlot = 'breakfast' | 'lunch' | 'dinner' | 'snack';
@@ -31,6 +32,10 @@ export interface FoodItem {
   modelGrams?: number;
   /** How many of the user's corrections the suggested weight rests on, when it was adjusted. */
   learnedFrom?: number;
+  /** What this user last changed this reading to, to offer again. */
+  swap?: PickFood;
+  /** What the photo was read as, when the user said it was this food instead. */
+  readAs?: string;
 }
 
 /** A meal the user has logged more than once, with the weights of the last time. */
@@ -100,6 +105,43 @@ export interface EditableItem extends FoodItem {
   /** The weight first suggested, to measure how far estimates are from what people correct them to. */
   estimatedGrams: number | null;
   perGram: { kcal: number; proteinG: number; carbG: number; fatG: number } | null;
+  /** Its weight is only a starting value, until the user sets one. */
+  assumed?: boolean;
+  /** The item as it was read, kept while another food stands in its place. */
+  original?: EditableItem;
+}
+
+/** A food picked by the user, at a weight. */
+export function fromPick(food: PickFood, grams: number): EditableItem {
+  const item: EditableItem = {
+    name: food.name, match: food.match, source: food.source, grams, kcal: 0, proteinG: 0, carbG: 0, fatG: 0, estimatedGrams: null,
+    perGram: { kcal: food.kcal / 100, proteinG: food.proteinG / 100, carbG: food.carbG / 100, fatG: food.fatG / 100 },
+  };
+  return withGrams(item, grams);
+}
+
+/**
+ * Another food in place of one that was read wrong, at the same weight. Picking the food it was read
+ * as puts the reading back. Only a photo's reading is remembered as a mistake (readAs).
+ */
+export function swapFood(item: EditableItem, food: PickFood): EditableItem {
+  const original = item.original ?? item;
+  const grams = item.grams ?? 100;
+  if (food.match && food.match === original.match) {
+    return withGrams(original, grams);
+  }
+  return {
+    ...fromPick(food, grams),
+    estimatedGrams: item.estimatedGrams,
+    readAs: original.modelGrams ? original.match ?? original.name : undefined,
+    original,
+  };
+}
+
+/** How much of the calories comes from the nutrition table, 0 to 1. */
+export function shareFromTable(items: FoodItem[]): number | null {
+  const all = items.reduce((s, i) => s + i.kcal, 0);
+  return all > 0 ? Math.round((items.filter((i) => i.source === 'table').reduce((s, i) => s + i.kcal, 0) / all) * 1000) / 1000 : null;
 }
 
 export function editable(item: FoodItem): EditableItem {
@@ -234,6 +276,7 @@ export class FoodLogService {
       match: i.match,
       modelGrams: i.modelGrams,
       learnedFrom: i.learnedFrom,
+      readAs: i.readAs,
     }));
     return this.http.post<FoodEntry>(this.endpoint, {
       localDate: localDateString(),
@@ -243,6 +286,16 @@ export class FoodLogService {
       items,
       fromTable: entry.fromTable,
     });
+  }
+
+  /** What a wrongly read food in the photo may be instead: names in the nutrition table. */
+  alternatives(image: string, wrong: string, others: string[]): Observable<string[]> {
+    return this.http.post<string[]>(`${this.endpoint}/alternatives`, { image, wrong, others });
+  }
+
+  /** The foods this user logs most. */
+  foods(): Observable<PickFood[]> {
+    return this.http.get<PickFood[]>(`${this.endpoint}/foods`);
   }
 
   /** Meals logged more than once, most often first. */

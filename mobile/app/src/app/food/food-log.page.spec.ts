@@ -43,6 +43,31 @@ describe('FoodLogPage', () => {
     expect([sent.modelGrams, sent.estimatedGrams, sent.grams, sent.match]).toEqual([100, 180, 100, 'white rice']);
   });
 
+  it('offers what this reading was changed to before, and can change it back', () => {
+    const o = open();
+    readPhoto(o);
+    o.page.items[0] = { ...o.page.items[0], swap: { name: 'Cauliflower rice', match: null, source: 'estimate', kcal: 25, proteinG: 2, carbG: 5, fatG: 0 } };
+    o.fixture.detectChanges();
+    expect(o.page.items[0].name).toBe('Rice'); // offered, never applied by itself
+    (o.el.querySelector('.personal button') as HTMLButtonElement).click();
+    o.fixture.detectChanges();
+    expect([o.page.items[0].name, o.page.items[0].kcal, o.page.items[0].readAs]).toEqual(['Cauliflower rice', 45, 'white rice']);
+    expect(o.page.range).toBeNull();
+    expect(o.text()).toContain('The photo was read as Rice.');
+    (o.el.querySelector('.personal button') as HTMLButtonElement).click();
+    expect(o.page.items[0].name).toBe('Rice');
+  });
+
+  it('adds a food the photo missed at the weight of last time', () => {
+    const o = open();
+    readPhoto(o);
+    o.page.picking = 'add';
+    o.page.onPicked([{ name: 'Olive oil', match: 'olive oil', source: 'table', kcal: 884, proteinG: 0, carbG: 0, fatG: 100, grams: 10 }]);
+    expect(o.page.picking).toBeNull();
+    expect(o.page.items.length).toBe(3);
+    expect(o.page.totals.kcal).toBe(294 + 88);
+  });
+
   it('opens a usual meal to check, without the model', () => {
     const o = open([usual('Rice, Tofu', 'lunch')]);
     (o.el.querySelector('.usual button') as HTMLButtonElement).click();

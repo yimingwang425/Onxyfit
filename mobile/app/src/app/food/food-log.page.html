@@ -138,7 +138,7 @@
       <div class="draft-head">
         <img *ngIf="preview" [src]="preview" [alt]="'fl.yourPhoto' | t" />
         <div class="draft-total" *ngIf="draft.isFood">
-          <span class="kcal">{{ draftSource === 'PHOTO' && !edited ? '≈ ' : '' }}{{ totals.kcal | number }} kcal<span class="ai-tag" *ngIf="draftSource !== 'USUAL'">{{ 'ai.tag' | t }}</span></span>
+          <span class="kcal">{{ draftSource === 'PHOTO' ? '≈ ' : '' }}{{ totals.kcal | number }} kcal<span class="ai-tag" *ngIf="draftSource !== 'USUAL'">{{ 'ai.tag' | t }}</span></span>
           <span class="range" *ngIf="range as r">{{ 'fl.likely' | t: { low: (r.low | number) ?? '', high: (r.high | number) ?? '' } }}</span>
           <span class="macros">P {{ totals.proteinG | number: '1.0-0' }} g · C {{ totals.carbG | number: '1.0-0' }} g · F {{ totals.fatG | number: '1.0-0' }} g</span>
         </div>
@@ -158,6 +158,15 @@
           <span class="badge unsure" *ngIf="item.confidence === 'low'">{{ 'fl.unsure' | t }}</span>
           <span class="item-kcal">{{ item.kcal }} kcal · P {{ item.proteinG | number: '1.0-0' }} g</span>
         </div>
+        <p class="personal" *ngIf="offered(item) as f">
+          {{ 'fl.swapBefore' | t }}
+          <button type="button" class="link" (click)="swap(i, f)">{{ 'fl.swapAgain' | t: { name: f.name } }}</button>
+        </p>
+        <p class="personal" *ngIf="item.original as o">
+          {{ 'fl.readAs' | t: { name: o.name } }}
+          <button type="button" class="link" (click)="undoSwap(i)">{{ 'fl.undoSwap' | t }}</button>
+        </p>
+        <p class="personal" *ngIf="item.assumed">{{ 'fl.assumed100' | t }}</p>
         <p class="personal" *ngIf="personal(item)">
           {{ 'fl.personal' | t }}
           <button type="button" class="link" (click)="setGrams(i, item.modelGrams!)">{{ 'fl.usePhoto' | t: { g: item.modelGrams! } }}</button>
@@ -168,11 +177,14 @@
                  (ngModelChange)="setGrams(i, $event)" [attr.aria-label]="'fl.gramsOf' | t: { name: item.name }" />
           <span class="unit">g</span>
           <button type="button" [attr.aria-label]="'fl.more' | t" (click)="scale(i, 1.5)">×1.5</button>
+          <button type="button" [attr.aria-label]="'fp.change' | t: { name: item.name }" (click)="picking = i">{{ 'fl.change' | t }}</button>
           <button type="button" class="icon" [attr.aria-label]="'fl.removeItem' | t: { name: item.name }" (click)="removeItem(i)">
             <ion-icon name="trash-outline"></ion-icon>
           </button>
         </div>
       </div>
+
+      <button type="button" class="add-food" *ngIf="draft.isFood && canAdd" (click)="picking = 'add'">{{ 'fl.addFood' | t }}</button>
 
       <div class="draft-actions">
         <button type="button" class="secondary" (click)="discard()">{{ (draft.isFood ? 'fl.discard' : 'common.ok') | t }}</button>
@@ -202,6 +214,9 @@
     <p class="muted center-text small">{{ 'fl.tellCoach' | t }}</p>
   </div>
 </ion-content>
+
+<app-food-picker *ngIf="picking !== null" [item]="pickingItem" [image]="pickingItem ? photo : null" [others]="pickingOthers"
+                 (picked)="onPicked($event)" (closed)="picking = null"></app-food-picker>
 
 <ng-template #entryList let-entries>
   <div class="entry" *ngFor="let e of entries">

@@ -13,12 +13,14 @@ import {
 } from 'ionicons/icons';
 import {
   EditableItem, FoodDay, FoodDraft, FoodEntry, FoodLogService, MealSlot, RepairProposal, SLOTS, UsualMeal,
-  editable, photoToJpegBase64, repairChanges, slotForNow, sumItems, usualFor, withGrams
+  editable, fromPick, photoToJpegBase64, repairChanges, shareFromTable, slotForNow, sumItems, swapFood, usualFor, withGrams
 } from '../services/food-log.service';
+import { FoodTable, FoodTableService, PickFood, startingGrams } from '../services/food-table';
 import { PlanService } from '../services/plan.service';
 import { I18n, TPipe } from '../i18n/i18n.service';
 import { MealNamePipe } from '../i18n/meal-text';
 import { ArcComponent } from '../components/arc/arc.component';
+import { FoodPickerComponent } from './food-picker.component';
 
 interface PlannedMeal {
   name: string;
@@ -38,6 +40,8 @@ const SOURCE_ICONS: Record<FoodEntry['source'], string> = {
 
 /** From this hour, the page offers to log the rest of the day's planned meals in one tap. */
 const EVENING_HOUR = 17;
+/** The most foods one entry holds. */
+const MAX_ITEMS = 12;
 
 /**
  * Log what was eaten today: from a photo, a few words, or the plan's meal in one tap. A photo or a
@@ -49,7 +53,7 @@ const EVENING_HOUR = 17;
   standalone: true,
   templateUrl: 'food-log.page.html',
   styleUrls: ['food-log.page.scss'],
-  imports: [CommonModule, FormsModule, RouterLink, ArcComponent, TPipe, MealNamePipe, IonHeader, IonToolbar, IonTitle, IonContent, IonButtons, IonBackButton, IonSpinner, IonIcon],
+  imports: [CommonModule, FormsModule, RouterLink, ArcComponent, FoodPickerComponent, TPipe, MealNamePipe, IonHeader, IonToolbar, IonTitle, IonContent, IonButtons, IonBackButton, IonSpinner, IonIcon],
 })
 export class FoodLogPage {
   @ViewChild('photoInput') photoInput?: ElementRef<HTMLInputElement>;
@@ -77,6 +81,9 @@ export class FoodLogPage {
   items: EditableItem[] = [];
   /** A local preview of the photo being read; it is not uploaded anywhere but to be read. */
   preview: string | null = null;
+  /** The food picker is open: for the item at this place, or to add one. */
+  picking: number | 'add' | null = null;
+  private table: FoodTable | null = null;
   saving = false;
   deleting: number | null = null;
 
@@ -92,6 +99,7 @@ export class FoodLogPage {
 
   constructor(
     private food: FoodLogService,
+    private tables: FoodTableService,
     private plans: PlanService,
     private route: ActivatedRoute,
     private router: Router,
@@ -382,6 +390,9 @@ export class FoodLogPage {
         this.reading = false;
         this.draft = draft;
         this.items = draft.isFood ? draft.items.map(editable) : [];
+        if (this.items.some((i) => i.swap)) {
+          this.tables.load().subscribe({ next: (t) => (this.table = t), error: () => {} });
+        }
       },
       error: (e: HttpErrorResponse) => {
         this.reading = false;
@@ -394,7 +405,7 @@ export class FoodLogPage {
   setGrams(index: number, value: number | string) {
     const grams = Number(value);
     if (!(grams > 0) || grams > 2000) return;
-    this.items[index] = withGrams(this.items[index], grams);
+    this.items[index] = { ...withGrams(this.items[index], grams), assumed: undefined };
   }
 
   /** Quick portion change: a half, or half as much again. */
@@ -408,6 +419,49 @@ export class FoodLogPage {
   /** Whether the weight shown comes from the user's own corrections rather than the photo. */
   personal(item: EditableItem): boolean {
     return !!item.learnedFrom && !!item.modelGrams && item.grams === item.estimatedGrams;
+  }
+
+  /** The photo that was read, for a second look at it. */
+  get photo(): string | null {
+    return this.draftSource === 'PHOTO' ? this.preview?.split(',')[1] ?? null : null;
+  }
+
+  /** The item the picker is open for; null while adding one. */
+  get pickingItem(): EditableItem | null {
+    return typeof this.picking === 'number' ? this.items[this.picking] : null;
+  }
+
+  get pickingOthers(): EditableItem[] {
+    return this.items.filter((_, i) => i !== this.picking);
+  }
+
+  onPicked(foods: PickFood[]) {
+    const at = this.picking;
+    this.picking = null;
+    if (typeof at === 'number') {
+      this.swap(at, foods[0]);
+      foods = foods.slice(1);
+    }
+    this.items.push(...foods.slice(0, MAX_ITEMS - this.items.length).map((f) => ({ ...fromPick(f, startingGrams(f)), assumed: !f.grams })));
+  }
+
+  swap(index: number, food: PickFood) {
+    this.items[index] = swapFood(this.items[index], food);
+  }
+
+  undoSwap(index: number) {
+    const item = this.items[index];
+    if (item.original) this.items[index] = withGrams(item.original, item.grams ?? 100);
+  }
+
+  /** What this reading was changed to last time, in the app's language; none once it was changed. */
+  offered(item: EditableItem): PickFood | null {
+    if (!item.swap || item.original) return null;
+    return this.table?.get(item.swap.match, this.i18n.lang()) ?? item.swap;
+  }
+
+  get canAdd(): boolean {
+    return this.items.length < MAX_ITEMS;
   }
 
   removeItem(index: number) {
@@ -432,6 +486,7 @@ export class FoodLogPage {
   get edited(): boolean {
     return this.draft !== null && (
       this.items.length !== this.draft.items.length ||
+      this.items.some((i) => !!i.original || i.estimatedGrams === null) ||
       this.items.some((i) => i.estimatedGrams !== null && Math.abs((i.grams ?? 0) - i.estimatedGrams) > 0.05)
     );
   }
@@ -444,7 +499,7 @@ export class FoodLogPage {
       slot: this.slot,
       source: this.draftSource,
       items: this.items,
-      fromTable: this.draft.fromTable,
+      fromTable: shareFromTable(this.items),
     }).subscribe({
       next: (entry) => {
         this.saving = false;
@@ -464,6 +519,7 @@ export class FoodLogPage {
   }
 
   discard() {
+    this.picking = null;
     this.draft = null;
     this.items = [];
     this.clearPreview();

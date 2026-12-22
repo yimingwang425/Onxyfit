@@ -67,6 +67,11 @@ public class MlServiceClient {
         return post(foodTemplate, "/api/food/estimate", request, traceId);
     }
 
+    /** What a wrongly read food in a photo may be instead: {"foods": [names from the nutrition table]}. */
+    public Map<String, Object> foodAlternatives(AiConsent consent, Map<String, Object> request, String traceId) {
+        return post(foodTemplate, "/api/food/alternatives", request, traceId);
+    }
+
     /**
      * The dishes on a menu with what each holds: {"isMenu", "typical", "dishes", "unread", "lang"}.
      * Throws HttpClientErrorException with 422 when the model gave no usable answer.

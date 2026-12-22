@@ -36,6 +36,21 @@ public class FoodLogResource {
         return foodLogService.estimate(login(), body.image(), body.text(), body.lang());
     }
 
+    /** image: the photo that was read, sent again from the phone; not stored. */
+    public record AlternativesVM(String image, String wrong, List<String> others) {}
+
+    /** What a food in the photo may be instead, when the user says it was read wrong. */
+    @PostMapping("/alternatives")
+    public List<String> alternatives(@RequestBody AlternativesVM body) {
+        return foodLogService.alternatives(login(), body.image(), body.wrong(), body.others());
+    }
+
+    /** The foods this user logs most. */
+    @GetMapping("/foods")
+    public List<FoodLogService.KnownFood> foods() {
+        return foodLogService.foods(login());
+    }
+
     @PostMapping
     public FoodLogService.Entry save(@RequestBody SaveVM body) {
         return foodLogService.save(login(), body.localDate(), body.slot(), body.source(), body.title(), body.items(), body.fromTable());

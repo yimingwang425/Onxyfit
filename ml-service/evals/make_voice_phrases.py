@@ -5,7 +5,7 @@ Write the test phrases for voice logging: what people say to the phone between s
     python evals/make_voice_phrases.py             # evals/voice_cases.json, for tuning
     python evals/make_voice_phrases.py --holdout   # evals/voice_cases_holdout.json: read since its first run, now for tuning
     python evals/make_voice_phrases.py --holdout2  # the same, for the second
-    python evals/make_voice_phrases.py --holdout3  # evals/voice_cases_holdout3.json: do not read before the run
+    python evals/make_voice_phrases.py --holdout3  # the same, for the third
 
 Each case starts from what the person means (the label); the model only words it, the way a phone's speech
 recognition would write it down. So the label does not depend on the parser or on who wrote it. These are
@@ -113,7 +113,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--holdout', action='store_true', help='the first holdout, read since: now for tuning')
     parser.add_argument('--holdout2', action='store_true', help='the second, also read since')
-    parser.add_argument('--holdout3', action='store_true', help='a fresh one')
+    parser.add_argument('--holdout3', action='store_true', help='the third, also read since')
     args = parser.parse_args()
     rng = random.Random(20261225 if args.holdout3 else 20261224 if args.holdout2 else 20261223 if args.holdout else 20261222)
     cases = []

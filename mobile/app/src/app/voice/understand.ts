@@ -196,7 +196,7 @@ const IS_NEXT = /(下一?组|接下来)(还|也|就)?是.*(吗|吧|对不对)|is
 const PLAN = /多重|多少\s*(重|公斤|千克|磅|个|次|下)|几\s*(公斤|个|次|下)|how (heavy|many reps|much weight)|what weight|what'?s (next|up next|the next|my next)|what is (next|the next|my next)/;
 const EATING = /吃|喝|饭|\beat\b|\bdrink\b|protein|dinner|lunch|breakfast|蛋白/;
 const QUESTION =
-  /吗|怎么|什么|为啥|啥|是不是|对不对|行不行|好不好|能不能|可不可以|要不要|该不该|多少|几[个次组]|哪|呢$|[?？]|\bis \d|or what$|^(so |hmm |uh |hey |ok |okay |um )*(what|why|how|is|are|should|can|could|do|does|which|when|where|am)\b|\b(should i|how do i|do i|what should|is it|can i|how many|how much)\b/;
+  /吗|怎么|什么|为啥|啥|是不是|对不对|行不行|好不好|能不能|可不可以|要不要|该不该|多少|几[个次组]|哪|呢$|[?？]|\bis \d|or what$|\bquestion\b|^(so |hmm |uh |hey |ok |okay |um )*(what|why|how|is|are|should|can|could|do|does|which|when|where|am)\b|\b(should i|how do i|do i|what should|is it|can i|how many|how much)\b/;
 const DONE =
   /完成|做完|搞定|(按|照|跟|和)着?计划|刚刚好|^(好了|做了)$|\bdone\b|\bfinished\b|\bdid (it|them|that)\b|as planned|on target|nailed|got (it|them) all|like it sa(id|ys)|exactly (the|as|what|on) |whole set|to the letter|all of them|every rep/;
 const NOT_DONE = /没(做|完|能)|not (done|finished)|didn'?t|couldn'?t/;
@@ -381,13 +381,14 @@ export function understand(said: string, at: VoiceContext): Heard {
   if (SWAP.test(t)) return { do: 'swap' };
   if (FINISH.test(t)) return { do: 'finish' };
   if (BACK_THEN.test(t)) return QUESTION.test(t) ? { do: 'ask' } : { do: 'later' };
-  if (CHANGE_WEIGHT.test(t) && given.weight === undefined && given.reps !== undefined && at.load === 'weight' && !WRONG.test(t) && /weight|重量|调/.test(t)) {
+  if (CHANGE_WEIGHT.test(t) && given.weight === undefined && given.reps !== undefined && at.load === 'weight' && !WRONG.test(t) && /weight|重量|调|\bset it (to|at)\b/.test(t)) {
     given.weight = given.reps; // "change the weight to 27.5"
     delete given.reps;
   }
   if (given.weight !== undefined && given.reps === undefined && (CHANGE_WEIGHT.test(t) || NEXT_SET.test(t)) && !PLAN.test(t) && !/刚才|刚刚|上一?组|last set|that set/.test(t)) {
     return { do: 'weight', weight: given.weight };
   }
+  if (/\bquestion\b/.test(t)) return { do: 'ask' };
   if (WRONG.test(t.replace(/对不对/g, ' ')) || LAST_SET_IS.test(t)) {
     if (any || /刚才|刚刚|上一?组|那组|last|that|set/.test(t)) return { do: 'fix', ...given, sure: any && !n.unclear && !oddWeightOrReps(given, at) };
   }
@@ -421,8 +422,8 @@ export function understand(said: string, at: VoiceContext): Heard {
   if (at.load === 'weight' && given.weight !== undefined && given.reps === undefined) {
     return stray > 2 ? { do: 'none' } : { do: 'weight', weight: given.weight };
   }
-  // 做十五个 can be a plan as well as a report
-  const plan = /^(我|这组)*做\s*\d/.test(t) && !/了|完/.test(t);
+  // 做十五个, 12公斤做12个: without 了 or 刚 it can be a plan as well as a report
+  const plan = /做\s*\d/.test(t) && !/了|完|刚|才/.test(t);
   // "20 a side" on a barbell leaves out the bar and the other side
   const perSide = given.weight !== undefined && !at.perHand && /每边|一边|(per|a|each) side/.test(t);
   // "... done, next" says two things

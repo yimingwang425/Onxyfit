@@ -51,8 +51,8 @@ Offline results, with misses included. Method, intervals and history are in [doc
 | Main ingredient found in a photo | 77%, **below our 80% bar** |
 | Right food among 4 suggestions after a wrong reading, holdout dishes | 37% (39/105; 95% CI 28–47%), against 26% for a fixed list |
 | Weight error after a user's corrections (simulated users, measured photo errors) | 20%, from 43% |
-| Spoken phrases understood in a workout, unread test phrases (text, not recordings) | 92% (260/282; 95% CI 88–95%), against 81% for the language model |
-| Spoken phrases that changed a record wrongly without asking | 2.1% (6/282), **above our 1% bar**; made stricter since, not yet re-measured |
+| Spoken phrases understood in a workout, unread test phrases (text, not recordings) | 96% (273/283; 95% CI 94–98%), against 84% for the language model |
+| Spoken phrases that changed a record wrongly without asking | 1.4% (4/283; 95% CI 0.6–3.6%), **above our 1% bar**; 14% for the language model |
 | Coach cost (v1 run) | About $0.34 per 1,000 messages |
 
 These measure the system, not health outcomes: there is no user study yet, and the adaptation results come from simulated users.

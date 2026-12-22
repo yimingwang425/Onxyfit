@@ -26,7 +26,7 @@ describe('Understanding what was said between sets', () => {
   });
 
   it('asks when a number may have been misheard, or the words are about more than the set', () => {
-    for (const said of ['sixteen for eight', '60公斤80个', '60公斤做了3组8个', '20 a side for 8', 'yeah 8 reps and then we get coffee', '加了五公斤做了八个']) {
+    for (const said of ['sixteen for eight', '60公斤80个', '60公斤做了3组8个', '20 a side for 8', '60公斤做8个', 'yeah 8 reps and then we get coffee', '加了五公斤做了八个']) {
       expect(understand(said, press).sure).withContext(said).toBeFalse();
     }
   });
@@ -47,6 +47,8 @@ describe('Understanding what was said between sets', () => {
       ['晚上七点吃饭', 'none'],
       ['下一组改成65公斤', 'weight'],
       ['加5公斤', 'weight'],
+      ['set it to 65', 'weight'],
+      ['quick question is it 60 for 8 or should I change that', 'ask'],
     ];
     for (const [said, meant] of expected) expect(understand(said, press).do).withContext(said).toBe(meant as never);
     expect(understand('加5公斤', press).weight).toBe(65);

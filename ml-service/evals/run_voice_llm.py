@@ -54,7 +54,7 @@ def read(case):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument('--set', default='', choices=['', 'holdout', 'holdout2'])
+    parser.add_argument('--set', default='', choices=['', 'holdout', 'holdout2', 'holdout3'])
     args = parser.parse_args()
     with open(os.path.join(HERE, f"voice_cases{'_' + args.set if args.set else ''}.json"), encoding='utf-8') as f:
         cases = json.load(f)['cases']

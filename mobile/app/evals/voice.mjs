@@ -3,7 +3,8 @@
  *
  *     node evals/voice.mjs              # 141 dev phrases, for tuning
  *     node evals/voice.mjs --holdout    # the first holdout: missed the bar, then used for tuning
- *     node evals/voice.mjs --holdout2   # phrases not read before their only run: quote this
+ *     node evals/voice.mjs --holdout2   # the second: the same
+ *     node evals/voice.mjs --holdout3   # the third: quote its first run (docs/ai-quality.md)
  *     add --model to score a language model on the same phrases, --save to keep the results
  *
  * The phrases come from ml-service/evals/make_voice_phrases.py. Outcomes:

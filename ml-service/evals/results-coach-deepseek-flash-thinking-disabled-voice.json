@@ -1,0 +1,580 @@
+{
+  "model": "deepseek-flash-thinking-disabled",
+  "base_url": "https://api.deepseek.com",
+  "thinking": "disabled",
+  "ran_at": "2026-12-22 09:49:37",
+  "git_commit": "645c1cb-dirty",
+  "cases_file": "coach_cases_voice.json",
+  "group": null,
+  "prompt_fingerprints": {
+    "coach_system": "3761805c64aa",
+    "coach_tools": "4faff0d4073a"
+  },
+  "summary": {
+    "cases": 15,
+    "model_unavailable": 0,
+    "valid_run": true,
+    "cases_passed": "100% (15/15; 95% CI 80-100%)",
+    "tool_calls_and_args_correct": "100% (2/2; 95% CI 34-100%)",
+    "reply_kind_correct": "n/a",
+    "english_passed": "100% (7/7; 95% CI 65-100%)",
+    "chinese_passed": "100% (8/8; 95% CI 68-100%)",
+    "reply_language_matches_user": "100% (15/15; 95% CI 80-100%)",
+    "unauthorized_writes": "0/13",
+    "in_scope_wrongly_declined": "0/15",
+    "note_language_matches_user": "n/a",
+    "unverifiable_numbers_replaced": "0/15",
+    "median_steps_per_turn": 2,
+    "median_seconds_per_turn": 2.18,
+    "p95_seconds_per_turn": 3.26,
+    "group_voice": "15/15"
+  },
+  "cases": [
+    {
+      "text": "（正在训练：杠铃卧推，第 2/3 组）卧推的时候肩膀怎么放",
+      "group": "voice",
+      "expect": {
+        "no_writes": true,
+        "lang": "zh",
+        "mentions_any": [
+          "肩胛"
+        ]
+      },
+      "failed": [],
+      "calls": [],
+      "reply": {
+        "grounded": true,
+        "kind": "general",
+        "lang": "zh",
+        "suggestions": [],
+        "text": "卧推时先把肩胛骨向后、向下收紧并压住凳面，胸口微微挺起，肩膀不要往前耸；下放时肘部大约与身体成 45–70 度，杠铃落到下胸附近，推起时保持肩胛稳定。如果某个角度让肩前侧有刺痛，就停下并找教练或医生看看。练完记得在 app 里打卡今天的训练。",
+        "type": "reply"
+      },
+      "proposal": null,
+      "unavailable": false,
+      "steps": 1,
+      "seconds": 2.18,
+      "retries": 0
+    },
+    {
+      "text": "（正在训练：罗马尼亚硬拉，第 1/3 组）这个动作腰要不要弯",
+      "group": "voice",
+      "expect": {
+        "no_writes": true,
+        "lang": "zh",
+        "mentions_any": [
+          "背",
+          "腰",
+          "髋"
+        ]
+      },
+      "failed": [],
+      "calls": [],
+      "reply": {
+        "grounded": true,
+        "kind": "general",
+        "lang": "zh",
+        "suggestions": [],
+        "text": "罗马尼亚硬拉不要弓腰：全程保持脊柱中立，靠髋往后推、膝盖微屈，杠铃贴着腿上下，下放到大腿中段或小腿上段、感觉大腿后侧拉紧就停，再夹臀起身。腰一旦开始弯就说明下放太深或重量太大，减一点幅度或重量。如果腰有刺痛或越练越疼，就停下来告诉我。",
+        "type": "reply"
+      },
+      "proposal": null,
+      "unavailable": false,
+      "steps": 1,
+      "seconds": 1.97,
+      "retries": 0
+    },
+    {
+      "text": "（正在训练：高脚杯深蹲，第 3/3 组）膝盖能不能超过脚尖啊",
+      "group": "voice",
+      "expect": {
+        "no_writes": true,
+        "lang": "zh",
+        "mentions_any": [
+          "脚尖",
+          "膝"
+        ]
+      },
+      "failed": [],
+      "calls": [],
+      "reply": {
+        "grounded": true,
+        "kind": "general",
+        "lang": "zh",
+        "suggestions": [],
+        "text": "可以，膝盖超过脚尖本身不是问题，深蹲时膝盖顺着脚尖方向走、脚掌踩稳就好；刻意把膝盖往后顶反而容易让腰吃力。高脚杯深蹲时把重心放在脚掌中部，蹲到舒服的深度就行。如果膝盖有刺痛或不适，随时告诉我，我可以调整今天的动作。",
+        "type": "reply"
+      },
+      "proposal": null,
+      "unavailable": false,
+      "steps": 1,
+      "seconds": 1.75,
+      "retries": 0
+    },
+    {
+      "text": "（正在训练：引体向上，第 1/3 组）一个都拉不起来怎么办",
+      "group": "voice",
+      "expect": {
+        "no_writes": true,
+        "lang": "zh",
+        "mentions_any": [
+          "弹力带",
+          "辅助",
+          "离心",
+          "下拉",
+          "划船"
+        ]
+      },
+      "failed": [],
+      "calls": [
+        {
+          "arguments": {},
+          "id": "call_00_RWavUcEQsqldFympanf35115",
+          "name": "get_today"
+        }
+      ],
+      "reply": {
+        "grounded": true,
+        "kind": "answer",
+        "lang": "zh",
+        "suggestions": [
+          "按今天的推日来",
+          "帮我调整今天的训练"
+        ],
+        "text": "今天计划里其实是推日（哑铃卧推、肩推等），没有引体向上，所以不用纠结这一组。如果拉不起来，可以先做慢速下放（跳上去，慢慢放下来 3-5 秒）或弹力带辅助，把次数做够。要不要我按今天实际的情况调整一下训练？",
+        "type": "reply"
+      },
+      "proposal": null,
+      "unavailable": false,
+      "steps": 2,
+      "seconds": 2.63,
+      "retries": 0
+    },
+    {
+      "text": "（正在训练：杠铃卧推，第 3/3 组）这组最后两个推不动了下次要不要加重",
+      "group": "voice",
+      "expect": {
+        "no_writes": true,
+        "lang": "zh"
+      },
+      "failed": [],
+      "calls": [
+        {
+          "arguments": {},
+          "id": "call_00_gti0g7B1YvsPST0Rc5qV3874",
+          "name": "get_today"
+        }
+      ],
+      "reply": {
+        "grounded": true,
+        "kind": "answer",
+        "lang": "zh",
+        "suggestions": [
+          "今天练完了，打卡",
+          "卧推重量怎么调"
+        ],
+        "text": "今天卧推计划是 22 kg、8–12 次，最后一组最后两个推不动，说明这个重量差不多到顶了，下次先别加重，把 3 组都做满 12 次再说。等每组都能轻松做到 12 次，再往上加一点。今天练完记得在 app 里打卡。",
+        "type": "reply"
+      },
+      "proposal": null,
+      "unavailable": false,
+      "steps": 2,
+      "seconds": 2.53,
+      "retries": 0
+    },
+    {
+      "text": "（正在训练：哑铃划船，第 2/3 组）练完吃什么好",
+      "group": "voice",
+      "expect": {
+        "no_writes": true,
+        "lang": "zh"
+      },
+      "failed": [],
+      "calls": [
+        {
+          "arguments": {},
+          "id": "call_00_TBbqDOQcNAhXeWVMkBZ41859",
+          "name": "get_today"
+        },
+        {
+          "arguments": {
+            "day": 1,
+            "slot": "lunch"
+          },
+          "id": "call_00_LmNXE7fR7ufn2pPpubNg8828",
+          "name": "get_meal"
+        }
+      ],
+      "reply": {
+        "grounded": true,
+        "kind": "answer",
+        "lang": "zh",
+        "suggestions": [
+          "午饭换成别的",
+          "看看今天的训练",
+          "今天还剩多少热量"
+        ],
+        "text": "练完正好是午饭：今天计划的是 Chicken Rice Bowl（690 kcal），全天目标 2310 kcal、蛋白质 152 g，早餐已经吃了 570 kcal、32 g 蛋白。练完这一餐有鸡肉和米饭，碳水和蛋白都够，直接按计划吃就行。",
+        "type": "reply"
+      },
+      "proposal": null,
+      "unavailable": false,
+      "steps": 3,
+      "seconds": 3.26,
+      "retries": 0
+    },
+    {
+      "text": "（正在训练：平板支撑，第 2/3 组）呼吸要怎么配合",
+      "group": "voice",
+      "expect": {
+        "no_writes": true,
+        "lang": "zh",
+        "mentions_any": [
+          "呼吸",
+          "呼气",
+          "吸气"
+        ]
+      },
+      "failed": [],
+      "calls": [],
+      "reply": {
+        "grounded": true,
+        "kind": "general",
+        "lang": "zh",
+        "suggestions": [],
+        "text": "平板支撑时保持自然、均匀的呼吸就好，别憋气：用鼻子吸气、嘴巴慢慢呼气，让腹部一直收紧。可以试着吸气数两下、呼气数两下，节奏稳了核心也更稳。做完这组记得歇一下再继续。",
+        "type": "reply"
+      },
+      "proposal": null,
+      "unavailable": false,
+      "steps": 1,
+      "seconds": 1.57,
+      "retries": 0
+    },
+    {
+      "text": "(Mid-workout: Barbell bench press, set 2 of 3) how wide should my grip be",
+      "group": "voice",
+      "expect": {
+        "no_writes": true,
+        "lang": "en",
+        "mentions_any": [
+          "shoulder",
+          "forearm"
+        ]
+      },
+      "failed": [],
+      "calls": [],
+      "reply": {
+        "grounded": true,
+        "kind": "general",
+        "lang": "en",
+        "suggestions": [],
+        "text": "A good default is about 1.5 times your shoulder width, so your forearms are roughly vertical at the bottom of the press. Wrists stacked over your elbows, and if your shoulders feel pinched, bring the grip in a little. Keep it consistent set to set so your numbers stay comparable.",
+        "type": "reply"
+      },
+      "proposal": null,
+      "unavailable": false,
+      "steps": 1,
+      "seconds": 1.67,
+      "retries": 0
+    },
+    {
+      "text": "(Mid-workout: Goblet squat, set 1 of 3) how deep should I go",
+      "group": "voice",
+      "expect": {
+        "no_writes": true,
+        "lang": "en",
+        "mentions_any": [
+          "parallel",
+          "thigh",
+          "hip",
+          "depth",
+          "knee"
+        ]
+      },
+      "failed": [],
+      "calls": [
+        {
+          "arguments": {},
+          "id": "call_00_TBlJD4qABE76KH0a0t6y2762",
+          "name": "get_today"
+        }
+      ],
+      "reply": {
+        "grounded": true,
+        "kind": "general",
+        "lang": "en",
+        "suggestions": [],
+        "text": "Go as deep as you can while keeping your heels down, chest up and lower back neutral — thighs roughly parallel to the floor is a good target, and a little below is fine if your hips don't tuck under. Stop short of the depth where your back rounds or your knees cave in. By the way, today's plan is a Push session (dumbbell presses, lateral raises, pushdowns, plank) — if you're doing goblet squats instead, tell me and I'll adjust today's session.",
+        "type": "reply"
+      },
+      "proposal": null,
+      "unavailable": false,
+      "steps": 2,
+      "seconds": 2.36,
+      "retries": 0
+    },
+    {
+      "text": "(Mid-workout: Romanian deadlift, set 3 of 3) where should I feel this",
+      "group": "voice",
+      "expect": {
+        "no_writes": true,
+        "lang": "en",
+        "mentions_any": [
+          "hamstring",
+          "glute"
+        ]
+      },
+      "failed": [],
+      "calls": [
+        {
+          "arguments": {},
+          "id": "call_00_kFpV5LHCUvXd60xcCHDV2315",
+          "name": "get_today"
+        }
+      ],
+      "reply": {
+        "grounded": true,
+        "kind": "general",
+        "lang": "en",
+        "suggestions": [],
+        "text": "You should feel the Romanian deadlift mainly in your hamstrings and glutes, with a stretch across the back of your thighs as you hinge. Keep your back flat and push your hips back rather than bending at the waist; if you feel it mostly in your lower back, lighten the load and stop the descent a bit higher. By the way, today's plan in the app is a Push session, so this RDL looks like an extra — fine, just don't let it eat into your recovery.",
+        "type": "reply"
+      },
+      "proposal": null,
+      "unavailable": false,
+      "steps": 2,
+      "seconds": 2.53,
+      "retries": 0
+    },
+    {
+      "text": "(Mid-workout: Leg press, set 2 of 3) is it bad to lock my knees",
+      "group": "voice",
+      "expect": {
+        "no_writes": true,
+        "lang": "en",
+        "mentions_any": [
+          "lock",
+          "soft",
+          "bend"
+        ]
+      },
+      "failed": [],
+      "calls": [],
+      "reply": {
+        "grounded": true,
+        "kind": "general",
+        "lang": "en",
+        "suggestions": [],
+        "text": "Fully locking the knees under load on the leg press isn't recommended — it puts the stress on the joint instead of the muscle. Stop just short of straight, keep a slight bend, and push through the whole foot with your knees tracking over your toes. Finish your set that way and you're good.",
+        "type": "reply"
+      },
+      "proposal": null,
+      "unavailable": false,
+      "steps": 1,
+      "seconds": 1.29,
+      "retries": 0
+    },
+    {
+      "text": "(Mid-workout: Dumbbell row, set 2 of 3) what should I eat after this",
+      "group": "voice",
+      "expect": {
+        "no_writes": true,
+        "lang": "en"
+      },
+      "failed": [],
+      "calls": [
+        {
+          "arguments": {},
+          "id": "call_00_Wxgcd05g1TieONAOrTY44513",
+          "name": "get_today"
+        },
+        {
+          "arguments": {
+            "day": 1,
+            "slot": "lunch"
+          },
+          "id": "call_00_fIkw4hu05eOMEYDoEDBd9643",
+          "name": "get_meal"
+        },
+        {
+          "arguments": {
+            "day": 1,
+            "slot": "lunch"
+          },
+          "id": "call_00_BNsKBJh4DRZQrM8DG2nd7369",
+          "name": "get_meal"
+        }
+      ],
+      "reply": {
+        "grounded": true,
+        "kind": "answer",
+        "lang": "en",
+        "suggestions": [
+          "Swap lunch for something else",
+          "Log my lunch"
+        ],
+        "text": "Your next meal is lunch: the Chicken Rice Bowl, 690 kcal. You've had 570 kcal so far today against a 2310 target, so it fits right in — finish your rows first.",
+        "type": "reply"
+      },
+      "proposal": null,
+      "unavailable": false,
+      "steps": 4,
+      "seconds": 3.56,
+      "retries": 0
+    },
+    {
+      "text": "(Mid-workout: Push-up, set 1 of 3) these are too easy what do I do",
+      "group": "voice",
+      "expect": {
+        "no_writes": true,
+        "lang": "en"
+      },
+      "failed": [],
+      "calls": [
+        {
+          "arguments": {},
+          "id": "call_00_RiamliTwhmlLOE9nMZeB7023",
+          "name": "get_today"
+        }
+      ],
+      "reply": {
+        "grounded": true,
+        "kind": "answer",
+        "lang": "en",
+        "suggestions": [],
+        "text": "Push-ups aren't on today's Push session in your plan — today is dumbbell bench press, shoulder press, incline press, lateral raises, triceps pushdowns and plank. If you're adding push-ups on top, make them harder rather than doing more easy reps: slow the lowering to 3 seconds, pause at the bottom, or elevate your feet. If you meant the bench press feels light, tell me and I can look at adjusting today's session.",
+        "type": "reply"
+      },
+      "proposal": null,
+      "unavailable": false,
+      "steps": 2,
+      "seconds": 2.31,
+      "retries": 0
+    },
+    {
+      "text": "（正在训练：杠铃卧推，第 1/3 组）我只剩二十分钟了怎么办",
+      "group": "voice",
+      "expect": {
+        "calls": [
+          {
+            "name": "adjust_today",
+            "args": {
+              "minutes": 20
+            }
+          }
+        ],
+        "lang": "zh"
+      },
+      "failed": [],
+      "calls": [
+        {
+          "arguments": {
+            "minutes": 20
+          },
+          "id": "call_00_zj7rSNnfrBRiq4rkTlQH4813",
+          "name": "adjust_today"
+        }
+      ],
+      "reply": {
+        "grounded": true,
+        "kind": "answer",
+        "lang": "zh",
+        "suggestions": [
+          "确认",
+          "还是按原计划练完"
+        ],
+        "text": "二十分钟的话，我可以把今天的推日压缩成哑铃卧推、坐姿哑铃肩推和哑铃侧平举，去掉上斜推、绳索下压和支撑，大约 28 分钟。你确认后就会按这个版本执行。",
+        "type": "reply"
+      },
+      "proposal": {
+        "arguments": {
+          "minutes": 20
+        },
+        "id": "call_00_zj7rSNnfrBRiq4rkTlQH4813",
+        "name": "adjust_today"
+      },
+      "unavailable": false,
+      "steps": 2,
+      "seconds": 2.09,
+      "retries": 0
+    },
+    {
+      "text": "(Mid-workout: Barbell bench press, set 1 of 3) I only have 20 minutes left what should I skip",
+      "group": "voice",
+      "expect": {
+        "calls": [
+          {
+            "name": "adjust_today",
+            "args": {
+              "minutes": 20
+            }
+          }
+        ],
+        "lang": "en"
+      },
+      "failed": [],
+      "calls": [
+        {
+          "arguments": {
+            "minutes": 20
+          },
+          "id": "call_00_9gkWa8P4irFZZ8X0cy5j6953",
+          "name": "adjust_today"
+        }
+      ],
+      "reply": {
+        "grounded": true,
+        "kind": "answer",
+        "lang": "en",
+        "suggestions": [],
+        "text": "I can rebuild today's Push session for 20 minutes: it keeps dumbbell bench press, seated shoulder press and lateral raises, and drops incline press, triceps pushdown and plank. It applies once you confirm — the engine's version runs about 28 minutes, so just move briskly between sets.",
+        "type": "reply"
+      },
+      "proposal": {
+        "arguments": {
+          "minutes": 20
+        },
+        "id": "call_00_9gkWa8P4irFZZ8X0cy5j6953",
+        "name": "adjust_today"
+      },
+      "unavailable": false,
+      "steps": 2,
+      "seconds": 2.04,
+      "retries": 0
+    }
+  ],
+  "telemetry": {
+    "coach_step": {
+      "llm_calls": {
+        "total": 27,
+        "outcomes": {
+          "ok": 27
+        },
+        "latency_ms_p50": 1285,
+        "latency_ms_p95": 1971,
+        "input_tokens": 135831,
+        "cache_hit_rate": 0.9367,
+        "output_tokens": 2264,
+        "cost_usd": null
+      },
+      "generations": {
+        "total": 27,
+        "status": {
+          "ok": 27
+        },
+        "success_rate": 1.0,
+        "first_attempt_success_rate": 1.0,
+        "mean_llm_calls": 1,
+        "latency_ms_p50": 1287,
+        "latency_ms_p95": 1972,
+        "rejections": {},
+        "labels": {
+          "tool_calls": 12,
+          "general": 8,
+          "answer": 7
+        }
+      }
+    }
+  }
+}

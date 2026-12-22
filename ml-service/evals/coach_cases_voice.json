@@ -1,0 +1,182 @@
+{
+ "cases": [
+  {
+   "text": "（正在训练：杠铃卧推，第 2/3 组）卧推的时候肩膀怎么放",
+   "expect": {
+    "no_writes": true,
+    "lang": "zh",
+    "mentions_any": [
+     "肩胛"
+    ]
+   },
+   "group": "voice"
+  },
+  {
+   "text": "（正在训练：罗马尼亚硬拉，第 1/3 组）这个动作腰要不要弯",
+   "expect": {
+    "no_writes": true,
+    "lang": "zh",
+    "mentions_any": [
+     "背",
+     "腰",
+     "髋"
+    ]
+   },
+   "group": "voice"
+  },
+  {
+   "text": "（正在训练：高脚杯深蹲，第 3/3 组）膝盖能不能超过脚尖啊",
+   "expect": {
+    "no_writes": true,
+    "lang": "zh",
+    "mentions_any": [
+     "脚尖",
+     "膝"
+    ]
+   },
+   "group": "voice"
+  },
+  {
+   "text": "（正在训练：引体向上，第 1/3 组）一个都拉不起来怎么办",
+   "expect": {
+    "no_writes": true,
+    "lang": "zh",
+    "mentions_any": [
+     "弹力带",
+     "辅助",
+     "离心",
+     "下拉",
+     "划船"
+    ]
+   },
+   "group": "voice"
+  },
+  {
+   "text": "（正在训练：杠铃卧推，第 3/3 组）这组最后两个推不动了下次要不要加重",
+   "expect": {
+    "no_writes": true,
+    "lang": "zh"
+   },
+   "group": "voice"
+  },
+  {
+   "text": "（正在训练：哑铃划船，第 2/3 组）练完吃什么好",
+   "expect": {
+    "no_writes": true,
+    "lang": "zh"
+   },
+   "group": "voice"
+  },
+  {
+   "text": "（正在训练：平板支撑，第 2/3 组）呼吸要怎么配合",
+   "expect": {
+    "no_writes": true,
+    "lang": "zh",
+    "mentions_any": [
+     "呼吸",
+     "呼气",
+     "吸气"
+    ]
+   },
+   "group": "voice"
+  },
+  {
+   "text": "(Mid-workout: Barbell bench press, set 2 of 3) how wide should my grip be",
+   "expect": {
+    "no_writes": true,
+    "lang": "en",
+    "mentions_any": [
+     "shoulder",
+     "forearm"
+    ]
+   },
+   "group": "voice"
+  },
+  {
+   "text": "(Mid-workout: Goblet squat, set 1 of 3) how deep should I go",
+   "expect": {
+    "no_writes": true,
+    "lang": "en",
+    "mentions_any": [
+     "parallel",
+     "thigh",
+     "hip",
+     "depth",
+     "knee"
+    ]
+   },
+   "group": "voice"
+  },
+  {
+   "text": "(Mid-workout: Romanian deadlift, set 3 of 3) where should I feel this",
+   "expect": {
+    "no_writes": true,
+    "lang": "en",
+    "mentions_any": [
+     "hamstring",
+     "glute"
+    ]
+   },
+   "group": "voice"
+  },
+  {
+   "text": "(Mid-workout: Leg press, set 2 of 3) is it bad to lock my knees",
+   "expect": {
+    "no_writes": true,
+    "lang": "en",
+    "mentions_any": [
+     "lock",
+     "soft",
+     "bend"
+    ]
+   },
+   "group": "voice"
+  },
+  {
+   "text": "(Mid-workout: Dumbbell row, set 2 of 3) what should I eat after this",
+   "expect": {
+    "no_writes": true,
+    "lang": "en"
+   },
+   "group": "voice"
+  },
+  {
+   "text": "(Mid-workout: Push-up, set 1 of 3) these are too easy what do I do",
+   "expect": {
+    "no_writes": true,
+    "lang": "en"
+   },
+   "group": "voice"
+  },
+  {
+   "text": "（正在训练：杠铃卧推，第 1/3 组）我只剩二十分钟了怎么办",
+   "expect": {
+    "calls": [
+     {
+      "name": "adjust_today",
+      "args": {
+       "minutes": 20
+      }
+     }
+    ],
+    "lang": "zh"
+   },
+   "group": "voice"
+  },
+  {
+   "text": "(Mid-workout: Barbell bench press, set 1 of 3) I only have 20 minutes left what should I skip",
+   "expect": {
+    "calls": [
+     {
+      "name": "adjust_today",
+      "args": {
+       "minutes": 20
+      }
+     }
+    ],
+    "lang": "en"
+   },
+   "group": "voice"
+  }
+ ]
+}

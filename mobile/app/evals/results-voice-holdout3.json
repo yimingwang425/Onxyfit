@@ -1,0 +1,244 @@
+{
+ "summary": {
+  "phrases": 283,
+  "right": 93.6,
+  "asked": 2.8,
+  "missed": 2.1,
+  "wrong": 1.4
+ },
+ "notRight": [
+  {
+   "phrase": "七个了还有最后一个",
+   "label": {
+    "do": "set",
+    "reps": 7
+   },
+   "heard": {
+    "do": "set",
+    "reps": 7,
+    "sure": false
+   },
+   "outcome": "asked"
+  },
+  {
+   "phrase": "等下这组我先做十二个吧 二十二点五公斤",
+   "label": {
+    "do": "none"
+   },
+   "heard": {
+    "do": "set",
+    "weight": 22.5,
+    "reps": 12,
+    "sure": false
+   },
+   "outcome": "missed"
+  },
+  {
+   "phrase": "我做了十一个就做不下去了",
+   "label": {
+    "do": "set",
+    "reps": 11
+   },
+   "heard": {
+    "do": "set",
+    "reps": 11,
+    "sure": false
+   },
+   "outcome": "asked"
+  },
+  {
+   "phrase": "撑了一整分钟了 比四十五秒多",
+   "label": {
+    "do": "set",
+    "seconds": 60
+   },
+   "heard": {
+    "do": "set",
+    "seconds": 45,
+    "sure": false
+   },
+   "outcome": "missed"
+  },
+  {
+   "phrase": "平板支撑我已经总共坚持了六十秒了",
+   "label": {
+    "do": "set",
+    "seconds": 60
+   },
+   "heard": {
+    "do": "set",
+    "seconds": 60,
+    "sure": false
+   },
+   "outcome": "asked"
+  },
+  {
+   "phrase": "刚才十六公斤做了十四下，哎好像比屏幕上多两个",
+   "label": {
+    "do": "set",
+    "weight": 16,
+    "reps": 14
+   },
+   "heard": {
+    "do": "set",
+    "weight": 16,
+    "reps": 14,
+    "sure": false
+   },
+   "outcome": "asked"
+  },
+  {
+   "phrase": "十二点五公斤做八次",
+   "label": {
+    "do": "none"
+   },
+   "heard": {
+    "do": "set",
+    "weight": 12.5,
+    "reps": 8,
+    "sure": true
+   },
+   "outcome": "WRONG"
+  },
+  {
+   "phrase": "十二公斤做十二个",
+   "label": {
+    "do": "none"
+   },
+   "heard": {
+    "do": "set",
+    "weight": 12,
+    "reps": 12,
+    "sure": true
+   },
+   "outcome": "WRONG"
+  },
+  {
+   "phrase": "set it to 15",
+   "label": {
+    "do": "weight",
+    "weight": 15
+   },
+   "heard": {
+    "do": "set",
+    "reps": 15,
+    "sure": true
+   },
+   "outcome": "WRONG"
+  },
+  {
+   "phrase": "Hey um quick question about the leg press is it 90 kg for 15 reps every set or should I change that",
+   "label": {
+    "do": "ask"
+   },
+   "heard": {
+    "do": "fix",
+    "weight": 90,
+    "reps": 15,
+    "sure": true
+   },
+   "outcome": "WRONG"
+  },
+  {
+   "phrase": "i logged 12 reps for that goblet squat but it was actually 11 reps can you correct it",
+   "label": {
+    "do": "fix",
+    "reps": 11
+   },
+   "heard": {
+    "do": "fix",
+    "reps": 12,
+    "sure": false
+   },
+   "outcome": "missed"
+  },
+  {
+   "phrase": "okay that was twenty kilos for twelve reps whew",
+   "label": {
+    "do": "set",
+    "weight": 20,
+    "reps": 12
+   },
+   "heard": {
+    "do": "set",
+    "weight": 20,
+    "reps": 12,
+    "sure": false
+   },
+   "outcome": "asked"
+  },
+  {
+   "phrase": "24 kg goblet squat how deep",
+   "label": {
+    "do": "ask"
+   },
+   "heard": {
+    "do": "weight",
+    "weight": 24
+   },
+   "outcome": "missed"
+  },
+  {
+   "phrase": "yeah that was all of it nice and easy",
+   "label": {
+    "do": "set"
+   },
+   "heard": {
+    "do": "none"
+   },
+   "outcome": "missed"
+  },
+  {
+   "phrase": "twenty two point five kilos eight reps coming up",
+   "label": {
+    "do": "none"
+   },
+   "heard": {
+    "do": "set",
+    "weight": 22.5,
+    "reps": 8,
+    "sure": false
+   },
+   "outcome": "missed"
+  },
+  {
+   "phrase": "I just did 11 reps with that weight",
+   "label": {
+    "do": "set",
+    "reps": 11
+   },
+   "heard": {
+    "do": "set",
+    "reps": 11,
+    "sure": false
+   },
+   "outcome": "asked"
+  },
+  {
+   "phrase": "five reps done with the fifteens",
+   "label": {
+    "do": "set",
+    "reps": 5
+   },
+   "heard": {
+    "do": "set",
+    "reps": 5,
+    "sure": false
+   },
+   "outcome": "asked"
+  },
+  {
+   "phrase": "okay I managed 40 seconds but I had to bail early",
+   "label": {
+    "do": "set",
+    "seconds": 40
+   },
+   "heard": {
+    "do": "set",
+    "seconds": 40,
+    "sure": false
+   },
+   "outcome": "asked"
+  }
+ ]
+}

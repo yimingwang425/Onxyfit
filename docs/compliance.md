@@ -70,7 +70,7 @@
 | 动作识别模型和运行库 | MediaPipe | Apache 2.0 | ✅ |
 | 图标 | Ionicons | MIT | ✅ |
 | 字体 | 系统字体 | 不分发字体文件 | ✅ |
-| 点菜评测数据 | 连锁餐厅公布的营养数据（fastfoodnutrition.org，经 TidyTuesday 整理）和 SR28 餐厅样品 | 前者的许可**没有核实** | ⚠️ 只用于评测，不进产品；仓库如果公开，先核实许可或移走 |
+| 点菜评测数据 | 连锁餐厅公布的营养数据（fastfoodnutrition.org，经 TidyTuesday 整理）和 SR28 餐厅样品 | 前者的许可**没有核实** | ⚠️ 只用于评测，不进产品；但**仓库是公开的**，要核实许可，或把 `ml-service/evals/menu_cases*.json` 移出仓库 |
 
 构建时会生成 `3rdpartylicenses.txt`，列出打包进网页的开源库许可。
 

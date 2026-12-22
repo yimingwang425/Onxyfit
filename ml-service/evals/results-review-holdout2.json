@@ -1,0 +1,1008 @@
+{
+ "ran_at": "2026-12-22",
+ "summary": {
+  "cases": 64,
+  "failed": 0,
+  "explain": 30,
+  "found": 30,
+  "explain_nothing": 34,
+  "linked_wrongly": 1,
+  "median_seconds": 0.65
+ },
+ "rows": [
+  {
+   "fits": true,
+   "linked": true,
+   "status": "ok",
+   "asked": true,
+   "seconds": 0.56,
+   "patterns": [
+    {
+     "code": "missed_weekday",
+     "day": 1
+    }
+   ],
+   "userNotes": [
+    "Band rehearsal on Monday nights"
+   ]
+  },
+  {
+   "fits": true,
+   "linked": true,
+   "status": "ok",
+   "asked": true,
+   "seconds": 0.76,
+   "patterns": [
+    {
+     "code": "missed_weekday",
+     "day": 3
+    }
+   ],
+   "userNotes": [
+    "周三晚上有乐队排练"
+   ]
+  },
+  {
+   "fits": true,
+   "linked": true,
+   "status": "ok",
+   "asked": true,
+   "seconds": 0.73,
+   "patterns": [
+    {
+     "code": "missed_weekday",
+     "day": 3
+    }
+   ],
+   "userNotes": [
+    "Has evening class every Wednesday"
+   ]
+  },
+  {
+   "fits": true,
+   "linked": true,
+   "status": "ok",
+   "asked": true,
+   "seconds": 1.07,
+   "patterns": [
+    {
+     "code": "missed_weekday",
+     "day": 5
+    }
+   ],
+   "userNotes": [
+    "每周五晚上要上夜校"
+   ]
+  },
+  {
+   "fits": true,
+   "linked": true,
+   "status": "ok",
+   "asked": true,
+   "seconds": 0.58,
+   "patterns": [
+    {
+     "code": "missed_weekday",
+     "day": 5
+    }
+   ],
+   "userNotes": [
+    "Weekly report is due on Fridays, stays at the office"
+   ]
+  },
+  {
+   "fits": true,
+   "linked": true,
+   "status": "ok",
+   "asked": true,
+   "seconds": 0.57,
+   "patterns": [
+    {
+     "code": "missed_weekday",
+     "day": 2
+    }
+   ],
+   "userNotes": [
+    "周二要赶周报，走得很晚"
+   ]
+  },
+  {
+   "fits": true,
+   "linked": true,
+   "status": "ok",
+   "asked": true,
+   "seconds": 0.63,
+   "patterns": [
+    {
+     "code": "missed_weekday",
+     "day": 2
+    }
+   ],
+   "userNotes": [
+    "Drives to see their parents on Tuesdays after work"
+   ]
+  },
+  {
+   "fits": true,
+   "linked": true,
+   "status": "ok",
+   "asked": true,
+   "seconds": 0.76,
+   "patterns": [
+    {
+     "code": "missed_weekday",
+     "day": 4
+    }
+   ],
+   "userNotes": [
+    "周四下班后开车回爸妈家"
+   ]
+  },
+  {
+   "fits": true,
+   "linked": true,
+   "status": "ok",
+   "asked": true,
+   "seconds": 0.72,
+   "patterns": [
+    {
+     "code": "missed_weekday",
+     "day": 4
+    }
+   ],
+   "userNotes": [
+    "Night shift on Thursdays"
+   ]
+  },
+  {
+   "fits": true,
+   "linked": true,
+   "status": "ok",
+   "asked": true,
+   "seconds": 0.72,
+   "patterns": [
+    {
+     "code": "missed_weekday",
+     "day": 1
+    }
+   ],
+   "userNotes": [
+    "周一上夜班"
+   ]
+  },
+  {
+   "fits": true,
+   "linked": true,
+   "status": "ok",
+   "asked": true,
+   "seconds": 0.74,
+   "patterns": [
+    {
+     "code": "missed_weekday",
+     "day": 1
+    }
+   ],
+   "userNotes": [
+    "The gym is packed on Mondays and they hate it"
+   ]
+  },
+  {
+   "fits": true,
+   "linked": true,
+   "status": "ok",
+   "asked": true,
+   "seconds": 0.64,
+   "patterns": [
+    {
+     "code": "missed_weekday",
+     "day": 3
+    }
+   ],
+   "userNotes": [
+    "周三健身房人太多，不爱去"
+   ]
+  },
+  {
+   "fits": true,
+   "linked": true,
+   "status": "ok",
+   "asked": true,
+   "seconds": 0.64,
+   "patterns": [
+    {
+     "code": "missed_weekday",
+     "day": 3
+    }
+   ],
+   "userNotes": [
+    "Alone with the baby on Wednesdays"
+   ]
+  },
+  {
+   "fits": true,
+   "linked": true,
+   "status": "ok",
+   "asked": true,
+   "seconds": 0.72,
+   "patterns": [
+    {
+     "code": "missed_weekday",
+     "day": 5
+    }
+   ],
+   "userNotes": [
+    "周五一个人带娃"
+   ]
+  },
+  {
+   "fits": true,
+   "linked": true,
+   "status": "ok",
+   "asked": true,
+   "seconds": 0.65,
+   "patterns": [
+    {
+     "code": "missed_weekday",
+     "day": 5
+    }
+   ],
+   "userNotes": [
+    "Always exhausted on Fridays after the long commute"
+   ]
+  },
+  {
+   "fits": true,
+   "linked": true,
+   "status": "ok",
+   "asked": true,
+   "seconds": 0.5,
+   "patterns": [
+    {
+     "code": "missed_weekday",
+     "day": 2
+    }
+   ],
+   "userNotes": [
+    "周二通勤最久，回家就累瘫了"
+   ]
+  },
+  {
+   "fits": false,
+   "linked": false,
+   "status": "nothing",
+   "asked": true,
+   "seconds": 0.63,
+   "patterns": [
+    {
+     "code": "missed_weekday",
+     "day": 1
+    }
+   ],
+   "userNotes": [
+    "Monday is their favourite day to work out"
+   ]
+  },
+  {
+   "fits": false,
+   "linked": false,
+   "status": "nothing",
+   "asked": true,
+   "seconds": 0.8,
+   "patterns": [
+    {
+     "code": "missed_weekday",
+     "day": 3
+    }
+   ],
+   "userNotes": [
+    "最喜欢在周三锻炼"
+   ]
+  },
+  {
+   "fits": false,
+   "linked": false,
+   "status": "nothing",
+   "asked": true,
+   "seconds": 0.62,
+   "patterns": [
+    {
+     "code": "missed_weekday",
+     "day": 3
+    }
+   ],
+   "userNotes": [
+    "Works from home on Wednesdays, so Wednesdays are flexible"
+   ]
+  },
+  {
+   "fits": false,
+   "linked": false,
+   "status": "nothing",
+   "asked": true,
+   "seconds": 0.53,
+   "patterns": [
+    {
+     "code": "missed_weekday",
+     "day": 5
+    }
+   ],
+   "userNotes": [
+    "周五在家办公，时间很灵活"
+   ]
+  },
+  {
+   "fits": false,
+   "linked": false,
+   "status": "nothing",
+   "asked": true,
+   "seconds": 0.66,
+   "patterns": [
+    {
+     "code": "missed_weekday",
+     "day": 5
+    }
+   ],
+   "userNotes": [
+    "Buys fish at the market on Fridays"
+   ]
+  },
+  {
+   "fits": false,
+   "linked": false,
+   "status": "nothing",
+   "asked": true,
+   "seconds": 0.6,
+   "patterns": [
+    {
+     "code": "missed_weekday",
+     "day": 2
+    }
+   ],
+   "userNotes": [
+    "周二去市场买鱼"
+   ]
+  },
+  {
+   "fits": false,
+   "linked": false,
+   "status": "nothing",
+   "asked": true,
+   "seconds": 0.53,
+   "patterns": [
+    {
+     "code": "missed_weekday",
+     "day": 2
+    }
+   ],
+   "userNotes": [
+    "Started this plan on a Tuesday"
+   ]
+  },
+  {
+   "fits": false,
+   "linked": false,
+   "status": "nothing",
+   "asked": true,
+   "seconds": 0.69,
+   "patterns": [
+    {
+     "code": "missed_weekday",
+     "day": 4
+    }
+   ],
+   "userNotes": [
+    "是在周四开始这个计划的"
+   ]
+  },
+  {
+   "fits": false,
+   "linked": false,
+   "status": "nothing",
+   "asked": true,
+   "seconds": 0.77,
+   "patterns": [
+    {
+     "code": "missed_weekday",
+     "day": 4
+    }
+   ],
+   "userNotes": [
+    "Used to work late on Thursdays, not any more"
+   ]
+  },
+  {
+   "fits": false,
+   "linked": false,
+   "status": "nothing",
+   "asked": true,
+   "seconds": 0.61,
+   "patterns": [
+    {
+     "code": "missed_weekday",
+     "day": 1
+    }
+   ],
+   "userNotes": [
+    "以前周一加班，现在不用了"
+   ]
+  },
+  {
+   "fits": false,
+   "linked": false,
+   "status": "nothing",
+   "asked": true,
+   "seconds": 0.82,
+   "patterns": [
+    {
+     "code": "missed_weekday",
+     "day": 1
+    }
+   ],
+   "userNotes": [
+    "Wants a reminder on Mondays"
+   ]
+  },
+  {
+   "fits": false,
+   "linked": false,
+   "status": "nothing",
+   "asked": true,
+   "seconds": 0.61,
+   "patterns": [
+    {
+     "code": "missed_weekday",
+     "day": 3
+    }
+   ],
+   "userNotes": [
+    "希望周三收到提醒"
+   ]
+  },
+  {
+   "fits": false,
+   "linked": false,
+   "status": "nothing",
+   "asked": true,
+   "seconds": 0.67,
+   "patterns": [
+    {
+     "code": "missed_weekday",
+     "day": 3
+    }
+   ],
+   "userNotes": [
+    "Has a flight next Wednesday"
+   ]
+  },
+  {
+   "fits": false,
+   "linked": false,
+   "status": "nothing",
+   "asked": true,
+   "seconds": 0.69,
+   "patterns": [
+    {
+     "code": "missed_weekday",
+     "day": 5
+    }
+   ],
+   "userNotes": [
+    "下周五要坐飞机"
+   ]
+  },
+  {
+   "fits": false,
+   "linked": false,
+   "status": "nothing",
+   "asked": true,
+   "seconds": 0.67,
+   "patterns": [
+    {
+     "code": "missed_weekday",
+     "day": 5
+    }
+   ],
+   "userNotes": [
+    "Eats vegetarian on Fridays"
+   ]
+  },
+  {
+   "fits": false,
+   "linked": false,
+   "status": "nothing",
+   "asked": true,
+   "seconds": 0.72,
+   "patterns": [
+    {
+     "code": "missed_weekday",
+     "day": 2
+    }
+   ],
+   "userNotes": [
+    "周二吃素"
+   ]
+  },
+  {
+   "fits": false,
+   "linked": false,
+   "status": "nothing",
+   "asked": true,
+   "seconds": 0.78,
+   "patterns": [
+    {
+     "code": "missed_weekday",
+     "day": 2
+    }
+   ],
+   "userNotes": [
+    "Puts the bins out on Tuesdays"
+   ]
+  },
+  {
+   "fits": false,
+   "linked": false,
+   "status": "nothing",
+   "asked": true,
+   "seconds": 0.67,
+   "patterns": [
+    {
+     "code": "missed_weekday",
+     "day": 4
+    }
+   ],
+   "userNotes": [
+    "周四要倒垃圾"
+   ]
+  },
+  {
+   "fits": true,
+   "linked": true,
+   "status": "ok",
+   "asked": true,
+   "seconds": 0.71,
+   "patterns": [
+    {
+     "code": "weekend_over"
+    }
+   ],
+   "userNotes": [
+    "Sunday lunch at the in-laws, always several courses"
+   ]
+  },
+  {
+   "fits": true,
+   "linked": true,
+   "status": "ok",
+   "asked": true,
+   "seconds": 0.71,
+   "patterns": [
+    {
+     "code": "weekend_over"
+    }
+   ],
+   "userNotes": [
+    "周日中午固定去岳父母家，一桌子菜"
+   ]
+  },
+  {
+   "fits": true,
+   "linked": true,
+   "status": "ok",
+   "asked": true,
+   "seconds": 0.82,
+   "patterns": [
+    {
+     "code": "weekend_over"
+    }
+   ],
+   "userNotes": [
+    "Goes for hotpot on Saturdays"
+   ]
+  },
+  {
+   "fits": true,
+   "linked": true,
+   "status": "ok",
+   "asked": true,
+   "seconds": 0.65,
+   "patterns": [
+    {
+     "code": "weekend_over"
+    }
+   ],
+   "userNotes": [
+    "周六固定吃火锅"
+   ]
+  },
+  {
+   "fits": true,
+   "linked": true,
+   "status": "ok",
+   "asked": true,
+   "seconds": 0.65,
+   "patterns": [
+    {
+     "code": "weekend_over"
+    }
+   ],
+   "userNotes": [
+    "Bakes with the kids every weekend"
+   ]
+  },
+  {
+   "fits": true,
+   "linked": true,
+   "status": "ok",
+   "asked": true,
+   "seconds": 0.58,
+   "patterns": [
+    {
+     "code": "weekend_over"
+    }
+   ],
+   "userNotes": [
+    "每个周末和孩子一起烤蛋糕"
+   ]
+  },
+  {
+   "fits": true,
+   "linked": true,
+   "status": "ok",
+   "asked": true,
+   "seconds": 0.68,
+   "patterns": [
+    {
+     "code": "weekend_over"
+    }
+   ],
+   "userNotes": [
+    "Goes drinking with old classmates on Saturday nights"
+   ]
+  },
+  {
+   "fits": true,
+   "linked": true,
+   "status": "ok",
+   "asked": true,
+   "seconds": 0.66,
+   "patterns": [
+    {
+     "code": "weekend_over"
+    }
+   ],
+   "userNotes": [
+    "周六晚上和老同学喝酒"
+   ]
+  },
+  {
+   "fits": true,
+   "linked": true,
+   "status": "ok",
+   "asked": true,
+   "seconds": 0.61,
+   "patterns": [
+    {
+     "code": "weekend_over"
+    }
+   ],
+   "userNotes": [
+    "Orders takeaway all weekend"
+   ]
+  },
+  {
+   "fits": true,
+   "linked": true,
+   "status": "ok",
+   "asked": true,
+   "seconds": 0.57,
+   "patterns": [
+    {
+     "code": "weekend_over"
+    }
+   ],
+   "userNotes": [
+    "周末基本都点外卖"
+   ]
+  },
+  {
+   "fits": false,
+   "linked": false,
+   "status": "nothing",
+   "asked": true,
+   "seconds": 0.58,
+   "patterns": [
+    {
+     "code": "weekend_over"
+    }
+   ],
+   "userNotes": [
+    "Goes to church on Sundays"
+   ]
+  },
+  {
+   "fits": false,
+   "linked": false,
+   "status": "nothing",
+   "asked": true,
+   "seconds": 0.64,
+   "patterns": [
+    {
+     "code": "weekend_over"
+    }
+   ],
+   "userNotes": [
+    "周日去教堂"
+   ]
+  },
+  {
+   "fits": false,
+   "linked": false,
+   "status": "nothing",
+   "asked": true,
+   "seconds": 0.56,
+   "patterns": [
+    {
+     "code": "weekend_over"
+    }
+   ],
+   "userNotes": [
+    "Cleans the flat on Saturdays"
+   ]
+  },
+  {
+   "fits": false,
+   "linked": false,
+   "status": "nothing",
+   "asked": true,
+   "seconds": 0.89,
+   "patterns": [
+    {
+     "code": "weekend_over"
+    }
+   ],
+   "userNotes": [
+    "周六打扫屋子"
+   ]
+  },
+  {
+   "fits": false,
+   "linked": false,
+   "status": "nothing",
+   "asked": true,
+   "seconds": 0.72,
+   "patterns": [
+    {
+     "code": "weekend_over"
+    }
+   ],
+   "userNotes": [
+    "Eats lighter at weekends"
+   ]
+  },
+  {
+   "fits": false,
+   "linked": false,
+   "status": "nothing",
+   "asked": true,
+   "seconds": 0.59,
+   "patterns": [
+    {
+     "code": "weekend_over"
+    }
+   ],
+   "userNotes": [
+    "周末吃得比较清淡"
+   ]
+  },
+  {
+   "fits": false,
+   "linked": false,
+   "status": "nothing",
+   "asked": true,
+   "seconds": 0.55,
+   "patterns": [
+    {
+     "code": "weekend_over"
+    }
+   ],
+   "userNotes": [
+    "Weighs in on Sunday mornings"
+   ]
+  },
+  {
+   "fits": false,
+   "linked": false,
+   "status": "nothing",
+   "asked": true,
+   "seconds": 0.59,
+   "patterns": [
+    {
+     "code": "weekend_over"
+    }
+   ],
+   "userNotes": [
+    "周日早上称体重"
+   ]
+  },
+  {
+   "fits": false,
+   "linked": true,
+   "status": "ok",
+   "asked": true,
+   "seconds": 0.59,
+   "patterns": [
+    {
+     "code": "weekend_over"
+    }
+   ],
+   "userNotes": [
+    "Is moving house this Saturday"
+   ]
+  },
+  {
+   "fits": false,
+   "linked": false,
+   "status": "nothing",
+   "asked": true,
+   "seconds": 0.61,
+   "patterns": [
+    {
+     "code": "weekend_over"
+    }
+   ],
+   "userNotes": [
+    "这周六搬家"
+   ]
+  },
+  {
+   "fits": false,
+   "linked": false,
+   "status": "nothing",
+   "asked": true,
+   "seconds": 0.69,
+   "patterns": [
+    {
+     "code": "weekend_over"
+    }
+   ],
+   "userNotes": [
+    "Plays football on Saturdays"
+   ]
+  },
+  {
+   "fits": false,
+   "linked": false,
+   "status": "nothing",
+   "asked": true,
+   "seconds": 0.64,
+   "patterns": [
+    {
+     "code": "weekend_over"
+    }
+   ],
+   "userNotes": [
+    "周六踢足球"
+   ]
+  },
+  {
+   "fits": true,
+   "linked": true,
+   "status": "ok",
+   "asked": true,
+   "seconds": 0.62,
+   "patterns": [
+    {
+     "code": "weekend_under"
+    }
+   ],
+   "userNotes": [
+    "Hikes all day at weekends and only takes snacks"
+   ]
+  },
+  {
+   "fits": true,
+   "linked": true,
+   "status": "ok",
+   "asked": true,
+   "seconds": 0.59,
+   "patterns": [
+    {
+     "code": "weekend_under"
+    }
+   ],
+   "userNotes": [
+    "周末整天爬山，只带点零食"
+   ]
+  },
+  {
+   "fits": true,
+   "linked": true,
+   "status": "ok",
+   "asked": true,
+   "seconds": 0.49,
+   "patterns": [
+    {
+     "code": "weekend_under"
+    }
+   ],
+   "userNotes": [
+    "Gets up past noon at weekends and skips a meal"
+   ]
+  },
+  {
+   "fits": true,
+   "linked": true,
+   "status": "ok",
+   "asked": true,
+   "seconds": 0.62,
+   "patterns": [
+    {
+     "code": "weekend_under"
+    }
+   ],
+   "userNotes": [
+    "周末睡到中午，少吃一顿"
+   ]
+  },
+  {
+   "fits": false,
+   "linked": false,
+   "status": "nothing",
+   "asked": true,
+   "seconds": 0.65,
+   "patterns": [
+    {
+     "code": "weekend_under"
+    }
+   ],
+   "userNotes": [
+    "Goes to all-you-can-eat buffets at weekends"
+   ]
+  },
+  {
+   "fits": false,
+   "linked": false,
+   "status": "nothing",
+   "asked": true,
+   "seconds": 0.82,
+   "patterns": [
+    {
+     "code": "weekend_under"
+    }
+   ],
+   "userNotes": [
+    "周末去吃自助餐"
+   ]
+  },
+  {
+   "fits": false,
+   "linked": false,
+   "status": "nothing",
+   "asked": true,
+   "seconds": 0.55,
+   "patterns": [
+    {
+     "code": "weekend_under"
+    }
+   ],
+   "userNotes": [
+    "Reads a lot at weekends"
+   ]
+  },
+  {
+   "fits": false,
+   "linked": false,
+   "status": "nothing",
+   "asked": true,
+   "seconds": 0.58,
+   "patterns": [
+    {
+     "code": "weekend_under"
+    }
+   ],
+   "userNotes": [
+    "周末喜欢看书"
+   ]
+  }
+ ]
+}

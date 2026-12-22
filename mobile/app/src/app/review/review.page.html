@@ -1,0 +1,108 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-buttons slot="start"><ion-back-button defaultHref="/tabs/tab1" color="dark" text=""></ion-back-button></ion-buttons>
+    <ion-title>{{ 'rv.title' | t }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="page">
+    <div class="center" *ngIf="loading"><ion-spinner name="crescent"></ion-spinner></div>
+    <div class="empty" *ngIf="failed">
+      <p>{{ 'rv.loadError' | t }}</p>
+      <button type="button" class="pill" (click)="load()">{{ 'train.retry' | t }}</button>
+    </div>
+    <div class="empty" *ngIf="view && !view.available">
+      <h1>{{ 'rv.none' | t }}</h1>
+      <p>{{ 'rv.noneNote' | t }}</p>
+    </div>
+
+    <ng-container *ngIf="view?.available && view?.review as r">
+      <header>
+        <span class="range">{{ range }}</span>
+        <h1>{{ 'rv.verdict.' + r.verdict | t }}</h1>
+        <span class="chip" *ngIf="change">{{ change }}</span>
+        <p class="why" *ngIf="why">{{ why }}</p>
+        <div class="locked" *ngIf="r.cause === 'locked'">
+          <p>{{ 'rv.locked' | t }}</p>
+          <a class="pill" [routerLink]="['/pro']" [queryParams]="{ feature: 'insight' }">{{ 'pro.learn' | t }}</a>
+        </div>
+        <p class="last" *ngIf="r.last as l" [class.met]="l.done >= l.target">
+          <ion-icon [name]="l.done >= l.target ? 'checkmark-circle' : 'ellipse-outline'" aria-hidden="true"></ion-icon>
+          <span>{{ (l.done >= l.target ? 'rv.lastMet' : 'rv.lastMissed') | t: { focus: text.focus(l) } }}</span>
+          <b>{{ l.done }}/{{ l.target }}</b>
+        </p>
+      </header>
+
+      <table class="strip">
+        <thead>
+          <tr><td></td><th scope="col" *ngFor="let d of view!.days">{{ dayLabel(d.date) }}</th></tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let m of marks">
+            <th scope="row">{{ 'rv.mark.' + m | t }}</th>
+            <td *ngFor="let d of view!.days">
+              <span class="dot" [class.on]="d[m]" [class.missed]="m === 'trained' && d.planned && !d.trained"
+                    role="img" [attr.aria-label]="(d[m] ? 'rv.dot.yes' : m === 'trained' && d.planned ? 'rv.dot.missed' : 'rv.dot.no') | t"></span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <section *ngFor="let good of [true, false]" [hidden]="!findings(good).length">
+        <h2>{{ (good ? 'rv.helped' : 'rv.heldBack') | t }}</h2>
+        <ul class="finds">
+          <li *ngFor="let f of findings(good)">
+            <p>{{ text.finding(f, unit) }}</p>
+            <small *ngIf="text.basis(f) as basis">{{ basis }}</small>
+            <div class="note" *ngIf="view!.link?.code === f.code">
+              <p>{{ 'rv.link' | t: { note: view!.link!.note } }}<span class="ai-tag">{{ 'ai.tag' | t }}</span></p>
+              <a [routerLink]="['/coach/notes']">{{ 'rv.linkNotes' | t }}</a>
+            </div>
+            <a class="pill ghost" *ngIf="f.code === 'missed_weekday'" [routerLink]="['/coach']" [queryParams]="{ say: moveIt(f) }">{{ 'rv.move' | t }}</a>
+          </li>
+        </ul>
+      </section>
+
+      <section *ngIf="options.length">
+        <h2>{{ 'rv.focus' | t }}</h2>
+        <p class="sub">{{ 'rv.focusNote' | t }}</p>
+        <div class="options">
+          <button type="button" *ngFor="let o of options; let first = first" [class.on]="chosen(o)" [attr.aria-pressed]="chosen(o)" [disabled]="saving" (click)="choose(o)">
+            <span class="o-text">
+              <strong>{{ text.focus(shown(o)) }}</strong>
+              <small>{{ 'rv.focusHow.' + o.kind | t }}</small>
+            </span>
+            <span class="o-end" *ngIf="chosen(o); else pick">{{ view!.focus!.done }}/{{ view!.focus!.target }}</span>
+            <ng-template #pick><span class="o-tag" *ngIf="first && !view!.focus">{{ 'rv.suggested' | t }}</span></ng-template>
+          </button>
+        </div>
+        <p class="sub error" role="alert" *ngIf="saveFailed">{{ 'common.notSavedMessage' | t }}</p>
+      </section>
+
+      <section>
+        <table class="nums">
+          <thead>
+            <tr><th scope="col">{{ 'rv.numbers' | t }}</th><th scope="col">{{ 'rv.num.week' | t }}</th><th scope="col">{{ 'rv.num.before' | t }}</th></tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let n of rows">
+              <th scope="row">{{ n.label | t }}</th>
+              <td><b>{{ n.now }}</b>{{ n.of }}</td>
+              <td>{{ n.before }}</td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="foot">{{ 'rv.numNote' | t }}</p>
+      </section>
+
+      <section *ngIf="view!.plan as p">
+        <h2>{{ 'rv.plan' | t }}</h2>
+        <p class="change" *ngIf="p.kcalBefore !== p.kcalNow">{{ 'rv.planKcal' | t }}<b>{{ number(p.kcalBefore) }} → {{ number(p.kcalNow) }} kcal</b></p>
+        <p class="change" *ngIf="p.sessionsBefore !== p.sessionsNow">{{ 'rv.planSessions' | t }}<b>{{ p.sessionsBefore }} → {{ p.sessionsNow }}</b></p>
+        <p class="sub" *ngIf="!planChanged">{{ 'rv.planSame' | t }}</p>
+        <p class="sub" *ngFor="let reason of p.reasons">{{ reason }}</p>
+      </section>
+    </ng-container>
+  </div>
+</ion-content>

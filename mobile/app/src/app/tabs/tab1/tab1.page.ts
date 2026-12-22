@@ -29,6 +29,8 @@ import { TrainingService } from '../../services/training.service';
 import { ArcComponent } from '../../components/arc/arc.component';
 import { MoveDemoComponent } from '../../training/demo/move-demo.component';
 import { Safety, SafetyService, cleared } from '../../services/safety.service';
+import { ReviewService, ReviewView } from '../../services/review.service';
+import { ReviewText } from '../../review/review-text';
 import { I18n, TPipe } from '../../i18n/i18n.service';
 
 /** A planned meal of today, and whether it has been dealt with (logged, or logged as skipped). */
@@ -58,8 +60,8 @@ export class Tab1Page {
   todayLabel = '';
 
   hasPlan = false;
-  /** What happened last week and what it changed; empty until a plan has run a week. */
-  weeklyReport = '';
+  /** Last week's review and this week's focus; null until loaded. */
+  review: ReviewView | null = null;
   /** This week's sessions were made lighter because the user reported being run down. */
   recoveryWeek = false;
   restoringVolume = false;
@@ -111,6 +113,8 @@ export class Tab1Page {
     private safety: SafetyService,
     private i18n: I18n,
     private router: Router,
+    private reviews: ReviewService,
+    readonly reviewText: ReviewText,
     listener: Listener
   ) {
     this.canListen = listener.supported;
@@ -154,6 +158,12 @@ export class Tab1Page {
     this.loadNudge();
     this.loadFoodToday();
     this.loadTrainingToday();
+    this.loadReview();
+  }
+
+  /** Also after something is logged here, which may count toward the week's focus. */
+  private loadReview() {
+    this.reviews.get().subscribe({ next: (view) => (this.review = view), error: () => {} });
   }
 
   /** Today's session as the training engine has it: what it is, how long, and whether it's done. */
@@ -234,7 +244,6 @@ export class Tab1Page {
     const plan = this.planService.getCurrentPlan();
     this.hasPlan = !!plan;
     this.recoveryWeek = !!plan?.details?.recoveryWeek;
-    this.weeklyReport = plan?.weeklyReport ?? '';
     const dow = new Date().getDay();
     this.todayIsTrainingDay = this.trainingDays()[dow] ?? false;
     if (plan && this.todayIsTrainingDay && !this.sessionTitle) {
@@ -338,6 +347,7 @@ export class Tab1Page {
       next: () => {
         this.loggingMeal = false;
         this.loadFoodToday();
+        this.loadReview();
       },
       error: () => {
         this.loggingMeal = false;
@@ -355,6 +365,7 @@ export class Tab1Page {
         this.workoutDoneToday = log.completedWorkout;
         this.upsertCheckIn(log);
         this.updateWeek();
+        this.loadReview();
       },
       error: () => this.showSaveError(),
     });
@@ -388,6 +399,7 @@ export class Tab1Page {
             this.progressService.checkIn({ weightKg: weight }).subscribe({
               next: (log) => {
                 this.upsertCheckIn(log);
+                this.loadReview();
                 this.weightHistory = [...this.weightHistory.filter((e) => e.date !== log.logDate), { date: log.logDate, weight }].slice(-30);
                 this.currentWeight = weight.toFixed(1);
                 setTimeout(() => this.drawSparkline(), 50);

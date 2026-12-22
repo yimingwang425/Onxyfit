@@ -59,7 +59,7 @@ We never receive the sound and don't keep it. The text is first understood on yo
 
 ## 4. AI features
 
-The coach, meals, meal swaps, food logging by photo or text, and menu help use an AI model from DeepSeek. We first tell you what is sent and to whom, and you tick the box and agree yourself. **Until you do, we send it nothing.**
+The coach, meals, meal swaps, food logging by photo or text, menu help and the weekly review use an AI model from DeepSeek. We first tell you what is sent and to whom, and you tick the box and agree yourself. **Until you do, we send it nothing.**
 
 | Feature | What is sent |
 |---|---|
@@ -67,6 +67,7 @@ The coach, meals, meal swaps, food logging by photo or text, and menu help use a
 | Coach | Your message and the recent conversation; goal, diet, allergies and foods you avoid; whether weight loss is off and the broad reason (age, the health notice or low weight, never which condition); what the coach remembers; and the plan, food, training, weight, waist and mood records needed to answer |
 | Food logging | The food photo or your description; when you change a food that was read wrong, that photo again with the names of the foods found |
 | Menu help | The menu photo, text or name of the place |
+| Weekly review | The patterns found in your logs (which weekday you often miss, whether you eat more or less at weekends; no figures or records), and what the coach remembers about those days |
 
 - **Never sent:** your email, name, account number or password. If you write personal details in a message, they are sent with it.
 - **Who receives it:** DeepSeek ({{deepseekEntity}}), in China, where it is processed.

@@ -591,6 +591,35 @@ a loss. A reply with such a claim is sent back, then replaced with a fixed one.
   alex2" became a proposal for the user's own weight. Nothing is saved unless the user confirms it, and
   no other account can be reached, but it should not have been offered.
 
+### Weekly review: which note explains a pattern (2026-12-22)
+
+The one model call in the weekly review. It gets the patterns the engine found and the coach's notes
+about the same day, and says which note is a plain reason for which pattern. It writes no text.
+
+| | Dev (40) | Holdout (64), run once |
+|---|---|---|
+| Notes that explain the pattern, found (bar: at least 80%) | 18/18 | **30/30 (95% CI 89-100%)** |
+| Notes that explain nothing, linked (bar: at most 5%) | 0/22 | **1/34, 2.9% (95% CI 1-15%)** |
+
+The wrong one: "Is moving house this Saturday" as a reason for eating more at weekends.
+
+**This is the third design, and the first two are why.**
+- **First, the model retold the whole week.** Every text passed the checks in code (numbers, wording)
+  and a model as judge passed all 100 holdout texts. Read by hand, 10 were wrong: the week mixed up
+  with this one, a gain that was too fast said to cost muscle (that one was our own wording in the
+  prompt), or the reason garbled. An automatic judge would have shipped it.
+- **Then it wrote only about the notes.** It spoke in 10 of 40 weeks where no note fitted, for example
+  linking "works late on Fridays" to weekends over target.
+- **Now code compares the days and the app writes the sentence**, quoting the note. What is left for
+  the model is a yes or no with a known right answer.
+
+**Read these with care.** The notes in both sets were written by us, in the same style. 34 cases are
+too few to show that the true rate of wrong links is under 5%. The user sees the note itself, "may be
+why", and a link to correct it.
+
+The coach now also reads the review through `get_progress`. Its dev set was rerun with that: 101 of
+103, as before. The coach holdout was not rerun.
+
 ## Online telemetry
 
 Each model call writes one JSON line (`event: gen_ai.call`) using OpenTelemetry GenAI attribute

@@ -13,6 +13,7 @@ import food
 import menu
 import plan_foods
 import portions
+import review
 import telemetry
 
 app = Flask(__name__)
@@ -1253,6 +1254,27 @@ def menu_choose():
         return jsonify({"error": "dishes and a budget are required"}), 400
     return jsonify(menu.choose(dishes, {'kcal': kcal, 'proteinG': protein}, clean_allergies(body.get('allergies')),
                                clean_dislikes(body.get('dislikes')), named_restrictions))
+
+
+def _review_llm(messages):
+    return chat_completion(messages, max_tokens=60, temperature=0, timeout=10, json_mode=True)
+
+
+@app.route('/api/review/link', methods=['POST'])
+def review_link():
+    """
+    Which of the coach's notes explains a pattern in the logs: {"link": {"note", "pattern"}}, indexes
+    into the lists sent, or null when none does. Body: {"patterns": [{"code", "day"?}], "userNotes": [...]}.
+    """
+    facts = request.get_json(silent=True)
+    if not isinstance(facts, dict) or not all(isinstance(facts.get(k), list) for k in ('patterns', 'userNotes')):
+        return jsonify({"error": "patterns and userNotes are required"}), 400
+    with telemetry.generation('review_link') as gen:
+        link, status = review.link(_review_llm, facts)
+        gen.finish(status)
+    if status in ('unavailable', 'rejected'):
+        return jsonify({"error": status}), 503 if status == 'unavailable' else 422
+    return jsonify({"link": link})
 
 
 @app.route('/api/meal-swap', methods=['POST'])

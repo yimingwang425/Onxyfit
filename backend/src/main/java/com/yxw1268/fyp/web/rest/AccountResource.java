@@ -10,6 +10,7 @@ import com.yxw1268.fyp.repository.OtpRecordRepository;
 import com.yxw1268.fyp.security.SecurityUtils;
 import com.yxw1268.fyp.service.FoodLogService;
 import com.yxw1268.fyp.service.TrainingService;
+import com.yxw1268.fyp.service.WeekReviewService;
 import com.yxw1268.fyp.service.coach.CoachService;
 import com.yxw1268.fyp.service.MailService;
 import com.yxw1268.fyp.service.MlServiceWarmUp;
@@ -64,6 +65,8 @@ public class AccountResource {
     private final FoodLogService foodLogService;
     private final TrainingService trainingService;
 
+    private final WeekReviewService weekReviewService;
+
     public AccountResource(
         UserRepository userRepository,
         UserService userService,
@@ -77,7 +80,8 @@ public class AccountResource {
         AiFeedbackRepository aiFeedbackRepository,
         CoachService coachService,
         FoodLogService foodLogService,
-        TrainingService trainingService
+        TrainingService trainingService,
+        WeekReviewService weekReviewService
     ) {
         this.userRepository = userRepository;
         this.userService = userService;
@@ -92,6 +96,7 @@ public class AccountResource {
         this.coachService = coachService;
         this.foodLogService = foodLogService;
         this.trainingService = trainingService;
+        this.weekReviewService = weekReviewService;
     }
 
     /**
@@ -191,7 +196,7 @@ public class AccountResource {
 
     /**
      * {@code DELETE /account} : delete the current user's account and all associated data.
-     * Deletion sequence: AiFeedback → coach → FoodLog → WorkoutSet → ProgressLog → Plan → UserProfile → OtpRecord → User
+     * Deletion sequence: AiFeedback → coach → FoodLog → WorkoutSet → WeeklyReview → ProgressLog → Plan → UserProfile → OtpRecord → User
      */
     @DeleteMapping("/account")
     @Transactional
@@ -207,6 +212,7 @@ public class AccountResource {
             coachService.deleteAllOf(profileId);
             foodLogService.deleteAllOf(profileId);
             trainingService.deleteAllOf(profileId);
+            weekReviewService.deleteAllOf(profileId);
             progressLogRepository.deleteAllByProfileId(profileId);
             planRepository.deleteAllByProfileId(profileId);
             userProfileRepository.delete(profile);

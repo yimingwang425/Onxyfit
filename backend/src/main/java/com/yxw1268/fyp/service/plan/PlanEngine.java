@@ -243,6 +243,7 @@ public final class PlanEngine {
             List.copyOf(reasons),
             state.recoveryWeek(),
             constraint == null || constraint.isEmpty() ? null : constraint,
+            null,
             null
         );
         return new PlanTargets(

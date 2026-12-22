@@ -15,6 +15,7 @@ import com.yxw1268.fyp.domain.SupportMessage;
 import com.yxw1268.fyp.domain.SupportThread;
 import com.yxw1268.fyp.domain.User;
 import com.yxw1268.fyp.domain.UserProfile;
+import com.yxw1268.fyp.domain.WeeklyReview;
 import com.yxw1268.fyp.domain.WorkoutSet;
 import jakarta.persistence.EntityManager;
 import java.beans.PropertyDescriptor;
@@ -49,7 +50,11 @@ public class DataExportService {
         "createdBy",
         "lastModifiedBy",
         // how support works through its inbox, not something about the user
-        "staffUnread"
+        "staffUnread",
+        // when the review last asked the model; the note it found is exported as the coach's note
+        "linkKey",
+        "linkNoteId",
+        "askedCount"
     );
 
     private final EntityManager em;
@@ -71,6 +76,7 @@ public class DataExportService {
         m.put(CoachMessage.class, "e.profile.user.login");
         m.put(CoachAction.class, "e.profile.user.login");
         m.put(CoachNote.class, "e.profile.user.login");
+        m.put(WeeklyReview.class, "e.profile.user.login");
         m.put(AiFeedback.class, "e.profile.user.login");
         m.put(Subscription.class, "e.user.login");
         m.put(AgentToken.class, "e.user.login");

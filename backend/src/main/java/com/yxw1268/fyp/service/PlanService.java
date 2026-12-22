@@ -296,7 +296,11 @@ public class PlanService {
             // the new plan carries what the old ones asked for, so the energy model can read past days
             PlanDetails stored = previousDetails == null
                 ? targets.details()
-                : targets.details().withHistory(previousDetails.historyAfter(LocalDate.ofInstant(previous.orElseThrow().getCreatedAt(), ZoneOffset.UTC)));
+                : targets
+                      .details()
+                      .withHistory(previousDetails.historyAfter(LocalDate.ofInstant(previous.orElseThrow().getCreatedAt(), ZoneOffset.UTC)))
+                      // a plan remade mid-week still stands for what the last full week changed
+                      .withChanges(PlanEngine.hasRunItsWeek(previous.orElseThrow().getCreatedAt(), now) ? state.reasons() : previousDetails.changes());
             plan.setDetailsJson(objectMapper.writeValueAsString(stored));
         } catch (Exception e) {
             throw new IllegalStateException("Failed to serialize plan details", e);
@@ -464,7 +468,12 @@ public class PlanService {
         plan.setWorkoutIntensity(BigDecimal.valueOf(targets.workoutIntensity()));
         PlanDetails before = readDetails(plan);
         try {
-            plan.setDetailsJson(objectMapper.writeValueAsString(targets.details().withHistory(before == null ? null : before.targetHistory())));
+            plan.setDetailsJson(objectMapper.writeValueAsString(
+                    targets
+                        .details()
+                        .withHistory(before == null ? null : before.targetHistory())
+                        .withChanges(before == null ? null : before.changes())
+                ));
         } catch (Exception e) {
             throw new IllegalStateException("Failed to serialize plan details", e);
         }

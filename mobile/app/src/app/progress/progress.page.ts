@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { AlertController, IonContent, IonIcon, IonRefresher, IonRefresherContent, IonSpinner } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
-import { checkmarkCircle } from 'ionicons/icons';
+import { checkmarkCircle, chevronForward } from 'ionicons/icons';
 import { Chart } from 'chart.js/auto';
 import { forkJoin, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
@@ -61,7 +61,7 @@ export class ProgressPage {
     readonly i18n: I18n,
     private alertCtrl: AlertController
   ) {
-    addIcons({ checkmarkCircle });
+    addIcons({ checkmarkCircle, chevronForward });
   }
 
   ionViewWillEnter() {

@@ -142,10 +142,25 @@
           <canvas #sparklineCanvas class="spark"></canvas>
         </div>
       </div>
-      <div class="report" *ngIf="weeklyReport" [routerLink]="['/progress']">
-        <p>{{ weeklyReport }}</p>
-        <ion-icon name="chevron-forward" class="chev"></ion-icon>
-      </div>
+      <a class="review" *ngIf="review?.available && review?.review as r" [routerLink]="['/review']">
+        <ng-container *ngIf="review!.focus as f; else noFocus">
+          <span class="review-text">
+            <small>{{ 'rv.cardFocus' | t }}</small>
+            <strong>{{ reviewText.focus(f) }}</strong>
+          </span>
+          <span class="review-count" [class.met]="f.done >= f.target">
+            <ion-icon *ngIf="f.done >= f.target" name="checkmark-circle" aria-hidden="true"></ion-icon>{{ f.done }}/{{ f.target }}
+          </span>
+        </ng-container>
+        <ng-template #noFocus>
+          <span class="review-text">
+            <small>{{ 'rv.cardPick' | t }}</small>
+            <strong>{{ 'rv.verdict.' + r.verdict | t }}</strong>
+          </span>
+        </ng-template>
+        <ion-icon name="chevron-forward" class="chev" aria-hidden="true"></ion-icon>
+      </a>
+      <p class="recovery" *ngIf="recoveryWeek">{{ 'home.recovery' | t }}</p>
       <button type="button" class="text-btn" *ngIf="recoveryWeek" [disabled]="restoringVolume" (click)="keepUsualVolume()">
         {{ (restoringVolume ? 'home.updating' : 'home.keepVolume') | t }}
       </button>

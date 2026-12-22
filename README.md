@@ -32,6 +32,7 @@ Language models are good at understanding "I had beef noodles and only have half
 - **Coach.** An agent with typed tools. Logs can be undone; plan changes are proposals the user confirms. Numbers in replies are checked against the data it read.
 - **Training.** No LLM. A rule engine handles equipment, volume, double progression, deloads and sore joints.
 - **Adaptation.** A Kalman filter over weigh-ins estimates real energy expenditure, and the calorie target moves only when the evidence beats the uncertainty.
+- **Weekly review.** The engine says whether the plan works, whether a miss was in the eating or in the plan, and what pattern it sees ("Friday is the workout you miss most"). The user picks one thing to work on, and the next review opens with whether it was met. The LLM only picks which of the coach's notes explains a pattern.
 - **Talk to the workout.** "60 for 8", "30 more seconds", "my knee hurts": understood by rules on the phone, read back, one tap to undo. Questions go to the coach.
 - **Form check (beta).** Pose estimation runs on the device; video never leaves the phone.
 - **Safety.** No data reaches the model without the user's consent, and everything but the AI features works without it. Weight loss is off for under-18s, pregnancy, a history of eating disorders and low body weight, whatever goal is set.
@@ -53,6 +54,8 @@ Offline results, with misses included. Method, intervals and history are in [doc
 | Weight error after a user's corrections (simulated users, measured photo errors) | 20%, from 43% |
 | Spoken phrases understood in a workout, unread test phrases (text, not recordings) | 96% (273/283; 95% CI 94–98%), against 84% for the language model |
 | Spoken phrases that changed a record wrongly without asking | 1.4% (4/283; 95% CI 0.6–3.6%), **above our 1% bar**; 14% for the language model |
+| Coach's note that explains a pattern found, holdout | 100% (30/30; 95% CI 89–100%); 3% of unrelated notes linked (1/34; 95% CI 1–15%) |
+| Weekly review: weight really standing still, called "working" (simulated users) | 12–17% at weeks 3–4, about 8% at week 6. **The weak spot** |
 | Coach cost (v1 run) | About $0.34 per 1,000 messages |
 
 These measure the system, not health outcomes: there is no user study yet, and the adaptation results come from simulated users.
@@ -119,7 +122,7 @@ Evals against a real model are run by hand before a prompt or model change; see 
 | [Coach PRD](docs/prd-coach.md) | Chinese |
 | [Food logging PRD](docs/prd-food-log.md) | English |
 | [Ordering PRD](docs/prd-order.md) · [Content rules, privacy and licences](docs/compliance.md) | Chinese |
-| [Training engine](docs/training-engine.md) · [Energy model](docs/energy-model.md) · [Form guidance and diet–training coupling](docs/form-and-coupling.md) | Chinese |
+| [Training engine](docs/training-engine.md) · [Energy model](docs/energy-model.md) · [Weekly review](docs/weekly-review.md) · [Form guidance and diet–training coupling](docs/form-and-coupling.md) | Chinese |
 | [Subscription](docs/billing.md) · [MCP server](docs/mcp.md) · [Deployment](docs/deployment.md) | Chinese |
 
 ---

@@ -22,6 +22,8 @@ import com.yxw1268.fyp.service.MlServiceClient;
 import com.yxw1268.fyp.service.PlanRepairService;
 import com.yxw1268.fyp.service.PlanService;
 import com.yxw1268.fyp.service.TrainingService;
+import com.yxw1268.fyp.service.WeekReviewService;
+import com.yxw1268.fyp.service.plan.WeekReview;
 import com.yxw1268.fyp.service.training.ExerciseLibrary;
 import com.yxw1268.fyp.service.training.ProgramBuilder;
 import com.yxw1268.fyp.service.training.DayOverride;
@@ -135,6 +137,7 @@ public class CoachTools {
     private final FoodLogService foodLogService;
     private final TrainingService trainingService;
     private final PlanRepairService planRepairService;
+    private final WeekReviewService weekReviewService;
     private final ObjectMapper objectMapper;
 
     public CoachTools(
@@ -147,12 +150,14 @@ public class CoachTools {
         MlServiceClient mlServiceClient,
         FoodLogService foodLogService,
         PlanRepairService planRepairService,
+        WeekReviewService weekReviewService,
         TrainingService trainingService,
         ObjectMapper objectMapper
     ) {
         this.trainingService = trainingService;
         this.foodLogService = foodLogService;
         this.planRepairService = planRepairService;
+        this.weekReviewService = weekReviewService;
         this.planService = planService;
         this.progressLogService = progressLogService;
         this.progressLogRepository = progressLogRepository;
@@ -378,12 +383,39 @@ public class CoachTools {
         workouts.put("inPeriod", countWorkouts(logs, from, today));
         result.put("workouts", workouts);
 
+        // the weekly review's own conclusions, so the coach says the same as the page
+        result.put("lastWeekReview", weekReview(profile, today));
+
         Map<String, Integer> moods = new TreeMap<>();
         inPeriod.stream().map(ProgressLog::getMood).filter(MOODS::contains).forEach(m -> moods.merge(m, 1, Integer::sum));
         result.put("moods", moods);
         result.put("checkinStreakDays", streak(logs, today));
         result.put("lastCheckin", logs.isEmpty() ? null : logs.get(logs.size() - 1).getLogDate().toString());
         return Outcome.of(result);
+    }
+
+    private Map<String, Object> weekReview(UserProfile profile, LocalDate today) {
+        WeekReviewService.View view = weekReviewService.review(profile, today);
+        if (!view.available()) {
+            return null;
+        }
+        Map<String, Object> review = new LinkedHashMap<>();
+        review.put("verdict", view.review().verdict());
+        review.put("cause", view.review().cause());
+        review.put("findings", view.review().findings().stream().map(CoachTools::named).toList());
+        review.put("lastWeeksFocus", view.review().last());
+        review.put("thisWeeksFocus", view.focus());
+        return review;
+    }
+
+    /** A finding with its weekday by name: the model would have to guess which day 5 is. */
+    private static WeekReview.Finding named(WeekReview.Finding f) {
+        if (!(f.params().get("day") instanceof Integer day)) {
+            return f;
+        }
+        Map<String, Object> params = new LinkedHashMap<>(f.params());
+        params.put("day", DAY_NAMES[day]);
+        return new WeekReview.Finding(f.code(), f.good(), params);
     }
 
     private Outcome explainPlan(UserProfile profile) {

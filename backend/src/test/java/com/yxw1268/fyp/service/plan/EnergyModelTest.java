@@ -83,7 +83,7 @@ class EnergyModelTest {
         for (int i = 0; i < 7; i++) {
             days.add(new DayTarget(i, false, "Rest", 1800, 120, 200, 60));
         }
-        PlanDetails details = new PlanDetails(2200, 2200, 0, 0, 0, 0, days, List.of(), false, null, null).withHistory(
+        PlanDetails details = new PlanDetails(2200, 2200, 0, 0, 0, 0, days, List.of(), false, null, null, null).withHistory(
             List.of(new PlanDetails.PastWeek(START, List.of(2100, 2100, 2100, 2100, 2100, 2100, 2100)))
         );
         var planned = EnergyModel.plannedFrom(details, START.plusDays(7));

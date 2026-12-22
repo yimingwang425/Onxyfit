@@ -13,6 +13,7 @@
     </div>
 
     <ng-container *ngIf="!loading && !loadError">
+      <a class="to-review" [routerLink]="['/review']">{{ 'rv.cardReview' | t }}<ion-icon name="chevron-forward" aria-hidden="true"></ion-icon></a>
       <!-- weight: the trend, not the scale -->
       <section>
         <h2>{{ 'prog.weight' | t }}</h2>

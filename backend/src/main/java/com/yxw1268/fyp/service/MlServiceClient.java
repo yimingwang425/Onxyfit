@@ -85,6 +85,11 @@ public class MlServiceClient {
         return post(quickTemplate, "/api/menu/choose", request);
     }
 
+    /** Which of the coach's notes explains a pattern of the weekly review: {"link": {"note", "pattern"} or null}. */
+    public Map<String, Object> reviewLink(AiConsent consent, Map<String, Object> request) {
+        return post(quickTemplate, "/api/review/link", request);
+    }
+
     /** Ask for one meal to replace another. */
     public Map<String, Object> mealSwap(AiConsent consent, Map<String, Object> request) {
         return post(swapTemplate, "/api/meal-swap", request);

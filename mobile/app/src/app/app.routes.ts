@@ -28,6 +28,11 @@ export const routes: Routes = [
     canActivate: [AuthGuard],
     loadComponent: () => import('./onboarding/onboarding.page').then(m => m.OnboardingPage)
   },
+  {
+    path: 'review',
+    canActivate: [AuthGuard],
+    loadComponent: () => import('./review/review.page').then(m => m.ReviewPage)
+  },
   // the old step-by-step profile setup
   { path: 'auth/setup-name', redirectTo: 'onboarding' },
   {

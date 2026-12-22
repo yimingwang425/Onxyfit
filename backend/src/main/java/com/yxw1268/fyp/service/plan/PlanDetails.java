@@ -19,6 +19,8 @@ import java.util.List;
  * @param weekConstraint what the user asked for this week only, or null
  * @param targetHistory the calorie targets of the plans before this one, oldest first, so the
  *     energy model knows what was planned on each past day; null on plans made before it existed
+ * @param changes the sentences of {@code reasons} that say what last week's logs changed; null when
+ *     this plan did not follow a week that ran, or was made before they were kept apart
  */
 @JsonIgnoreProperties(ignoreUnknown = true)
 public record PlanDetails(
@@ -32,20 +34,32 @@ public record PlanDetails(
     List<String> reasons,
     boolean recoveryWeek,
     WeekConstraint weekConstraint,
-    List<PastWeek> targetHistory
+    List<PastWeek> targetHistory,
+    List<String> changes
 ) {
     /** How many past plans are kept: enough to cover {@link EnergyModel#WINDOW_DAYS}. */
     static final int HISTORY_KEPT = 10;
 
     /**
-     * The daily calorie targets of an earlier plan.
+     * What an earlier plan asked for.
      *
      * @param from the day that plan started, yyyy-MM-dd (a string, so plan JSON needs no date support)
      * @param calories its target for each weekday, 0 = Sunday
+     * @param proteins its protein target for each weekday, in g; null on weeks kept before it was
+     * @param sessions its session for each weekday, "Rest" without one; null on weeks kept before it was
      */
-    public record PastWeek(String from, List<Integer> calories) {
+    public record PastWeek(String from, List<Integer> calories, List<Integer> proteins, List<String> sessions) {
         public PastWeek(LocalDate from, List<Integer> calories) {
-            this(from.toString(), calories);
+            this(from.toString(), calories, null, null);
+        }
+
+        static PastWeek of(LocalDate from, List<DayTarget> days) {
+            return new PastWeek(
+                from.toString(),
+                days.stream().map(DayTarget::calories).toList(),
+                days.stream().map(DayTarget::proteinG).toList(),
+                days.stream().map(DayTarget::session).toList()
+            );
         }
 
         public LocalDate fromDate() {
@@ -54,6 +68,14 @@ public record PlanDetails(
     }
 
     public PlanDetails withHistory(List<PastWeek> history) {
+        return with(history, changes);
+    }
+
+    public PlanDetails withChanges(List<String> changes) {
+        return with(targetHistory, changes);
+    }
+
+    private PlanDetails with(List<PastWeek> history, List<String> changes) {
         return new PlanDetails(
             formulaMaintenanceKcal,
             maintenanceKcal,
@@ -65,7 +87,8 @@ public record PlanDetails(
             reasons,
             recoveryWeek,
             weekConstraint,
-            history
+            history,
+            changes
         );
     }
 
@@ -76,7 +99,7 @@ public record PlanDetails(
     public List<PastWeek> historyAfter(LocalDate started) {
         List<PastWeek> history = new ArrayList<>(targetHistory == null ? List.of() : targetHistory);
         history.removeIf(w -> !w.fromDate().isBefore(started));
-        history.add(new PastWeek(started, days.stream().map(DayTarget::calories).toList()));
+        history.add(PastWeek.of(started, days));
         return List.copyOf(history.subList(Math.max(0, history.size() - HISTORY_KEPT), history.size()));
     }
 }

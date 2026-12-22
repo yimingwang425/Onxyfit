@@ -47,7 +47,6 @@ export interface AIPlan {
   weekStartDate?: string;
   details?: PlanDetails;
   /** What happened last week and what it changed, written by the server. */
-  weeklyReport?: string;
   /** After a request that tried to generate meals: 'ok', or why there are none. */
   mealStatus?: 'ok' | 'llm_unavailable' | 'invalid_response' | 'restrictions' | 'consent';
 }

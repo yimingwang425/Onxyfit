@@ -63,6 +63,16 @@
         "lastWeek": {"done": 4, "planned": 5},
         "inPeriod": 14
       },
+      "lastWeekReview": {
+        "verdict": "working",
+        "cause": null,
+        "findings": [
+          {"code": "lifts_up", "good": true, "params": {"up": 2, "tracked": 4}},
+          {"code": "missed_weekday", "good": false, "params": {"day": "Thursday", "missed": 4, "planned": 6, "otherDone": 21, "otherPlanned": 24}}
+        ],
+        "lastWeeksFocus": {"kind": "sessions", "target": 4, "done": 4},
+        "thisWeeksFocus": {"kind": "sessions", "target": 5, "done": 0}
+      },
       "moods": {"Energetic": 5, "Neutral": 6, "Tired": 3, "Stressed": 1},
       "checkinStreakDays": 6,
       "lastCheckin": "2026-12-13"

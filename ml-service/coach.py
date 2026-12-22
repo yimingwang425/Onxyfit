@@ -29,7 +29,7 @@ MOODS = ['Energetic', 'Neutral', 'Tired', 'Stressed']
 NOTE_CATEGORIES = ['INJURY', 'SCHEDULE', 'PREFERENCE', 'GOAL', 'OTHER']
 ALLERGENS = ['PEANUT', 'TREE_NUT', 'DAIRY', 'EGG', 'FISH', 'SHELLFISH', 'SOY', 'GLUTEN', 'SESAME']
 COOKING_EFFORTS = ['MINIMAL', 'SIMPLE', 'ENTHUSIAST']
-PAGES = ['home', 'meals', 'training', 'progress', 'profile', 'notes']
+PAGES = ['home', 'meals', 'training', 'progress', 'profile', 'notes', 'order']
 REPLY_KINDS = ['answer', 'general', 'clarify', 'decline', 'medical']
 PERIODS = [7, 30, 90]
 
@@ -50,9 +50,10 @@ READ_TOOLS = {'get_today', 'get_week_plan', 'get_progress', 'explain_plan', 'get
 AUTO_WRITES = {'log_checkin', 'log_food', 'remember', 'forget'}
 # Prepared by the backend and shown to the user, who confirms or declines. The model gets a preview
 # (awaitingConfirmation: true) so it can say what would change; nothing changes until the user confirms.
-CONFIRM_WRITES = {'swap_meal', 'set_week_constraint', 'update_preferences', 'rebalance_today', 'adjust_today'}
+CONFIRM_WRITES = {'swap_meal', 'set_week_constraint', 'update_preferences', 'rebalance_today', 'adjust_today', 'set_equipment'}
 JOINTS = ['knee', 'lower_back', 'shoulder', 'wrist', 'elbow']
 EQUIPMENT = ['barbell', 'rack', 'bench', 'dumbbells', 'kettlebell', 'cable', 'machine', 'pullup_bar', 'band']
+EQUIPMENT_MODES = ['only', 'add', 'remove', 'full_gym']
 WRITE_TOOLS = AUTO_WRITES | CONFIRM_WRITES
 
 MAX_TEXT = 1200
@@ -86,7 +87,7 @@ TOOLS = [
     _fn('explain_plan', "Why the plan looks the way it does: maintenance calories (formula and the adjustment learned from the user's weigh-ins), sessions, reasons for changes, last week's report."),
     _fn('get_meal', 'One meal of this week in detail: ingredients, recipe, calories, macros.',
         {'day': _DAY, 'slot': _SLOT}, ['day', 'slot']),
-    _fn('open_page', 'Show the user a page of the app as a button under your reply.',
+    _fn('open_page', 'Show the user a page of the app as a button under your reply. order is the ordering assistant: it reads a photo or the text of a menu, or just the kind of restaurant, and picks the dish that fits what is left today.',
         {'target': {'type': 'string', 'enum': PAGES}}, ['target']),
     _fn('log_checkin', "Record what the user reports about a day: weight, waist, whether they trained, mood. Only fields the user stated. Applied at once; the user can undo it.",
         {
@@ -132,6 +133,11 @@ TOOLS = [
             'unavailable': {'type': 'array', 'items': {'type': 'string', 'enum': EQUIPMENT}, 'description': 'Equipment taken or missing today. A squat rack or power rack is rack; 史密斯/器械 is machine.'},
             'clear': {'type': 'boolean', 'description': "true to go back to today's planned session."},
         }),
+    _fn('set_equipment', "Propose changing what the user trains with from now on: they only have some equipment at home, bought or lost something, or joined a gym. Every session is then built from it. The user confirms first. For equipment missing just today, use adjust_today.",
+        {
+            'mode': {'type': 'string', 'enum': EQUIPMENT_MODES, 'description': 'only: what they named is all they have (an empty list means bodyweight only). add or remove: a change to what they have. full_gym: they train at a full gym.'},
+            'equipment': {'type': 'array', 'items': {'type': 'string', 'enum': EQUIPMENT}, 'description': 'Only what they named. Leave out for full_gym.'},
+        }, ['mode']),
     _fn('update_preferences', 'Propose adding foods to avoid, adding allergies or intolerances, or changing how much cooking the plan asks for. The user confirms first. Allergies can only be added here, never removed.',
         {
             'addDislikes': {'type': 'array', 'items': {'type': 'string'}, 'description': 'Foods to leave out, in English, lowercase, e.g. "cilantro".'},
@@ -159,6 +165,8 @@ How to work:
 - To change a meal, call swap_meal as soon as you know the day and the meal; request is whatever they said they want or want to avoid, and may be empty. Do not ask what they would like instead.
 - When today went off plan (the user ate clearly more or less than planned, skipped a meal, or asks what to do about it), log what they said they ate, then call rebalance_today in the same turn: it proposes adjusted portions for the rest of today. A skipped meal goes in skipped, not in log_food. If they say they ate more but not what, and it is not logged yet, ask what they had (kind "clarify"); do not log a guess. Never suggest skipping meals or eating far less to make up for it: what one day cannot absorb is evened out by the weekly plan update.
 - When today's session doesn't fit how today is (only 30 minutes, a sore knee or back, the rack is taken, no dumbbells here), call adjust_today straight away: the engine rebuilds today's session. When they can't train on a day, propose moving that session to a rest day of this week with set_week_constraint moveFrom/moveTo (read get_week_plan if you don't know which days rest; if they named no day, offer the nearest rest day). Pain that is sharp, swelling, numbness, or pain that gets worse as they train is "medical", not adjust_today.
+- What they have to train with from now on (only dumbbells at home, a new kettlebell, joined a gym) is set_equipment, not remember: a note would not change their sessions.
+- When they are eating out or ordering in and want to know what to pick, open_page order; you cannot see the menu yourself.
 - To change training this week, foods to avoid, allergies or cooking effort, call the matching tool. If the user did not say which day or meal, ask (kind "clarify").
 - Changing a meal, the rest of today's portions, training (this week or today), preferences, or logging an unusual weight is a proposal: the tool returns a preview with "awaitingConfirmation": true and the app shows it with Confirm and Cancel buttons. In your reply, say in a sentence what would change ("this would...", "I can...") and that it applies when they confirm. Never say it is done or set. Make at most one proposal per turn.
 - A short follow-up ("same for lunch", "do Sunday as well", "周五也换") repeats the previous request with what the follow-up changes: the new day or meal, the rest as before.
@@ -491,6 +499,21 @@ def normalize_call(name, args, context):
         if not clean:
             return None, 'Give minutes, avoid, unavailable, or clear.'
         return clean, None
+
+    if name == 'set_equipment':
+        mode = str(args.get('mode') or '').strip().lower()
+        if mode not in EQUIPMENT_MODES:
+            return None, f'mode must be one of {", ".join(EQUIPMENT_MODES)}.'
+        named = args.get('equipment') or []
+        if not isinstance(named, list):
+            return None, 'equipment must be a list.'
+        named = sorted({str(e).strip().lower() for e in named if str(e).strip()})
+        unknown = [e for e in named if e not in EQUIPMENT]
+        if unknown:
+            return None, f'equipment must be from {", ".join(EQUIPMENT)}.'
+        if mode in ('add', 'remove') and not named:
+            return None, 'Name the equipment to add or remove.'
+        return ({'mode': mode} if mode == 'full_gym' else {'mode': mode, 'equipment': named}), None
 
     if name == 'update_preferences':
         clean = {}

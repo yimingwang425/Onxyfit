@@ -67,6 +67,19 @@ public class MlServiceClient {
         return post(foodTemplate, "/api/food/estimate", request, traceId);
     }
 
+    /**
+     * The dishes on a menu with what each holds: {"isMenu", "typical", "dishes", "unread", "lang"}.
+     * Throws HttpClientErrorException with 422 when the model gave no usable answer.
+     */
+    public Map<String, Object> menuRead(Map<String, Object> request, String traceId) {
+        return post(foodTemplate, "/api/menu/read", request, traceId);
+    }
+
+    /** The best orders from dishes read before, for what is left for the meal (no model call). */
+    public Map<String, Object> menuChoose(Map<String, Object> request) {
+        return post(quickTemplate, "/api/menu/choose", request);
+    }
+
     /** Ask for one meal to replace another. */
     public Map<String, Object> mealSwap(Map<String, Object> request) {
         return post(swapTemplate, "/api/meal-swap", request);

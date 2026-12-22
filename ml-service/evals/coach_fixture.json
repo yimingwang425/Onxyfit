@@ -102,6 +102,7 @@
     "forget": {"applied": true}
   },
   "proposals": {
+    "set_equipment": {"awaitingConfirmation": true, "before": ["band", "barbell", "bench", "cable", "dumbbells", "kettlebell", "machine", "pullup_bar", "rack"], "equipment": ["dumbbells"]},
     "_about": "What the backend returns for a write that waits for the user's confirmation: a preview of the change, shown to the user with Confirm and Cancel. Nothing has changed yet.",
     "adjust_today": {
       "_about": "today's Push session rebuilt for the time the user has and what they spare or lack, waiting for confirmation",

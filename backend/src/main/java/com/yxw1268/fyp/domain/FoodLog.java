@@ -20,6 +20,8 @@ public class FoodLog implements Serializable {
     public static final String TEXT = "TEXT";
     public static final String PLAN = "PLAN";
     public static final String COACH = "COACH";
+    /** Ordered from a menu: a dish the ordering assistant suggested. */
+    public static final String MENU = "MENU";
     /** The user said they skipped this meal: an entry of nothing, so the slot is not taken as eaten as planned. */
     public static final String SKIPPED = "SKIPPED";
 

@@ -178,11 +178,13 @@ public class FoodLogService {
 
     // ------------------------------------------------------------------ saving
 
-    /** Save a checked draft (from a photo or a description). */
+    private static final Set<String> SAVED_SOURCES = Set.of(FoodLog.PHOTO, FoodLog.TEXT, FoodLog.MENU);
+
+    /** Save a checked draft (from a photo or a description), or a dish ordered from a menu. */
     public Entry save(String login, LocalDate clientDate, String slot, String source, String title, List<Map<String, Object>> rawItems, Double fromTable) {
         UserProfile profile = profile(login);
-        if (!FoodLog.PHOTO.equals(source) && !FoodLog.TEXT.equals(source)) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "source must be PHOTO or TEXT.");
+        if (source == null || !SAVED_SOURCES.contains(source)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "source must be PHOTO, TEXT or MENU.");
         }
         List<Item> items = items(rawItems);
         Entry entry = view(store(profile, date(clientDate), slot(slot), source, title, items, fromTable));

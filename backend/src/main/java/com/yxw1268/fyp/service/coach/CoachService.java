@@ -703,7 +703,7 @@ public class CoachService {
     private static boolean isUndoable(CoachAction action) {
         return (
             // a repaired or adjusted day can be put back to the plan; other confirmed changes are reversed by asking
-            (CoachTools.AUTO_WRITES.contains(action.getTool()) || CoachTools.DAY_REPAIRS.contains(action.getTool())) &&
+            (CoachTools.AUTO_WRITES.contains(action.getTool()) || CoachTools.UNDOABLE_CHANGES.contains(action.getTool())) &&
             (CoachAction.APPLIED.equals(action.getStatus()) || CoachAction.CONFIRMED.equals(action.getStatus())) &&
             action.getUndoJson() != null &&
             action.getExpiresAt() != null &&

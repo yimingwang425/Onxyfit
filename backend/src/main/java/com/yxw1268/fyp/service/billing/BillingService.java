@@ -44,6 +44,7 @@ public class BillingService {
     public static final String REPAIR = "repair";
     public static final String INSIGHT = "insight";
     public static final String FOLLOW_UP = "follow_up";
+    public static final String ORDER = "order";
 
     /** A paid period that ended this long ago without an EXPIRATION event is treated as ended anyway. */
     static final Duration EXPIRY_LEEWAY = Duration.ofDays(1);

@@ -71,6 +71,10 @@ def tool_result(name, args):
             result.update(sessionsPerWeek=args.get('maxSessions', FIXTURE['tools']['get_week_plan']['sessionsPerWeek']), avoid=args.get('avoid'))
         if name == 'update_preferences':
             result.update(addDislikes=args.get('addDislikes', []), addAllergies=args.get('addAllergies', []), cookingEffort=args.get('cookingEffort'))
+        if name == 'set_equipment':
+            had = set(result['before'])
+            named = set(args.get('equipment', []))
+            result['equipment'] = sorted({'only': named, 'add': had | named, 'remove': had - named, 'full_gym': set(coach.EQUIPMENT)}[args['mode']])
         if name == 'log_checkin':
             result.update(date=args['date'], weightKg=args['weightKg'])
         return result

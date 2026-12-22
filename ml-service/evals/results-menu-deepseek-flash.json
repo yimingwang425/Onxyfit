@@ -1,0 +1,10312 @@
+{
+ "model": "deepseek-flash",
+ "thinking": "disabled",
+ "commit": "deda04b-dirty",
+ "cases": "menu_cases.json",
+ "prompt": "0f3cdd9eba63",
+ "summary": {
+  "dishes": 164,
+  "choices": 56,
+  "dishes_without_answer": 0,
+  "valid": true,
+  "app": {
+   "mean_misfit": 0.316,
+   "ci": [
+    0.213,
+    0.436
+   ],
+   "good": "61% (34/56; 95% CI 48-72%)"
+  },
+  "direct": {
+   "mean_misfit": 0.584,
+   "ci": [
+    0.417,
+    0.78
+   ],
+   "good": "30% (17/56; 95% CI 20-43%)"
+  },
+  "random": {
+   "mean_misfit": 0.635,
+   "ci": [
+    0.539,
+    0.737
+   ],
+   "good": "33%"
+  },
+  "best": {
+   "mean_misfit": 0.035,
+   "ci": [
+    0.023,
+    0.047
+   ],
+   "good": "100% (56/56; 95% CI 94-100%)"
+  },
+  "app_vs_direct": {
+   "better": 35,
+   "worse": 14,
+   "same": 7
+  },
+  "kcal": {
+   "median_error": 0.155,
+   "ci": [
+    0.126,
+    0.223
+   ],
+   "bias": 0.019
+  },
+  "protein_median_error": 0.177,
+  "range": {
+   "p10": 0.64,
+   "p90": 1.34,
+   "covered": "78% (128/164; 95% CI 71-84%)"
+  },
+  "seconds_median": 3.475
+ },
+ "results": [
+  {
+   "menu": "Mcdonalds",
+   "seconds": 3.36,
+   "dishes": [
+    {
+     "name": "Hamburger",
+     "kcal": 250,
+     "proteinG": 13.0,
+     "app": {
+      "kcal": 250,
+      "proteinG": 13.0,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "EGG",
+       "SOY",
+       "GLUTEN",
+       "SESAME"
+      ]
+     },
+     "foods": [
+      [
+       "ground beef, 85% lean, raw",
+       44,
+       "protein",
+       "table"
+      ],
+      [
+       "hamburger buns",
+       29,
+       "staple",
+       "table"
+      ],
+      [
+       "cheddar cheese",
+       7.8,
+       "other",
+       "table"
+      ],
+      [
+       "iceberg lettuce, raw",
+       5.8,
+       "veg",
+       "table"
+      ],
+      [
+       "tomatoes, raw",
+       5.8,
+       "veg",
+       "table"
+      ],
+      [
+       "onions, raw",
+       3.9,
+       "veg",
+       "table"
+      ],
+      [
+       "mayonnaise",
+       5.8,
+       "sauce",
+       "table"
+      ],
+      [
+       "dill pickles",
+       3.9,
+       "veg",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Premium Asian Salad w/o Chicken",
+     "kcal": 140,
+     "proteinG": 7.0,
+     "app": {
+      "kcal": 141,
+      "proteinG": 5.6,
+      "type": "main",
+      "allergens": [
+       "TREE_NUT",
+       "SOY",
+       "GLUTEN",
+       "SESAME"
+      ]
+     },
+     "foods": [
+      [
+       "romaine lettuce, raw",
+       66,
+       "veg",
+       "table"
+      ],
+      [
+       "cabbage, raw",
+       33,
+       "veg",
+       "table"
+      ],
+      [
+       "carrots, raw",
+       16,
+       "veg",
+       "table"
+      ],
+      [
+       "mandarin orange, raw",
+       22,
+       "veg",
+       "table"
+      ],
+      [
+       "almonds",
+       8.2,
+       "other",
+       "table"
+      ],
+      [
+       "wonton wrappers",
+       8.2,
+       "other",
+       "table"
+      ],
+      [
+       "sesame seeds",
+       2.7,
+       "other",
+       "table"
+      ],
+      [
+       "teriyaki sauce",
+       16,
+       "sauce",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Crispy Signature Sriracha Chicken Sandwich",
+     "kcal": 730,
+     "proteinG": 32.0,
+     "app": {
+      "kcal": 529,
+      "proteinG": 26.9,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "EGG",
+       "SOY",
+       "GLUTEN",
+       "SESAME"
+      ]
+     },
+     "foods": [
+      [
+       "chicken breast, skinless, boneless, raw",
+       85,
+       "protein",
+       "table"
+      ],
+      [
+       "all-purpose flour",
+       21,
+       "other",
+       "table"
+      ],
+      [
+       "hamburger buns",
+       53,
+       "staple",
+       "table"
+      ],
+      [
+       "mayonnaise",
+       14,
+       "sauce",
+       "table"
+      ],
+      [
+       "sriracha hot chile sauce",
+       11,
+       "sauce",
+       "table"
+      ],
+      [
+       "iceberg lettuce, raw",
+       11,
+       "veg",
+       "table"
+      ],
+      [
+       "dill pickles",
+       7.1,
+       "veg",
+       "table"
+      ],
+      [
+       "canola oil",
+       11,
+       "oil",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "3 piece Buttermilk Crispy Chicken Tenders",
+     "kcal": 370,
+     "proteinG": 28.0,
+     "app": {
+      "kcal": 330,
+      "proteinG": 29.9,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "EGG",
+       "SOY",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "chicken breast, skinless, boneless, raw",
+       116,
+       "protein",
+       "table"
+      ],
+      [
+       "all-purpose flour",
+       20,
+       "other",
+       "table"
+      ],
+      [
+       "buttermilk",
+       13,
+       "other",
+       "table"
+      ],
+      [
+       "egg, whole, raw",
+       9.7,
+       "other",
+       "table"
+      ],
+      [
+       "canola oil",
+       8.7,
+       "oil",
+       "table"
+      ],
+      [
+       "barbecue sauce",
+       13,
+       "sauce",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Premium Crispy Chicken Deluxe Sandwich",
+     "kcal": 530,
+     "proteinG": 25.0,
+     "app": {
+      "kcal": 470,
+      "proteinG": 26.9,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "EGG",
+       "SOY",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "hamburger buns",
+       47,
+       "staple",
+       "table"
+      ],
+      [
+       "chicken breast, skinless, boneless, cooked",
+       66,
+       "protein",
+       "table"
+      ],
+      [
+       "all-purpose flour",
+       16,
+       "other",
+       "table"
+      ],
+      [
+       "canola oil",
+       9.4,
+       "oil",
+       "table"
+      ],
+      [
+       "mayonnaise",
+       13,
+       "sauce",
+       "table"
+      ],
+      [
+       "romaine lettuce, raw",
+       9.4,
+       "veg",
+       "table"
+      ],
+      [
+       "tomatoes, raw",
+       13,
+       "veg",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Premium Buttermilk Crispy Chicken Deluxe Sandwich",
+     "kcal": 570,
+     "proteinG": 28.0,
+     "app": {
+      "kcal": 532,
+      "proteinG": 27.9,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "EGG",
+       "SOY",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "hamburger buns",
+       54,
+       "staple",
+       "table"
+      ],
+      [
+       "chicken breast, skinless, boneless, cooked",
+       64,
+       "protein",
+       "table"
+      ],
+      [
+       "all-purpose flour",
+       18,
+       "other",
+       "table"
+      ],
+      [
+       "buttermilk",
+       22,
+       "other",
+       "table"
+      ],
+      [
+       "canola oil",
+       11,
+       "oil",
+       "table"
+      ],
+      [
+       "mayonnaise",
+       14,
+       "sauce",
+       "table"
+      ],
+      [
+       "romaine lettuce, raw",
+       11,
+       "veg",
+       "table"
+      ],
+      [
+       "tomatoes, raw",
+       14,
+       "veg",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "10 piece Buttermilk Crispy Chicken Tenders",
+     "kcal": 1210,
+     "proteinG": 94.0,
+     "app": {
+      "kcal": 1101,
+      "proteinG": 100.0,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "EGG",
+       "SOY",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "chicken breast, skinless, boneless, cooked",
+       297,
+       "protein",
+       "table"
+      ],
+      [
+       "all-purpose flour",
+       57,
+       "other",
+       "table"
+      ],
+      [
+       "buttermilk",
+       57,
+       "other",
+       "table"
+      ],
+      [
+       "canola oil",
+       38,
+       "oil",
+       "table"
+      ],
+      [
+       "barbecue sauce",
+       28,
+       "sauce",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Quarter Pounder with Cheese",
+     "kcal": 530,
+     "proteinG": 31.0,
+     "app": {
+      "kcal": 521,
+      "proteinG": 30.6,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "SOY",
+       "GLUTEN",
+       "SESAME"
+      ]
+     },
+     "foods": [
+      [
+       "hamburger buns",
+       66,
+       "staple",
+       "table"
+      ],
+      [
+       "ground beef, 85% lean, raw",
+       101,
+       "protein",
+       "table"
+      ],
+      [
+       "american cheese, sliced",
+       25,
+       "other",
+       "table"
+      ],
+      [
+       "dill pickles",
+       13,
+       "veg",
+       "table"
+      ],
+      [
+       "onions, raw",
+       8.8,
+       "veg",
+       "table"
+      ],
+      [
+       "ketchup",
+       13,
+       "sauce",
+       "estimate"
+      ],
+      [
+       "yellow mustard, prepared",
+       4.4,
+       "sauce",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Crispy Maple Bacon Dijon Chicken Sandwich",
+     "kcal": 740,
+     "proteinG": 39.0,
+     "app": {
+      "kcal": 571,
+      "proteinG": 28.1,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "EGG",
+       "SOY",
+       "GLUTEN",
+       "SESAME"
+      ]
+     },
+     "foods": [
+      [
+       "hamburger buns",
+       50,
+       "staple",
+       "table"
+      ],
+      [
+       "chicken breast, skinless, boneless, cooked",
+       55,
+       "protein",
+       "table"
+      ],
+      [
+       "bacon, raw",
+       19,
+       "protein",
+       "table"
+      ],
+      [
+       "all-purpose flour",
+       13,
+       "other",
+       "table"
+      ],
+      [
+       "egg, whole, raw",
+       6.9,
+       "other",
+       "table"
+      ],
+      [
+       "bread crumbs, dry",
+       9.4,
+       "other",
+       "table"
+      ],
+      [
+       "canola oil",
+       9.4,
+       "oil",
+       "table"
+      ],
+      [
+       "mayonnaise",
+       13,
+       "sauce",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Grilled Garlic White Cheddar Chicken Sandwich",
+     "kcal": 530,
+     "proteinG": 42.0,
+     "app": {
+      "kcal": 380,
+      "proteinG": 31.9,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "SOY",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "hamburger buns",
+       35,
+       "staple",
+       "table"
+      ],
+      [
+       "chicken breast, skinless, boneless, cooked",
+       82,
+       "protein",
+       "table"
+      ],
+      [
+       "cheddar cheese",
+       13,
+       "protein",
+       "table"
+      ],
+      [
+       "mayonnaise",
+       8.8,
+       "sauce",
+       "table"
+      ],
+      [
+       "butter, salted",
+       4.4,
+       "oil",
+       "table"
+      ],
+      [
+       "garlic, raw",
+       2.2,
+       "veg",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Garlic White Cheddar Burger",
+     "kcal": 620,
+     "proteinG": 32.0,
+     "app": {
+      "kcal": 500,
+      "proteinG": 24.0,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "SOY",
+       "GLUTEN",
+       "SESAME"
+      ]
+     },
+     "foods": [
+      [
+       "hamburger buns",
+       51,
+       "staple",
+       "table"
+      ],
+      [
+       "ground beef, 85% lean, raw",
+       77,
+       "protein",
+       "table"
+      ],
+      [
+       "cheddar cheese",
+       19,
+       "protein",
+       "table"
+      ],
+      [
+       "mayonnaise",
+       9.6,
+       "sauce",
+       "table"
+      ],
+      [
+       "butter, salted",
+       6.4,
+       "oil",
+       "table"
+      ],
+      [
+       "garlic, raw",
+       3.2,
+       "veg",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Premium Bacon Ranch Salad w/ Crispy Chicken",
+     "kcal": 490,
+     "proteinG": 33.0,
+     "app": {
+      "kcal": 381,
+      "proteinG": 27.0,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "EGG",
+       "SOY",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "romaine lettuce, raw",
+       63,
+       "veg",
+       "table"
+      ],
+      [
+       "chicken breast, skinless, boneless, cooked",
+       66,
+       "protein",
+       "table"
+      ],
+      [
+       "bacon, raw",
+       13,
+       "protein",
+       "table"
+      ],
+      [
+       "cheddar cheese",
+       10,
+       "protein",
+       "table"
+      ],
+      [
+       "ranch dressing",
+       16,
+       "sauce",
+       "table"
+      ],
+      [
+       "all-purpose flour",
+       7.9,
+       "other",
+       "table"
+      ],
+      [
+       "bread crumbs, dry",
+       5.2,
+       "other",
+       "table"
+      ],
+      [
+       "canola oil",
+       5.2,
+       "oil",
+       "table"
+      ]
+     ]
+    }
+   ],
+   "choices": [
+    {
+     "budget": {
+      "kcal": 650,
+      "proteinG": 20
+     },
+     "app": 8,
+     "direct": 9,
+     "misfit": {
+      "app": 0.2769230769230768,
+      "direct": 0.027692307692307683,
+      "random": 0.35923076923076924,
+      "best": 0.0
+     },
+     "random_good": 0.6666666666666666
+    },
+    {
+     "budget": {
+      "kcal": 400,
+      "proteinG": 30
+     },
+     "app": 9,
+     "direct": 9,
+     "misfit": {
+      "app": 0.6499999999999999,
+      "direct": 0.6499999999999999,
+      "random": 1.136388888888889,
+      "best": 0.05333333333333332
+     },
+     "random_good": 0.08333333333333333
+    },
+    {
+     "budget": {
+      "kcal": 650,
+      "proteinG": 30
+     },
+     "app": 7,
+     "direct": 9,
+     "misfit": {
+      "app": 0.027692307692307683,
+      "direct": 0.027692307692307683,
+      "random": 0.40145299145299146,
+      "best": 0.0
+     },
+     "random_good": 0.5833333333333334
+    },
+    {
+     "budget": {
+      "kcal": 750,
+      "proteinG": 35
+     },
+     "app": 7,
+     "direct": 9,
+     "misfit": {
+      "app": 0.2060952380952381,
+      "direct": 0.11466666666666665,
+      "random": 0.41780952380952385,
+      "best": 0.0
+     },
+     "random_good": 0.5833333333333334
+    }
+   ]
+  },
+  {
+   "menu": "Mcdonalds",
+   "seconds": 3.49,
+   "dishes": [
+    {
+     "name": "Premium Asian Salad w/ Crispy Chicken",
+     "kcal": 490,
+     "proteinG": 33.0,
+     "app": {
+      "kcal": 420,
+      "proteinG": 28.1,
+      "type": "main",
+      "allergens": [
+       "EGG",
+       "SOY",
+       "GLUTEN",
+       "SESAME"
+      ]
+     },
+     "foods": [
+      [
+       "chicken breast, skinless, boneless, cooked",
+       68,
+       "protein",
+       "table"
+      ],
+      [
+       "romaine lettuce, raw",
+       78,
+       "veg",
+       "table"
+      ],
+      [
+       "cabbage, raw",
+       49,
+       "veg",
+       "table"
+      ],
+      [
+       "carrots, raw",
+       29,
+       "veg",
+       "table"
+      ],
+      [
+       "all-purpose flour",
+       24,
+       "other",
+       "table"
+      ],
+      [
+       "canola oil",
+       15,
+       "oil",
+       "table"
+      ],
+      [
+       "teriyaki sauce",
+       29,
+       "sauce",
+       "table"
+      ],
+      [
+       "sesame seeds",
+       4.9,
+       "other",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Signature Sriracha Burger",
+     "kcal": 670,
+     "proteinG": 32.0,
+     "app": {
+      "kcal": 681,
+      "proteinG": 33.7,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "EGG",
+       "SOY",
+       "GLUTEN",
+       "SESAME"
+      ]
+     },
+     "foods": [
+      [
+       "hamburger buns",
+       57,
+       "staple",
+       "table"
+      ],
+      [
+       "ground beef, 85% lean, raw",
+       107,
+       "protein",
+       "table"
+      ],
+      [
+       "cheddar cheese",
+       21,
+       "other",
+       "table"
+      ],
+      [
+       "bacon, raw",
+       21,
+       "protein",
+       "table"
+      ],
+      [
+       "mayonnaise",
+       14,
+       "sauce",
+       "table"
+      ],
+      [
+       "sriracha hot chile sauce",
+       11,
+       "sauce",
+       "table"
+      ],
+      [
+       "lettuce, iceberg, raw",
+       11,
+       "veg",
+       "estimate"
+      ],
+      [
+       "tomatoes, raw",
+       14,
+       "veg",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "6 Piece Chicken McNuggets",
+     "kcal": 270,
+     "proteinG": 15.0,
+     "app": {
+      "kcal": 250,
+      "proteinG": 14.0,
+      "type": "main",
+      "allergens": [
+       "EGG",
+       "SOY",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "chicken breast, skinless, boneless, raw",
+       50,
+       "protein",
+       "table"
+      ],
+      [
+       "all-purpose flour",
+       17,
+       "other",
+       "table"
+      ],
+      [
+       "canola oil",
+       11,
+       "oil",
+       "table"
+      ],
+      [
+       "bread crumbs, dry",
+       8.3,
+       "other",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Lobster Roll",
+     "kcal": 290,
+     "proteinG": 24.0,
+     "app": {
+      "kcal": 480,
+      "proteinG": 22.0,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "EGG",
+       "SHELLFISH",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "lobster, cooked",
+       80,
+       "protein",
+       "table"
+      ],
+      [
+       "hamburger buns",
+       65,
+       "staple",
+       "table"
+      ],
+      [
+       "mayonnaise",
+       23,
+       "sauce",
+       "table"
+      ],
+      [
+       "celery, raw",
+       14,
+       "veg",
+       "table"
+      ],
+      [
+       "butter, salted",
+       9.3,
+       "other",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Grilled Bacon Smokehouse Chicken Sandwich",
+     "kcal": 750,
+     "proteinG": 55.0,
+     "app": {
+      "kcal": 531,
+      "proteinG": 42.1,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "EGG",
+       "SOY",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "hamburger buns",
+       44,
+       "staple",
+       "table"
+      ],
+      [
+       "chicken breast, skinless, boneless, cooked",
+       108,
+       "protein",
+       "table"
+      ],
+      [
+       "bacon, raw",
+       16,
+       "protein",
+       "table"
+      ],
+      [
+       "american cheese, sliced",
+       11,
+       "other",
+       "table"
+      ],
+      [
+       "barbecue sauce",
+       14,
+       "sauce",
+       "table"
+      ],
+      [
+       "mayonnaise",
+       8.2,
+       "sauce",
+       "table"
+      ],
+      [
+       "onions, raw",
+       8.2,
+       "veg",
+       "table"
+      ],
+      [
+       "canola oil",
+       4.4,
+       "oil",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Artisan Grilled Chicken Sandwich",
+     "kcal": 380,
+     "proteinG": 37.0,
+     "app": {
+      "kcal": 381,
+      "proteinG": 36.9,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "SOY",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "hamburger buns",
+       37,
+       "staple",
+       "table"
+      ],
+      [
+       "chicken breast, skinless, boneless, cooked",
+       106,
+       "protein",
+       "table"
+      ],
+      [
+       "mayonnaise",
+       9.3,
+       "sauce",
+       "table"
+      ],
+      [
+       "tomatoes, raw",
+       14,
+       "veg",
+       "table"
+      ],
+      [
+       "romaine lettuce, raw",
+       9.3,
+       "veg",
+       "table"
+      ],
+      [
+       "canola oil",
+       3.7,
+       "oil",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Maple Bacon Dijon 1/4 lb Burger",
+     "kcal": 640,
+     "proteinG": 37.0,
+     "app": {
+      "kcal": 590,
+      "proteinG": 27.7,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "EGG",
+       "SOY",
+       "GLUTEN",
+       "SESAME"
+      ]
+     },
+     "foods": [
+      [
+       "hamburger buns",
+       59,
+       "staple",
+       "table"
+      ],
+      [
+       "ground beef, 85% lean, raw",
+       86,
+       "protein",
+       "table"
+      ],
+      [
+       "bacon, raw",
+       22,
+       "protein",
+       "table"
+      ],
+      [
+       "american cheese, sliced",
+       15,
+       "other",
+       "table"
+      ],
+      [
+       "yellow mustard, prepared",
+       11,
+       "sauce",
+       "table"
+      ],
+      [
+       "maple syrup",
+       11,
+       "sauce",
+       "table"
+      ],
+      [
+       "onions, raw",
+       11,
+       "veg",
+       "table"
+      ],
+      [
+       "canola oil",
+       5.9,
+       "oil",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Grilled Signature Sriracha Chicken Sandwich",
+     "kcal": 560,
+     "proteinG": 41.0,
+     "app": {
+      "kcal": 471,
+      "proteinG": 40.0,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "EGG",
+       "SOY",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "hamburger buns",
+       55,
+       "staple",
+       "table"
+      ],
+      [
+       "chicken breast, skinless, boneless, cooked",
+       109,
+       "protein",
+       "table"
+      ],
+      [
+       "sriracha hot chile sauce",
+       14,
+       "sauce",
+       "table"
+      ],
+      [
+       "mayonnaise",
+       10,
+       "sauce",
+       "table"
+      ],
+      [
+       "romaine lettuce, raw",
+       14,
+       "veg",
+       "table"
+      ],
+      [
+       "tomatoes, raw",
+       21,
+       "veg",
+       "table"
+      ],
+      [
+       "canola oil",
+       5.5,
+       "oil",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Crispy Garlic White Cheddar Chicken Sandwich",
+     "kcal": 700,
+     "proteinG": 33.0,
+     "app": {
+      "kcal": 618,
+      "proteinG": 38.0,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "EGG",
+       "SOY",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "chicken breast, skinless, boneless, cooked",
+       79,
+       "protein",
+       "table"
+      ],
+      [
+       "hamburger buns",
+       49,
+       "staple",
+       "table"
+      ],
+      [
+       "cheddar cheese",
+       18,
+       "protein",
+       "table"
+      ],
+      [
+       "all-purpose flour",
+       15,
+       "other",
+       "table"
+      ],
+      [
+       "egg, whole, raw",
+       11,
+       "other",
+       "table"
+      ],
+      [
+       "bread crumbs, dry",
+       12,
+       "other",
+       "table"
+      ],
+      [
+       "mayonnaise",
+       12,
+       "sauce",
+       "table"
+      ],
+      [
+       "canola oil",
+       9.1,
+       "oil",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "4 Piece Chicken McNuggets",
+     "kcal": 180,
+     "proteinG": 10.0,
+     "app": {
+      "kcal": 170,
+      "proteinG": 8.9,
+      "type": "main",
+      "allergens": [
+       "EGG",
+       "SOY",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "chicken breast, skinless, boneless, raw",
+       27,
+       "protein",
+       "table"
+      ],
+      [
+       "all-purpose flour",
+       11,
+       "other",
+       "table"
+      ],
+      [
+       "bread crumbs, dry",
+       8.6,
+       "other",
+       "table"
+      ],
+      [
+       "egg, whole, raw",
+       5.1,
+       "other",
+       "table"
+      ],
+      [
+       "canola oil",
+       6.5,
+       "oil",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Double Cheeseburger",
+     "kcal": 430,
+     "proteinG": 25.0,
+     "app": {
+      "kcal": 450,
+      "proteinG": 27.2,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "SOY",
+       "GLUTEN",
+       "SESAME"
+      ]
+     },
+     "foods": [
+      [
+       "ground beef, 85% lean, raw",
+       93,
+       "protein",
+       "table"
+      ],
+      [
+       "hamburger buns",
+       50,
+       "staple",
+       "table"
+      ],
+      [
+       "american cheese, sliced",
+       25,
+       "protein",
+       "table"
+      ],
+      [
+       "dill pickles",
+       9.3,
+       "veg",
+       "table"
+      ],
+      [
+       "ketchup",
+       9.3,
+       "sauce",
+       "estimate"
+      ],
+      [
+       "yellow mustard, prepared",
+       6.2,
+       "sauce",
+       "table"
+      ],
+      [
+       "onions, raw",
+       6.2,
+       "veg",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Big Mac",
+     "kcal": 540,
+     "proteinG": 25.0,
+     "app": {
+      "kcal": 591,
+      "proteinG": 28.6,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "EGG",
+       "SOY",
+       "GLUTEN",
+       "SESAME"
+      ]
+     },
+     "foods": [
+      [
+       "ground beef, 85% lean, raw",
+       93,
+       "protein",
+       "table"
+      ],
+      [
+       "hamburger buns",
+       74,
+       "staple",
+       "table"
+      ],
+      [
+       "american cheese, sliced",
+       19,
+       "protein",
+       "table"
+      ],
+      [
+       "iceberg lettuce, raw",
+       19,
+       "veg",
+       "table"
+      ],
+      [
+       "dill pickles",
+       14,
+       "veg",
+       "table"
+      ],
+      [
+       "onions, raw",
+       9.3,
+       "veg",
+       "table"
+      ],
+      [
+       "mayonnaise",
+       14,
+       "sauce",
+       "table"
+      ],
+      [
+       "ketchup",
+       9.3,
+       "sauce",
+       "estimate"
+      ]
+     ]
+    }
+   ],
+   "choices": [
+    {
+     "budget": {
+      "kcal": 450,
+      "proteinG": 25
+     },
+     "app": 0,
+     "direct": 5,
+     "misfit": {
+      "app": 0.1777777777777776,
+      "direct": 0.004444444444444429,
+      "random": 0.5745185185185185,
+      "best": 0.0
+     },
+     "random_good": 0.3333333333333333
+    },
+    {
+     "budget": {
+      "kcal": 700,
+      "proteinG": 25
+     },
+     "app": 1,
+     "direct": 5,
+     "misfit": {
+      "app": 0.0,
+      "direct": 0.24571428571428575,
+      "random": 0.23552380952380952,
+      "best": 0.0
+     },
+     "random_good": 0.75
+    },
+    {
+     "budget": {
+      "kcal": 750,
+      "proteinG": 30
+     },
+     "app": 1,
+     "direct": 5,
+     "misfit": {
+      "app": 0.0,
+      "direct": 0.2746666666666666,
+      "random": 0.28755555555555556,
+      "best": 0.0
+     },
+     "random_good": 0.5833333333333334
+    },
+    {
+     "budget": {
+      "kcal": 600,
+      "proteinG": 35
+     },
+     "app": 4,
+     "direct": 5,
+     "misfit": {
+      "app": 0.5,
+      "direct": 0.17333333333333334,
+      "random": 0.37142857142857144,
+      "best": 0.0
+     },
+     "random_good": 0.4166666666666667
+    }
+   ]
+  },
+  {
+   "menu": "Mcdonalds",
+   "seconds": 3.5,
+   "dishes": [
+    {
+     "name": "Grilled Pico Guacamole Chicken Sandwich",
+     "kcal": 520,
+     "proteinG": 40.0,
+     "app": {
+      "kcal": 532,
+      "proteinG": 33.0,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "EGG",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "chicken breast, skinless, boneless, cooked",
+       84,
+       "protein",
+       "table"
+      ],
+      [
+       "hamburger buns",
+       56,
+       "staple",
+       "table"
+      ],
+      [
+       "avocado, raw",
+       42,
+       "veg",
+       "table"
+      ],
+      [
+       "tomatoes, raw",
+       28,
+       "veg",
+       "table"
+      ],
+      [
+       "onions, raw",
+       14,
+       "veg",
+       "table"
+      ],
+      [
+       "mayonnaise",
+       14,
+       "sauce",
+       "table"
+      ],
+      [
+       "canola oil",
+       7.0,
+       "oil",
+       "table"
+      ],
+      [
+       "romaine lettuce, raw",
+       10,
+       "veg",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Pico Guacamole 1/4 lb Burger",
+     "kcal": 580,
+     "proteinG": 29.0,
+     "app": {
+      "kcal": 591,
+      "proteinG": 25.8,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "EGG",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "ground beef, 85% lean, raw",
+       94,
+       "protein",
+       "table"
+      ],
+      [
+       "hamburger buns",
+       66,
+       "staple",
+       "table"
+      ],
+      [
+       "avocado, raw",
+       49,
+       "veg",
+       "table"
+      ],
+      [
+       "tomatoes, raw",
+       33,
+       "veg",
+       "table"
+      ],
+      [
+       "onions, raw",
+       16,
+       "veg",
+       "table"
+      ],
+      [
+       "mayonnaise",
+       16,
+       "sauce",
+       "table"
+      ],
+      [
+       "romaine lettuce, raw",
+       12,
+       "veg",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Crispy Sweet BBQ Bacon Chicken Sandwich",
+     "kcal": 800,
+     "proteinG": 39.0,
+     "app": {
+      "kcal": 620,
+      "proteinG": 30.9,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "EGG",
+       "SOY",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "chicken breast, skinless, boneless, cooked",
+       68,
+       "protein",
+       "table"
+      ],
+      [
+       "hamburger buns",
+       53,
+       "staple",
+       "table"
+      ],
+      [
+       "bacon, raw",
+       20,
+       "protein",
+       "table"
+      ],
+      [
+       "barbecue sauce",
+       20,
+       "sauce",
+       "table"
+      ],
+      [
+       "all-purpose flour",
+       17,
+       "other",
+       "table"
+      ],
+      [
+       "canola oil",
+       10.0,
+       "oil",
+       "table"
+      ],
+      [
+       "mayonnaise",
+       13,
+       "sauce",
+       "table"
+      ],
+      [
+       "romaine lettuce, raw",
+       10.0,
+       "veg",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Crispy Pico Guacamole Chicken Sandwich",
+     "kcal": 680,
+     "proteinG": 31.0,
+     "app": {
+      "kcal": 580,
+      "proteinG": 26.9,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "EGG",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "chicken breast, skinless, boneless, cooked",
+       59,
+       "protein",
+       "table"
+      ],
+      [
+       "hamburger buns",
+       56,
+       "staple",
+       "table"
+      ],
+      [
+       "all-purpose flour",
+       17,
+       "other",
+       "table"
+      ],
+      [
+       "canola oil",
+       10,
+       "oil",
+       "table"
+      ],
+      [
+       "avocado, raw",
+       42,
+       "veg",
+       "table"
+      ],
+      [
+       "tomatoes, raw",
+       28,
+       "veg",
+       "table"
+      ],
+      [
+       "onions, raw",
+       14,
+       "veg",
+       "table"
+      ],
+      [
+       "mayonnaise",
+       14,
+       "sauce",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "6 piece Sweet N' Spicy Honey BBQ Glazed Tenders",
+     "kcal": 960,
+     "proteinG": 58.0,
+     "app": {
+      "kcal": 481,
+      "proteinG": 36.0,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "EGG",
+       "SOY",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "chicken breast, skinless, boneless, cooked",
+       97,
+       "protein",
+       "table"
+      ],
+      [
+       "all-purpose flour",
+       21,
+       "other",
+       "table"
+      ],
+      [
+       "egg, whole, raw",
+       13,
+       "other",
+       "table"
+      ],
+      [
+       "bread crumbs, dry",
+       14,
+       "other",
+       "table"
+      ],
+      [
+       "barbecue sauce",
+       25,
+       "sauce",
+       "table"
+      ],
+      [
+       "honey",
+       11,
+       "sauce",
+       "table"
+      ],
+      [
+       "canola oil",
+       11,
+       "oil",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Double Quarter Pounder with Cheese",
+     "kcal": 770,
+     "proteinG": 51.0,
+     "app": {
+      "kcal": 740,
+      "proteinG": 47.0,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "SOY",
+       "GLUTEN",
+       "SESAME"
+      ]
+     },
+     "foods": [
+      [
+       "ground beef, 85% lean, raw",
+       177,
+       "protein",
+       "table"
+      ],
+      [
+       "hamburger buns",
+       78,
+       "staple",
+       "table"
+      ],
+      [
+       "american cheese, sliced",
+       31,
+       "other",
+       "table"
+      ],
+      [
+       "dill pickles",
+       16,
+       "veg",
+       "table"
+      ],
+      [
+       "onions, raw",
+       10,
+       "veg",
+       "table"
+      ],
+      [
+       "yellow mustard, prepared",
+       8.3,
+       "sauce",
+       "table"
+      ],
+      [
+       "ketchup",
+       10,
+       "sauce",
+       "estimate"
+      ]
+     ]
+    },
+    {
+     "name": "McDouble",
+     "kcal": 380,
+     "proteinG": 23.0,
+     "app": {
+      "kcal": 389,
+      "proteinG": 22.2,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "SOY",
+       "GLUTEN",
+       "SESAME"
+      ]
+     },
+     "foods": [
+      [
+       "ground beef, 85% lean, raw",
+       73,
+       "protein",
+       "table"
+      ],
+      [
+       "hamburger buns",
+       61,
+       "staple",
+       "table"
+      ],
+      [
+       "american cheese, sliced",
+       12,
+       "other",
+       "table"
+      ],
+      [
+       "dill pickles",
+       12,
+       "veg",
+       "table"
+      ],
+      [
+       "onions, raw",
+       8.1,
+       "veg",
+       "table"
+      ],
+      [
+       "yellow mustard, prepared",
+       6.5,
+       "sauce",
+       "table"
+      ],
+      [
+       "ketchup",
+       8.1,
+       "sauce",
+       "estimate"
+      ]
+     ]
+    },
+    {
+     "name": "4 piece Sweet N' Spicy Honey BBQ Glazed Tenders",
+     "kcal": 640,
+     "proteinG": 39.0,
+     "app": {
+      "kcal": 320,
+      "proteinG": 23.9,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "EGG",
+       "SOY",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "chicken breast, skinless, boneless, cooked",
+       64,
+       "protein",
+       "table"
+      ],
+      [
+       "all-purpose flour",
+       14,
+       "other",
+       "table"
+      ],
+      [
+       "egg, whole, raw",
+       9.1,
+       "other",
+       "table"
+      ],
+      [
+       "bread crumbs, dry",
+       9.2,
+       "other",
+       "table"
+      ],
+      [
+       "barbecue sauce",
+       16,
+       "sauce",
+       "table"
+      ],
+      [
+       "honey",
+       7.1,
+       "sauce",
+       "table"
+      ],
+      [
+       "canola oil",
+       7.1,
+       "oil",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "6 piece Buttermilk Crispy Chicken Tenders",
+     "kcal": 760,
+     "proteinG": 58.0,
+     "app": {
+      "kcal": 380,
+      "proteinG": 34.0,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "EGG",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "chicken breast, skinless, boneless, raw",
+       124,
+       "protein",
+       "table"
+      ],
+      [
+       "all-purpose flour",
+       22,
+       "other",
+       "table"
+      ],
+      [
+       "buttermilk",
+       15,
+       "other",
+       "table"
+      ],
+      [
+       "egg, whole, raw",
+       17,
+       "other",
+       "table"
+      ],
+      [
+       "canola oil",
+       10.0,
+       "oil",
+       "table"
+      ],
+      [
+       "bread crumbs, dry",
+       7.5,
+       "other",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Sweet BBQ Bacon 1/4 lb Burger",
+     "kcal": 690,
+     "proteinG": 38.0,
+     "app": {
+      "kcal": 600,
+      "proteinG": 27.7,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "SOY",
+       "GLUTEN",
+       "SESAME"
+      ]
+     },
+     "foods": [
+      [
+       "ground beef, 85% lean, raw",
+       85,
+       "protein",
+       "table"
+      ],
+      [
+       "hamburger buns",
+       56,
+       "staple",
+       "table"
+      ],
+      [
+       "bacon, raw",
+       22,
+       "protein",
+       "table"
+      ],
+      [
+       "cheddar cheese",
+       15,
+       "other",
+       "table"
+      ],
+      [
+       "barbecue sauce",
+       15,
+       "sauce",
+       "table"
+      ],
+      [
+       "mayonnaise",
+       7.4,
+       "sauce",
+       "table"
+      ],
+      [
+       "canola oil",
+       3.7,
+       "oil",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Premium Bacon Ranch Salad w/ Grilled Chicken",
+     "kcal": 320,
+     "proteinG": 42.0,
+     "app": {
+      "kcal": 320,
+      "proteinG": 30.0,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "EGG"
+      ]
+     },
+     "foods": [
+      [
+       "chicken breast, skinless, boneless, cooked",
+       84,
+       "protein",
+       "table"
+      ],
+      [
+       "romaine lettuce, raw",
+       33,
+       "veg",
+       "table"
+      ],
+      [
+       "ranch dressing",
+       19,
+       "sauce",
+       "table"
+      ],
+      [
+       "bacon, raw",
+       10,
+       "protein",
+       "table"
+      ],
+      [
+       "cheddar cheese",
+       8.2,
+       "other",
+       "table"
+      ],
+      [
+       "tomatoes, raw",
+       8.2,
+       "veg",
+       "table"
+      ],
+      [
+       "canola oil",
+       2.1,
+       "oil",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "12 piece Buttermilk Crispy Chicken Tenders",
+     "kcal": 1510,
+     "proteinG": 115.0,
+     "app": {
+      "kcal": 760,
+      "proteinG": 67.9,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "EGG",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "chicken breast, skinless, boneless, raw",
+       249,
+       "protein",
+       "table"
+      ],
+      [
+       "all-purpose flour",
+       45,
+       "other",
+       "table"
+      ],
+      [
+       "buttermilk",
+       30,
+       "other",
+       "table"
+      ],
+      [
+       "egg, whole, raw",
+       35,
+       "other",
+       "table"
+      ],
+      [
+       "canola oil",
+       20,
+       "oil",
+       "table"
+      ],
+      [
+       "bread crumbs, dry",
+       15,
+       "other",
+       "table"
+      ]
+     ]
+    }
+   ],
+   "choices": [
+    {
+     "budget": {
+      "kcal": 400,
+      "proteinG": 30
+     },
+     "app": 8,
+     "direct": 10,
+     "misfit": {
+      "app": 1.7999999999999998,
+      "direct": 0.03999999999999995,
+      "random": 1.6502777777777777,
+      "best": 0.03999999999999995
+     },
+     "random_good": 0.16666666666666666
+    },
+    {
+     "budget": {
+      "kcal": 500,
+      "proteinG": 30
+     },
+     "app": 4,
+     "direct": 10,
+     "misfit": {
+      "app": 1.8399999999999999,
+      "direct": 0.16799999999999998,
+      "random": 1.0077777777777779,
+      "best": 0.08000000000000007
+     },
+     "random_good": 0.16666666666666666
+    },
+    {
+     "budget": {
+      "kcal": 950,
+      "proteinG": 40
+     },
+     "app": 11,
+     "direct": 10,
+     "misfit": {
+      "app": 1.1789473684210527,
+      "direct": 0.41052631578947363,
+      "random": 0.30412280701754385,
+      "best": 0.021052631578947434
+     },
+     "random_good": 0.5833333333333334
+    },
+    {
+     "budget": {
+      "kcal": 400,
+      "proteinG": 25
+     },
+     "app": 8,
+     "direct": 10,
+     "misfit": {
+      "app": 1.7999999999999998,
+      "direct": 0.03999999999999995,
+      "random": 1.6378333333333333,
+      "best": 0.03999999999999995
+     },
+     "random_good": 0.16666666666666666
+    }
+   ]
+  },
+  {
+   "menu": "Arbys",
+   "seconds": 3.61,
+   "dishes": [
+    {
+     "name": "Turkey Avocado Club",
+     "kcal": 730,
+     "proteinG": 41.0,
+     "app": {
+      "kcal": 780,
+      "proteinG": 42.0,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "EGG",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "white bread, sliced",
+       91,
+       "staple",
+       "table"
+      ],
+      [
+       "whole turkey, roasted",
+       100,
+       "protein",
+       "table"
+      ],
+      [
+       "bacon, raw",
+       30,
+       "protein",
+       "table"
+      ],
+      [
+       "avocado, raw",
+       50,
+       "veg",
+       "table"
+      ],
+      [
+       "tomatoes, raw",
+       30,
+       "veg",
+       "table"
+      ],
+      [
+       "mayonnaise",
+       20,
+       "sauce",
+       "table"
+      ],
+      [
+       "butterhead lettuce, raw",
+       17,
+       "veg",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Corned Beef 'n Cheese Slider",
+     "kcal": 220,
+     "proteinG": 14.0,
+     "app": {
+      "kcal": 521,
+      "proteinG": 24.9,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "hamburger buns",
+       66,
+       "staple",
+       "table"
+      ],
+      [
+       "corned beef brisket, raw",
+       98,
+       "protein",
+       "table"
+      ],
+      [
+       "american cheese, sliced",
+       22,
+       "protein",
+       "table"
+      ],
+      [
+       "butter, salted",
+       8.7,
+       "oil",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Bourbon BBQ Steak Sandwich",
+     "kcal": 690,
+     "proteinG": 38.0,
+     "app": {
+      "kcal": 719,
+      "proteinG": 35.8,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "SOY",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "french bread",
+       89,
+       "staple",
+       "table"
+      ],
+      [
+       "strip steak, raw",
+       107,
+       "protein",
+       "table"
+      ],
+      [
+       "cheddar cheese",
+       22,
+       "protein",
+       "table"
+      ],
+      [
+       "barbecue sauce",
+       27,
+       "sauce",
+       "table"
+      ],
+      [
+       "onions, raw",
+       18,
+       "veg",
+       "table"
+      ],
+      [
+       "canola oil",
+       8.9,
+       "oil",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Roast Beef 'n Cheese Slider",
+     "kcal": 240,
+     "proteinG": 14.0,
+     "app": {
+      "kcal": 480,
+      "proteinG": 24.0,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "hamburger buns",
+       84,
+       "staple",
+       "table"
+      ],
+      [
+       "beef stew meat, raw",
+       49,
+       "protein",
+       "table"
+      ],
+      [
+       "american cheese, sliced",
+       28,
+       "protein",
+       "table"
+      ],
+      [
+       "butter, salted",
+       11,
+       "oil",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Ham 'n Cheese Slider",
+     "kcal": 210,
+     "proteinG": 13.0,
+     "app": {
+      "kcal": 450,
+      "proteinG": 21.9,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "EGG",
+       "SOY",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "hamburger buns",
+       44,
+       "staple",
+       "table"
+      ],
+      [
+       "ham, sliced",
+       83,
+       "protein",
+       "table"
+      ],
+      [
+       "american cheese, sliced",
+       20,
+       "protein",
+       "table"
+      ],
+      [
+       "mayonnaise",
+       11,
+       "sauce",
+       "table"
+      ],
+      [
+       "butter, salted",
+       5.9,
+       "oil",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Pecan Chicken Salad Sandwich",
+     "kcal": 840,
+     "proteinG": 33.0,
+     "app": {
+      "kcal": 690,
+      "proteinG": 34.1,
+      "type": "main",
+      "allergens": [
+       "TREE_NUT",
+       "DAIRY",
+       "EGG",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "white bread, sliced",
+       81,
+       "staple",
+       "table"
+      ],
+      [
+       "chicken breast, skinless, boneless, cooked",
+       78,
+       "protein",
+       "table"
+      ],
+      [
+       "mayonnaise",
+       27,
+       "sauce",
+       "table"
+      ],
+      [
+       "pecans",
+       23,
+       "other",
+       "table"
+      ],
+      [
+       "celery, raw",
+       18,
+       "veg",
+       "table"
+      ],
+      [
+       "butterhead lettuce, raw",
+       12,
+       "veg",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Pecan Chicken Salad Flatbread",
+     "kcal": 710,
+     "proteinG": 22.0,
+     "app": {
+      "kcal": 760,
+      "proteinG": 36.1,
+      "type": "main",
+      "allergens": [
+       "TREE_NUT",
+       "DAIRY",
+       "EGG",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "pita bread, white",
+       90,
+       "staple",
+       "table"
+      ],
+      [
+       "chicken breast, skinless, boneless, cooked",
+       80,
+       "protein",
+       "table"
+      ],
+      [
+       "mayonnaise",
+       30,
+       "sauce",
+       "table"
+      ],
+      [
+       "pecans",
+       25,
+       "other",
+       "table"
+      ],
+      [
+       "celery, raw",
+       20,
+       "veg",
+       "table"
+      ],
+      [
+       "butterhead lettuce, raw",
+       12,
+       "veg",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Roast Turkey & Swiss Sandwich",
+     "kcal": 710,
+     "proteinG": 38.0,
+     "app": {
+      "kcal": 621,
+      "proteinG": 38.0,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "EGG",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "whole-wheat bread, sliced",
+       94,
+       "staple",
+       "table"
+      ],
+      [
+       "whole turkey, roasted",
+       60,
+       "protein",
+       "table"
+      ],
+      [
+       "swiss cheese",
+       31,
+       "protein",
+       "estimate"
+      ],
+      [
+       "mayonnaise",
+       21,
+       "sauce",
+       "table"
+      ],
+      [
+       "romaine lettuce, raw",
+       16,
+       "veg",
+       "table"
+      ],
+      [
+       "tomatoes, raw",
+       21,
+       "veg",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Buffalo Chicken Slider",
+     "kcal": 290,
+     "proteinG": 12.0,
+     "app": {
+      "kcal": 431,
+      "proteinG": 22.0,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "EGG",
+       "SOY",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "hamburger buns",
+       67,
+       "staple",
+       "table"
+      ],
+      [
+       "chicken breast, skinless, boneless, cooked",
+       48,
+       "protein",
+       "table"
+      ],
+      [
+       "ranch dressing",
+       22,
+       "sauce",
+       "table"
+      ],
+      [
+       "butter, salted",
+       9.0,
+       "other",
+       "table"
+      ],
+      [
+       "hot pepper sauce",
+       6.7,
+       "sauce",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Beef 'n Cheddar Mid",
+     "kcal": 630,
+     "proteinG": 39.0,
+     "app": {
+      "kcal": 459,
+      "proteinG": 26.2,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "EGG",
+       "SOY",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "hamburger buns",
+       52,
+       "staple",
+       "table"
+      ],
+      [
+       "ground beef, 85% lean, raw",
+       67,
+       "protein",
+       "table"
+      ],
+      [
+       "cheddar cheese",
+       22,
+       "other",
+       "table"
+      ],
+      [
+       "cheddar cheese",
+       15,
+       "sauce",
+       "table"
+      ],
+      [
+       "barbecue sauce",
+       11,
+       "sauce",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Classic Roast Beef",
+     "kcal": 360,
+     "proteinG": 23.0,
+     "app": {
+      "kcal": 359,
+      "proteinG": 16.4,
+      "type": "main",
+      "allergens": [
+       "EGG",
+       "SOY",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "hamburger buns",
+       48,
+       "staple",
+       "table"
+      ],
+      [
+       "brisket, raw",
+       62,
+       "protein",
+       "table"
+      ],
+      [
+       "mayonnaise",
+       8.3,
+       "sauce",
+       "table"
+      ],
+      [
+       "barbecue sauce",
+       6.9,
+       "sauce",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Roast Turkey, Ranch & Bacon Sandwich",
+     "kcal": 800,
+     "proteinG": 45.0,
+     "app": {
+      "kcal": 700,
+      "proteinG": 39.9,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "EGG",
+       "SOY",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "hamburger buns",
+       90,
+       "staple",
+       "table"
+      ],
+      [
+       "whole turkey, roasted",
+       81,
+       "protein",
+       "table"
+      ],
+      [
+       "bacon, raw",
+       26,
+       "protein",
+       "table"
+      ],
+      [
+       "ranch dressing",
+       26,
+       "sauce",
+       "table"
+      ],
+      [
+       "cheddar cheese",
+       19,
+       "other",
+       "table"
+      ]
+     ]
+    }
+   ],
+   "choices": [
+    {
+     "budget": {
+      "kcal": 450,
+      "proteinG": 20
+     },
+     "app": 4,
+     "direct": 7,
+     "misfit": {
+      "app": 0.5866666666666667,
+      "direct": 1.1555555555555554,
+      "random": 0.9037037037037037,
+      "best": 0.03999999999999995
+     },
+     "random_good": 0.08333333333333333
+    },
+    {
+     "budget": {
+      "kcal": 600,
+      "proteinG": 25
+     },
+     "app": 1,
+     "direct": 7,
+     "misfit": {
+      "app": 0.7386666666666667,
+      "direct": 0.3666666666666667,
+      "random": 0.5281111111111111,
+      "best": 0.10000000000000009
+     },
+     "random_good": 0.08333333333333333
+    },
+    {
+     "budget": {
+      "kcal": 600,
+      "proteinG": 35
+     },
+     "app": 7,
+     "direct": 7,
+     "misfit": {
+      "app": 0.3666666666666667,
+      "direct": 0.3666666666666667,
+      "random": 0.6065873015873016,
+      "best": 0.10000000000000009
+     },
+     "random_good": 0.08333333333333333
+    },
+    {
+     "budget": {
+      "kcal": 600,
+      "proteinG": 20
+     },
+     "app": 1,
+     "direct": 7,
+     "misfit": {
+      "app": 0.6266666666666667,
+      "direct": 0.3666666666666667,
+      "random": 0.4794444444444444,
+      "best": 0.10000000000000009
+     },
+     "random_good": 0.16666666666666666
+    }
+   ]
+  },
+  {
+   "menu": "Arbys",
+   "seconds": 3.77,
+   "dishes": [
+    {
+     "name": "Roast Turkey, Ranch & Bacon Wrap",
+     "kcal": 620,
+     "proteinG": 37.0,
+     "app": {
+      "kcal": 780,
+      "proteinG": 38.1,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "EGG",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "flour tortillas",
+       82,
+       "staple",
+       "table"
+      ],
+      [
+       "whole turkey, roasted",
+       67,
+       "protein",
+       "table"
+      ],
+      [
+       "bacon, raw",
+       35,
+       "protein",
+       "table"
+      ],
+      [
+       "cheddar cheese",
+       29,
+       "other",
+       "table"
+      ],
+      [
+       "romaine lettuce, raw",
+       24,
+       "veg",
+       "table"
+      ],
+      [
+       "tomatoes, raw",
+       24,
+       "veg",
+       "table"
+      ],
+      [
+       "ranch dressing",
+       29,
+       "sauce",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Buttermilk Chicken Cordon Bleu Sandwich",
+     "kcal": 690,
+     "proteinG": 41.0,
+     "app": {
+      "kcal": 889,
+      "proteinG": 45.1,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "EGG",
+       "SOY",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "hamburger buns",
+       101,
+       "staple",
+       "table"
+      ],
+      [
+       "chicken breast, skinless, boneless, cooked",
+       63,
+       "protein",
+       "table"
+      ],
+      [
+       "ham, sliced",
+       23,
+       "protein",
+       "table"
+      ],
+      [
+       "swiss cheese",
+       32,
+       "other",
+       "estimate"
+      ],
+      [
+       "all-purpose flour",
+       19,
+       "other",
+       "table"
+      ],
+      [
+       "buttermilk",
+       38,
+       "other",
+       "table"
+      ],
+      [
+       "canola oil",
+       15,
+       "oil",
+       "table"
+      ],
+      [
+       "mayonnaise",
+       19,
+       "sauce",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Classic French Dip & Swiss/Au Jus",
+     "kcal": 540,
+     "proteinG": 35.0,
+     "app": {
+      "kcal": 720,
+      "proteinG": 40.0,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "SOY",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "french bread",
+       124,
+       "staple",
+       "table"
+      ],
+      [
+       "top sirloin steak, raw",
+       73,
+       "protein",
+       "table"
+      ],
+      [
+       "swiss cheese",
+       37,
+       "other",
+       "estimate"
+      ],
+      [
+       "au jus gravy, canned",
+       149,
+       "sauce",
+       "table"
+      ],
+      [
+       "butter, salted",
+       9.9,
+       "oil",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Crispy Chicken Farmhouse Salad",
+     "kcal": 430,
+     "proteinG": 28.0,
+     "app": {
+      "kcal": 561,
+      "proteinG": 36.0,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "EGG",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "chicken breast, skinless, boneless, cooked",
+       85,
+       "protein",
+       "table"
+      ],
+      [
+       "romaine lettuce, raw",
+       49,
+       "veg",
+       "table"
+      ],
+      [
+       "tomatoes, raw",
+       33,
+       "veg",
+       "table"
+      ],
+      [
+       "bacon, raw",
+       21,
+       "protein",
+       "table"
+      ],
+      [
+       "cheddar cheese",
+       21,
+       "other",
+       "table"
+      ],
+      [
+       "all-purpose flour",
+       12,
+       "other",
+       "table"
+      ],
+      [
+       "canola oil",
+       9.8,
+       "oil",
+       "table"
+      ],
+      [
+       "ranch dressing",
+       25,
+       "sauce",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Beef 'n Cheddar Classic",
+     "kcal": 450,
+     "proteinG": 23.0,
+     "app": {
+      "kcal": 651,
+      "proteinG": 29.4,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "SOY",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "hamburger buns",
+       66,
+       "staple",
+       "table"
+      ],
+      [
+       "brisket, raw",
+       99,
+       "protein",
+       "table"
+      ],
+      [
+       "american cheese, sliced",
+       25,
+       "other",
+       "table"
+      ],
+      [
+       "barbecue sauce",
+       25,
+       "sauce",
+       "table"
+      ],
+      [
+       "mayonnaise",
+       12,
+       "sauce",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Bourbon BBQ Brisket Sandwich",
+     "kcal": 650,
+     "proteinG": 38.0,
+     "app": {
+      "kcal": 830,
+      "proteinG": 43.5,
+      "type": "main",
+      "allergens": [
+       "SOY",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "hamburger buns",
+       102,
+       "staple",
+       "table"
+      ],
+      [
+       "brisket, raw",
+       178,
+       "protein",
+       "table"
+      ],
+      [
+       "barbecue sauce",
+       51,
+       "sauce",
+       "table"
+      ],
+      [
+       "dill pickles",
+       25,
+       "veg",
+       "table"
+      ],
+      [
+       "onions, raw",
+       19,
+       "veg",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Fire-Roasted Philly Steak",
+     "kcal": 640,
+     "proteinG": 42.0,
+     "app": {
+      "kcal": 759,
+      "proteinG": 40.0,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "SOY",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "french bread",
+       128,
+       "staple",
+       "table"
+      ],
+      [
+       "flank steak, raw",
+       74,
+       "protein",
+       "table"
+      ],
+      [
+       "mozzarella cheese, whole milk",
+       43,
+       "other",
+       "table"
+      ],
+      [
+       "green bell pepper, raw",
+       36,
+       "veg",
+       "table"
+      ],
+      [
+       "onions, raw",
+       36,
+       "veg",
+       "table"
+      ],
+      [
+       "mayonnaise",
+       21,
+       "sauce",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Super Greek Salad",
+     "kcal": 720,
+     "proteinG": 22.0,
+     "app": {
+      "kcal": 481,
+      "proteinG": 22.0,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "romaine lettuce, raw",
+       143,
+       "veg",
+       "table"
+      ],
+      [
+       "chicken breast, skinless, boneless, cooked",
+       32,
+       "protein",
+       "table"
+      ],
+      [
+       "feta cheese",
+       36,
+       "other",
+       "table"
+      ],
+      [
+       "tomatoes, raw",
+       60,
+       "veg",
+       "table"
+      ],
+      [
+       "cucumber, raw",
+       48,
+       "veg",
+       "table"
+      ],
+      [
+       "olive oil",
+       18,
+       "oil",
+       "table"
+      ],
+      [
+       "pita bread, white",
+       48,
+       "staple",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Greek Gyro Salad",
+     "kcal": 420,
+     "proteinG": 10.0,
+     "app": {
+      "kcal": 619,
+      "proteinG": 34.0,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "leg of lamb, boneless, raw",
+       93,
+       "protein",
+       "table"
+      ],
+      [
+       "romaine lettuce, raw",
+       90,
+       "veg",
+       "table"
+      ],
+      [
+       "tomatoes, raw",
+       68,
+       "veg",
+       "table"
+      ],
+      [
+       "cucumber, raw",
+       56,
+       "veg",
+       "table"
+      ],
+      [
+       "feta cheese",
+       45,
+       "protein",
+       "table"
+      ],
+      [
+       "onions, raw",
+       28,
+       "veg",
+       "table"
+      ],
+      [
+       "olive oil",
+       17,
+       "oil",
+       "table"
+      ],
+      [
+       "pita bread, white",
+       68,
+       "staple",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Reuben Sandwich",
+     "kcal": 680,
+     "proteinG": 37.0,
+     "app": {
+      "kcal": 680,
+      "proteinG": 30.2,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "EGG",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "corned beef brisket, raw",
+       105,
+       "protein",
+       "table"
+      ],
+      [
+       "white bread, sliced",
+       78,
+       "staple",
+       "table"
+      ],
+      [
+       "sauerkraut, canned",
+       44,
+       "veg",
+       "table"
+      ],
+      [
+       "swiss cheese",
+       26,
+       "protein",
+       "estimate"
+      ],
+      [
+       "ranch dressing",
+       22,
+       "sauce",
+       "table"
+      ],
+      [
+       "butter, salted",
+       8.7,
+       "oil",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Chicken Tender 'n Cheese Slider",
+     "kcal": 290,
+     "proteinG": 15.0,
+     "app": {
+      "kcal": 520,
+      "proteinG": 24.1,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "EGG",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "chicken breast, skinless, boneless, cooked",
+       38,
+       "protein",
+       "table"
+      ],
+      [
+       "hamburger buns",
+       47,
+       "staple",
+       "table"
+      ],
+      [
+       "cheddar cheese",
+       17,
+       "protein",
+       "table"
+      ],
+      [
+       "all-purpose flour",
+       14,
+       "other",
+       "table"
+      ],
+      [
+       "egg, whole, raw",
+       6.4,
+       "other",
+       "table"
+      ],
+      [
+       "bread crumbs, dry",
+       10,
+       "other",
+       "table"
+      ],
+      [
+       "canola oil",
+       10,
+       "oil",
+       "table"
+      ],
+      [
+       "mayonnaise",
+       10,
+       "sauce",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Loaded Italian Sandwich",
+     "kcal": 680,
+     "proteinG": 32.0,
+     "app": {
+      "kcal": 850,
+      "proteinG": 38.3,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "SOY",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "french bread",
+       115,
+       "staple",
+       "table"
+      ],
+      [
+       "ham, sliced",
+       15,
+       "protein",
+       "table"
+      ],
+      [
+       "salami, dry",
+       38,
+       "protein",
+       "table"
+      ],
+      [
+       "pepperoni, sliced",
+       29,
+       "protein",
+       "table"
+      ],
+      [
+       "mozzarella cheese, whole milk",
+       38,
+       "protein",
+       "table"
+      ],
+      [
+       "tomatoes, raw",
+       38,
+       "veg",
+       "table"
+      ],
+      [
+       "romaine lettuce, raw",
+       29,
+       "veg",
+       "table"
+      ],
+      [
+       "olive oil",
+       9.6,
+       "oil",
+       "table"
+      ]
+     ]
+    }
+   ],
+   "choices": [
+    {
+     "budget": {
+      "kcal": 550,
+      "proteinG": 30
+     },
+     "app": 3,
+     "direct": 3,
+     "misfit": {
+      "app": 0.10787878787878782,
+      "direct": 0.10787878787878782,
+      "random": 0.401010101010101,
+      "best": 0.0
+     },
+     "random_good": 0.25
+    },
+    {
+     "budget": {
+      "kcal": 900,
+      "proteinG": 20
+     },
+     "app": 0,
+     "direct": 7,
+     "misfit": {
+      "app": 0.1288888888888889,
+      "direct": 0.03999999999999995,
+      "random": 0.22555555555555554,
+      "best": 0.03999999999999995
+     },
+     "random_good": 0.6666666666666666
+    },
+    {
+     "budget": {
+      "kcal": 750,
+      "proteinG": 35
+     },
+     "app": 2,
+     "direct": 3,
+     "misfit": {
+      "app": 0.10400000000000001,
+      "direct": 0.3813333333333333,
+      "random": 0.24793650793650795,
+      "best": 0.0
+     },
+     "random_good": 0.5833333333333334
+    },
+    {
+     "budget": {
+      "kcal": 950,
+      "proteinG": 30
+     },
+     "app": 1,
+     "direct": 7,
+     "misfit": {
+      "app": 0.09894736842105259,
+      "direct": 0.2870175438596491,
+      "random": 0.3176608187134503,
+      "best": 0.09894736842105259
+     },
+     "random_good": 0.5833333333333334
+    }
+   ]
+  },
+  {
+   "menu": "Arbys",
+   "seconds": 3.14,
+   "dishes": [
+    {
+     "name": "Arby's Melt",
+     "kcal": 330,
+     "proteinG": 18.0,
+     "app": {
+      "kcal": 430,
+      "proteinG": 23.1,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "SOY",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "hamburger buns",
+       62,
+       "staple",
+       "table"
+      ],
+      [
+       "ground beef, 85% lean, raw",
+       70,
+       "protein",
+       "table"
+      ],
+      [
+       "american cheese, sliced",
+       22,
+       "other",
+       "table"
+      ],
+      [
+       "barbecue sauce",
+       16,
+       "sauce",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Half Pound Beef 'n Cheddar Sandwich",
+     "kcal": 740,
+     "proteinG": 49.0,
+     "app": {
+      "kcal": 740,
+      "proteinG": 46.2,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "SOY",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "hamburger buns",
+       74,
+       "staple",
+       "table"
+      ],
+      [
+       "ground beef, 85% lean, raw",
+       163,
+       "protein",
+       "table"
+      ],
+      [
+       "cheddar cheese",
+       37,
+       "other",
+       "table"
+      ],
+      [
+       "barbecue sauce",
+       20,
+       "sauce",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Smokehouse Beef Short Rib Sandwich",
+     "kcal": 590,
+     "proteinG": 26.0,
+     "app": {
+      "kcal": 621,
+      "proteinG": 23.1,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "SOY",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "hamburger buns",
+       55,
+       "staple",
+       "table"
+      ],
+      [
+       "beef short ribs, raw",
+       92,
+       "protein",
+       "table"
+      ],
+      [
+       "cheddar cheese",
+       18,
+       "other",
+       "table"
+      ],
+      [
+       "barbecue sauce",
+       18,
+       "sauce",
+       "table"
+      ],
+      [
+       "onions, raw",
+       9.2,
+       "veg",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Double Roast Beef",
+     "kcal": 510,
+     "proteinG": 38.0,
+     "app": {
+      "kcal": 510,
+      "proteinG": 32.4,
+      "type": "main",
+      "allergens": [
+       "SOY",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "hamburger buns",
+       69,
+       "staple",
+       "table"
+      ],
+      [
+       "ground beef, 85% lean, raw",
+       138,
+       "protein",
+       "table"
+      ],
+      [
+       "barbecue sauce",
+       13,
+       "sauce",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "5 piece Prime-Cut Chicken Tenders",
+     "kcal": 600,
+     "proteinG": 39.0,
+     "app": {
+      "kcal": 609,
+      "proteinG": 46.0,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "EGG",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "chicken breast, skinless, boneless, cooked",
+       117,
+       "protein",
+       "table"
+      ],
+      [
+       "all-purpose flour",
+       35,
+       "other",
+       "table"
+      ],
+      [
+       "egg, whole, raw",
+       20,
+       "other",
+       "table"
+      ],
+      [
+       "bread crumbs, dry",
+       26,
+       "other",
+       "table"
+      ],
+      [
+       "canola oil",
+       18,
+       "oil",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Turkey 'n Cheese Slider",
+     "kcal": 200,
+     "proteinG": 14.0,
+     "app": {
+      "kcal": 250,
+      "proteinG": 14.0,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "SOY",
+       "GLUTEN",
+       "SESAME"
+      ]
+     },
+     "foods": [
+      [
+       "hamburger buns",
+       34,
+       "staple",
+       "table"
+      ],
+      [
+       "whole turkey, roasted",
+       30,
+       "protein",
+       "table"
+      ],
+      [
+       "american cheese, sliced",
+       11,
+       "other",
+       "table"
+      ],
+      [
+       "mayonnaise",
+       8.5,
+       "sauce",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Ham & Swiss Melt",
+     "kcal": 300,
+     "proteinG": 18.0,
+     "app": {
+      "kcal": 400,
+      "proteinG": 22.0,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "white bread, sliced",
+       56,
+       "staple",
+       "table"
+      ],
+      [
+       "ham, sliced",
+       97,
+       "protein",
+       "table"
+      ],
+      [
+       "swiss cheese",
+       23,
+       "other",
+       "estimate"
+      ],
+      [
+       "butter, salted",
+       9.3,
+       "oil",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Turkey Gyro",
+     "kcal": 470,
+     "proteinG": 25.0,
+     "app": {
+      "kcal": 470,
+      "proteinG": 28.0,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "SOY",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "pita bread, white",
+       116,
+       "staple",
+       "table"
+      ],
+      [
+       "whole turkey, roasted",
+       53,
+       "protein",
+       "table"
+      ],
+      [
+       "tomatoes, raw",
+       44,
+       "veg",
+       "table"
+      ],
+      [
+       "onions, raw",
+       29,
+       "veg",
+       "table"
+      ],
+      [
+       "plain yogurt, whole milk",
+       44,
+       "sauce",
+       "table"
+      ],
+      [
+       "cucumber, raw",
+       29,
+       "veg",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Greek Gyro",
+     "kcal": 710,
+     "proteinG": 23.0,
+     "app": {
+      "kcal": 709,
+      "proteinG": 30.6,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "pita bread, white",
+       90,
+       "staple",
+       "table"
+      ],
+      [
+       "ground lamb, raw",
+       120,
+       "protein",
+       "table"
+      ],
+      [
+       "tomatoes, raw",
+       40,
+       "veg",
+       "table"
+      ],
+      [
+       "onions, raw",
+       30,
+       "veg",
+       "table"
+      ],
+      [
+       "plain yogurt, whole milk",
+       50,
+       "sauce",
+       "table"
+      ],
+      [
+       "cucumber, raw",
+       30,
+       "veg",
+       "table"
+      ],
+      [
+       "olive oil",
+       8.0,
+       "oil",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Half Pound French Dip & Swiss",
+     "kcal": 750,
+     "proteinG": 55.0,
+     "app": {
+      "kcal": 740,
+      "proteinG": 48.1,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "SOY",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "french bread",
+       96,
+       "staple",
+       "table"
+      ],
+      [
+       "top sirloin steak, raw",
+       158,
+       "protein",
+       "table"
+      ],
+      [
+       "american cheese, sliced",
+       24,
+       "other",
+       "table"
+      ],
+      [
+       "au jus gravy, canned",
+       96,
+       "sauce",
+       "table"
+      ],
+      [
+       "butter, salted",
+       8.0,
+       "oil",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Buttermilk Crispy Chicken Sandwich",
+     "kcal": 550,
+     "proteinG": 29.0,
+     "app": {
+      "kcal": 621,
+      "proteinG": 33.0,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "EGG",
+       "SOY",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "hamburger buns",
+       53,
+       "staple",
+       "table"
+      ],
+      [
+       "chicken breast, skinless, boneless, raw",
+       110,
+       "protein",
+       "table"
+      ],
+      [
+       "all-purpose flour",
+       20,
+       "other",
+       "table"
+      ],
+      [
+       "buttermilk",
+       26,
+       "other",
+       "table"
+      ],
+      [
+       "canola oil",
+       16,
+       "oil",
+       "table"
+      ],
+      [
+       "mayonnaise",
+       16,
+       "sauce",
+       "table"
+      ],
+      [
+       "dill pickles",
+       13,
+       "veg",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Ultimate BLT",
+     "kcal": 980,
+     "proteinG": 43.0,
+     "app": {
+      "kcal": 640,
+      "proteinG": 16.4,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "EGG",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "white bread, sliced",
+       85,
+       "staple",
+       "table"
+      ],
+      [
+       "bacon, raw",
+       56,
+       "protein",
+       "table"
+      ],
+      [
+       "tomatoes, raw",
+       47,
+       "veg",
+       "table"
+      ],
+      [
+       "butterhead lettuce, raw",
+       90,
+       "veg",
+       "table"
+      ],
+      [
+       "mayonnaise",
+       23,
+       "sauce",
+       "table"
+      ]
+     ]
+    }
+   ],
+   "choices": [
+    {
+     "budget": {
+      "kcal": 900,
+      "proteinG": 40
+     },
+     "app": 1,
+     "direct": 3,
+     "misfit": {
+      "app": 0.022222222222222233,
+      "direct": 0.2666666666666667,
+      "random": 0.4288888888888889,
+      "best": 0.013333333333333287
+     },
+     "random_good": 0.3333333333333333
+    },
+    {
+     "budget": {
+      "kcal": 950,
+      "proteinG": 20
+     },
+     "app": 1,
+     "direct": 5,
+     "misfit": {
+      "app": 0.056842105263157895,
+      "direct": 0.7515789473684211,
+      "random": 0.25842105263157894,
+      "best": 0.04842105263157892
+     },
+     "random_good": 0.5833333333333334
+    },
+    {
+     "budget": {
+      "kcal": 350,
+      "proteinG": 20
+     },
+     "app": 6,
+     "direct": 5,
+     "misfit": {
+      "app": 0.07999999999999999,
+      "direct": 0.4628571428571429,
+      "random": 1.3614285714285714,
+      "best": 0.07999999999999999
+     },
+     "random_good": 0.16666666666666666
+    },
+    {
+     "budget": {
+      "kcal": 950,
+      "proteinG": 35
+     },
+     "app": 1,
+     "direct": 3,
+     "misfit": {
+      "app": 0.056842105263157895,
+      "direct": 0.25052631578947365,
+      "random": 0.40032581453634086,
+      "best": 0.04842105263157892
+     },
+     "random_good": 0.3333333333333333
+    }
+   ]
+  },
+  {
+   "menu": "Dairy Queen",
+   "seconds": 3.78,
+   "dishes": [
+    {
+     "name": "Chili Cheese Dog",
+     "kcal": 380,
+     "proteinG": 16.0,
+     "app": {
+      "kcal": 520,
+      "proteinG": 23.5,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "SOY",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "hamburger buns",
+       37,
+       "staple",
+       "table"
+      ],
+      [
+       "frankfurter, beef",
+       56,
+       "protein",
+       "table"
+      ],
+      [
+       "ground beef, 85% lean, raw",
+       37,
+       "protein",
+       "table"
+      ],
+      [
+       "cheddar cheese",
+       19,
+       "other",
+       "table"
+      ],
+      [
+       "kidney beans, cooked",
+       25,
+       "other",
+       "table"
+      ],
+      [
+       "tomato sauce, canned",
+       19,
+       "sauce",
+       "table"
+      ],
+      [
+       "onions, raw",
+       9.3,
+       "veg",
+       "table"
+      ],
+      [
+       "canola oil",
+       5.0,
+       "oil",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Deluxe Double Hamburger",
+     "kcal": 540,
+     "proteinG": 29.0,
+     "app": {
+      "kcal": 901,
+      "proteinG": 46.9,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "EGG",
+       "SOY",
+       "GLUTEN",
+       "SESAME"
+      ]
+     },
+     "foods": [
+      [
+       "hamburger buns",
+       84,
+       "staple",
+       "table"
+      ],
+      [
+       "ground beef, 85% lean, raw",
+       167,
+       "protein",
+       "table"
+      ],
+      [
+       "american cheese, sliced",
+       37,
+       "other",
+       "table"
+      ],
+      [
+       "mayonnaise",
+       23,
+       "sauce",
+       "table"
+      ],
+      [
+       "iceberg lettuce, raw",
+       19,
+       "veg",
+       "table"
+      ],
+      [
+       "tomatoes, raw",
+       19,
+       "veg",
+       "table"
+      ],
+      [
+       "onions, raw",
+       14,
+       "veg",
+       "table"
+      ],
+      [
+       "dill pickles",
+       14,
+       "veg",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Large Cheese Curds",
+     "kcal": 1050,
+     "proteinG": 43.0,
+     "app": {
+      "kcal": 781,
+      "proteinG": 30.0,
+      "type": "side",
+      "allergens": [
+       "DAIRY",
+       "EGG",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "cheddar cheese",
+       103,
+       "protein",
+       "table"
+      ],
+      [
+       "all-purpose flour",
+       27,
+       "other",
+       "table"
+      ],
+      [
+       "egg, whole, raw",
+       11,
+       "other",
+       "table"
+      ],
+      [
+       "bread crumbs, dry",
+       17,
+       "other",
+       "table"
+      ],
+      [
+       "canola oil",
+       21,
+       "oil",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Grilled Chicken Wrap",
+     "kcal": 280,
+     "proteinG": 15.0,
+     "app": {
+      "kcal": 480,
+      "proteinG": 32.0,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "SOY",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "flour tortillas",
+       53,
+       "staple",
+       "table"
+      ],
+      [
+       "chicken breast, skinless, boneless, cooked",
+       79,
+       "protein",
+       "table"
+      ],
+      [
+       "romaine lettuce, raw",
+       23,
+       "veg",
+       "table"
+      ],
+      [
+       "tomatoes, raw",
+       19,
+       "veg",
+       "table"
+      ],
+      [
+       "ranch dressing",
+       19,
+       "sauce",
+       "table"
+      ],
+      [
+       "cheddar cheese",
+       11,
+       "other",
+       "table"
+      ],
+      [
+       "canola oil",
+       6.1,
+       "oil",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Deluxe Cheeseburger",
+     "kcal": 400,
+     "proteinG": 20.0,
+     "app": {
+      "kcal": 699,
+      "proteinG": 37.0,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "EGG",
+       "SOY",
+       "GLUTEN",
+       "SESAME"
+      ]
+     },
+     "foods": [
+      [
+       "hamburger buns",
+       71,
+       "staple",
+       "table"
+      ],
+      [
+       "ground beef, 85% lean, raw",
+       119,
+       "protein",
+       "table"
+      ],
+      [
+       "cheddar cheese",
+       32,
+       "protein",
+       "table"
+      ],
+      [
+       "mayonnaise",
+       16,
+       "sauce",
+       "table"
+      ],
+      [
+       "iceberg lettuce, raw",
+       12,
+       "veg",
+       "table"
+      ],
+      [
+       "tomatoes, raw",
+       12,
+       "veg",
+       "table"
+      ],
+      [
+       "onions, raw",
+       7.9,
+       "veg",
+       "table"
+      ],
+      [
+       "dill pickles",
+       7.9,
+       "veg",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Hot Dog",
+     "kcal": 290,
+     "proteinG": 11.0,
+     "app": {
+      "kcal": 311,
+      "proteinG": 10.9,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "EGG",
+       "SOY",
+       "GLUTEN",
+       "SESAME"
+      ]
+     },
+     "foods": [
+      [
+       "hamburger buns",
+       44,
+       "staple",
+       "table"
+      ],
+      [
+       "frankfurter, beef",
+       57,
+       "protein",
+       "table"
+      ],
+      [
+       "yellow mustard, prepared",
+       6.3,
+       "sauce",
+       "table"
+      ],
+      [
+       "onions, raw",
+       6.3,
+       "veg",
+       "table"
+      ],
+      [
+       "dill pickles",
+       6.3,
+       "veg",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Original Double Cheeseburger",
+     "kcal": 630,
+     "proteinG": 34.0,
+     "app": {
+      "kcal": 621,
+      "proteinG": 33.4,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "EGG",
+       "SOY",
+       "GLUTEN",
+       "SESAME"
+      ]
+     },
+     "foods": [
+      [
+       "hamburger buns",
+       60,
+       "staple",
+       "table"
+      ],
+      [
+       "ground beef, 85% lean, raw",
+       120,
+       "protein",
+       "table"
+      ],
+      [
+       "american cheese, sliced",
+       27,
+       "protein",
+       "table"
+      ],
+      [
+       "mayonnaise",
+       13,
+       "sauce",
+       "table"
+      ],
+      [
+       "iceberg lettuce, raw",
+       10.0,
+       "veg",
+       "table"
+      ],
+      [
+       "tomatoes, raw",
+       10.0,
+       "veg",
+       "table"
+      ],
+      [
+       "onions, raw",
+       6.7,
+       "veg",
+       "table"
+      ],
+      [
+       "dill pickles",
+       6.7,
+       "veg",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Grilled Chicken Garden Greens Salad",
+     "kcal": 150,
+     "proteinG": 23.0,
+     "app": {
+      "kcal": 230,
+      "proteinG": 25.9,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "EGG",
+       "SOY",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "chicken breast, skinless, boneless, cooked",
+       78,
+       "protein",
+       "table"
+      ],
+      [
+       "romaine lettuce, raw",
+       26,
+       "veg",
+       "table"
+      ],
+      [
+       "ranch dressing",
+       9.8,
+       "sauce",
+       "table"
+      ],
+      [
+       "tomatoes, raw",
+       9.8,
+       "veg",
+       "table"
+      ],
+      [
+       "cucumber, raw",
+       6.6,
+       "veg",
+       "table"
+      ],
+      [
+       "carrots, raw",
+       6.6,
+       "veg",
+       "table"
+      ],
+      [
+       "cheddar cheese",
+       4.9,
+       "protein",
+       "table"
+      ],
+      [
+       "olive oil",
+       3.3,
+       "oil",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "1/4 lb. Bacon Cheese GrillBurger",
+     "kcal": 630,
+     "proteinG": 30.0,
+     "app": {
+      "kcal": 850,
+      "proteinG": 37.8,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "EGG",
+       "SOY",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "ground beef, 85% lean, raw",
+       113,
+       "protein",
+       "table"
+      ],
+      [
+       "hamburger buns",
+       80,
+       "staple",
+       "table"
+      ],
+      [
+       "bacon, raw",
+       30,
+       "protein",
+       "table"
+      ],
+      [
+       "american cheese, sliced",
+       28,
+       "other",
+       "table"
+      ],
+      [
+       "mayonnaise",
+       15,
+       "sauce",
+       "table"
+      ],
+      [
+       "butter, salted",
+       8.0,
+       "oil",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "1/2 lb. GrillBurger with Cheese",
+     "kcal": 800,
+     "proteinG": 40.0,
+     "app": {
+      "kcal": 1000,
+      "proteinG": 56.8,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "EGG",
+       "SOY",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "ground beef, 85% lean, raw",
+       233,
+       "protein",
+       "table"
+      ],
+      [
+       "hamburger buns",
+       82,
+       "staple",
+       "table"
+      ],
+      [
+       "american cheese, sliced",
+       29,
+       "other",
+       "table"
+      ],
+      [
+       "mayonnaise",
+       15,
+       "sauce",
+       "table"
+      ],
+      [
+       "butter, salted",
+       8.2,
+       "oil",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Deluxe Hamburger",
+     "kcal": 350,
+     "proteinG": 17.0,
+     "app": {
+      "kcal": 560,
+      "proteinG": 26.2,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "EGG",
+       "SOY",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "ground beef, 85% lean, raw",
+       86,
+       "protein",
+       "table"
+      ],
+      [
+       "hamburger buns",
+       61,
+       "staple",
+       "table"
+      ],
+      [
+       "american cheese, sliced",
+       21,
+       "other",
+       "table"
+      ],
+      [
+       "mayonnaise",
+       11,
+       "sauce",
+       "table"
+      ],
+      [
+       "butter, salted",
+       6.1,
+       "oil",
+       "table"
+      ],
+      [
+       "iceberg lettuce, raw",
+       11,
+       "veg",
+       "table"
+      ],
+      [
+       "tomatoes, raw",
+       15,
+       "veg",
+       "table"
+      ],
+      [
+       "onions, raw",
+       7.6,
+       "veg",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "4 Piece Chicken Strip Basket w/ Country Gravy",
+     "kcal": 1030,
+     "proteinG": 35.0,
+     "app": {
+      "kcal": 1180,
+      "proteinG": 52.0,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "EGG",
+       "SOY",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "chicken breast, skinless, boneless, raw",
+       136,
+       "protein",
+       "table"
+      ],
+      [
+       "all-purpose flour",
+       78,
+       "other",
+       "table"
+      ],
+      [
+       "canola oil",
+       39,
+       "oil",
+       "table"
+      ],
+      [
+       "chicken gravy, ready to serve",
+       156,
+       "sauce",
+       "table"
+      ],
+      [
+       "hamburger buns",
+       104,
+       "staple",
+       "table"
+      ],
+      [
+       "egg, whole, raw",
+       17,
+       "other",
+       "table"
+      ]
+     ]
+    }
+   ],
+   "choices": [
+    {
+     "budget": {
+      "kcal": 850,
+      "proteinG": 20
+     },
+     "app": 2,
+     "direct": 3,
+     "misfit": {
+      "app": 0.47058823529411775,
+      "direct": 0.6164705882352941,
+      "random": 0.36823529411764705,
+      "best": 0.0
+     },
+     "random_good": 0.3333333333333333
+    },
+    {
+     "budget": {
+      "kcal": 700,
+      "proteinG": 25
+     },
+     "app": 4,
+     "direct": 3,
+     "misfit": {
+      "app": 0.38285714285714284,
+      "direct": 0.68,
+      "random": 0.4827619047619048,
+      "best": 0.0
+     },
+     "random_good": 0.25
+    },
+    {
+     "budget": {
+      "kcal": 950,
+      "proteinG": 35
+     },
+     "app": 1,
+     "direct": 3,
+     "misfit": {
+      "app": 0.36240601503759395,
+      "direct": 0.9013533834586467,
+      "random": 0.5145363408521304,
+      "best": 0.00631578947368423
+     },
+     "random_good": 0.3333333333333333
+    },
+    {
+     "budget": {
+      "kcal": 450,
+      "proteinG": 20
+     },
+     "app": 3,
+     "direct": 3,
+     "misfit": {
+      "app": 0.38222222222222224,
+      "direct": 0.38222222222222224,
+      "random": 0.8718518518518518,
+      "best": 0.0
+     },
+     "random_good": 0.25
+    }
+   ]
+  },
+  {
+   "menu": "Dairy Queen",
+   "seconds": 3.91,
+   "dishes": [
+    {
+     "name": "Pork Tenderloin Sandwich",
+     "kcal": 580,
+     "proteinG": 19.0,
+     "app": {
+      "kcal": 720,
+      "proteinG": 38.0,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "EGG",
+       "SOY",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "pork tenderloin, raw",
+       114,
+       "protein",
+       "table"
+      ],
+      [
+       "hamburger buns",
+       66,
+       "staple",
+       "table"
+      ],
+      [
+       "all-purpose flour",
+       24,
+       "other",
+       "table"
+      ],
+      [
+       "egg, whole, raw",
+       19,
+       "other",
+       "table"
+      ],
+      [
+       "bread crumbs, dry",
+       19,
+       "other",
+       "table"
+      ],
+      [
+       "canola oil",
+       14,
+       "oil",
+       "table"
+      ],
+      [
+       "mayonnaise",
+       14,
+       "sauce",
+       "table"
+      ],
+      [
+       "dill pickles",
+       14,
+       "veg",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Chili Dog",
+     "kcal": 330,
+     "proteinG": 13.0,
+     "app": {
+      "kcal": 481,
+      "proteinG": 23.4,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "SOY",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "frankfurter, beef",
+       57,
+       "protein",
+       "table"
+      ],
+      [
+       "hamburger buns",
+       44,
+       "staple",
+       "table"
+      ],
+      [
+       "ground beef, 85% lean, raw",
+       38,
+       "protein",
+       "table"
+      ],
+      [
+       "kidney beans, cooked",
+       25,
+       "protein",
+       "table"
+      ],
+      [
+       "tomato sauce, canned",
+       32,
+       "sauce",
+       "table"
+      ],
+      [
+       "cheddar cheese",
+       13,
+       "other",
+       "table"
+      ],
+      [
+       "onions, raw",
+       9.5,
+       "veg",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Barbecue Pork Sandwich",
+     "kcal": 310,
+     "proteinG": 17.0,
+     "app": {
+      "kcal": 560,
+      "proteinG": 28.9,
+      "type": "main",
+      "allergens": [
+       "SOY",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "pork shoulder, raw",
+       126,
+       "protein",
+       "table"
+      ],
+      [
+       "hamburger buns",
+       68,
+       "staple",
+       "table"
+      ],
+      [
+       "barbecue sauce",
+       39,
+       "sauce",
+       "table"
+      ],
+      [
+       "cabbage, raw",
+       29,
+       "veg",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Chicken Bacon Ranch Sandwich",
+     "kcal": 500,
+     "proteinG": 33.0,
+     "app": {
+      "kcal": 778,
+      "proteinG": 42.0,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "EGG",
+       "SOY",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "chicken breast, skinless, boneless, cooked",
+       72,
+       "protein",
+       "table"
+      ],
+      [
+       "hamburger buns",
+       86,
+       "staple",
+       "table"
+      ],
+      [
+       "bacon, raw",
+       37,
+       "protein",
+       "table"
+      ],
+      [
+       "ranch dressing",
+       37,
+       "sauce",
+       "table"
+      ],
+      [
+       "cheddar cheese",
+       25,
+       "other",
+       "table"
+      ],
+      [
+       "romaine lettuce, raw",
+       25,
+       "veg",
+       "table"
+      ],
+      [
+       "tomatoes, raw",
+       25,
+       "veg",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "3 chicken strips Chicken Strips",
+     "kcal": 350,
+     "proteinG": 22.0,
+     "app": {
+      "kcal": 420,
+      "proteinG": 36.0,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "EGG",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "chicken breast, skinless, boneless, cooked",
+       97,
+       "protein",
+       "table"
+      ],
+      [
+       "all-purpose flour",
+       20,
+       "other",
+       "table"
+      ],
+      [
+       "egg, whole, raw",
+       16,
+       "other",
+       "table"
+      ],
+      [
+       "bread crumbs, dry",
+       15,
+       "other",
+       "table"
+      ],
+      [
+       "canola oil",
+       12,
+       "oil",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Original Cheeseburger",
+     "kcal": 400,
+     "proteinG": 19.0,
+     "app": {
+      "kcal": 619,
+      "proteinG": 32.5,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "SOY",
+       "GLUTEN",
+       "SESAME"
+      ]
+     },
+     "foods": [
+      [
+       "hamburger buns",
+       69,
+       "staple",
+       "table"
+      ],
+      [
+       "ground beef, 85% lean, raw",
+       104,
+       "protein",
+       "table"
+      ],
+      [
+       "cheddar cheese",
+       26,
+       "other",
+       "table"
+      ],
+      [
+       "tomatoes, raw",
+       17,
+       "veg",
+       "table"
+      ],
+      [
+       "iceberg lettuce, raw",
+       13,
+       "veg",
+       "table"
+      ],
+      [
+       "onions, raw",
+       8.7,
+       "veg",
+       "table"
+      ],
+      [
+       "dill pickles",
+       8.7,
+       "veg",
+       "table"
+      ],
+      [
+       "mayonnaise",
+       13,
+       "sauce",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Bacon Cheese Dog",
+     "kcal": 420,
+     "proteinG": 19.0,
+     "app": {
+      "kcal": 560,
+      "proteinG": 20.2,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "SOY",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "hamburger buns",
+       63,
+       "staple",
+       "table"
+      ],
+      [
+       "frankfurter, beef",
+       70,
+       "protein",
+       "table"
+      ],
+      [
+       "bacon, raw",
+       23,
+       "protein",
+       "table"
+      ],
+      [
+       "american cheese, sliced",
+       16,
+       "other",
+       "table"
+      ],
+      [
+       "onions, raw",
+       7.8,
+       "veg",
+       "table"
+      ],
+      [
+       "yellow mustard, prepared",
+       7.8,
+       "sauce",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Crispy Chicken Garden Greens Salad",
+     "kcal": 280,
+     "proteinG": 17.0,
+     "app": {
+      "kcal": 381,
+      "proteinG": 27.9,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "EGG",
+       "SOY",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "chicken breast, skinless, boneless, cooked",
+       71,
+       "protein",
+       "table"
+      ],
+      [
+       "romaine lettuce, raw",
+       35,
+       "veg",
+       "table"
+      ],
+      [
+       "all-purpose flour",
+       13,
+       "other",
+       "table"
+      ],
+      [
+       "bread crumbs, dry",
+       11,
+       "other",
+       "table"
+      ],
+      [
+       "egg, whole, raw",
+       12,
+       "other",
+       "table"
+      ],
+      [
+       "canola oil",
+       8.7,
+       "oil",
+       "table"
+      ],
+      [
+       "ranch dressing",
+       13,
+       "sauce",
+       "table"
+      ],
+      [
+       "parmesan cheese, grated",
+       4.3,
+       "other",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Steak Finger Basket",
+     "kcal": 910,
+     "proteinG": 23.0,
+     "app": {
+      "kcal": 850,
+      "proteinG": 40.1,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "EGG",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "french fries",
+       68,
+       "staple",
+       "estimate"
+      ],
+      [
+       "steak, breaded and fried",
+       138,
+       "protein",
+       "estimate"
+      ],
+      [
+       "all-purpose flour",
+       11,
+       "other",
+       "table"
+      ],
+      [
+       "egg, whole, raw",
+       20,
+       "other",
+       "table"
+      ],
+      [
+       "bread crumbs, dry",
+       9.0,
+       "other",
+       "table"
+      ],
+      [
+       "canola oil",
+       6.8,
+       "oil",
+       "table"
+      ],
+      [
+       "white bread, sliced",
+       27,
+       "staple",
+       "table"
+      ],
+      [
+       "ranch dressing",
+       14,
+       "sauce",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Crispy Fish Sandwich",
+     "kcal": 470,
+     "proteinG": 17.0,
+     "app": {
+      "kcal": 640,
+      "proteinG": 25.9,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "EGG",
+       "FISH",
+       "SOY",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "cod, raw",
+       67,
+       "protein",
+       "table"
+      ],
+      [
+       "hamburger buns",
+       71,
+       "staple",
+       "table"
+      ],
+      [
+       "all-purpose flour",
+       25,
+       "other",
+       "table"
+      ],
+      [
+       "bread crumbs, dry",
+       20,
+       "other",
+       "table"
+      ],
+      [
+       "egg, whole, raw",
+       11,
+       "other",
+       "table"
+      ],
+      [
+       "canola oil",
+       15,
+       "oil",
+       "table"
+      ],
+      [
+       "tartar sauce",
+       30,
+       "sauce",
+       "table"
+      ],
+      [
+       "iceberg lettuce, raw",
+       15,
+       "veg",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Chili Cheese Mega Dog",
+     "kcal": 760,
+     "proteinG": 32.0,
+     "app": {
+      "kcal": 779,
+      "proteinG": 33.9,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "SOY",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "frankfurter, beef",
+       94,
+       "protein",
+       "table"
+      ],
+      [
+       "hamburger buns",
+       73,
+       "staple",
+       "table"
+      ],
+      [
+       "chili with beans",
+       105,
+       "other",
+       "estimate"
+      ],
+      [
+       "cheddar cheese",
+       31,
+       "other",
+       "table"
+      ],
+      [
+       "onions, raw",
+       16,
+       "veg",
+       "table"
+      ],
+      [
+       "yellow mustard, prepared",
+       10,
+       "sauce",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "1/4 lb. GrillBurger with Cheese",
+     "kcal": 540,
+     "proteinG": 23.0,
+     "app": {
+      "kcal": 700,
+      "proteinG": 36.1,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "SOY",
+       "GLUTEN",
+       "SESAME"
+      ]
+     },
+     "foods": [
+      [
+       "ground beef, 85% lean, raw",
+       122,
+       "protein",
+       "table"
+      ],
+      [
+       "hamburger buns",
+       74,
+       "staple",
+       "table"
+      ],
+      [
+       "american cheese, sliced",
+       30,
+       "other",
+       "table"
+      ],
+      [
+       "iceberg lettuce, raw",
+       16,
+       "veg",
+       "table"
+      ],
+      [
+       "tomatoes, raw",
+       21,
+       "veg",
+       "table"
+      ],
+      [
+       "onions, raw",
+       16,
+       "veg",
+       "table"
+      ],
+      [
+       "dill pickles",
+       16,
+       "veg",
+       "table"
+      ],
+      [
+       "mayonnaise",
+       16,
+       "sauce",
+       "table"
+      ]
+     ]
+    }
+   ],
+   "choices": [
+    {
+     "budget": {
+      "kcal": 550,
+      "proteinG": 40
+     },
+     "app": 4,
+     "direct": 7,
+     "misfit": {
+      "app": 0.5309090909090909,
+      "direct": 0.7327272727272727,
+      "random": 0.6451515151515151,
+      "best": 0.14000000000000004
+     },
+     "random_good": 0.08333333333333333
+    },
+    {
+     "budget": {
+      "kcal": 500,
+      "proteinG": 25
+     },
+     "app": 4,
+     "direct": 7,
+     "misfit": {
+      "app": 0.21600000000000003,
+      "direct": 0.4879999999999999,
+      "random": 0.48733333333333334,
+      "best": 0.0
+     },
+     "random_good": 0.4166666666666667
+    },
+    {
+     "budget": {
+      "kcal": 950,
+      "proteinG": 25
+     },
+     "app": 8,
+     "direct": 7,
+     "misfit": {
+      "app": 0.06399999999999997,
+      "direct": 0.7002105263157895,
+      "random": 0.4393333333333333,
+      "best": 0.03999999999999995
+     },
+     "random_good": 0.16666666666666666
+    },
+    {
+     "budget": {
+      "kcal": 500,
+      "proteinG": 30
+     },
+     "app": 4,
+     "direct": 7,
+     "misfit": {
+      "app": 0.33333333333333337,
+      "direct": 0.5786666666666667,
+      "random": 0.5713333333333334,
+      "best": 0.0
+     },
+     "random_good": 0.08333333333333333
+    }
+   ]
+  },
+  {
+   "menu": "Dairy Queen",
+   "seconds": 3.46,
+   "dishes": [
+    {
+     "name": "Crispy Chicken Sandwich",
+     "kcal": 600,
+     "proteinG": 24.0,
+     "app": {
+      "kcal": 619,
+      "proteinG": 27.0,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "EGG",
+       "SOY",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "chicken breast, skinless, boneless, cooked",
+       60,
+       "protein",
+       "table"
+      ],
+      [
+       "hamburger buns",
+       60,
+       "staple",
+       "table"
+      ],
+      [
+       "all-purpose flour",
+       23,
+       "other",
+       "table"
+      ],
+      [
+       "canola oil",
+       19,
+       "oil",
+       "table"
+      ],
+      [
+       "mayonnaise",
+       15,
+       "sauce",
+       "table"
+      ],
+      [
+       "butterhead lettuce, raw",
+       6.0,
+       "veg",
+       "table"
+      ],
+      [
+       "dill pickles",
+       11,
+       "veg",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Breaded Mushrooms",
+     "kcal": 250,
+     "proteinG": 7.0,
+     "app": {
+      "kcal": 480,
+      "proteinG": 12.1,
+      "type": "side",
+      "allergens": [
+       "DAIRY",
+       "EGG",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "white mushrooms, raw",
+       138,
+       "veg",
+       "table"
+      ],
+      [
+       "all-purpose flour",
+       27,
+       "other",
+       "table"
+      ],
+      [
+       "canola oil",
+       20,
+       "oil",
+       "table"
+      ],
+      [
+       "egg, whole, raw",
+       23,
+       "other",
+       "table"
+      ],
+      [
+       "bread crumbs, dry",
+       13,
+       "other",
+       "table"
+      ],
+      [
+       "ranch dressing",
+       20,
+       "sauce",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Deluxe Double Cheeseburger",
+     "kcal": 640,
+     "proteinG": 34.0,
+     "app": {
+      "kcal": 1049,
+      "proteinG": 55.3,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "EGG",
+       "SOY",
+       "GLUTEN",
+       "SESAME"
+      ]
+     },
+     "foods": [
+      [
+       "ground beef, 85% lean, raw",
+       182,
+       "protein",
+       "table"
+      ],
+      [
+       "hamburger buns",
+       81,
+       "staple",
+       "table"
+      ],
+      [
+       "cheddar cheese",
+       40,
+       "protein",
+       "table"
+      ],
+      [
+       "bacon, raw",
+       30,
+       "protein",
+       "table"
+      ],
+      [
+       "mayonnaise",
+       20,
+       "sauce",
+       "table"
+      ],
+      [
+       "butterhead lettuce, raw",
+       3.8,
+       "veg",
+       "table"
+      ],
+      [
+       "tomatoes, raw",
+       20,
+       "veg",
+       "table"
+      ],
+      [
+       "dill pickles",
+       15,
+       "veg",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Grilled Chicken BLT Salad",
+     "kcal": 380,
+     "proteinG": 42.0,
+     "app": {
+      "kcal": 430,
+      "proteinG": 34.9,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "EGG"
+      ]
+     },
+     "foods": [
+      [
+       "chicken breast, skinless, boneless, cooked",
+       91,
+       "protein",
+       "table"
+      ],
+      [
+       "romaine lettuce, raw",
+       77,
+       "veg",
+       "table"
+      ],
+      [
+       "bacon, raw",
+       23,
+       "protein",
+       "table"
+      ],
+      [
+       "tomatoes, raw",
+       38,
+       "veg",
+       "table"
+      ],
+      [
+       "ranch dressing",
+       31,
+       "sauce",
+       "table"
+      ],
+      [
+       "parmesan cheese, grated",
+       7.7,
+       "other",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Corn Dog",
+     "kcal": 260,
+     "proteinG": 6.0,
+     "app": {
+      "kcal": 380,
+      "proteinG": 11.0,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "EGG",
+       "SOY",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "frankfurter, beef",
+       40,
+       "protein",
+       "table"
+      ],
+      [
+       "all-purpose flour",
+       26,
+       "other",
+       "table"
+      ],
+      [
+       "cornmeal, whole-grain",
+       14,
+       "other",
+       "table"
+      ],
+      [
+       "egg, whole, raw",
+       18,
+       "other",
+       "table"
+      ],
+      [
+       "2% milk",
+       17,
+       "other",
+       "table"
+      ],
+      [
+       "corn oil",
+       8.5,
+       "oil",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Regular Cheese Curds",
+     "kcal": 550,
+     "proteinG": 35.0,
+     "app": {
+      "kcal": 560,
+      "proteinG": 26.0,
+      "type": "side",
+      "allergens": [
+       "DAIRY",
+       "EGG",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "cheddar cheese",
+       73,
+       "protein",
+       "table"
+      ],
+      [
+       "all-purpose flour",
+       18,
+       "other",
+       "table"
+      ],
+      [
+       "egg, whole, raw",
+       40,
+       "other",
+       "table"
+      ],
+      [
+       "2% milk",
+       18,
+       "other",
+       "table"
+      ],
+      [
+       "bread crumbs, dry",
+       12,
+       "other",
+       "table"
+      ],
+      [
+       "canola oil",
+       9.2,
+       "oil",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "1/2 lb. FlameThrower GrillBurger",
+     "kcal": 1000,
+     "proteinG": 46.0,
+     "app": {
+      "kcal": 999,
+      "proteinG": 47.0,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "SOY",
+       "GLUTEN",
+       "SESAME"
+      ]
+     },
+     "foods": [
+      [
+       "ground beef, 85% lean, raw",
+       165,
+       "protein",
+       "table"
+      ],
+      [
+       "hamburger buns",
+       78,
+       "staple",
+       "table"
+      ],
+      [
+       "american cheese, sliced",
+       29,
+       "protein",
+       "table"
+      ],
+      [
+       "bacon, raw",
+       24,
+       "protein",
+       "table"
+      ],
+      [
+       "jalapeno pepper, raw",
+       15,
+       "veg",
+       "table"
+      ],
+      [
+       "barbecue sauce",
+       19,
+       "sauce",
+       "table"
+      ],
+      [
+       "mayonnaise",
+       15,
+       "sauce",
+       "table"
+      ],
+      [
+       "canola oil",
+       9.7,
+       "oil",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Relish Dog",
+     "kcal": 350,
+     "proteinG": 13.0,
+     "app": {
+      "kcal": 330,
+      "proteinG": 11.7,
+      "type": "main",
+      "allergens": [
+       "SOY",
+       "GLUTEN",
+       "SESAME"
+      ]
+     },
+     "foods": [
+      [
+       "frankfurter, beef",
+       58,
+       "protein",
+       "table"
+      ],
+      [
+       "hamburger buns",
+       49,
+       "staple",
+       "table"
+      ],
+      [
+       "dill pickles",
+       16,
+       "veg",
+       "table"
+      ],
+      [
+       "yellow mustard, prepared",
+       8.2,
+       "sauce",
+       "table"
+      ],
+      [
+       "tomato sauce, canned",
+       12,
+       "sauce",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "6 Piece Chicken Strip Basket w/ Country Gravy",
+     "kcal": 1260,
+     "proteinG": 49.0,
+     "app": {
+      "kcal": 1249,
+      "proteinG": 54.9,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "EGG",
+       "SOY",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "chicken breast, skinless, boneless, cooked",
+       103,
+       "protein",
+       "table"
+      ],
+      [
+       "all-purpose flour",
+       76,
+       "other",
+       "table"
+      ],
+      [
+       "hamburger buns",
+       89,
+       "staple",
+       "table"
+      ],
+      [
+       "chicken gravy, ready to serve",
+       114,
+       "sauce",
+       "table"
+      ],
+      [
+       "canola oil",
+       38,
+       "oil",
+       "table"
+      ],
+      [
+       "egg, whole, raw",
+       14,
+       "other",
+       "table"
+      ],
+      [
+       "potatoes, raw",
+       190,
+       "staple",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Crispy Chicken BLT Salad",
+     "kcal": 520,
+     "proteinG": 37.0,
+     "app": {
+      "kcal": 521,
+      "proteinG": 32.0,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "EGG",
+       "SOY",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "chicken breast, skinless, boneless, cooked",
+       75,
+       "protein",
+       "table"
+      ],
+      [
+       "romaine lettuce, raw",
+       71,
+       "veg",
+       "table"
+      ],
+      [
+       "bacon, raw",
+       18,
+       "protein",
+       "table"
+      ],
+      [
+       "tomatoes, raw",
+       29,
+       "veg",
+       "table"
+      ],
+      [
+       "cheddar cheese",
+       15,
+       "other",
+       "table"
+      ],
+      [
+       "ranch dressing",
+       26,
+       "sauce",
+       "table"
+      ],
+      [
+       "all-purpose flour",
+       15,
+       "other",
+       "table"
+      ],
+      [
+       "canola oil",
+       8.8,
+       "oil",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "DQ Ultimate Burger",
+     "kcal": 780,
+     "proteinG": 41.0,
+     "app": {
+      "kcal": 900,
+      "proteinG": 44.8,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "EGG",
+       "SOY",
+       "GLUTEN",
+       "SESAME"
+      ]
+     },
+     "foods": [
+      [
+       "ground beef, 85% lean, raw",
+       149,
+       "protein",
+       "table"
+      ],
+      [
+       "hamburger buns",
+       79,
+       "staple",
+       "table"
+      ],
+      [
+       "american cheese, sliced",
+       30,
+       "other",
+       "table"
+      ],
+      [
+       "bacon, raw",
+       25,
+       "protein",
+       "table"
+      ],
+      [
+       "mayonnaise",
+       20,
+       "sauce",
+       "table"
+      ],
+      [
+       "iceberg lettuce, raw",
+       20,
+       "veg",
+       "table"
+      ],
+      [
+       "tomatoes, raw",
+       30,
+       "veg",
+       "table"
+      ],
+      [
+       "dill pickles",
+       20,
+       "veg",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Grilled Chicken Sandwich",
+     "kcal": 360,
+     "proteinG": 25.0,
+     "app": {
+      "kcal": 460,
+      "proteinG": 31.9,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "EGG",
+       "SOY",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "chicken breast, skinless, boneless, cooked",
+       84,
+       "protein",
+       "table"
+      ],
+      [
+       "hamburger buns",
+       56,
+       "staple",
+       "table"
+      ],
+      [
+       "mayonnaise",
+       14,
+       "sauce",
+       "table"
+      ],
+      [
+       "iceberg lettuce, raw",
+       14,
+       "veg",
+       "table"
+      ],
+      [
+       "tomatoes, raw",
+       21,
+       "veg",
+       "table"
+      ],
+      [
+       "canola oil",
+       7.1,
+       "oil",
+       "table"
+      ]
+     ]
+    }
+   ],
+   "choices": [
+    {
+     "budget": {
+      "kcal": 900,
+      "proteinG": 25
+     },
+     "app": 10,
+     "direct": 3,
+     "misfit": {
+      "app": 0.0,
+      "direct": 0.3422222222222222,
+      "random": 0.4388888888888889,
+      "best": 0.0
+     },
+     "random_good": 0.5
+    },
+    {
+     "budget": {
+      "kcal": 600,
+      "proteinG": 25
+     },
+     "app": 5,
+     "direct": 3,
+     "misfit": {
+      "app": 0.0,
+      "direct": 0.17333333333333334,
+      "random": 0.5944444444444444,
+      "best": 0.0
+     },
+     "random_good": 0.5
+    },
+    {
+     "budget": {
+      "kcal": 500,
+      "proteinG": 30
+     },
+     "app": 3,
+     "direct": 11,
+     "misfit": {
+      "app": 0.07199999999999998,
+      "direct": 0.2373333333333333,
+      "random": 0.8533333333333334,
+      "best": 0.07199999999999998
+     },
+     "random_good": 0.3333333333333333
+    },
+    {
+     "budget": {
+      "kcal": 900,
+      "proteinG": 50
+     },
+     "app": 10,
+     "direct": 3,
+     "misfit": {
+      "app": 0.14400000000000004,
+      "direct": 0.4702222222222222,
+      "random": 0.6268888888888889,
+      "best": 0.14400000000000004
+     },
+     "random_good": 0.08333333333333333
+    }
+   ]
+  },
+  {
+   "menu": "Taco Bell",
+   "seconds": 3.7,
+   "dishes": [
+    {
+     "name": "Cantina Power Burrito - Steak",
+     "kcal": 780,
+     "proteinG": 33.0,
+     "app": {
+      "kcal": 779,
+      "proteinG": 40.1,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "SOY",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "flour tortillas",
+       88,
+       "staple",
+       "table"
+      ],
+      [
+       "white rice, cooked",
+       74,
+       "staple",
+       "table"
+      ],
+      [
+       "flank steak, raw",
+       96,
+       "protein",
+       "table"
+      ],
+      [
+       "black beans, cooked",
+       52,
+       "protein",
+       "table"
+      ],
+      [
+       "cheddar cheese",
+       22,
+       "other",
+       "table"
+      ],
+      [
+       "sour cream",
+       18,
+       "sauce",
+       "table"
+      ],
+      [
+       "salsa, ready to serve",
+       18,
+       "sauce",
+       "table"
+      ],
+      [
+       "canola oil",
+       7.4,
+       "oil",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Doritos Cheesy Gordita Crunch - Cool Ranch",
+     "kcal": 490,
+     "proteinG": 20.0,
+     "app": {
+      "kcal": 501,
+      "proteinG": 21.3,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "SOY",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "ground beef, 85% lean, raw",
+       55,
+       "protein",
+       "table"
+      ],
+      [
+       "cheddar cheese",
+       24,
+       "other",
+       "table"
+      ],
+      [
+       "flour tortillas",
+       41,
+       "staple",
+       "table"
+      ],
+      [
+       "corn tortillas",
+       28,
+       "staple",
+       "table"
+      ],
+      [
+       "sour cream",
+       17,
+       "sauce",
+       "table"
+      ],
+      [
+       "iceberg lettuce, raw",
+       14,
+       "veg",
+       "table"
+      ],
+      [
+       "canola oil",
+       6.9,
+       "oil",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Chickstar",
+     "kcal": 620,
+     "proteinG": 17.0,
+     "app": {
+      "kcal": 660,
+      "proteinG": 30.1,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "EGG",
+       "SOY",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "chicken breast, skinless, boneless, cooked",
+       51,
+       "protein",
+       "table"
+      ],
+      [
+       "hamburger buns",
+       62,
+       "staple",
+       "table"
+      ],
+      [
+       "cheddar cheese",
+       27,
+       "other",
+       "table"
+      ],
+      [
+       "iceberg lettuce, raw",
+       18,
+       "veg",
+       "table"
+      ],
+      [
+       "tomatoes, raw",
+       18,
+       "veg",
+       "table"
+      ],
+      [
+       "mayonnaise",
+       18,
+       "sauce",
+       "table"
+      ],
+      [
+       "all-purpose flour",
+       13,
+       "other",
+       "table"
+      ],
+      [
+       "canola oil",
+       13,
+       "oil",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Express Taco Salad w/ Chips",
+     "kcal": 580,
+     "proteinG": 23.0,
+     "app": {
+      "kcal": 721,
+      "proteinG": 27.9,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "SOY",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "ground beef, 85% lean, raw",
+       84,
+       "protein",
+       "table"
+      ],
+      [
+       "tortilla chips, plain, salted",
+       56,
+       "staple",
+       "table"
+      ],
+      [
+       "cheddar cheese",
+       28,
+       "other",
+       "table"
+      ],
+      [
+       "iceberg lettuce, raw",
+       47,
+       "veg",
+       "table"
+      ],
+      [
+       "tomatoes, raw",
+       37,
+       "veg",
+       "table"
+      ],
+      [
+       "sour cream",
+       28,
+       "sauce",
+       "table"
+      ],
+      [
+       "salsa, ready to serve",
+       28,
+       "sauce",
+       "table"
+      ],
+      [
+       "canola oil",
+       9.4,
+       "oil",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Fresco Chicken Soft Taco",
+     "kcal": 150,
+     "proteinG": 11.0,
+     "app": {
+      "kcal": 170,
+      "proteinG": 12.0,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "chicken breast, skinless, boneless, cooked",
+       27,
+       "protein",
+       "table"
+      ],
+      [
+       "flour tortillas",
+       21,
+       "staple",
+       "table"
+      ],
+      [
+       "cheddar cheese",
+       7.0,
+       "other",
+       "table"
+      ],
+      [
+       "tomatoes, raw",
+       9.3,
+       "veg",
+       "table"
+      ],
+      [
+       "romaine lettuce, raw",
+       7.0,
+       "veg",
+       "table"
+      ],
+      [
+       "ranch dressing",
+       7.0,
+       "sauce",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Triple Melt Nachos",
+     "kcal": 260,
+     "proteinG": 10.0,
+     "app": {
+      "kcal": 741,
+      "proteinG": 29.2,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "tortilla chips, plain, salted",
+       74,
+       "staple",
+       "table"
+      ],
+      [
+       "ground beef, 85% lean, raw",
+       61,
+       "protein",
+       "table"
+      ],
+      [
+       "cheddar cheese",
+       39,
+       "other",
+       "table"
+      ],
+      [
+       "american cheese, sliced",
+       17,
+       "other",
+       "table"
+      ],
+      [
+       "tomatoes, raw",
+       17,
+       "veg",
+       "table"
+      ],
+      [
+       "jalapeno pepper, raw",
+       8.7,
+       "veg",
+       "table"
+      ],
+      [
+       "sour cream",
+       17,
+       "sauce",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Chicken Quesalupa",
+     "kcal": 440,
+     "proteinG": 22.0,
+     "app": {
+      "kcal": 610,
+      "proteinG": 30.1,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "chicken breast, skinless, boneless, cooked",
+       20,
+       "protein",
+       "table"
+      ],
+      [
+       "flour tortillas",
+       84,
+       "staple",
+       "table"
+      ],
+      [
+       "cheddar cheese",
+       42,
+       "other",
+       "table"
+      ],
+      [
+       "mozzarella cheese, whole milk",
+       28,
+       "other",
+       "table"
+      ],
+      [
+       "tomatoes, raw",
+       28,
+       "veg",
+       "table"
+      ],
+      [
+       "iceberg lettuce, raw",
+       21,
+       "veg",
+       "table"
+      ],
+      [
+       "sour cream",
+       28,
+       "sauce",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "XXL Grilled Stuft Burrito - Chicken",
+     "kcal": 830,
+     "proteinG": 37.0,
+     "app": {
+      "kcal": 700,
+      "proteinG": 35.9,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "flour tortillas",
+       104,
+       "staple",
+       "table"
+      ],
+      [
+       "chicken breast, skinless, boneless, cooked",
+       55,
+       "protein",
+       "table"
+      ],
+      [
+       "white rice, cooked",
+       83,
+       "staple",
+       "table"
+      ],
+      [
+       "cheddar cheese",
+       31,
+       "other",
+       "table"
+      ],
+      [
+       "sour cream",
+       26,
+       "sauce",
+       "table"
+      ],
+      [
+       "tomatoes, raw",
+       21,
+       "veg",
+       "table"
+      ],
+      [
+       "iceberg lettuce, raw",
+       16,
+       "veg",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Loaded Potato Griller",
+     "kcal": 470,
+     "proteinG": 13.0,
+     "app": {
+      "kcal": 490,
+      "proteinG": 13.5,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "potatoes, raw",
+       143,
+       "staple",
+       "table"
+      ],
+      [
+       "cheddar cheese",
+       23,
+       "protein",
+       "table"
+      ],
+      [
+       "bacon, raw",
+       17,
+       "protein",
+       "table"
+      ],
+      [
+       "sour cream",
+       17,
+       "sauce",
+       "table"
+      ],
+      [
+       "flour tortillas",
+       34,
+       "staple",
+       "table"
+      ],
+      [
+       "canola oil",
+       8.6,
+       "oil",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Cantina Power Bowl - Veggie",
+     "kcal": 540,
+     "proteinG": 14.0,
+     "app": {
+      "kcal": 511,
+      "proteinG": 17.1,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "white rice, cooked",
+       140,
+       "staple",
+       "table"
+      ],
+      [
+       "black beans, cooked",
+       70,
+       "protein",
+       "table"
+      ],
+      [
+       "sweet corn, frozen",
+       42,
+       "veg",
+       "table"
+      ],
+      [
+       "cheddar cheese",
+       21,
+       "protein",
+       "table"
+      ],
+      [
+       "sour cream",
+       21,
+       "sauce",
+       "table"
+      ],
+      [
+       "tomatoes, raw",
+       28,
+       "veg",
+       "table"
+      ],
+      [
+       "romaine lettuce, raw",
+       21,
+       "veg",
+       "table"
+      ],
+      [
+       "canola oil",
+       7.0,
+       "oil",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Burrito Supreme - Steak",
+     "kcal": 390,
+     "proteinG": 17.0,
+     "app": {
+      "kcal": 619,
+      "proteinG": 26.1,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "SOY",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "flour tortillas",
+       66,
+       "staple",
+       "table"
+      ],
+      [
+       "strip steak, raw",
+       59,
+       "protein",
+       "table"
+      ],
+      [
+       "white rice, cooked",
+       44,
+       "staple",
+       "table"
+      ],
+      [
+       "black beans, cooked",
+       37,
+       "protein",
+       "table"
+      ],
+      [
+       "cheddar cheese",
+       18,
+       "protein",
+       "table"
+      ],
+      [
+       "sour cream",
+       15,
+       "sauce",
+       "table"
+      ],
+      [
+       "tomatoes, raw",
+       22,
+       "veg",
+       "table"
+      ],
+      [
+       "canola oil",
+       7.4,
+       "oil",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Fiesta Taco Salad-Chicken",
+     "kcal": 720,
+     "proteinG": 32.0,
+     "app": {
+      "kcal": 731,
+      "proteinG": 32.1,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "chicken breast, skinless, boneless, cooked",
+       33,
+       "protein",
+       "table"
+      ],
+      [
+       "romaine lettuce, raw",
+       106,
+       "veg",
+       "table"
+      ],
+      [
+       "black beans, cooked",
+       79,
+       "protein",
+       "table"
+      ],
+      [
+       "cheddar cheese",
+       40,
+       "protein",
+       "table"
+      ],
+      [
+       "sour cream",
+       40,
+       "sauce",
+       "table"
+      ],
+      [
+       "tortilla chips, plain, salted",
+       40,
+       "staple",
+       "table"
+      ],
+      [
+       "tomatoes, raw",
+       53,
+       "veg",
+       "table"
+      ],
+      [
+       "canola oil",
+       13,
+       "oil",
+       "table"
+      ]
+     ]
+    }
+   ],
+   "choices": [
+    {
+     "budget": {
+      "kcal": 750,
+      "proteinG": 20
+     },
+     "app": 2,
+     "direct": 4,
+     "misfit": {
+      "app": 0.1386666666666667,
+      "direct": 0.8799999999999999,
+      "random": 0.3108888888888889,
+      "best": 0.0
+     },
+     "random_good": 0.5833333333333334
+    },
+    {
+     "budget": {
+      "kcal": 700,
+      "proteinG": 20
+     },
+     "app": 2,
+     "direct": 4,
+     "misfit": {
+      "app": 0.12000000000000002,
+      "direct": 0.8685714285714285,
+      "random": 0.31857142857142856,
+      "best": 0.01714285714285708
+     },
+     "random_good": 0.5
+    },
+    {
+     "budget": {
+      "kcal": 900,
+      "proteinG": 20
+     },
+     "app": 0,
+     "direct": 4,
+     "misfit": {
+      "app": 0.0,
+      "direct": 0.9066666666666667,
+      "random": 0.34814814814814815,
+      "best": 0.0
+     },
+     "random_good": 0.5
+    },
+    {
+     "budget": {
+      "kcal": 800,
+      "proteinG": 40
+     },
+     "app": 0,
+     "direct": 9,
+     "misfit": {
+      "app": 0.14000000000000004,
+      "direct": 0.6599999999999999,
+      "random": 0.5729166666666666,
+      "best": 0.13500000000000015
+     },
+     "random_good": 0.25
+    }
+   ]
+  },
+  {
+   "menu": "Taco Bell",
+   "seconds": 3.28,
+   "dishes": [
+    {
+     "name": "Fresco Burrito Supreme – Chicken",
+     "kcal": 340,
+     "proteinG": 17.0,
+     "app": {
+      "kcal": 700,
+      "proteinG": 35.0,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "SOY",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "flour tortillas",
+       101,
+       "staple",
+       "table"
+      ],
+      [
+       "chicken breast, skinless, boneless, cooked",
+       41,
+       "protein",
+       "table"
+      ],
+      [
+       "white rice, cooked",
+       67,
+       "staple",
+       "table"
+      ],
+      [
+       "black beans, cooked",
+       56,
+       "protein",
+       "table"
+      ],
+      [
+       "cheddar cheese",
+       28,
+       "other",
+       "table"
+      ],
+      [
+       "sour cream",
+       22,
+       "sauce",
+       "table"
+      ],
+      [
+       "tomatoes, raw",
+       22,
+       "veg",
+       "table"
+      ],
+      [
+       "romaine lettuce, raw",
+       17,
+       "veg",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Nacho Crunch Double Stacked Taco",
+     "kcal": 380,
+     "proteinG": 13.0,
+     "app": {
+      "kcal": 370,
+      "proteinG": 16.9,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "SOY",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "corn tortillas",
+       39,
+       "staple",
+       "table"
+      ],
+      [
+       "ground beef, 85% lean, raw",
+       46,
+       "protein",
+       "table"
+      ],
+      [
+       "cheddar cheese",
+       20,
+       "other",
+       "table"
+      ],
+      [
+       "tortilla chips, plain, salted",
+       16,
+       "staple",
+       "table"
+      ],
+      [
+       "sour cream",
+       13,
+       "sauce",
+       "table"
+      ],
+      [
+       "tomatoes, raw",
+       9.8,
+       "veg",
+       "table"
+      ],
+      [
+       "iceberg lettuce, raw",
+       6.6,
+       "veg",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Nacho Cheese Doritos Locos Tacos",
+     "kcal": 170,
+     "proteinG": 8.0,
+     "app": {
+      "kcal": 169,
+      "proteinG": 9.3,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "SOY",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "corn tortillas",
+       24,
+       "staple",
+       "table"
+      ],
+      [
+       "ground beef, 85% lean, raw",
+       29,
+       "protein",
+       "table"
+      ],
+      [
+       "cheddar cheese",
+       10,
+       "other",
+       "table"
+      ],
+      [
+       "iceberg lettuce, raw",
+       6.1,
+       "veg",
+       "table"
+      ],
+      [
+       "tomatoes, raw",
+       6.1,
+       "veg",
+       "table"
+      ],
+      [
+       "sour cream",
+       6.1,
+       "sauce",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Beef Quesalupa",
+     "kcal": 460,
+     "proteinG": 19.0,
+     "app": {
+      "kcal": 440,
+      "proteinG": 19.2,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "SOY",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "all-purpose flour",
+       45,
+       "staple",
+       "table"
+      ],
+      [
+       "ground beef, 85% lean, raw",
+       52,
+       "protein",
+       "table"
+      ],
+      [
+       "cheddar cheese",
+       19,
+       "other",
+       "table"
+      ],
+      [
+       "sour cream",
+       13,
+       "sauce",
+       "table"
+      ],
+      [
+       "tomatoes, raw",
+       9.7,
+       "veg",
+       "table"
+      ],
+      [
+       "iceberg lettuce, raw",
+       6.5,
+       "veg",
+       "table"
+      ],
+      [
+       "canola oil",
+       6.5,
+       "oil",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Steak Quesalupa",
+     "kcal": 440,
+     "proteinG": 22.0,
+     "app": {
+      "kcal": 469,
+      "proteinG": 23.9,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "SOY",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "flour tortillas",
+       51,
+       "staple",
+       "table"
+      ],
+      [
+       "steak, grilled",
+       52,
+       "protein",
+       "estimate"
+      ],
+      [
+       "cheddar cheese",
+       23,
+       "other",
+       "table"
+      ],
+      [
+       "mozzarella cheese, whole milk",
+       17,
+       "other",
+       "table"
+      ],
+      [
+       "tomatoes, raw",
+       11,
+       "veg",
+       "table"
+      ],
+      [
+       "sour cream",
+       8.6,
+       "sauce",
+       "table"
+      ],
+      [
+       "canola oil",
+       5.7,
+       "oil",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Bean Burrito",
+     "kcal": 370,
+     "proteinG": 13.0,
+     "app": {
+      "kcal": 379,
+      "proteinG": 14.9,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "SOY",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "flour tortillas",
+       53,
+       "staple",
+       "table"
+      ],
+      [
+       "pinto beans, cooked",
+       70,
+       "protein",
+       "table"
+      ],
+      [
+       "cheddar cheese",
+       18,
+       "other",
+       "table"
+      ],
+      [
+       "tomato sauce, canned",
+       15,
+       "sauce",
+       "table"
+      ],
+      [
+       "onions, raw",
+       5.9,
+       "veg",
+       "table"
+      ],
+      [
+       "canola oil",
+       4.7,
+       "oil",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Gordita Supreme – Beef",
+     "kcal": 300,
+     "proteinG": 13.0,
+     "app": {
+      "kcal": 320,
+      "proteinG": 15.2,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "SOY",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "pita bread, white",
+       42,
+       "staple",
+       "table"
+      ],
+      [
+       "ground beef, 85% lean, raw",
+       42,
+       "protein",
+       "table"
+      ],
+      [
+       "cheddar cheese",
+       13,
+       "other",
+       "table"
+      ],
+      [
+       "sour cream",
+       10,
+       "sauce",
+       "table"
+      ],
+      [
+       "lettuce, shredded",
+       7.9,
+       "veg",
+       "estimate"
+      ],
+      [
+       "tomatoes, raw",
+       7.9,
+       "veg",
+       "table"
+      ],
+      [
+       "canola oil",
+       4.2,
+       "oil",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Burrito Supreme - Chicken",
+     "kcal": 390,
+     "proteinG": 19.0,
+     "app": {
+      "kcal": 501,
+      "proteinG": 25.0,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "SOY",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "flour tortillas",
+       73,
+       "staple",
+       "table"
+      ],
+      [
+       "chicken breast, skinless, boneless, cooked",
+       33,
+       "protein",
+       "table"
+      ],
+      [
+       "pinto beans, cooked",
+       44,
+       "protein",
+       "table"
+      ],
+      [
+       "cheddar cheese",
+       18,
+       "other",
+       "table"
+      ],
+      [
+       "sour cream",
+       15,
+       "sauce",
+       "table"
+      ],
+      [
+       "lettuce, shredded",
+       11,
+       "veg",
+       "estimate"
+      ],
+      [
+       "tomatoes, raw",
+       11,
+       "veg",
+       "table"
+      ],
+      [
+       "canola oil",
+       5.8,
+       "oil",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Cantina Power Burrito - Chicken",
+     "kcal": 760,
+     "proteinG": 32.0,
+     "app": {
+      "kcal": 560,
+      "proteinG": 30.0,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "SOY",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "flour tortillas",
+       71,
+       "staple",
+       "table"
+      ],
+      [
+       "chicken breast, skinless, boneless, cooked",
+       48,
+       "protein",
+       "table"
+      ],
+      [
+       "white rice, cooked",
+       53,
+       "staple",
+       "table"
+      ],
+      [
+       "black beans, cooked",
+       36,
+       "protein",
+       "table"
+      ],
+      [
+       "cheddar cheese",
+       18,
+       "other",
+       "table"
+      ],
+      [
+       "sour cream",
+       15,
+       "sauce",
+       "table"
+      ],
+      [
+       "salsa, ready to serve",
+       12,
+       "sauce",
+       "table"
+      ],
+      [
+       "canola oil",
+       4.7,
+       "oil",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Crunchy Taco",
+     "kcal": 170,
+     "proteinG": 8.0,
+     "app": {
+      "kcal": 171,
+      "proteinG": 8.0,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "SOY",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "corn tortillas",
+       18,
+       "staple",
+       "table"
+      ],
+      [
+       "ground beef, 85% lean, raw",
+       26,
+       "protein",
+       "table"
+      ],
+      [
+       "cheddar cheese",
+       9.1,
+       "other",
+       "table"
+      ],
+      [
+       "iceberg lettuce, raw",
+       7.3,
+       "veg",
+       "table"
+      ],
+      [
+       "tomatoes, raw",
+       5.5,
+       "veg",
+       "table"
+      ],
+      [
+       "sour cream",
+       5.5,
+       "sauce",
+       "table"
+      ],
+      [
+       "canola oil",
+       2.9,
+       "oil",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Fiesta Taco Salad-Beef",
+     "kcal": 780,
+     "proteinG": 26.0,
+     "app": {
+      "kcal": 760,
+      "proteinG": 33.1,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "SOY",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "ground beef, 85% lean, raw",
+       106,
+       "protein",
+       "table"
+      ],
+      [
+       "romaine lettuce, raw",
+       85,
+       "veg",
+       "table"
+      ],
+      [
+       "tortilla chips, plain, salted",
+       53,
+       "staple",
+       "table"
+      ],
+      [
+       "cheddar cheese",
+       32,
+       "other",
+       "table"
+      ],
+      [
+       "tomatoes, raw",
+       32,
+       "veg",
+       "table"
+      ],
+      [
+       "sour cream",
+       26,
+       "sauce",
+       "table"
+      ],
+      [
+       "salsa, ready to serve",
+       26,
+       "sauce",
+       "table"
+      ],
+      [
+       "canola oil",
+       8.5,
+       "oil",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Steak Spicy Cheesy Core Burrito",
+     "kcal": 550,
+     "proteinG": 24.0,
+     "app": {
+      "kcal": 620,
+      "proteinG": 25.5,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "SOY",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "flour tortillas",
+       75,
+       "staple",
+       "table"
+      ],
+      [
+       "strip steak, raw",
+       63,
+       "protein",
+       "table"
+      ],
+      [
+       "white rice, cooked",
+       56,
+       "staple",
+       "table"
+      ],
+      [
+       "cheddar cheese",
+       22,
+       "other",
+       "table"
+      ],
+      [
+       "sour cream",
+       16,
+       "sauce",
+       "table"
+      ],
+      [
+       "salsa, ready to serve",
+       13,
+       "sauce",
+       "table"
+      ],
+      [
+       "jalapeno pepper, raw",
+       6.3,
+       "veg",
+       "table"
+      ],
+      [
+       "canola oil",
+       5.0,
+       "oil",
+       "table"
+      ]
+     ]
+    }
+   ],
+   "choices": [
+    {
+     "budget": {
+      "kcal": 850,
+      "proteinG": 25
+     },
+     "app": 10,
+     "direct": 8,
+     "misfit": {
+      "app": 0.0,
+      "direct": 0.0,
+      "random": 0.5373333333333333,
+      "best": 0.0
+     },
+     "random_good": 0.25
+    },
+    {
+     "budget": {
+      "kcal": 350,
+      "proteinG": 20
+     },
+     "app": 6,
+     "direct": 9,
+     "misfit": {
+      "app": 0.27999999999999997,
+      "direct": 0.7714285714285714,
+      "random": 0.8485714285714285,
+      "best": 0.12000000000000002
+     },
+     "random_good": 0.08333333333333333
+    },
+    {
+     "budget": {
+      "kcal": 750,
+      "proteinG": 30
+     },
+     "app": 0,
+     "direct": 8,
+     "misfit": {
+      "app": 0.664,
+      "direct": 0.02666666666666684,
+      "random": 0.5871111111111111,
+      "best": 0.02666666666666684
+     },
+     "random_good": 0.16666666666666666
+    },
+    {
+     "budget": {
+      "kcal": 800,
+      "proteinG": 25
+     },
+     "app": 0,
+     "direct": 8,
+     "misfit": {
+      "app": 0.596,
+      "direct": 0.0,
+      "random": 0.5198333333333333,
+      "best": 0.0
+     },
+     "random_good": 0.25
+    }
+   ]
+  },
+  {
+   "menu": "Taco Bell",
+   "seconds": 3.21,
+   "dishes": [
+    {
+     "name": "Cheese Quesadilla",
+     "kcal": 480,
+     "proteinG": 19.0,
+     "app": {
+      "kcal": 470,
+      "proteinG": 19.4,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "flour tortillas",
+       58,
+       "staple",
+       "table"
+      ],
+      [
+       "cheddar cheese",
+       39,
+       "protein",
+       "table"
+      ],
+      [
+       "mozzarella cheese, whole milk",
+       26,
+       "protein",
+       "table"
+      ],
+      [
+       "canola oil",
+       6.5,
+       "oil",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "XXL Grilled Stuft Burrito - Steak",
+     "kcal": 820,
+     "proteinG": 33.0,
+     "app": {
+      "kcal": 790,
+      "proteinG": 39.1,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "SOY",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "flour tortillas",
+       95,
+       "staple",
+       "table"
+      ],
+      [
+       "flank steak, raw",
+       99,
+       "protein",
+       "table"
+      ],
+      [
+       "white rice, cooked",
+       71,
+       "staple",
+       "table"
+      ],
+      [
+       "cheddar cheese",
+       32,
+       "protein",
+       "table"
+      ],
+      [
+       "sour cream",
+       24,
+       "sauce",
+       "table"
+      ],
+      [
+       "tomatoes, raw",
+       20,
+       "veg",
+       "table"
+      ],
+      [
+       "romaine lettuce, raw",
+       16,
+       "veg",
+       "table"
+      ],
+      [
+       "canola oil",
+       7.9,
+       "oil",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Chalupa Supreme - Steak",
+     "kcal": 340,
+     "proteinG": 14.0,
+     "app": {
+      "kcal": 380,
+      "proteinG": 15.1,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "SOY",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "all-purpose flour",
+       37,
+       "staple",
+       "table"
+      ],
+      [
+       "flank steak, raw",
+       29,
+       "protein",
+       "table"
+      ],
+      [
+       "cheddar cheese",
+       19,
+       "protein",
+       "table"
+      ],
+      [
+       "sour cream",
+       19,
+       "sauce",
+       "table"
+      ],
+      [
+       "romaine lettuce, raw",
+       16,
+       "veg",
+       "table"
+      ],
+      [
+       "tomatoes, raw",
+       12,
+       "veg",
+       "table"
+      ],
+      [
+       "canola oil",
+       9.3,
+       "oil",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Black Bean Burrito",
+     "kcal": 410,
+     "proteinG": 14.0,
+     "app": {
+      "kcal": 502,
+      "proteinG": 17.5,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "SOY",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "flour tortillas",
+       60,
+       "staple",
+       "table"
+      ],
+      [
+       "black beans, cooked",
+       72,
+       "protein",
+       "table"
+      ],
+      [
+       "white rice, cooked",
+       54,
+       "staple",
+       "table"
+      ],
+      [
+       "cheddar cheese",
+       18,
+       "protein",
+       "table"
+      ],
+      [
+       "sour cream",
+       15,
+       "sauce",
+       "table"
+      ],
+      [
+       "tomatoes, raw",
+       12,
+       "veg",
+       "table"
+      ],
+      [
+       "romaine lettuce, raw",
+       9.0,
+       "veg",
+       "table"
+      ],
+      [
+       "canola oil",
+       4.8,
+       "oil",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Beefy Cheddar Crunchwrap Slider",
+     "kcal": 410,
+     "proteinG": 14.0,
+     "app": {
+      "kcal": 329,
+      "proteinG": 14.6,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "SOY",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "ground beef, 85% lean, raw",
+       43,
+       "protein",
+       "table"
+      ],
+      [
+       "flour tortillas",
+       33,
+       "staple",
+       "table"
+      ],
+      [
+       "cheddar cheese",
+       14,
+       "protein",
+       "table"
+      ],
+      [
+       "tortilla chips, plain, salted",
+       9.5,
+       "other",
+       "table"
+      ],
+      [
+       "tomatoes, raw",
+       7.1,
+       "veg",
+       "table"
+      ],
+      [
+       "canola oil",
+       3.8,
+       "oil",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Double Cheesy Gordita Crunch",
+     "kcal": 570,
+     "proteinG": 25.0,
+     "app": {
+      "kcal": 561,
+      "proteinG": 26.9,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "SOY",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "ground beef, 85% lean, raw",
+       77,
+       "protein",
+       "table"
+      ],
+      [
+       "flour tortillas",
+       51,
+       "staple",
+       "table"
+      ],
+      [
+       "cheddar cheese",
+       30,
+       "protein",
+       "table"
+      ],
+      [
+       "corn tortillas",
+       26,
+       "staple",
+       "table"
+      ],
+      [
+       "iceberg lettuce, raw",
+       13,
+       "veg",
+       "table"
+      ],
+      [
+       "canola oil",
+       6.8,
+       "oil",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Smothered Burrito - Shredded Chicken",
+     "kcal": 650,
+     "proteinG": 34.0,
+     "app": {
+      "kcal": 650,
+      "proteinG": 29.9,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "SOY",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "flour tortillas",
+       83,
+       "staple",
+       "table"
+      ],
+      [
+       "chicken breast, skinless, boneless, cooked",
+       39,
+       "protein",
+       "table"
+      ],
+      [
+       "white rice, cooked",
+       65,
+       "staple",
+       "table"
+      ],
+      [
+       "cheddar cheese",
+       28,
+       "protein",
+       "table"
+      ],
+      [
+       "black beans, cooked",
+       28,
+       "protein",
+       "table"
+      ],
+      [
+       "tomato sauce, canned",
+       23,
+       "sauce",
+       "table"
+      ],
+      [
+       "sour cream",
+       14,
+       "sauce",
+       "table"
+      ],
+      [
+       "canola oil",
+       7.4,
+       "oil",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Cheese Roll-Up",
+     "kcal": 190,
+     "proteinG": 9.0,
+     "app": {
+      "kcal": 200,
+      "proteinG": 7.0,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "flour tortillas",
+       33,
+       "staple",
+       "table"
+      ],
+      [
+       "cheddar cheese",
+       19,
+       "protein",
+       "table"
+      ],
+      [
+       "canola oil",
+       2.5,
+       "oil",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Beef Quesarito",
+     "kcal": 650,
+     "proteinG": 22.0,
+     "app": {
+      "kcal": 649,
+      "proteinG": 26.5,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "SOY",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "flour tortillas",
+       82,
+       "staple",
+       "table"
+      ],
+      [
+       "ground beef, 85% lean, raw",
+       61,
+       "protein",
+       "table"
+      ],
+      [
+       "white rice, cooked",
+       55,
+       "staple",
+       "table"
+      ],
+      [
+       "cheddar cheese",
+       27,
+       "other",
+       "table"
+      ],
+      [
+       "sour cream",
+       17,
+       "sauce",
+       "table"
+      ],
+      [
+       "tomato sauce, canned",
+       14,
+       "sauce",
+       "table"
+      ],
+      [
+       "canola oil",
+       5.5,
+       "oil",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Spicy Tostada",
+     "kcal": 200,
+     "proteinG": 7.0,
+     "app": {
+      "kcal": 251,
+      "proteinG": 9.6,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "corn tortillas",
+       30,
+       "staple",
+       "table"
+      ],
+      [
+       "pinto beans, cooked",
+       45,
+       "protein",
+       "table"
+      ],
+      [
+       "cheddar cheese",
+       15,
+       "other",
+       "table"
+      ],
+      [
+       "iceberg lettuce, raw",
+       13,
+       "veg",
+       "table"
+      ],
+      [
+       "tomatoes, raw",
+       10,
+       "veg",
+       "table"
+      ],
+      [
+       "sour cream",
+       10,
+       "sauce",
+       "table"
+      ],
+      [
+       "canola oil",
+       4.0,
+       "oil",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "1/2 lb. Combo Burrito",
+     "kcal": 460,
+     "proteinG": 21.0,
+     "app": {
+      "kcal": 590,
+      "proteinG": 27.0,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "SOY",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "flour tortillas",
+       74,
+       "staple",
+       "table"
+      ],
+      [
+       "ground beef, 85% lean, raw",
+       59,
+       "protein",
+       "table"
+      ],
+      [
+       "pinto beans, cooked",
+       49,
+       "protein",
+       "table"
+      ],
+      [
+       "cheddar cheese",
+       20,
+       "other",
+       "table"
+      ],
+      [
+       "white rice, cooked",
+       39,
+       "staple",
+       "table"
+      ],
+      [
+       "tomato sauce, canned",
+       12,
+       "sauce",
+       "table"
+      ],
+      [
+       "canola oil",
+       3.9,
+       "oil",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Beef Spicy Cheesy Core Burrito",
+     "kcal": 570,
+     "proteinG": 22.0,
+     "app": {
+      "kcal": 621,
+      "proteinG": 25.6,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "SOY",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "flour tortillas",
+       78,
+       "staple",
+       "table"
+      ],
+      [
+       "ground beef, 85% lean, raw",
+       60,
+       "protein",
+       "table"
+      ],
+      [
+       "white rice, cooked",
+       54,
+       "staple",
+       "table"
+      ],
+      [
+       "cheddar cheese",
+       27,
+       "other",
+       "table"
+      ],
+      [
+       "sour cream",
+       15,
+       "sauce",
+       "table"
+      ],
+      [
+       "tomato sauce, canned",
+       12,
+       "sauce",
+       "table"
+      ],
+      [
+       "canola oil",
+       4.8,
+       "oil",
+       "table"
+      ]
+     ]
+    }
+   ],
+   "choices": [
+    {
+     "budget": {
+      "kcal": 750,
+      "proteinG": 20
+     },
+     "app": 6,
+     "direct": 3,
+     "misfit": {
+      "app": 0.0,
+      "direct": 0.48266666666666674,
+      "random": 0.3462222222222222,
+      "best": 0.0
+     },
+     "random_good": 0.5833333333333334
+    },
+    {
+     "budget": {
+      "kcal": 900,
+      "proteinG": 20
+     },
+     "app": 1,
+     "direct": 9,
+     "misfit": {
+      "app": 0.0,
+      "direct": 1.0222222222222221,
+      "random": 0.4014814814814815,
+      "best": 0.0
+     },
+     "random_good": 0.4166666666666667
+    },
+    {
+     "budget": {
+      "kcal": 500,
+      "proteinG": 20
+     },
+     "app": 0,
+     "direct": 9,
+     "misfit": {
+      "app": 0.040000000000000036,
+      "direct": 0.88,
+      "random": 0.47333333333333333,
+      "best": 0.0
+     },
+     "random_good": 0.16666666666666666
+    },
+    {
+     "budget": {
+      "kcal": 950,
+      "proteinG": 40
+     },
+     "app": 1,
+     "direct": 6,
+     "misfit": {
+      "app": 0.14000000000000004,
+      "direct": 0.25263157894736843,
+      "random": 0.6873684210526316,
+      "best": 0.14000000000000004
+     },
+     "random_good": 0.08333333333333333
+    }
+   ]
+  },
+  {
+   "menu": "USDA family-style and Italian",
+   "seconds": 3.46,
+   "dishes": [
+    {
+     "name": "Fried mozzarella sticks",
+     "kcal": 796,
+     "proteinG": 36.1,
+     "app": {
+      "kcal": 620,
+      "proteinG": 27.7,
+      "type": "side",
+      "allergens": [
+       "DAIRY",
+       "EGG",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "mozzarella cheese, whole milk",
+       93,
+       "protein",
+       "table"
+      ],
+      [
+       "bread crumbs, dry",
+       31,
+       "other",
+       "table"
+      ],
+      [
+       "all-purpose flour",
+       19,
+       "other",
+       "table"
+      ],
+      [
+       "egg, whole, raw",
+       6.2,
+       "other",
+       "table"
+      ],
+      [
+       "canola oil",
+       16,
+       "oil",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Sirloin steak",
+     "kcal": 324,
+     "proteinG": 49.5,
+     "app": {
+      "kcal": 480,
+      "proteinG": 46.0,
+      "type": "main",
+      "allergens": []
+     },
+     "foods": [
+      [
+       "top sirloin steak, raw",
+       226,
+       "protein",
+       "table"
+      ],
+      [
+       "butter, salted",
+       3.5,
+       "oil",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "French fries",
+     "kcal": 491,
+     "proteinG": 5.9,
+     "app": {
+      "kcal": 380,
+      "proteinG": 4.3,
+      "type": "side",
+      "allergens": []
+     },
+     "foods": [
+      [
+       "potatoes, raw",
+       208,
+       "staple",
+       "table"
+      ],
+      [
+       "canola oil",
+       25,
+       "oil",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Breaded fried shrimp",
+     "kcal": 521,
+     "proteinG": 21.4,
+     "app": {
+      "kcal": 420,
+      "proteinG": 24.0,
+      "type": "main",
+      "allergens": [
+       "EGG",
+       "SHELLFISH",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "shrimp, raw",
+       116,
+       "protein",
+       "table"
+      ],
+      [
+       "bread crumbs, dry",
+       29,
+       "other",
+       "table"
+      ],
+      [
+       "all-purpose flour",
+       18,
+       "other",
+       "table"
+      ],
+      [
+       "egg, whole, raw",
+       19,
+       "other",
+       "table"
+      ],
+      [
+       "canola oil",
+       15,
+       "oil",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Battered fish fillet",
+     "kcal": 495,
+     "proteinG": 30.5,
+     "app": {
+      "kcal": 430,
+      "proteinG": 26.0,
+      "type": "main",
+      "allergens": [
+       "EGG",
+       "FISH",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "cod, raw",
+       110,
+       "protein",
+       "table"
+      ],
+      [
+       "all-purpose flour",
+       39,
+       "other",
+       "table"
+      ],
+      [
+       "egg, whole, raw",
+       18,
+       "other",
+       "table"
+      ],
+      [
+       "canola oil",
+       19,
+       "oil",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Chicken tenders",
+     "kcal": 607,
+     "proteinG": 37.9,
+     "app": {
+      "kcal": 439,
+      "proteinG": 30.0,
+      "type": "main",
+      "allergens": [
+       "EGG",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "chicken breast, skinless, boneless, raw",
+       102,
+       "protein",
+       "table"
+      ],
+      [
+       "all-purpose flour",
+       27,
+       "other",
+       "table"
+      ],
+      [
+       "egg, whole, raw",
+       17,
+       "other",
+       "table"
+      ],
+      [
+       "bread crumbs, dry",
+       15,
+       "other",
+       "table"
+      ],
+      [
+       "canola oil",
+       15,
+       "oil",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Coleslaw",
+     "kcal": 172,
+     "proteinG": 1.0,
+     "app": {
+      "kcal": 180,
+      "proteinG": 1.4,
+      "type": "side",
+      "allergens": [
+       "DAIRY",
+       "EGG"
+      ]
+     },
+     "foods": [
+      [
+       "cabbage, raw",
+       78,
+       "veg",
+       "table"
+      ],
+      [
+       "carrots, raw",
+       19,
+       "veg",
+       "table"
+      ],
+      [
+       "mayonnaise",
+       19,
+       "sauce",
+       "table"
+      ],
+      [
+       "granulated sugar",
+       5.2,
+       "other",
+       "table"
+      ],
+      [
+       "distilled vinegar",
+       5.2,
+       "other",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Onion rings",
+     "kcal": 922,
+     "proteinG": 12.7,
+     "app": {
+      "kcal": 481,
+      "proteinG": 8.6,
+      "type": "side",
+      "allergens": [
+       "DAIRY",
+       "EGG",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "onions, raw",
+       140,
+       "veg",
+       "table"
+      ],
+      [
+       "all-purpose flour",
+       37,
+       "other",
+       "table"
+      ],
+      [
+       "egg, whole, raw",
+       6.2,
+       "other",
+       "table"
+      ],
+      [
+       "bread crumbs, dry",
+       19,
+       "other",
+       "table"
+      ],
+      [
+       "canola oil",
+       23,
+       "oil",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Spaghetti and meatballs",
+     "kcal": 960,
+     "proteinG": 44.3,
+     "app": {
+      "kcal": 781,
+      "proteinG": 37.5,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "EGG",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "pasta, cooked",
+       215,
+       "staple",
+       "table"
+      ],
+      [
+       "ground beef, 85% lean, raw",
+       103,
+       "protein",
+       "table"
+      ],
+      [
+       "marinara pasta sauce, ready to serve",
+       103,
+       "sauce",
+       "table"
+      ],
+      [
+       "bread crumbs, dry",
+       13,
+       "other",
+       "table"
+      ],
+      [
+       "parmesan cheese, grated",
+       8.6,
+       "other",
+       "table"
+      ],
+      [
+       "egg, whole, raw",
+       2.5,
+       "other",
+       "table"
+      ],
+      [
+       "olive oil",
+       8.6,
+       "oil",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Lasagna with meat",
+     "kcal": 845,
+     "proteinG": 49.5,
+     "app": {
+      "kcal": 720,
+      "proteinG": 41.9,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "EGG",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "pasta, cooked",
+       115,
+       "staple",
+       "table"
+      ],
+      [
+       "ground beef, 85% lean, raw",
+       69,
+       "protein",
+       "table"
+      ],
+      [
+       "ricotta cheese",
+       69,
+       "protein",
+       "table"
+      ],
+      [
+       "mozzarella cheese, whole milk",
+       46,
+       "protein",
+       "table"
+      ],
+      [
+       "marinara pasta sauce, ready to serve",
+       69,
+       "sauce",
+       "table"
+      ],
+      [
+       "parmesan cheese, grated",
+       8.6,
+       "other",
+       "table"
+      ],
+      [
+       "egg, whole, raw",
+       6.2,
+       "other",
+       "table"
+      ],
+      [
+       "olive oil",
+       5.8,
+       "oil",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Cheese ravioli with marinara sauce",
+     "kcal": 658,
+     "proteinG": 30.2,
+     "app": {
+      "kcal": 559,
+      "proteinG": 28.9,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "EGG",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "pasta, cooked",
+       138,
+       "staple",
+       "table"
+      ],
+      [
+       "ricotta cheese",
+       69,
+       "protein",
+       "table"
+      ],
+      [
+       "mozzarella cheese, whole milk",
+       34,
+       "protein",
+       "table"
+      ],
+      [
+       "marinara pasta sauce, ready to serve",
+       83,
+       "sauce",
+       "table"
+      ],
+      [
+       "parmesan cheese, grated",
+       10,
+       "other",
+       "table"
+      ],
+      [
+       "egg, whole, raw",
+       6.2,
+       "other",
+       "table"
+      ],
+      [
+       "all-purpose flour",
+       6.9,
+       "other",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Chicken parmesan (no pasta)",
+     "kcal": 614,
+     "proteinG": 48.7,
+     "app": {
+      "kcal": 650,
+      "proteinG": 48.0,
+      "type": "main",
+      "allergens": [
+       "DAIRY",
+       "EGG",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "chicken breast, skinless, boneless, cooked",
+       85,
+       "protein",
+       "table"
+      ],
+      [
+       "bread crumbs, dry",
+       25,
+       "other",
+       "table"
+      ],
+      [
+       "marinara pasta sauce, ready to serve",
+       82,
+       "sauce",
+       "table"
+      ],
+      [
+       "mozzarella cheese, whole milk",
+       49,
+       "protein",
+       "table"
+      ],
+      [
+       "parmesan cheese, grated",
+       12,
+       "other",
+       "table"
+      ],
+      [
+       "egg, whole, raw",
+       12,
+       "other",
+       "table"
+      ],
+      [
+       "all-purpose flour",
+       12,
+       "other",
+       "table"
+      ],
+      [
+       "olive oil",
+       12,
+       "oil",
+       "table"
+      ]
+     ]
+    }
+   ],
+   "choices": [
+    {
+     "budget": {
+      "kcal": 600,
+      "proteinG": 45
+     },
+     "app": 1,
+     "direct": 1,
+     "misfit": {
+      "app": 0.24799999999999997,
+      "direct": 0.24799999999999997,
+      "random": 0.669962962962963,
+      "best": 0.046666666666666856
+     },
+     "random_good": 0.25
+    },
+    {
+     "budget": {
+      "kcal": 900,
+      "proteinG": 40
+     },
+     "app": 9,
+     "direct": 1,
+     "misfit": {
+      "app": 0.0,
+      "direct": 0.392,
+      "random": 0.421462962962963,
+      "best": 0.0
+     },
+     "random_good": 0.4166666666666667
+    },
+    {
+     "budget": {
+      "kcal": 650,
+      "proteinG": 25
+     },
+     "app": 0,
+     "direct": 1,
+     "misfit": {
+      "app": 0.4492307692307693,
+      "direct": 0.28123076923076923,
+      "random": 0.47394871794871796,
+      "best": 0.0
+     },
+     "random_good": 0.4166666666666667
+    },
+    {
+     "budget": {
+      "kcal": 900,
+      "proteinG": 35
+     },
+     "app": 8,
+     "direct": 1,
+     "misfit": {
+      "app": 0.1333333333333333,
+      "direct": 0.392,
+      "random": 0.38724867724867723,
+      "best": 0.0
+     },
+     "random_good": 0.5
+    }
+   ]
+  },
+  {
+   "menu": "USDA Chinese-American 1",
+   "seconds": 3.34,
+   "dishes": [
+    {
+     "name": "Beef and vegetables",
+     "kcal": 603,
+     "proteinG": 40.6,
+     "app": {
+      "kcal": 700,
+      "proteinG": 37.9,
+      "type": "main",
+      "allergens": [
+       "SOY",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "white rice, cooked",
+       217,
+       "staple",
+       "table"
+      ],
+      [
+       "flank steak, raw",
+       132,
+       "protein",
+       "table"
+      ],
+      [
+       "broccoli, raw",
+       70,
+       "veg",
+       "table"
+      ],
+      [
+       "carrots, raw",
+       43,
+       "veg",
+       "table"
+      ],
+      [
+       "onions, raw",
+       35,
+       "veg",
+       "table"
+      ],
+      [
+       "soy sauce",
+       18,
+       "sauce",
+       "table"
+      ],
+      [
+       "cornstarch",
+       8.7,
+       "other",
+       "table"
+      ],
+      [
+       "canola oil",
+       13,
+       "oil",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Lemon chicken",
+     "kcal": 1570,
+     "proteinG": 74.0,
+     "app": {
+      "kcal": 850,
+      "proteinG": 42.0,
+      "type": "main",
+      "allergens": [
+       "EGG",
+       "SOY",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "white rice, cooked",
+       229,
+       "staple",
+       "table"
+      ],
+      [
+       "chicken breast, skinless, boneless, raw",
+       136,
+       "protein",
+       "table"
+      ],
+      [
+       "lemon juice, raw",
+       27,
+       "sauce",
+       "table"
+      ],
+      [
+       "all-purpose flour",
+       23,
+       "other",
+       "table"
+      ],
+      [
+       "egg, whole, raw",
+       23,
+       "other",
+       "table"
+      ],
+      [
+       "granulated sugar",
+       18,
+       "other",
+       "table"
+      ],
+      [
+       "cornstarch",
+       9.2,
+       "other",
+       "table"
+      ],
+      [
+       "canola oil",
+       18,
+       "oil",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "General Tso's chicken",
+     "kcal": 1578,
+     "proteinG": 69.0,
+     "app": {
+      "kcal": 1101,
+      "proteinG": 44.8,
+      "type": "main",
+      "allergens": [
+       "EGG",
+       "SOY",
+       "GLUTEN",
+       "SESAME"
+      ]
+     },
+     "foods": [
+      [
+       "white rice, cooked",
+       276,
+       "staple",
+       "table"
+      ],
+      [
+       "chicken thigh, skinless, boneless, raw",
+       149,
+       "protein",
+       "table"
+      ],
+      [
+       "all-purpose flour",
+       33,
+       "other",
+       "table"
+      ],
+      [
+       "egg, whole, raw",
+       25,
+       "other",
+       "table"
+      ],
+      [
+       "cornstarch",
+       17,
+       "other",
+       "table"
+      ],
+      [
+       "soy sauce",
+       20,
+       "sauce",
+       "table"
+      ],
+      [
+       "granulated sugar",
+       22,
+       "other",
+       "table"
+      ],
+      [
+       "canola oil",
+       28,
+       "oil",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Chicken chow mein",
+     "kcal": 513,
+     "proteinG": 40.8,
+     "app": {
+      "kcal": 900,
+      "proteinG": 35.1,
+      "type": "main",
+      "allergens": [
+       "EGG",
+       "SOY",
+       "GLUTEN",
+       "SESAME"
+      ]
+     },
+     "foods": [
+      [
+       "egg noodles, cooked",
+       330,
+       "staple",
+       "table"
+      ],
+      [
+       "chicken breast, skinless, boneless, raw",
+       74,
+       "protein",
+       "table"
+      ],
+      [
+       "cabbage, raw",
+       106,
+       "veg",
+       "table"
+      ],
+      [
+       "carrots, raw",
+       53,
+       "veg",
+       "table"
+      ],
+      [
+       "scallions, raw",
+       26,
+       "veg",
+       "table"
+      ],
+      [
+       "soy sauce",
+       12,
+       "sauce",
+       "table"
+      ],
+      [
+       "canola oil",
+       26,
+       "oil",
+       "table"
+      ],
+      [
+       "sesame oil",
+       6.6,
+       "oil",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Sweet and sour chicken",
+     "kcal": 1765,
+     "proteinG": 71.3,
+     "app": {
+      "kcal": 1050,
+      "proteinG": 40.0,
+      "type": "main",
+      "allergens": [
+       "EGG",
+       "SOY",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "chicken breast, skinless, boneless, raw",
+       136,
+       "protein",
+       "table"
+      ],
+      [
+       "sweet and sour sauce",
+       154,
+       "sauce",
+       "table"
+      ],
+      [
+       "all-purpose flour",
+       51,
+       "other",
+       "table"
+      ],
+      [
+       "cornstarch",
+       26,
+       "other",
+       "table"
+      ],
+      [
+       "egg, whole, raw",
+       23,
+       "other",
+       "table"
+      ],
+      [
+       "canola oil",
+       34,
+       "oil",
+       "table"
+      ],
+      [
+       "green bell pepper, raw",
+       51,
+       "veg",
+       "table"
+      ],
+      [
+       "pineapple, raw",
+       51,
+       "veg",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Vegetable chow mein (no noodles)",
+     "kcal": 334,
+     "proteinG": 10.4,
+     "app": {
+      "kcal": 250,
+      "proteinG": 8.0,
+      "type": "main",
+      "allergens": [
+       "SOY",
+       "GLUTEN",
+       "SESAME"
+      ]
+     },
+     "foods": [
+      [
+       "cabbage, raw",
+       82,
+       "veg",
+       "table"
+      ],
+      [
+       "carrots, raw",
+       34,
+       "veg",
+       "table"
+      ],
+      [
+       "onions, raw",
+       27,
+       "veg",
+       "table"
+      ],
+      [
+       "mung bean sprouts, raw",
+       102,
+       "veg",
+       "table"
+      ],
+      [
+       "canola oil",
+       14,
+       "oil",
+       "table"
+      ],
+      [
+       "soy sauce",
+       38,
+       "sauce",
+       "table"
+      ],
+      [
+       "sesame oil",
+       3.4,
+       "oil",
+       "table"
+      ],
+      [
+       "scallions, raw",
+       6.9,
+       "veg",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Egg roll (1)",
+     "kcal": 222,
+     "proteinG": 7.4,
+     "app": {
+      "kcal": 200,
+      "proteinG": 6.7,
+      "type": "side",
+      "allergens": [
+       "EGG",
+       "SOY",
+       "GLUTEN",
+       "SESAME"
+      ]
+     },
+     "foods": [
+      [
+       "wonton wrappers",
+       19,
+       "staple",
+       "table"
+      ],
+      [
+       "cabbage, raw",
+       24,
+       "veg",
+       "table"
+      ],
+      [
+       "carrots, raw",
+       9.5,
+       "veg",
+       "table"
+      ],
+      [
+       "pork mince, raw",
+       14,
+       "protein",
+       "table"
+      ],
+      [
+       "canola oil",
+       7.2,
+       "oil",
+       "table"
+      ],
+      [
+       "soy sauce",
+       24,
+       "sauce",
+       "table"
+      ],
+      [
+       "sesame oil",
+       2.4,
+       "oil",
+       "table"
+      ]
+     ]
+    },
+    {
+     "name": "Egg drop soup (cup)",
+     "kcal": 65,
+     "proteinG": 2.8,
+     "app": {
+      "kcal": 70,
+      "proteinG": 3.9,
+      "type": "side",
+      "allergens": [
+       "EGG",
+       "SOY",
+       "GLUTEN"
+      ]
+     },
+     "foods": [
+      [
+       "chicken broth, ready to serve",
+       113,
+       "other",
+       "table"
+      ],
+      [
+       "egg, whole, raw",
+       23,
+       "protein",
+       "table"
+      ],
+      [
+       "cornstarch",
+       6.9,
+       "other",
+       "table"
+      ],
+      [
+       "scallions, raw",
+       6.9,
+       "veg",
+       "table"
+      ],
+      [
+       "soy sauce",
+       2.3,
+       "sauce",
+       "table"
+      ]
+     ]
+    }
+   ],
+   "choices": [
+    {
+     "budget": {
+      "kcal": 550,
+      "proteinG": 45
+     },
+     "app": 0,
+     "direct": 1,
+     "misfit": {
+      "app": 0.27094949494949505,
+      "direct": 3.709090909090909,
+      "random": 1.9226969696969698,
+      "best": 0.0746666666666667
+     },
+     "random_good": 0.125
+    },
+    {
+     "budget": {
+      "kcal": 700,
+      "proteinG": 20
+     },
+     "app": 0,
+     "direct": 1,
+     "misfit": {
+      "app": 0.0,
+      "direct": 2.4857142857142858,
+      "random": 1.3796428571428572,
+      "best": 0.0
+     },
+     "random_good": 0.25
+    },
+    {
+     "budget": {
+      "kcal": 600,
+      "proteinG": 25
+     },
+     "app": 0,
+     "direct": 1,
+     "misfit": {
+      "app": 0.009999999999999787,
+      "direct": 3.2333333333333334,
+      "random": 1.6674333333333333,
+      "best": 0.0
+     },
+     "random_good": 0.25
+    },
+    {
+     "budget": {
+      "kcal": 800,
+      "proteinG": 40
+     },
+     "app": 0,
+     "direct": 1,
+     "misfit": {
+      "app": 0.07699999999999996,
+      "direct": 1.9249999999999998,
+      "random": 1.2416874999999998,
+      "best": 0.07699999999999996
+     },
+     "random_good": 0.25
+    }
+   ]
+  }
+ ]
+}

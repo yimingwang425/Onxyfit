@@ -232,6 +232,7 @@ app:
     enforced: ${BILLING_ENFORCED:false}
     trial-days: 7
     free-coach-messages-per-day: 3
+    free-menu-reads-per-day: 1
     # The Authorization header RevenueCat sends with each webhook (set in its dashboard).
     revenuecat-webhook-auth: ${REVENUECAT_WEBHOOK_AUTH:}
     # Sandbox purchases change nothing in production.

@@ -578,6 +578,37 @@ class CoachIT {
     }
 
     @Test
+    void onlyDumbbellsAtHomeChangesTheSessionsOnceConfirmedAndCanBeUndone() throws Exception {
+        User alex = userWithPlan();
+        LocalDate day = lastSessionDay(alex);
+        Long profileId = profileOf(alex).getId();
+        String before = profileOf(alex).getEquipment();
+        long id = transactionTemplate.execute(s -> {
+            UserProfile p = userProfileRepository.findById(profileId).orElseThrow();
+            CoachTools.Outcome outcome = coachTools.execute("set_equipment", Map.of("mode", "only", "equipment", List.of("dumbbells")), p, day, "trace-kit", true);
+            assertThat(outcome.result().get("awaitingConfirmation")).isEqualTo(true);
+            assertThat(outcome.action().getPreviewJson()).contains("a full gym").contains("dumbbells");
+            assertThat(p.getEquipment()).isEqualTo(before);
+            assertThat(coachTools.execute("set_equipment", Map.of("mode", "only", "equipment", List.of("treadmill")), p, day, "t", true).result()).containsKey("error");
+            return outcome.action().getId();
+        });
+
+        assertThat(act(alex, id, "confirm").get("ok").asBoolean()).isTrue();
+        transactionTemplate.executeWithoutResult(s -> {
+            UserProfile p = userProfileRepository.findById(profileId).orElseThrow();
+            assertThat(p.getEquipment()).isEqualTo("dumbbells");
+            assertThat(trainingService.day(p, day).exercises())
+                .isNotEmpty()
+                .allSatisfy(e -> assertThat(java.util.Set.of("dumbbells")).containsAll(com.yxw1268.fyp.service.training.ExerciseLibrary.get(e.id()).equipment()));
+            assertThat(coachTools.execute("set_equipment", Map.of("mode", "only", "equipment", List.of("dumbbells")), p, day, "t", true).result())
+                .containsEntry("unchanged", true);
+        });
+
+        assertThat(act(alex, id, "undo").get("ok").asBoolean()).isTrue();
+        assertThat(profileOf(alex).getEquipment()).isEqualTo(before);
+    }
+
+    @Test
     void theCoachChecksWhatItAdjusts() throws Exception {
         User alex = userWithPlan();
         Long profileId = profileOf(alex).getId();

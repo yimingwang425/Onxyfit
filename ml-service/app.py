@@ -10,6 +10,7 @@ import requests
 
 import coach
 import food
+import menu
 import plan_foods
 import telemetry
 
@@ -258,6 +259,24 @@ ALLERGEN_KEYWORDS = {
     'SESAME': ['sesame', 'tahini', 'hummus'],
 }
 
+# The same for Chinese dish names, which menus are full of. Dishes known by a name that hides the
+# allergen are listed too (kung pao is made with peanuts, most brown sauces with soy).
+ALLERGEN_KEYWORDS_ZH = {
+    'PEANUT': ['花生', '沙茶', '沙嗲', '宫保', '宫爆', '宮保'],
+    'TREE_NUT': ['腰果', '核桃', '杏仁', '开心果', '榛子', '榛果', '松仁', '松子', '坚果', '栗子', '板栗', '夏威夷果'],
+    'DAIRY': ['牛奶', '鲜奶', '奶酪', '芝士', '起司', '黄油', '奶油', '酸奶', '炼乳', '拿铁', '奶茶', '奶昔', '奶盖', '双皮奶', '牛乳'],
+    'EGG': ['蛋'],
+    'FISH': ['鱼', '三文', '金枪', '鳕', '鲈', '鳗', '银鳕'],
+    'SHELLFISH': ['虾', '蟹', '蛤', '花甲', '蚝', '牡蛎', '扇贝', '带子', '贻贝', '青口', '鱿', '章鱼', '墨鱼', '鲍', '海鲜', '螺'],
+    'SOY': ['豆腐', '豆干', '豆皮', '腐竹', '豆浆', '豆豉', '豆瓣', '黄豆', '大豆', '毛豆', '味噌', '酱油', '生抽', '老抽', '红烧', '卤'],
+    'GLUTEN': ['面', '饺', '包子', '馒头', '饼', '馄饨', '抄手', '云吞', '油条', '麦', '披萨', '比萨', '汉堡', '吐司', '三明治', '寿司', '炸酱'],
+    'SESAME': ['芝麻', '麻酱', '麻油', '香油'],
+}
+ALLERGEN_SAFE_PHRASES_ZH = {
+    'DAIRY': ['椰奶', '豆奶', '杏仁奶', '燕麦奶'],
+    'FISH': ['鱼香', '鱿鱼', '章鱼', '墨鱼', '鲍鱼', '鱼腥草'],
+}
+
 # Phrases that contain an allergen keyword but aren't that allergen.
 ALLERGEN_SAFE_PHRASES = {
     'TREE_NUT': ['nutmeg', 'butternut', 'coconut', 'doughnut', 'donut', 'water chestnut'],
@@ -397,6 +416,22 @@ def find_restriction_violations(weekly_plan, allergies, dislikes):
                     if food and allergen in food['allergens']:
                         violations.append(f'Day {day} {slot} "{meal.get("name", "?")}" contains {food["name"]} ({allergen})')
     return list(dict.fromkeys(violations))
+
+
+def named_restrictions(texts, allergies, dislikes):
+    """The user's allergens and disliked foods that these names mention, in English or Chinese: (set, list)."""
+    allergens, avoided = set(), []
+    for text in map(_normalize_food_text, texts):
+        for allergen in allergies:
+            checked = text
+            if not any(marker in text for marker in ALLERGEN_FREE_MARKERS.get(allergen, [])):
+                checked = _without_free_from(checked)
+                for phrase in ALLERGEN_SAFE_PHRASES.get(allergen, []) + ALLERGEN_SAFE_PHRASES_ZH.get(allergen, []):
+                    checked = checked.replace(phrase, ' ')
+                if any(_contains_term(checked, k) for k in ALLERGEN_KEYWORDS[allergen] + ALLERGEN_KEYWORDS_ZH[allergen]):
+                    allergens.add(allergen)
+        avoided += [d for d in dislikes if d not in avoided and _contains_term(text, d)]
+    return allergens, avoided
 
 
 def restrictions_prompt(allergies, dislikes):
@@ -1112,13 +1147,9 @@ def food_estimate():
     image = body.get('image')
     text = body.get('text')
     if image is not None:
-        if not isinstance(image, str):
-            return jsonify({"error": "image must be base64"}), 400
-        image = re.sub(r'^data:image/[a-z]+;base64,', '', image.strip())
-        if len(image) > MAX_IMAGE_B64:
-            return jsonify({"error": "image too large"}), 413
-        if not image or not _BASE64.match(image):
-            return jsonify({"error": "image must be base64"}), 400
+        image, error = _clean_image(image)
+        if error:
+            return error
     text = text.strip()[:300] if isinstance(text, str) and text.strip() else None
     if image is None and text is None:
         return jsonify({"error": "image or text is required"}), 400
@@ -1131,6 +1162,70 @@ def food_estimate():
             return jsonify({"error": "no usable answer"}), 422
         gen.finish('ok', label='food' if result['isFood'] else 'not_food', source='photo' if image else 'text')
     return jsonify(result)
+
+
+def _clean_image(image):
+    """(base64, None) for an image sent as base64 or a data URL, or (None, an error response)."""
+    if not isinstance(image, str):
+        return None, (jsonify({"error": "image must be base64"}), 400)
+    image = re.sub(r'^data:image/[a-z]+;base64,', '', image.strip())
+    if len(image) > MAX_IMAGE_B64:
+        return None, (jsonify({"error": "image too large"}), 413)
+    if not image or not _BASE64.match(image):
+        return None, (jsonify({"error": "image must be base64"}), 400)
+    return image, None
+
+
+MAX_MENU_TEXT = 3000
+
+
+def _menu_llm(messages):
+    return chat_completion(messages, max_tokens=4000, temperature=0.1, timeout=45, json_mode=True, rate_limit_wait=10)
+
+
+@app.route('/api/menu/read', methods=['POST'])
+def menu_read():
+    """
+    The dishes on a menu with what each holds. Nothing is stored, and neither the photo nor the
+    names are logged. Body: {"image": base64 JPEG} or {"text": a pasted menu or a kind of place}.
+    """
+    body = request.get_json(silent=True)
+    if not isinstance(body, dict):
+        return jsonify({"error": "invalid body"}), 400
+    image, text = None, body.get('text')
+    if body.get('image') is not None:
+        image, error = _clean_image(body['image'])
+        if error:
+            return error
+    text = text.strip()[:MAX_MENU_TEXT] if isinstance(text, str) and text.strip() else None
+    if image is None and text is None:
+        return jsonify({"error": "image or text is required"}), 400
+    with telemetry.generation('menu_read') as gen:
+        result, status = menu.read(_menu_llm, image, text, gen)
+        if result is None:
+            gen.finish(status)
+            return (jsonify({"error": "unavailable"}), 503) if status == 'unavailable' else (jsonify({"error": "no usable answer"}), 422)
+        gen.finish('ok', label='menu' if result['isMenu'] else 'not_menu', source='photo' if image else 'text',
+                   dishes=len(result['dishes']), unread=len(result['unread']))
+    return jsonify(result)
+
+
+@app.route('/api/menu/choose', methods=['POST'])
+def menu_choose():
+    """
+    The best orders from dishes read before, for what is left for this meal. No model call.
+    Body: {"dishes": [...], "budget": {"kcal", "proteinG"}, "allergies": [...], "dislikes": [...]}.
+    """
+    body = request.get_json(silent=True)
+    if not isinstance(body, dict):
+        return jsonify({"error": "invalid body"}), 400
+    dishes = menu.clean_dishes(body.get('dishes'))
+    budget = body.get('budget') if isinstance(body.get('budget'), dict) else {}
+    kcal, protein = menu._number(budget.get('kcal'), 50, 5000), menu._number(budget.get('proteinG'), 0, 400)
+    if dishes is None or kcal is None or protein is None:
+        return jsonify({"error": "dishes and a budget are required"}), 400
+    return jsonify(menu.choose(dishes, {'kcal': kcal, 'proteinG': protein}, clean_allergies(body.get('allergies')),
+                               clean_dislikes(body.get('dislikes')), named_restrictions))
 
 
 @app.route('/api/meal-swap', methods=['POST'])

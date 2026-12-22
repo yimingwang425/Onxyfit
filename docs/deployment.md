@@ -94,8 +94,8 @@ curl https://onyxfit-backend-production.up.railway.app/management/health
 
 ## 5. 上架 App Store / Google Play 之前（还没做）
 
-- `capacitor.config.ts` 仍是模板值 `io.ionic.starter` / `app`，iOS 显示名也是 `app`。**包名上架后不能改**，要先定好。
-- iOS `Info.plist` 缺相机和相册的用途说明；没有的话，拍照记录和动作检查会让 App 闪退，审核也过不了。
+- 包名已定为 `app.onyxfit`（对应域名 onyx-fit.app；Android 包名不允许连字符），显示名 `OnyxFit`。**上架后不能再改**，要换就在第一次提交前换。
+- iOS 的相机和相册用途说明已加，还没在真机上验证。
 - Android 工程还没生成（`npx cap add android`）。
 - 原生壳的来源（`capacitor://localhost`、`https://localhost`）要加进 CORS。
 - 隐私政策、用户协议、数据删除说明的页面；中国大陆分发还需要 App 备案。

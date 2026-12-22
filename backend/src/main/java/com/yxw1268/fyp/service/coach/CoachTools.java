@@ -20,6 +20,7 @@ import com.yxw1268.fyp.service.MlServiceClient;
 import com.yxw1268.fyp.service.PlanRepairService;
 import com.yxw1268.fyp.service.PlanService;
 import com.yxw1268.fyp.service.TrainingService;
+import com.yxw1268.fyp.service.training.ExerciseLibrary;
 import com.yxw1268.fyp.service.training.ProgramBuilder;
 import com.yxw1268.fyp.service.training.DayOverride;
 import com.yxw1268.fyp.service.ProgressLogService;
@@ -73,15 +74,15 @@ public class CoachTools {
     static final List<String> SLOT_ORDER = List.of("breakfast", "lunch", "dinner", "snack");
     static final Set<String> MOODS = Set.of("Energetic", "Neutral", "Tired", "Stressed");
     static final Set<String> NOTE_CATEGORIES = Set.of("INJURY", "SCHEDULE", "PREFERENCE", "GOAL", "OTHER");
-    static final Set<String> PAGES = Set.of("home", "meals", "training", "progress", "profile", "notes");
+    static final Set<String> PAGES = Set.of("home", "meals", "training", "progress", "profile", "notes", "order");
     static final Set<Integer> PERIODS = Set.of(7, 30, 90);
 
     public static final Set<String> READ_TOOLS = Set.of("get_today", "get_week_plan", "get_progress", "explain_plan", "get_meal", "open_page");
     public static final Set<String> AUTO_WRITES = Set.of("log_checkin", "log_food", "remember", "forget");
-    public static final Set<String> CONFIRM_WRITES = Set.of("swap_meal", "set_week_constraint", "update_preferences", "rebalance_today", "adjust_today");
+    public static final Set<String> CONFIRM_WRITES = Set.of("swap_meal", "set_week_constraint", "update_preferences", "rebalance_today", "adjust_today", "set_equipment");
 
-    /** Confirmed changes to one day that can still be undone afterwards. */
-    public static final Set<String> DAY_REPAIRS = Set.of("rebalance_today", "adjust_today");
+    /** Confirmed changes that can still be undone afterwards. */
+    public static final Set<String> UNDOABLE_CHANGES = Set.of("rebalance_today", "adjust_today", "set_equipment");
 
     static final double MIN_WAIST_CM = 40;
     static final double MAX_WAIST_CM = 250;
@@ -222,6 +223,7 @@ public class CoachTools {
                 case "update_preferences" -> mayPropose ? proposePreferences(profile, a, traceId) : oneProposal();
                 case "rebalance_today" -> mayPropose ? proposeRebalance(profile, today, a, traceId) : oneProposal();
                 case "adjust_today" -> mayPropose ? proposeAdjustToday(profile, today, a, traceId) : oneProposal();
+                case "set_equipment" -> mayPropose ? proposeEquipment(profile, a, traceId) : oneProposal();
                 default -> Outcome.error("There is no tool called " + tool + ".");
             };
         } catch (RuntimeException e) {
@@ -1128,6 +1130,60 @@ public class CoachTools {
         return new Outcome(result, action, null);
     }
 
+    /** What the user trains with from now on: every session is built from it. */
+    private Outcome proposeEquipment(UserProfile profile, Map<String, Object> args, String traceId) {
+        Set<String> named = new java.util.TreeSet<>(strings(args.get("equipment")));
+        if (!ExerciseLibrary.EQUIPMENT.containsAll(named)) {
+            return Outcome.error("equipment must be from " + String.join(", ", ExerciseLibrary.EQUIPMENT) + ".");
+        }
+        Set<String> before = new java.util.TreeSet<>(trainingService.setupOf(profile).equipment());
+        Set<String> after = new java.util.TreeSet<>(before);
+        String mode = args.get("mode") instanceof String m ? m : "";
+        switch (mode) {
+            case "only" -> after = named;
+            case "add" -> after.addAll(named);
+            case "remove" -> after.removeAll(named);
+            case "full_gym" -> after.addAll(ExerciseLibrary.GYM);
+            default -> {
+                return Outcome.error("mode must be only, add, remove or full_gym.");
+            }
+        }
+        if (after.equals(before) && profile.getEquipment() != null) {
+            return Outcome.of(Map.of("unchanged", true, "equipment", after, "note", "The user's sessions are already built from exactly this."));
+        }
+        Lang l = lang(profile);
+        List<String> lines = List.of(
+            l.pick("Now: ", "现在：") + equipmentNames(before, l),
+            l.pick("From now on: ", "以后：") + equipmentNames(after, l),
+            l.pick("Sessions are rebuilt from exercises you can do with it; your logged weights are kept.", "训练会换成用这些器械能做的动作，已记录的重量会保留。")
+        );
+        CoachAction action = save(
+            profile,
+            "set_equipment",
+            CoachAction.PENDING,
+            Map.of("equipment", List.copyOf(after)),
+            preview(l.pick("Change your equipment", "更新训练器械"), lines),
+            null,
+            traceId,
+            PROPOSAL_TTL
+        );
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("awaitingConfirmation", true);
+        result.put("before", before);
+        result.put("equipment", after);
+        return new Outcome(result, action, null);
+    }
+
+    private static String equipmentNames(Set<String> equipment, Lang l) {
+        if (equipment.isEmpty()) {
+            return l.pick("bodyweight only", "只用自重");
+        }
+        if (equipment.containsAll(ExerciseLibrary.GYM)) {
+            return l.pick("a full gym", "健身房全套器械");
+        }
+        return equipment.stream().map(e -> named(EQUIPMENT_NAMES, e, l)).collect(Collectors.joining(l.pick(", ", "、")));
+    }
+
     private Outcome proposePreferences(UserProfile profile, Map<String, Object> args, String traceId) {
         List<String> addDislikes = DietaryRestrictions.parseDislikes(String.join(",", strings(args.get("addDislikes"))));
         List<Allergen> addAllergies = DietaryRestrictions.parseAllergies(String.join(",", strings(args.get("addAllergies"))));
@@ -1258,6 +1314,14 @@ public class CoachTools {
                     null
                 );
             }
+            case "set_equipment" -> {
+                Map<String, Object> undo = new LinkedHashMap<>();
+                undo.put("before", profile.getEquipment());
+                profile.setEquipment(String.join(",", new java.util.TreeSet<>(strings(args.get("equipment")))));
+                userProfileRepository.save(profile);
+                action.setUndoJson(json(undo));
+                return new Applied(true, l.pick("Done. Your sessions now use what you have.", "好了，之后的训练都按你有的器械来排。"), null);
+            }
             case "rebalance_today" -> {
                 LocalDate date = LocalDate.parse((String) args.get("date"));
                 return planRepairService
@@ -1305,6 +1369,11 @@ public class CoachTools {
             }
             case "adjust_today" -> {
                 trainingService.restoreOverride(profile, LocalDate.parse((String) undo.get("date")), undo.get("before") instanceof String b ? b : null);
+                return true;
+            }
+            case "set_equipment" -> {
+                profile.setEquipment(undo.get("before") instanceof String b ? b : null);
+                userProfileRepository.save(profile);
                 return true;
             }
             case "rebalance_today" -> {

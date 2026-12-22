@@ -27,13 +27,13 @@ Claude / Cursor ──POST /api/mcp（Bearer ofx_…）──▶ AgentTokenFilte
   （"昨天"、"Friday"、磅、斤、英寸、尺 → 日期、公斤、厘米）。
 - **不经过我们的教练模型**：对话由用户自己的助手完成。只有 `log_food` 和 `swap_meal` 会调用我们的模型。
 
-## 3. 工具（20 个）
+## 3. 工具（21 个）
 
 | 类型 | 工具 | 行为 |
 |---|---|---|
 | 读 | `get_today` `get_week_plan` `get_progress` `explain_plan` `get_meal` `get_profile` | 只读（`readOnlyHint`） |
 | 记录 | `log_checkin` `log_food` `log_sets` `finish_workout` `remember` `forget` | 立即生效。返回 `changeId` 的可以用 `undo_change` 撤销；和上次体重差太多时要先确认 |
-| 改计划 | `swap_meal` `rebalance_today` `set_week_constraint` `adjust_today` `update_preferences` | 只生成**提案**，`confirm_change` 之后才生效 |
+| 改计划 | `swap_meal` `rebalance_today` `set_week_constraint` `adjust_today` `set_equipment` `update_preferences` | 只生成**提案**，`confirm_change` 之后才生效 |
 | 处理提案 | `confirm_change` `cancel_change` `undo_change` | 只能操作自己的改动 |
 
 Pro 功能（`rebalance_today`，以及 `adjust_today` 的时间和器械）和 App 内同一条规则；因疼痛避开关节始终免费。
@@ -77,5 +77,5 @@ Claude 桌面版通过 `npx mcp-remote` 转接（需要 Node.js），配置见 A
 ## 7. 下一步
 
 1. OAuth 2.1（授权码 + PKCE + 动态客户端注册），支持 claude.ai 和 ChatGPT 的一键连接。
-2. 用现有教练评测集的说法，测外部模型对这 20 个工具的选择准确率。
+2. 用现有教练评测集的说法，测外部模型对这 21 个工具的选择准确率。
 3. 令牌分级：只读 / 可记录 / 可改计划。

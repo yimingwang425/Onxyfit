@@ -305,6 +305,15 @@ def test_the_last_step_cannot_call_more_tools():
     assert result == {'type': 'reply', 'kind': 'answer', 'text': 'Push day.', 'suggestions': [], 'grounded': True, 'lang': 'en'}
 
 
+def test_equipment_changes_are_checked_and_confirmed():
+    assert coach.normalize_call('set_equipment', {'mode': 'only', 'equipment': ['Dumbbells', 'bench', 'bench']}, CONTEXT)[0] == {'mode': 'only', 'equipment': ['bench', 'dumbbells']}
+    assert coach.normalize_call('set_equipment', {'mode': 'only'}, CONTEXT)[0] == {'mode': 'only', 'equipment': []}
+    assert coach.normalize_call('set_equipment', {'mode': 'full_gym', 'equipment': ['band']}, CONTEXT)[0] == {'mode': 'full_gym'}
+    assert coach.normalize_call('set_equipment', {'mode': 'add'}, CONTEXT)[0] is None
+    assert coach.normalize_call('set_equipment', {'mode': 'only', 'equipment': ['treadmill']}, CONTEXT)[0] is None
+    assert coach.needs_confirmation('set_equipment', {'mode': 'full_gym'}, CONTEXT)
+
+
 def test_adjust_today_keeps_what_was_said():
     args, error = coach.normalize_call('adjust_today', {'minutes': 30, 'avoid': 'Knee', 'unavailable': ['rack', 'rack']}, CONTEXT)
     assert error is None and args == {'minutes': 30, 'avoid': 'knee', 'unavailable': ['rack']}

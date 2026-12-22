@@ -74,6 +74,7 @@ export const COACH_PAGES: Record<string, { path: string }> = {
   progress: { path: '/progress' },
   profile: { path: '/auth/user-profile-setup?from=settings' },
   notes: { path: '/coach/notes' },
+  order: { path: '/order' },
 };
 
 @Injectable({

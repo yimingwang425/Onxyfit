@@ -1,5 +1,6 @@
 package com.yxw1268.fyp.service.agent;
 
+import com.yxw1268.fyp.service.DailyCounter;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -66,7 +67,7 @@ class McpServiceTest {
 
     @Test
     void theDailyLimitIsPerUserAndStartsAgainTheNextDay() {
-        McpService.DailyCounter daily = new McpService.DailyCounter();
+        DailyCounter daily = new DailyCounter();
         assertThat(daily.allows("alex", "model", 2, WED)).isTrue();
         assertThat(daily.allows("alex", "model", 2, WED)).isTrue();
         assertThat(daily.allows("alex", "model", 2, WED)).isFalse();
@@ -78,7 +79,7 @@ class McpServiceTest {
     @Test
     void everyToolHasASchemaAndTheReadsSayTheyOnlyRead() {
         List<Map<String, Object>> tools = McpService.definitions();
-        assertThat(tools).hasSize(20);
+        assertThat(tools).hasSize(21);
         for (Map<String, Object> t : tools) {
             Map<?, ?> annotations = (Map<?, ?>) t.get("annotations");
             boolean read = ((String) t.get("name")).startsWith("get_") || "explain_plan".equals(t.get("name"));

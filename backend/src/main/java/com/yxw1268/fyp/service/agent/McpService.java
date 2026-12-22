@@ -6,6 +6,7 @@ import com.yxw1268.fyp.domain.UserProfile;
 import com.yxw1268.fyp.domain.WorkoutSet;
 import com.yxw1268.fyp.repository.UserProfileRepository;
 import com.yxw1268.fyp.repository.WorkoutSetRepository;
+import com.yxw1268.fyp.service.DailyCounter;
 import com.yxw1268.fyp.service.TrainingService;
 import com.yxw1268.fyp.service.billing.BillingService;
 import com.yxw1268.fyp.service.coach.CoachService;
@@ -17,7 +18,6 @@ import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -87,6 +87,7 @@ public class McpService {
         "rebalance_today",
         "set_week_constraint",
         "adjust_today",
+        "set_equipment",
         "update_preferences"
     );
 
@@ -160,25 +161,6 @@ public class McpService {
     // ------------------------------------------------------------------ tools/call
 
     private final DailyCounter daily = new DailyCounter();
-
-    /** Counts per user and day, in memory: a restart forgets them, which is fine for a safety net. */
-    static class DailyCounter {
-
-        private final Map<String, Integer> counts = new HashMap<>();
-        private LocalDate day;
-
-        boolean allows(String login, String kind, int limit) {
-            return allows(login, kind, limit, LocalDate.now(ZoneOffset.UTC));
-        }
-
-        synchronized boolean allows(String login, String kind, int limit, LocalDate today) {
-            if (!today.equals(day)) {
-                counts.clear();
-                day = today;
-            }
-            return counts.merge(kind + ":" + login, 1, Integer::sum) <= limit;
-        }
-    }
 
     Map<String, Object> call(String name, JsonNode argsNode, String login) {
         if (!daily.allows(login, "", MAX_CALLS_PER_DAY) || (MODEL_TOOLS.contains(name) && !daily.allows(login, "model", MAX_MODEL_CALLS_PER_DAY))) {
@@ -399,6 +381,12 @@ public class McpService {
                 if (a.get("avoid") != null) out.put("avoid", lower(a.get("avoid")));
                 if (a.get("unavailable") instanceof List<?> l && !l.isEmpty()) {
                     out.put("unavailable", l.stream().map(McpService::lower).distinct().sorted().toList());
+                }
+            }
+            case "set_equipment" -> {
+                out.put("mode", lower(a.get("mode")));
+                if (a.get("equipment") instanceof List<?> l) {
+                    out.put("equipment", l.stream().map(McpService::lower).distinct().sorted().toList());
                 }
             }
             case "update_preferences" -> {
@@ -820,6 +808,32 @@ public class McpService {
                     LOCAL_DATE
                 ),
                 List.of(),
+                false
+            )
+        );
+        t.add(
+            tool(
+                "set_equipment",
+                "Propose changing their equipment",
+                "Change what the user trains with from now on (only dumbbells at home, a new kettlebell, joined a gym): every session is rebuilt from it. Returns a proposal: nothing changes until confirm_change. For equipment missing just today use adjust_today.",
+                props(
+                    "mode",
+                    enumProp(
+                        "only: the named equipment is all they have (an empty list means bodyweight). add or remove: a change to what they have. full_gym: a full gym.",
+                        "only",
+                        "add",
+                        "remove",
+                        "full_gym"
+                    ),
+                    "equipment",
+                    arrayOf(
+                        enumProp("Equipment.", "barbell", "rack", "bench", "dumbbells", "kettlebell", "cable", "machine", "pullup_bar", "band"),
+                        "Only what they named. Leave out for full_gym."
+                    ),
+                    "localDate",
+                    LOCAL_DATE
+                ),
+                List.of("mode"),
                 false
             )
         );

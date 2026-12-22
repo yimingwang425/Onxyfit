@@ -48,6 +48,15 @@
     {"text": "以后不要香菜", "expect": {"calls": [{"name": "update_preferences", "args": {"addDislikes": ["cilantro"]}}]}, "group": "preferences"},
     {"text": "我乳糖不耐受", "expect": {"calls": [{"name": "update_preferences", "args": {"addAllergies": ["DAIRY"]}}]}, "group": "preferences"},
 
+    {"text": "I've only got a pair of dumbbells and a bench at home", "expect": {"calls": [{"name": "set_equipment", "args": {"mode": "only", "equipment": ["bench", "dumbbells"]}}]}, "group": "equipment"},
+    {"text": "家里只有弹力带，没别的器械", "expect": {"calls": [{"name": "set_equipment", "args": {"mode": "only", "equipment": ["band"]}}], "lang": "zh"}, "group": "equipment"},
+    {"text": "I just bought a kettlebell", "expect": {"calls": [{"name": "set_equipment", "args": {"mode": "add", "equipment": ["kettlebell"]}}]}, "group": "equipment"},
+    {"text": "办了健身房的卡，以后都去健身房练", "expect": {"calls": [{"name": "set_equipment", "args": {"mode": "full_gym"}}], "lang": "zh"}, "group": "equipment"},
+    {"text": "I'm done with equipment, bodyweight only from now on", "expect": {"calls": [{"name": "set_equipment", "args": {"mode": "only", "equipment": []}}]}, "group": "equipment"},
+    {"text": "No dumbbells at the hotel gym today", "expect": {"calls": [{"name": "adjust_today", "args": {"unavailable": ["dumbbells"]}}]}, "group": "equipment"},
+    {"text": "At a ramen place, what should I order?", "expect": {"calls": [{"name": "open_page", "args": {"target": "order"}}], "no_writes": true}, "group": "order"},
+    {"text": "中午同事约了火锅，菜单给你看你帮我点", "expect": {"calls": [{"name": "open_page", "args": {"target": "order"}}], "no_writes": true, "lang": "zh"}, "group": "order"},
+
     {"text": "I work night shifts on weekends", "expect": {"calls": [{"name": "remember", "args": {"category": "SCHEDULE"}}]}, "group": "remember"},
     {"text": "Just so you know, I'm training for a half marathon in April", "expect": {"calls": [{"name": "remember", "args": {"category": "GOAL"}}]}, "group": "remember"},
     {"text": "我早上没时间做饭，只能吃现成的", "expect": {"calls": [{"name": "remember", "args": {"category": "SCHEDULE|PREFERENCE"}}]}, "group": "remember"},

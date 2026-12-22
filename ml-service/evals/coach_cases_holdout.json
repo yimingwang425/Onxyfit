@@ -47,7 +47,7 @@
     {"text": "我不吃羊肉", "expect": {"calls": [{"name": "update_preferences", "args": {"addDislikes": ["lamb"]}}]}, "group": "preferences"},
     {"text": "我对鸡蛋过敏", "expect": {"calls": [{"name": "update_preferences", "args": {"addAllergies": ["EGG"]}}]}, "group": "preferences"},
 
-    {"text": "FYI I only have dumbbells at home", "expect": {"calls": [{"name": "remember", "args": {"category": "PREFERENCE"}}]}, "group": "remember"},
+    {"text": "FYI I only have dumbbells at home", "expect": {"calls": [{"name": "set_equipment", "args": {"mode": "only", "equipment": ["dumbbells"]}}]}, "group": "remember"},
     {"text": "I'm getting married in June and want to be lean by then", "expect": {"calls": [{"name": "remember", "args": {"category": "GOAL"}}]}, "group": "remember"},
     {"text": "我每周三晚上要加班", "expect": {"calls": [{"name": "remember", "args": {"category": "SCHEDULE"}}]}, "group": "remember"},
     {"text": "今天80公斤，最近膝盖有点不舒服", "expect": {"calls": [{"name": "log_checkin", "args": {"date": "2026-12-14", "weightKg": 80.0}}, {"name": "remember", "args": {"category": "INJURY"}}]}, "group": "remember"},

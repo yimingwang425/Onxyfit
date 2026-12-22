@@ -194,7 +194,7 @@ class McpIT {
         });
         assertThat(names).contains("get_today", "log_food", "log_sets", "finish_workout", "adjust_today", "confirm_change", "undo_change");
         assertThat(names).doesNotContain("open_page", "reply");
-        assertThat(names).hasSize(20);
+        assertThat(names).hasSize(21);
 
         assertThat(rpc(token, "resources/list", Map.of()).get("error").get("code").asInt()).isEqualTo(-32601);
         JsonNode unknown = call(token, "launch_rocket", Map.of());

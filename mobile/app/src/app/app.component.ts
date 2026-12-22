@@ -8,6 +8,14 @@ import { UserProfileService } from './services/user-profile';
 import { BillingService, ProGate } from './services/billing.service';
 import { AiConsentGate } from './services/safety.service';
 
+/** Pages our emails link to: opened as asked. Anything else starts from Today, as an app does. */
+const LINKED = ['/support', '/admin'];
+
+export function startPage(path: string, loggedIn: boolean): string {
+  if (!loggedIn) return '/auth/welcome';
+  return LINKED.includes(path) ? path : '/tabs/tab1';
+}
+
 @Component({
   selector: 'app-root',
   templateUrl: 'app.component.html',
@@ -51,7 +59,7 @@ export class AppComponent {
   private async initializeApp(): Promise<void> {
     await this.platform.ready();
 
-    const target = this.auth.isLoggedIn() ? '/tabs/tab1' : '/auth/welcome';
+    const target = startPage(window.location.pathname, this.auth.isLoggedIn());
 
     try {
       await this.router.navigateByUrl(target, { replaceUrl: true });

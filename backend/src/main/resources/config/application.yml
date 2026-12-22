@@ -227,6 +227,12 @@ jhipster:
 
 # Subscriptions (see docs/billing.md)
 app:
+  admin:
+    # Accounts that are administrators, by login (the address they registered with), separated by commas.
+    logins: ${ADMIN_LOGINS:}
+  support:
+    # Told by email when a user writes to support. Empty: nobody is.
+    email: ${SUPPORT_EMAIL:}
   billing:
     # Off until the store products are live: everyone gets Pro, and the trial is still tracked.
     enforced: ${BILLING_ENFORCED:false}

@@ -1,3 +1,4 @@
+import { AdminGuard } from './services/admin.service';
 import { Routes } from '@angular/router';
 import { AuthGuard } from './guards/auth.guard';
 
@@ -43,6 +44,16 @@ export const routes: Routes = [
     path: 'safety',
     canActivate: [AuthGuard],
     loadComponent: () => import('./safety/safety.page').then(m => m.SafetyPage)
+  },
+  {
+    path: 'support',
+    canActivate: [AuthGuard],
+    loadComponent: () => import('./support/support.page').then(m => m.SupportPage)
+  },
+  {
+    path: 'admin',
+    canActivate: [AuthGuard, AdminGuard],
+    loadComponent: () => import('./admin/admin.page').then(m => m.AdminPage)
   },
   {
     path: 'connect',

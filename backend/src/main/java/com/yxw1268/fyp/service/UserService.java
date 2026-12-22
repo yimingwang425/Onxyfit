@@ -6,6 +6,7 @@ import com.yxw1268.fyp.domain.User;
 import com.yxw1268.fyp.repository.AuthorityRepository;
 import com.yxw1268.fyp.repository.AgentTokenRepository;
 import com.yxw1268.fyp.repository.SubscriptionRepository;
+import com.yxw1268.fyp.repository.SupportThreadRepository;
 import com.yxw1268.fyp.repository.UserRepository;
 import com.yxw1268.fyp.security.AuthoritiesConstants;
 import com.yxw1268.fyp.security.SecurityUtils;
@@ -46,13 +47,16 @@ public class UserService {
 
     private final AgentTokenRepository agentTokenRepository;
 
+    private final SupportThreadRepository supportThreadRepository;
+
     public UserService(
         UserRepository userRepository,
         PasswordEncoder passwordEncoder,
         AuthorityRepository authorityRepository,
         CacheManager cacheManager,
         SubscriptionRepository subscriptionRepository,
-        AgentTokenRepository agentTokenRepository
+        AgentTokenRepository agentTokenRepository,
+        SupportThreadRepository supportThreadRepository
     ) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
@@ -60,6 +64,7 @@ public class UserService {
         this.cacheManager = cacheManager;
         this.subscriptionRepository = subscriptionRepository;
         this.agentTokenRepository = agentTokenRepository;
+        this.supportThreadRepository = supportThreadRepository;
     }
 
     public Optional<User> activateRegistration(String key) {
@@ -248,6 +253,7 @@ public class UserService {
             .ifPresent(user -> {
                 subscriptionRepository.deleteByUserId(user.getId());
                 agentTokenRepository.deleteByUserId(user.getId());
+                supportThreadRepository.deleteByUserId(user.getId());
                 userRepository.delete(user);
                 this.clearUserCaches(user);
                 LOG.debug("Deleted User: {}", user);

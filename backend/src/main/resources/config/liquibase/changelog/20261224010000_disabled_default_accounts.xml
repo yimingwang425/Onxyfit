@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <!--
+        The generated schema comes with two accounts whose passwords are public, "admin" (an administrator)
+        and "user". In production they are switched off if nobody changed those passwords; administrators are named in ADMIN_LOGINS instead.
+    -->
+    <changeSet id="20261224010000-1" author="onyxfit" context="prod">
+        <update tableName="jhi_user">
+            <column name="activated" valueBoolean="false"/>
+            <column name="password_hash" value="disabled"/>
+            <where>(login = 'admin' and password_hash = '$2a$10$gSAhZrxMllrbgj/kkK9UceBPpChGWJA7SYIb1Mqo.n5aNLq1/oRrC')
+                or (login = 'user' and password_hash = '$2a$10$VEjxo0jq2YG9Rbk2HmX9S.k1uZBGYUHdUcid3g/vfiEl7lwWgOH/K')</where>
+        </update>
+    </changeSet>
+</databaseChangeLog>

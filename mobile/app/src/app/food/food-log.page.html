@@ -129,7 +129,7 @@
       <div class="draft-head">
         <img *ngIf="preview" [src]="preview" [alt]="'fl.yourPhoto' | t" />
         <div class="draft-total" *ngIf="draft.isFood">
-          <span class="kcal">{{ draftSource === 'PHOTO' && !edited ? '≈ ' : '' }}{{ totals.kcal | number }} kcal</span>
+          <span class="kcal">{{ draftSource === 'PHOTO' && !edited ? '≈ ' : '' }}{{ totals.kcal | number }} kcal<span class="ai-tag">{{ 'ai.tag' | t }}</span></span>
           <span class="range" *ngIf="range as r">{{ 'fl.likely' | t: { low: (r.low | number) ?? '', high: (r.high | number) ?? '' } }}</span>
           <span class="macros">P {{ totals.proteinG | number: '1.0-0' }} g · C {{ totals.carbG | number: '1.0-0' }} g · F {{ totals.fatG | number: '1.0-0' }} g</span>
         </div>

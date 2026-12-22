@@ -42,7 +42,12 @@ export class I18n {
   }
 
   t(key: keyof Messages | string, params?: Record<string, string | number>): string {
-    const text = (DICTS[this.lang()] as Record<string, string>)[key] ?? (EN as Record<string, string>)[key] ?? key;
+    return this.in(this.lang(), key, params);
+  }
+
+  /** In a given language, whatever the app runs in: for text written to someone else. */
+  in(lang: Lang, key: keyof Messages | string, params?: Record<string, string | number>): string {
+    const text = (DICTS[lang] as Record<string, string>)[key] ?? (EN as Record<string, string>)[key] ?? key;
     return params ? text.replace(/\{(\w+)\}/g, (m, name) => (name in params ? String(params[name]) : m)) : text;
   }
 

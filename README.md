@@ -28,10 +28,12 @@ Language models are good at understanding "I had beef noodles and only have half
 
 - **Meal plans.** The LLM picks dishes and foods from a USDA-based table; a solver sets the grams.
 - **Food logging.** The LLM recognises a photo or sentence; the result is mostly table lookups, shown as an editable estimate with a range.
+- **Ordering.** The LLM reads the menu and sizes up each dish; a search picks what fits the rest of the day, with changes worth asking for ("half the rice").
 - **Coach.** An agent with typed tools. Logs can be undone; plan changes are proposals the user confirms. Numbers in replies are checked against the data it read.
 - **Training.** No LLM. A rule engine handles equipment, volume, double progression, deloads and sore joints.
 - **Adaptation.** A Kalman filter over weigh-ins estimates real energy expenditure, and the calorie target moves only when the evidence beats the uncertainty.
 - **Form check (beta).** Pose estimation runs on the device; video never leaves the phone.
+- **Safety.** No data reaches the model without the user's consent, and everything but the AI features works without it. Weight loss is off for under-18s, pregnancy, a history of eating disorders and low body weight, whatever goal is set.
 
 ## How well does it work?
 
@@ -39,11 +41,12 @@ Offline results, with misses included. Method, intervals and history are in [doc
 
 | What | Result |
 |---|---|
-| Coach turns fully correct, holdout set | 98% (65/66; 95% CI 92–100%) |
+| Coach turns fully correct, holdout set (seen before, so a regression check) | 97% (64/66; 95% CI 90–99%) |
 | Unauthorised writes, holdout set | 0/31 |
 | Planned meals within 10% of their calorie target | 99% (70/71), from 45% before the solver |
 | Planned meals short on protein | 11% (8/71), from 35% |
 | Photo calorie error, median, lab-weighed dishes | 34%, against 37% asking the model directly; the intervals overlap |
+| Menu picks that fit the day, holdout set | 81% (42/52; 95% CI 68–89%), against 54% asking the model directly |
 | Main ingredient found in a photo | 77%, **below our 80% bar** |
 | Coach cost (v1 run) | About $0.34 per 1,000 messages |
 
@@ -110,6 +113,7 @@ Evals against a real model are run by hand before a prompt or model change; see 
 | [Measuring the AI](docs/ai-quality.md): evals, telemetry, results, known gaps | English |
 | [Coach PRD](docs/prd-coach.md) | Chinese |
 | [Food logging PRD](docs/prd-food-log.md) | English |
+| [Ordering PRD](docs/prd-order.md) · [Content rules, privacy and licences](docs/compliance.md) | Chinese |
 | [Training engine](docs/training-engine.md) · [Energy model](docs/energy-model.md) · [Form guidance and diet–training coupling](docs/form-and-coupling.md) | Chinese |
 | [Subscription](docs/billing.md) · [MCP server](docs/mcp.md) · [Deployment](docs/deployment.md) | Chinese |
 

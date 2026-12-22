@@ -46,7 +46,7 @@ In:
 - Today's log: list, delete, totals vs today's targets on the home screen.
 - Coach: `get_today` includes what was eaten today.
 
-Out (v1): barcode scanning, restaurant menus, a searchable food database screen, feeding intake into
+Out (v1): barcode scanning, restaurant menus (since built: [prd-order.md](prd-order.md)), a searchable food database screen, feeding intake into
 the adaptive plan engine (next: the engine learns from weight trend; intake would let it explain *why*).
 
 ## Privacy

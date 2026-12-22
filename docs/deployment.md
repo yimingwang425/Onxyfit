@@ -39,7 +39,10 @@ gunicorn app:app --timeout 120 --workers 2
 | `DATABASE_URL` | ✅ | 必须是 JDBC 格式：`jdbc:postgresql://主机:端口/库名` |
 | `DATABASE_USERNAME` / `DATABASE_PASSWORD` | ✅ | |
 | `SECRET` | ✅ | JWT 签名密钥（Base64，512 位）。**已经有就不要换**，换了所有人要重新登录 |
-| `MAIL_USERNAME` / `MAIL_PASSWORD` | ✅ | Gmail 地址和应用专用密码，用来发验证码 |
+| `MAIL_USERNAME` / `MAIL_PASSWORD` | ✅ | Gmail 地址和应用专用密码。后端启动需要这两个变量 |
+| `RESEND_API_KEY` | ✅ | 注册验证码、改密码和客服提醒都由 Resend 发送。**没有它，新用户收不到验证码** |
+| `ADMIN_LOGINS` | | 管理员的登录邮箱，多个用逗号分隔。见下面的“管理后台” |
+| `SUPPORT_EMAIL` | | 有用户发来客服消息时，提醒邮件发到这里 |
 | `ML_SERVICE_TOKEN` | ✅ | 和 Render 上的一致 |
 | `ML_SERVICE_URL` | | 默认 `https://onyxfit-ml.onrender.com` |
 | `APP_BASE_URL` | | 邮件里的链接地址，默认 `https://onyx-fit.app` |
@@ -52,6 +55,12 @@ gunicorn app:app --timeout 120 --workers 2
 ```bash
 openssl rand -base64 64 | tr -d '\n'
 ```
+
+**管理后台。** 先用你的邮箱在 App 里正常注册，再设 `ADMIN_LOGINS` 为这个邮箱并重启后端，然后**退出并重新登录**。
+"我"里会出现「管理后台」，电脑上打开 `https://onyx-fit.app/admin` 更方便。
+
+> ⚠️ 项目模板自带两个密码公开的账号：`admin`/`admin`（管理员）和 `user`/`user`。这次部署会在生产库里自动停用它们（密码已经改过的不动）。
+> 部署之前它们可能一直能登录，所以部署后请在后台看一眼有没有不认识的账号或改动。
 
 **第 3 步：Vercel（前端）。** 根目录 `mobile/app`，构建 `npm run build`，输出 `www`。没有环境变量；
 后端地址和购买链接在 `src/environments/environment.prod.ts`。
@@ -74,7 +83,9 @@ curl https://onyxfit-backend-production.up.railway.app/management/health
 2. 首页说一句"午饭吃了一碗牛肉面"，确认记录成功，再撤销。
 3. 上传一张食物照片。
 4. 练一组并完成训练，看到下次的重量。
-5. 「我 → 连接 AI 助手」生成令牌，在 Claude Code 里问"今天练什么"。
+5. 在引导里选“先不用 AI”再走一遍：计划和训练应该照常，餐单处显示开启入口。
+6. 「我 → 帮助与客服」发一条消息，用管理员账号在后台回复，确认两边都能看到，邮件也能收到。
+7. 「我 → 连接 AI 助手」生成令牌，在 Claude Code 里问"今天练什么"。
 
 再用一个**老账号**登录，确认旧计划能打开。旧数据和新结构的兼容性在测试里用的是 H2，没有用真实的线上数据验证过。
 
@@ -98,4 +109,4 @@ curl https://onyxfit-backend-production.up.railway.app/management/health
 - iOS 的相机和相册用途说明已加，还没在真机上验证。
 - Android 工程还没生成（`npx cap add android`）。
 - 原生壳的来源（`capacitor://localhost`、`https://localhost`）要加进 CORS。
-- 隐私政策、用户协议、数据删除说明的页面；中国大陆分发还需要 App 备案。
+- 合规清单见 [compliance.md](compliance.md)：隐私政策、用户协议、数据删除说明的页面；中国大陆分发还需要 App 备案。

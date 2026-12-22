@@ -106,6 +106,25 @@
         </div>
         <ion-icon name="chevron-forward" class="arrow-icon"></ion-icon>
       </ion-item>
+      <ion-item button detail="false" (click)="goToSupport()">
+        <div class="icon-box">
+          <ion-icon name="help-buoy-outline"></ion-icon>
+        </div>
+        <div class="item-content">
+          <span class="item-title">{{ 'support.title' | t }}</span>
+        </div>
+        <span class="item-status cta" *ngIf="support.unread() as n">{{ 'support.unread' | t: { n } }}</span>
+        <ion-icon name="chevron-forward" class="arrow-icon"></ion-icon>
+      </ion-item>
+      <ion-item button detail="false" *ngIf="admin" (click)="goToAdmin()">
+        <div class="icon-box">
+          <ion-icon name="grid-outline"></ion-icon>
+        </div>
+        <div class="item-content">
+          <span class="item-title">{{ 'admin.title' | t }}</span>
+        </div>
+        <ion-icon name="chevron-forward" class="arrow-icon"></ion-icon>
+      </ion-item>
       <ion-item button detail="false" (click)="goToSettings()">
         <div class="icon-box">
           <ion-icon name="settings-outline"></ion-icon>

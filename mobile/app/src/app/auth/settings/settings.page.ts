@@ -1,3 +1,4 @@
+import { APP_VERSION } from '../../version';
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Router, RouterLink } from '@angular/router';
@@ -47,6 +48,7 @@ import { I18n, LangSetting, TPipe } from '../../i18n/i18n.service';
   styleUrls: ['./settings.page.scss']
 })
 export class SettingsPage {
+  readonly version = APP_VERSION;
   
   constructor(
     private router: Router,

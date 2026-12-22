@@ -39,5 +39,7 @@
     <include file="config/liquibase/changelog/20261221000000_added_subscription.xml" relativeToChangelogFile="false"/>
     <include file="config/liquibase/changelog/20261222000000_added_agent_token.xml" relativeToChangelogFile="false"/>
     <include file="config/liquibase/changelog/20261223000000_added_safety.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20261224000000_added_support.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20261224010000_disabled_default_accounts.xml" relativeToChangelogFile="false"/>
     <!-- jhipster-needle-liquibase-add-incremental-changelog - JHipster will add incremental liquibase changelogs here -->
 </databaseChangeLog>

@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { AppComponent } from './app.component';
+import { AppComponent, startPage } from './app.component';
 
 describe('AppComponent', () => {
   it('should create the app', async () => {
@@ -12,5 +12,11 @@ describe('AppComponent', () => {
     const fixture = TestBed.createComponent(AppComponent);
     const app = fixture.componentInstance;
     expect(app).toBeTruthy();
+  });
+
+  it('opens the page an email linked to, for someone signed in', () => {
+    expect(startPage('/support', true)).toBe('/support');
+    expect(startPage('/support', false)).toBe('/auth/welcome');
+    expect(startPage('/workout', true)).toBe('/tabs/tab1');
   });
 });

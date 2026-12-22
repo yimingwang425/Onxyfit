@@ -139,5 +139,6 @@ input {
   align-items: center;
   justify-content: center;
   ion-spinner { color: var(--bg); }
-  &:disabled { opacity: 0.35; }
+  // solid, as what scrolls behind it would show through
+  &:disabled { background: #b0b0b0; }
 }

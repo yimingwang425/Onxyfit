@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <!-- The user's consent to us using their body and health data, and the privacy policy it was given under. -->
+    <changeSet id="20261225000000-1" author="onyxfit">
+        <addColumn tableName="user_profile">
+            <column name="health_consent_at" type="${datetimeType}"/>
+            <column name="privacy_version" type="varchar(20)"/>
+        </addColumn>
+    </changeSet>
+    <!--
+        The first consent text left out some of what the coach sends (training, waist and mood records),
+        so an agreement to it does not cover them: everyone is asked again.
+    -->
+    <changeSet id="20261225000000-2" author="onyxfit">
+        <update tableName="user_profile">
+            <column name="ai_consent_at" valueDate="NULL"/>
+            <where>ai_consent_at is not null</where>
+        </update>
+        <rollback/>
+    </changeSet>
+</databaseChangeLog>

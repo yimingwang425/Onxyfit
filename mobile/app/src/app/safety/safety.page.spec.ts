@@ -2,7 +2,8 @@ import { TestBed } from '@angular/core/testing';
 import { HttpTestingController } from '@angular/common/http/testing';
 import { I18n } from '../i18n/i18n.service';
 import { OnboardingPage } from '../onboarding/onboarding.page';
-import { Safety, needsCare } from '../services/safety.service';
+import { PRIVACY_VERSION } from '../legal/legal';
+import { Safety, cleared, needsCare } from '../services/safety.service';
 import { SafetyPage } from './safety.page';
 
 const isSafety = (method: string) => (r: { url: string; method: string }) => r.url.endsWith('/safety') && r.method === method;
@@ -27,19 +28,20 @@ describe('health notice and AI consent', () => {
   });
 
   it('asks who has not read the notice, and sends only whether calories may be cut', async () => {
-    const o = open({ noticeAt: null, care: false, aiConsentAt: null, weightLossOff: null });
+    const o = open({ noticeAt: null, care: false, privacyVersion: PRIVACY_VERSION, aiConsentAt: null, weightLossOff: null });
     expect(o.page.editing).toBeTrue();
     o.page.flags = new Set(['EATING']);
     const saved = o.page.saveNotice();
     const sent = o.http.expectOne(isSafety('PUT'));
     expect(sent.request.body).toEqual({ care: true });
-    sent.flush({ noticeAt: '2026-12-22T00:00:00Z', care: true, aiConsentAt: null, weightLossOff: 'CARE' });
+    sent.flush({ noticeAt: '2026-12-22T00:00:00Z', care: true, privacyVersion: PRIVACY_VERSION, aiConsentAt: null, weightLossOff: 'CARE' });
     await saved;
     expect(o.page.noticeRead).toBeTrue();
   });
 
   it('keeps the AI off when agreeing could not be saved', async () => {
-    const o = open({ noticeAt: '2026-12-22T00:00:00Z', care: false, aiConsentAt: null, weightLossOff: null });
+    const o = open({ noticeAt: '2026-12-22T00:00:00Z', care: false, privacyVersion: PRIVACY_VERSION, aiConsentAt: null, weightLossOff: null });
+    o.page.aiAgreed = true;
     const saved = o.page.setAi(true);
     o.http.expectOne(isSafety('PUT')).flush('', { status: 500, statusText: 'x' });
     await saved;
@@ -63,5 +65,62 @@ describe('health notice and AI consent', () => {
     page.health = new Set(['PREGNANT']);
     page.next();
     expect(page.goal).toBe('MAINTAIN');
+  });
+
+  const READ: Safety = { noticeAt: '2026-12-22T00:00:00Z', care: false, privacyVersion: PRIVACY_VERSION, aiConsentAt: null, weightLossOff: null };
+  const boxes = (el: HTMLElement) => Array.from(el.querySelectorAll<HTMLInputElement>('input[type=checkbox]'));
+
+  it('turns the AI on only after the user ticks the box and presses agree', async () => {
+    const o = open(READ);
+    const el: HTMLElement = o.fixture.nativeElement;
+    const button = el.querySelector<HTMLButtonElement>('.ai .primary')!;
+    expect(boxes(el).map(b => b.checked)).toEqual([false]);
+    expect(button.disabled).toBeTrue();
+    await o.page.setAi(true);
+    o.http.expectNone(isSafety('PUT'));
+
+    boxes(el)[0].click();
+    o.fixture.detectChanges();
+    expect(button.disabled).toBeFalse();
+    button.click();
+    expect(o.http.expectOne(isSafety('PUT')).request.body).toEqual({ aiConsent: true });
+  });
+
+  it('asks again when the privacy policy has changed, and lets them on once they agree', async () => {
+    const old = { ...READ, privacyVersion: 'older' };
+    expect(cleared(READ)).toBeTrue();
+    expect(cleared(old)).toBeFalse();
+    const o = open(old);
+    const el: HTMLElement = o.fixture.nativeElement;
+    expect(el.textContent).toContain('has changed since you last agreed');
+    expect(el.querySelector('ion-back-button')).toBeNull();
+    expect(el.querySelector('.last')).toBeNull();
+    o.page.healthAgreed = true;
+    const saved = o.page.agreeHealth();
+    const sent = o.http.expectOne(isSafety('PUT'));
+    expect(sent.request.body).toEqual({ healthConsent: PRIVACY_VERSION });
+    sent.flush(READ);
+    await saved;
+    o.fixture.detectChanges();
+    expect(el.querySelector('.last')).not.toBeNull();
+  });
+
+  it('asks for both consents apart in onboarding, with nothing ticked', () => {
+    const fixture = TestBed.createComponent(OnboardingPage);
+    const page = fixture.componentInstance;
+    Object.assign(page, { imperial: false, sex: 'PROFILE_2', age: 30, heightCm: 165, weight: 60, goal: 'MAINTAIN', step: page.steps.indexOf('body') });
+    expect(page.bodyValid).toBeTrue();
+    expect(page.canContinue).toBeFalse();
+    page.healthAgreed = true;
+    expect(page.canContinue).toBeTrue();
+    expect(page.aiAgreed).toBeFalse();
+
+    page.step = page.steps.indexOf('ai');
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+    expect(boxes(el).map(b => b.checked)).toEqual([false]);
+    expect(el.querySelector<HTMLButtonElement>('.primary')!.disabled).toBeTrue();
+    // saying no needs no box
+    expect(el.querySelector<HTMLButtonElement>('.second')!.disabled).toBeFalse();
   });
 });

@@ -21,6 +21,8 @@ export type UserProfileDto = {
   foodDislikes?: string;
   /** The app's language, for what the server writes: en or zh. */
   locale?: string;
+  /** The privacy policy version agreed to; needed to create a profile, never sent back. */
+  healthConsent?: string;
   createdAt?: string;
   user?: any;
 };

@@ -12,13 +12,15 @@ import {
   IonSpinner,
   IonText,
   IonBackButton,
-  IonButtons
+  IonButtons,
+  IonRouterLink
 } from '@ionic/angular/standalone';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { lastValueFrom } from 'rxjs';
+import { ConsentCheckComponent } from '../../legal/consent-check.component';
 import { RegisterService } from '../../services/register';
 import { environment } from '../../../environments/environment';
 
@@ -40,7 +42,10 @@ import { environment } from '../../../environments/environment';
     IonBackButton,
     IonButtons,
     CommonModule,
-    ReactiveFormsModule
+    ReactiveFormsModule,
+    ConsentCheckComponent,
+    IonRouterLink,
+    RouterLink
   ],
   styleUrls: ['../auth-shared.scss']
 })
@@ -53,6 +58,8 @@ export class RegisterEmailPage {
     ]]
   });
 
+  /** Read the privacy policy, and is old enough. */
+  agreed = false;
   loading = false;
   error = '';
 
@@ -65,6 +72,7 @@ export class RegisterEmailPage {
 
   async sendOtp() {
     this.error = '';
+    if (!this.agreed) return;
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       this.error = this.i18n.t('auth.emailInvalid');

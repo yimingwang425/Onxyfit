@@ -64,6 +64,8 @@
             <input type="number" inputmode="decimal" [(ngModel)]="weight" />
           </label>
         </div>
+
+        <app-consent-check [(checked)]="healthAgreed">{{ 'legal.health' | t }} <a [routerLink]="['/privacy']">{{ 'legal.privacy' | t }}</a>{{ 'legal.healthEnd' | t }}</app-consent-check>
       </ng-container>
 
       <!-- health notice -->
@@ -156,14 +158,14 @@
       <ng-container *ngSwitchCase="'ai'">
         <h1>{{ 'ai.title' | t }}</h1>
         <p class="lead">{{ 'ai.lead' | t }}</p>
-        <app-ai-consent></app-ai-consent>
+        <app-ai-consent [(agreed)]="aiAgreed"></app-ai-consent>
       </ng-container>
     </div>
 
     <footer class="foot">
       <p class="error" *ngIf="error">{{ error }}</p>
       <p class="error" *ngIf="current === 'body' && age != null && age > 9 && age < minAge">{{ 'ps.ageMin' | t }}</p>
-      <button type="button" class="primary" [disabled]="!canContinue || saving" (click)="next(true)">
+      <button type="button" class="primary" [disabled]="!canContinue || (current === 'ai' && !aiAgreed) || saving" (click)="next(aiAgreed)">
         <ion-spinner *ngIf="saving" name="crescent"></ion-spinner>
         <ng-container *ngIf="!saving">{{ (current === 'ai' ? 'ai.agree' : current === 'health' ? (health.size ? 'hn.understood' : 'hn.none') : 'ob.continue') | t }}</ng-container>
       </button>

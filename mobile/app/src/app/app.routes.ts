@@ -45,6 +45,11 @@ export const routes: Routes = [
     canActivate: [AuthGuard],
     loadComponent: () => import('./safety/safety.page').then(m => m.SafetyPage)
   },
+  // open to anyone: the app stores and the sign-up page link to it
+  {
+    path: 'privacy',
+    loadComponent: () => import('./legal/privacy.page').then(m => m.PrivacyPage)
+  },
   {
     path: 'support',
     canActivate: [AuthGuard],

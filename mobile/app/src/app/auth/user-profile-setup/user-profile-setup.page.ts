@@ -135,7 +135,8 @@ export class UserProfileSetupPage implements OnInit {
           console.log('Successfully loaded Profile from the backend', profile);
           this.patchForm(profile);
         } else {
-          this.loadFromLocal();
+          // no profile yet: onboarding makes the first one, with the consents it needs
+          this.router.navigateByUrl('/onboarding', { replaceUrl: true });
         }
       },
       error: () => {

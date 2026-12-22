@@ -174,6 +174,12 @@ class UserProfileResourceIT {
         }
     }
 
+    /** The consent is only ever read from a request, so the DTO doesn't write it. */
+    private byte[] withConsent(UserProfileDTO dto) throws Exception {
+        com.fasterxml.jackson.databind.node.ObjectNode body = om.valueToTree(dto);
+        return om.writeValueAsBytes(body.put("healthConsent", "1"));
+    }
+
     @Test
     @Transactional
     void createUserProfile() throws Exception {
@@ -182,7 +188,7 @@ class UserProfileResourceIT {
         UserProfileDTO userProfileDTO = userProfileMapper.toDto(userProfile);
         var returnedUserProfileDTO = om.readValue(
             restUserProfileMockMvc
-                .perform(post(ENTITY_API_URL).contentType(MediaType.APPLICATION_JSON).content(om.writeValueAsBytes(userProfileDTO)))
+                .perform(post(ENTITY_API_URL).contentType(MediaType.APPLICATION_JSON).content(withConsent(userProfileDTO)))
                 .andExpect(status().isCreated())
                 .andReturn()
                 .getResponse()
@@ -209,7 +215,7 @@ class UserProfileResourceIT {
 
         // An entity with an existing ID cannot be created, so this API call must fail
         restUserProfileMockMvc
-            .perform(post(ENTITY_API_URL).contentType(MediaType.APPLICATION_JSON).content(om.writeValueAsBytes(userProfileDTO)))
+            .perform(post(ENTITY_API_URL).contentType(MediaType.APPLICATION_JSON).content(withConsent(userProfileDTO)))
             .andExpect(status().isBadRequest());
 
         // Validate the UserProfile in the database
@@ -227,7 +233,7 @@ class UserProfileResourceIT {
         UserProfileDTO userProfileDTO = userProfileMapper.toDto(userProfile);
 
         restUserProfileMockMvc
-            .perform(post(ENTITY_API_URL).contentType(MediaType.APPLICATION_JSON).content(om.writeValueAsBytes(userProfileDTO)))
+            .perform(post(ENTITY_API_URL).contentType(MediaType.APPLICATION_JSON).content(withConsent(userProfileDTO)))
             .andExpect(status().isBadRequest());
 
         assertSameRepositoryCount(databaseSizeBeforeTest);
@@ -244,7 +250,7 @@ class UserProfileResourceIT {
         UserProfileDTO userProfileDTO = userProfileMapper.toDto(userProfile);
 
         restUserProfileMockMvc
-            .perform(post(ENTITY_API_URL).contentType(MediaType.APPLICATION_JSON).content(om.writeValueAsBytes(userProfileDTO)))
+            .perform(post(ENTITY_API_URL).contentType(MediaType.APPLICATION_JSON).content(withConsent(userProfileDTO)))
             .andExpect(status().isBadRequest());
 
         assertSameRepositoryCount(databaseSizeBeforeTest);
@@ -261,7 +267,7 @@ class UserProfileResourceIT {
         UserProfileDTO userProfileDTO = userProfileMapper.toDto(userProfile);
 
         restUserProfileMockMvc
-            .perform(post(ENTITY_API_URL).contentType(MediaType.APPLICATION_JSON).content(om.writeValueAsBytes(userProfileDTO)))
+            .perform(post(ENTITY_API_URL).contentType(MediaType.APPLICATION_JSON).content(withConsent(userProfileDTO)))
             .andExpect(status().isBadRequest());
 
         assertSameRepositoryCount(databaseSizeBeforeTest);
@@ -278,7 +284,7 @@ class UserProfileResourceIT {
         UserProfileDTO userProfileDTO = userProfileMapper.toDto(userProfile);
 
         restUserProfileMockMvc
-            .perform(post(ENTITY_API_URL).contentType(MediaType.APPLICATION_JSON).content(om.writeValueAsBytes(userProfileDTO)))
+            .perform(post(ENTITY_API_URL).contentType(MediaType.APPLICATION_JSON).content(withConsent(userProfileDTO)))
             .andExpect(status().isBadRequest());
 
         assertSameRepositoryCount(databaseSizeBeforeTest);
@@ -295,7 +301,7 @@ class UserProfileResourceIT {
         UserProfileDTO userProfileDTO = userProfileMapper.toDto(userProfile);
 
         restUserProfileMockMvc
-            .perform(post(ENTITY_API_URL).contentType(MediaType.APPLICATION_JSON).content(om.writeValueAsBytes(userProfileDTO)))
+            .perform(post(ENTITY_API_URL).contentType(MediaType.APPLICATION_JSON).content(withConsent(userProfileDTO)))
             .andExpect(status().isBadRequest());
 
         assertSameRepositoryCount(databaseSizeBeforeTest);
@@ -312,7 +318,7 @@ class UserProfileResourceIT {
         UserProfileDTO userProfileDTO = userProfileMapper.toDto(userProfile);
 
         restUserProfileMockMvc
-            .perform(post(ENTITY_API_URL).contentType(MediaType.APPLICATION_JSON).content(om.writeValueAsBytes(userProfileDTO)))
+            .perform(post(ENTITY_API_URL).contentType(MediaType.APPLICATION_JSON).content(withConsent(userProfileDTO)))
             .andExpect(status().isBadRequest());
 
         assertSameRepositoryCount(databaseSizeBeforeTest);
@@ -329,7 +335,7 @@ class UserProfileResourceIT {
         UserProfileDTO userProfileDTO = userProfileMapper.toDto(userProfile);
 
         restUserProfileMockMvc
-            .perform(post(ENTITY_API_URL).contentType(MediaType.APPLICATION_JSON).content(om.writeValueAsBytes(userProfileDTO)))
+            .perform(post(ENTITY_API_URL).contentType(MediaType.APPLICATION_JSON).content(withConsent(userProfileDTO)))
             .andExpect(status().isBadRequest());
 
         assertSameRepositoryCount(databaseSizeBeforeTest);
@@ -342,7 +348,7 @@ class UserProfileResourceIT {
         UserProfileDTO userProfileDTO = userProfileMapper.toDto(userProfile);
 
         restUserProfileMockMvc
-            .perform(post(ENTITY_API_URL).contentType(MediaType.APPLICATION_JSON).content(om.writeValueAsBytes(userProfileDTO)))
+            .perform(post(ENTITY_API_URL).contentType(MediaType.APPLICATION_JSON).content(withConsent(userProfileDTO)))
             .andExpect(status().isCreated())
             .andExpect(jsonPath("$.createdAt").isNotEmpty());
     }

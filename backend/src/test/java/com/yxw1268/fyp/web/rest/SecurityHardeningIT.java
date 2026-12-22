@@ -485,6 +485,8 @@ class SecurityHardeningIT {
             "BALANCED",
             "metabolicProfile",
             "PROFILE_1",
+            "healthConsent",
+            "1",
             "user",
             Map.of("id", bob.getId(), "login", bob.getLogin())
         );

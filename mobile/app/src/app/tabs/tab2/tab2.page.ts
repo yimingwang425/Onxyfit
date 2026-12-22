@@ -103,7 +103,7 @@ export class Tab2Page implements OnInit {
           await modal.present();
           const { role } = await modal.onWillDismiss();
           if (role === 'complete') {
-            this.navCtrl.navigateForward('/auth/user-profile-setup?from=missing');
+            this.navCtrl.navigateForward(profile ? '/auth/user-profile-setup?from=missing' : '/onboarding');
           }
           return; 
         }

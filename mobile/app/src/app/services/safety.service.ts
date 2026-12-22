@@ -1,6 +1,7 @@
 import { Injectable, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, Subject, tap } from 'rxjs';
+import { PRIVACY_VERSION } from '../legal/legal';
 import { environment } from '../../environments/environment';
 
 export type WeightLossOff = 'AGE' | 'CARE' | 'UNDERWEIGHT';
@@ -9,6 +10,8 @@ export type WeightLossOff = 'AGE' | 'CARE' | 'UNDERWEIGHT';
 export interface Safety {
   noticeAt: string | null;
   care: boolean;
+  /** The privacy policy under which they agreed to us using their health data. */
+  privacyVersion: string | null;
   aiConsentAt: string | null;
   weightLossOff: WeightLossOff | null;
 }
@@ -24,6 +27,11 @@ export type HealthFlag = (typeof HEALTH_FLAGS)[number];
 /** With these, a plan must not cut calories. */
 export function needsCare(flags: ReadonlySet<HealthFlag>): boolean {
   return flags.has('PREGNANT') || flags.has('EATING');
+}
+
+/** Has read the health notice and agreed to the current privacy policy: the app waits for both. */
+export function cleared(s: Safety): boolean {
+  return !!s.noticeAt && s.privacyVersion === PRIVACY_VERSION;
 }
 
 /**
@@ -47,7 +55,7 @@ export class SafetyService {
     return this.http.get<Safety | null>(this.endpoint).pipe(tap(s => this.state.set(s)));
   }
 
-  update(change: { care?: boolean; aiConsent?: boolean }): Observable<Safety> {
+  update(change: { care?: boolean; aiConsent?: boolean; healthConsent?: string }): Observable<Safety> {
     return this.http.put<Safety>(this.endpoint, change).pipe(tap(s => this.state.set(s)));
   }
 }

@@ -1,8 +1,8 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
-import { IonContent, IonIcon, IonSpinner } from '@ionic/angular/standalone';
+import { Router, RouterLink } from '@angular/router';
+import { IonContent, IonIcon, IonSpinner, IonRouterLink } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import { chevronBack } from 'ionicons/icons';
 import { firstValueFrom } from 'rxjs';
@@ -11,6 +11,8 @@ import { AuthService } from '../services/auth';
 import { UserProfileService } from '../services/user-profile';
 import { ALLERGEN_OPTIONS } from '../services/dietary';
 import { ADULT_AGE, HealthFlag, MIN_AGE, SafetyService, WeightLossOff, needsCare } from '../services/safety.service';
+import { ConsentCheckComponent } from '../legal/consent-check.component';
+import { PRIVACY_VERSION } from '../legal/legal';
 import { AiConsentComponent } from '../safety/ai-consent.component';
 import { HealthNoticeComponent } from '../safety/health-notice.component';
 import { EQUIPMENT_PRESETS, JOINTS, TrainingService } from '../services/training.service';
@@ -31,7 +33,7 @@ const INCH = 2.54;
   templateUrl: 'onboarding.page.html',
   styleUrls: ['onboarding.page.scss'],
   standalone: true,
-  imports: [CommonModule, FormsModule, IonContent, IonIcon, IonSpinner, TPipe, HealthNoticeComponent, AiConsentComponent],
+  imports: [CommonModule, FormsModule, IonContent, IonIcon, IonSpinner, TPipe, HealthNoticeComponent, AiConsentComponent, ConsentCheckComponent, IonRouterLink, RouterLink],
 })
 export class OnboardingPage {
   readonly steps: Step[] = ['goal', 'body', 'health', 'activity', 'training', 'joints', 'food', 'ai'];
@@ -73,6 +75,10 @@ export class OnboardingPage {
   allergies = new Set<string>();
   readonly allergens = ALLERGEN_OPTIONS.map(o => o.value);
   dislikes = '';
+
+  /** Agreeing to us using their health data, and to the AI model. Asked apart, and never ticked for them. */
+  healthAgreed = false;
+  aiAgreed = false;
 
   saving = false;
   error = '';
@@ -124,7 +130,7 @@ export class OnboardingPage {
       case 'goal':
         return !!this.goal;
       case 'body':
-        return this.bodyValid;
+        return this.bodyValid && this.healthAgreed;
       case 'activity':
         return !!this.activity;
       default:
@@ -193,6 +199,7 @@ export class OnboardingPage {
           cookingEffort: this.cookingEffort as any,
           allergies: [...this.allergies].join(','),
           foodDislikes: this.dislikes.trim(),
+          healthConsent: PRIVACY_VERSION,
           locale: this.i18n.lang(),
           user: { id: account.id, login: account.login },
           createdAt: current.createdAt ?? new Date().toISOString(),

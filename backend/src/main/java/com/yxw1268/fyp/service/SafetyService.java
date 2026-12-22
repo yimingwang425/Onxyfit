@@ -11,7 +11,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
-/** The health notice and the consent to AI processing. */
+/** The health notice, and the two consents: to us using health data, and to AI processing. */
 @Service
 @Transactional
 public class SafetyService {
@@ -19,10 +19,11 @@ public class SafetyService {
     /**
      * @param noticeAt when the health notice was read, null if never
      * @param care the plan must not cut calories
+     * @param privacyVersion the privacy policy under which the user agreed to us using their health data, null if not
      * @param aiConsentAt when the user agreed to AI processing, null if not
      * @param weightLossOff why losing weight is off (age, care, underweight), or null
      */
-    public record Safety(Instant noticeAt, boolean care, Instant aiConsentAt, String weightLossOff) {}
+    public record Safety(Instant noticeAt, boolean care, String privacyVersion, Instant aiConsentAt, String weightLossOff) {}
 
     private final UserProfileRepository profiles;
 
@@ -39,8 +40,9 @@ public class SafetyService {
     /**
      * @param care the user's answer to the health notice, which also records that they read it; null leaves it
      * @param aiConsent agree (true) or withdraw (false); null leaves it
+     * @param healthConsent the privacy policy version agreed to; null leaves it. Withdrawing is deleting the account.
      */
-    public Safety update(String login, Boolean care, Boolean aiConsent) {
+    public Safety update(String login, Boolean care, Boolean aiConsent, String healthConsent) {
         UserProfile profile = profiles
             .findOneByUserLogin(login)
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.CONFLICT, "Set up your profile first."));
@@ -49,6 +51,7 @@ public class SafetyService {
             profile.setCareMode(care);
             profile.setHealthNoticeAt(now);
         }
+        recordHealthConsent(profile, healthConsent);
         if (aiConsent != null) {
             if (!aiConsent) {
                 profile.setAiConsentAt(null);
@@ -59,11 +62,19 @@ public class SafetyService {
         return view(profiles.save(profile));
     }
 
+    /** Keeps the date of the first agreement to a version. */
+    static void recordHealthConsent(UserProfile profile, String version) {
+        if (version == null || version.isBlank() || version.equals(profile.getPrivacyVersion())) return;
+        profile.setPrivacyVersion(version);
+        profile.setHealthConsentAt(Instant.now().truncatedTo(ChronoUnit.SECONDS));
+    }
+
     private static Safety view(UserProfile profile) {
         SafeGoal.Held held = SafeGoal.of(profile).held();
         return new Safety(
             profile.getHealthNoticeAt(),
             Boolean.TRUE.equals(profile.getCareMode()),
+            profile.getPrivacyVersion(),
             profile.getAiConsentAt(),
             held == null ? null : held.name()
         );

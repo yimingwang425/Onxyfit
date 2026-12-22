@@ -134,6 +134,14 @@ public class UserProfile implements Serializable {
     @Column(name = "health_notice_at")
     private Instant healthNoticeAt;
 
+    /** When the user agreed to us using their body and health data, and to which version of the privacy policy. */
+    @Column(name = "health_consent_at")
+    private Instant healthConsentAt;
+
+    @Size(max = 20)
+    @Column(name = "privacy_version", length = 20)
+    private String privacyVersion;
+
     /** When the user agreed to their data being sent to the AI model provider; null if not, or withdrawn. */
     @Column(name = "ai_consent_at")
     private Instant aiConsentAt;
@@ -177,6 +185,22 @@ public class UserProfile implements Serializable {
 
     public void setHealthNoticeAt(Instant healthNoticeAt) {
         this.healthNoticeAt = healthNoticeAt;
+    }
+
+    public Instant getHealthConsentAt() {
+        return this.healthConsentAt;
+    }
+
+    public void setHealthConsentAt(Instant healthConsentAt) {
+        this.healthConsentAt = healthConsentAt;
+    }
+
+    public String getPrivacyVersion() {
+        return this.privacyVersion;
+    }
+
+    public void setPrivacyVersion(String privacyVersion) {
+        this.privacyVersion = privacyVersion;
     }
 
     public Instant getAiConsentAt() {

@@ -39,6 +39,7 @@ public class UserProfileService {
     public UserProfileDTO save(UserProfileDTO userProfileDTO) {
         LOG.debug("Request to save UserProfile : {}", userProfileDTO);
         UserProfile userProfile = userProfileMapper.toEntity(userProfileDTO);
+        SafetyService.recordHealthConsent(userProfile, userProfileDTO.getHealthConsent());
         userProfile = userProfileRepository.save(userProfile);
         return userProfileMapper.toDto(userProfile);
     }
@@ -55,6 +56,7 @@ public class UserProfileService {
         if (userProfileDTO.getId() != null) {
             userProfileRepository.findById(userProfileDTO.getId()).ifPresent(existing -> keepTrainingSettings(existing, updated));
         }
+        SafetyService.recordHealthConsent(updated, userProfileDTO.getHealthConsent());
         UserProfile userProfile = userProfileRepository.save(updated);
         return userProfileMapper.toDto(userProfile);
     }
@@ -77,6 +79,8 @@ public class UserProfileService {
         updated.setCareMode(existing.getCareMode());
         updated.setHealthNoticeAt(existing.getHealthNoticeAt());
         updated.setAiConsentAt(existing.getAiConsentAt());
+        updated.setHealthConsentAt(existing.getHealthConsentAt());
+        updated.setPrivacyVersion(existing.getPrivacyVersion());
     }
 
     /**

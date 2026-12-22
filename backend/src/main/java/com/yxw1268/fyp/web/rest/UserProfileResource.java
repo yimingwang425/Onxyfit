@@ -112,6 +112,10 @@ public class UserProfileResource {
         if (userProfileDTO.getId() != null) {
             throw new BadRequestAlertException("A new userProfile cannot already have an ID", ENTITY_NAME, "idexists");
         }
+        // body and health data: nothing is stored before the user has agreed to it
+        if (userProfileDTO.getHealthConsent() == null || userProfileDTO.getHealthConsent().isBlank()) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Agree to the use of your health data first.");
+        }
         if (userProfileDTO.getCreatedAt() == null) {
             userProfileDTO.setCreatedAt(java.time.Instant.now());
         }

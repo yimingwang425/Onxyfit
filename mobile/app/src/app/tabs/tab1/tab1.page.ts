@@ -26,7 +26,7 @@ import { MealPlanService } from '../../services/meal-plan';
 import { TrainingService } from '../../services/training.service';
 import { ArcComponent } from '../../components/arc/arc.component';
 import { MoveDemoComponent } from '../../training/demo/move-demo.component';
-import { SafetyService } from '../../services/safety.service';
+import { Safety, SafetyService, cleared } from '../../services/safety.service';
 import { I18n, TPipe } from '../../i18n/i18n.service';
 
 /** A planned meal of today, and whether it has been dealt with (logged, or logged as skipped). */
@@ -135,15 +135,13 @@ export class Tab1Page {
     this.weekDayToday = now.getDay();
     this.showCoachIntro = !localStorage.getItem('coach_intro_seen');
 
-    if (!this.safety.state()) {
-      // someone from before the health notice, or who never got to it, reads it now
-      this.safety.load().subscribe({
-        next: (s) => {
-          if (s && !s.noticeAt) this.router.navigate(['/safety']);
-        },
-        error: () => {},
-      });
-    }
+    // who has not read the health notice, or not agreed to the current privacy policy, does so now
+    const check = (s: Safety | null) => {
+      if (s && !cleared(s)) this.router.navigate(['/safety']);
+    };
+    const known = this.safety.state();
+    if (known) check(known);
+    else this.safety.load().subscribe({ next: check, error: () => {} });
     this.loadWeightFromProfile();
     this.loadPlanAndCheckIns();
     this.loadNudge();

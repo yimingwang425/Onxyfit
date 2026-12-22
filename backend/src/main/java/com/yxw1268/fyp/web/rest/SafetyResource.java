@@ -4,6 +4,8 @@ import com.yxw1268.fyp.security.SecurityUtils;
 import com.yxw1268.fyp.service.AiConsentRequiredException;
 import com.yxw1268.fyp.service.SafetyService;
 import com.yxw1268.fyp.service.SafetyService.Safety;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Size;
 import java.util.Map;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
@@ -23,7 +25,7 @@ import org.springframework.web.server.ResponseStatusException;
 @RequestMapping("/api/safety")
 public class SafetyResource {
 
-    public record Update(Boolean care, Boolean aiConsent) {}
+    public record Update(Boolean care, Boolean aiConsent, @Size(max = 20) String healthConsent) {}
 
     private final SafetyService safetyService;
 
@@ -38,8 +40,8 @@ public class SafetyResource {
     }
 
     @PutMapping("")
-    public Safety update(@RequestBody Update update) {
-        return safetyService.update(login(), update.care(), update.aiConsent());
+    public Safety update(@Valid @RequestBody Update update) {
+        return safetyService.update(login(), update.care(), update.aiConsent(), update.healthConsent());
     }
 
     private static String login() {

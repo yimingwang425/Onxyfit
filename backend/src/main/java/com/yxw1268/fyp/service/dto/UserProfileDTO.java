@@ -1,5 +1,6 @@
 package com.yxw1268.fyp.service.dto;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.yxw1268.fyp.domain.enumeration.ActivityLevel;
 import com.yxw1268.fyp.domain.enumeration.CookingEffort;
 import com.yxw1268.fyp.domain.enumeration.DietPref;
@@ -92,6 +93,14 @@ public class UserProfileDTO implements Serializable {
     /** The app's language (en, zh), for content written on the server; null means English. */
     @Size(max = 8)
     private String locale;
+
+    /**
+     * The version of the privacy policy under which the user agreed to us using this data. Needed to
+     * create a profile; only ever read from the request.
+     */
+    @Size(max = 20)
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
+    private String healthConsent;
 
     @NotNull
     private UserDTO user;
@@ -270,6 +279,14 @@ public class UserProfileDTO implements Serializable {
 
     public void setUser(UserDTO user) {
         this.user = user;
+    }
+
+    public String getHealthConsent() {
+        return healthConsent;
+    }
+
+    public void setHealthConsent(String healthConsent) {
+        this.healthConsent = healthConsent;
     }
 
     @Override

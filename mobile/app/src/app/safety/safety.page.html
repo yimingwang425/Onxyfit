@@ -1,6 +1,6 @@
 <ion-header class="ion-no-border">
   <ion-toolbar>
-    <ion-buttons slot="start" *ngIf="noticeRead"><ion-back-button defaultHref="/tabs/tab4" color="dark" text=""></ion-back-button></ion-buttons>
+    <ion-buttons slot="start" *ngIf="cleared && !entry"><ion-back-button defaultHref="/tabs/tab4" color="dark" text=""></ion-back-button></ion-buttons>
     <ion-title>{{ 'safety.title' | t }}</ion-title>
   </ion-toolbar>
 </ion-header>
@@ -9,15 +9,23 @@
   <div class="page">
     <p class="error" *ngIf="error" role="alert">{{ error }}</p>
 
+    <section class="consent" *ngIf="!healthOk">
+      <h2>{{ 'hc.title' | t }}</h2>
+      <p>{{ (policyChanged ? 'hc.updated' : 'hc.lead') | t }}</p>
+      <app-consent-check [(checked)]="healthAgreed">{{ 'legal.health' | t }} <a [routerLink]="['/privacy']">{{ 'legal.privacy' | t }}</a>{{ 'legal.healthEnd' | t }}</app-consent-check>
+      <button type="button" class="primary" [disabled]="saving || !healthAgreed" (click)="agreeHealth()">{{ 'hc.agree' | t }}</button>
+      <p class="small"><a [routerLink]="['/auth/delete-account']">{{ 'hc.refuse' | t }}</a></p>
+    </section>
+
     <section class="ai" [class.first]="asked">
-      <div class="head">
-        <div>
-          <h2>{{ 'ai.title' | t }}</h2>
-          <p>{{ (asked && !aiOn ? 'ai.asked' : 'ai.lead') | t }}</p>
-        </div>
-        <ion-toggle [checked]="aiOn" [disabled]="saving" (ionChange)="setAi($event.detail.checked)" [attr.aria-label]="'ai.title' | t"></ion-toggle>
-      </div>
-      <app-ai-consent></app-ai-consent>
+      <h2>{{ 'ai.title' | t }}</h2>
+      <p>{{ (asked && !aiOn ? 'ai.asked' : 'ai.lead') | t }}</p>
+      <p class="state" *ngIf="aiOn">{{ 'ai.on' | t: { date: (aiSince | date: 'yyyy-MM-dd') ?? '' } }}</p>
+      <app-ai-consent [ask]="!aiOn" [(agreed)]="aiAgreed"></app-ai-consent>
+      <button type="button" class="primary" *ngIf="!aiOn; else turnOff" [disabled]="saving || !aiAgreed" (click)="setAi(true)">{{ 'ai.turnOn' | t }}</button>
+      <ng-template #turnOff>
+        <button type="button" class="ghost" [disabled]="saving" (click)="setAi(false)">{{ 'ai.turnOff' | t }}</button>
+      </ng-template>
     </section>
 
     <section class="health">
@@ -32,6 +40,18 @@
         <button type="button" class="ghost" (click)="editing = true">{{ 'hn.change' | t }}</button>
       </ng-template>
     </section>
+
+    <section *ngIf="!entry">
+      <h2>{{ 'data.title' | t }}</h2>
+      <p>{{ 'data.lead' | t }}</p>
+      <div class="row">
+        <button type="button" class="ghost" [disabled]="exporting" (click)="exportData()">{{ (exporting ? 'data.preparing' : file ? 'data.save' : 'data.export') | t }}</button>
+        <a class="ghost" [routerLink]="['/privacy']">{{ 'legal.privacy' | t }}</a>
+      </div>
+      <p class="small" *ngIf="exportFailed" role="alert">{{ 'data.failed' | t }}</p>
+    </section>
+
+    <button type="button" class="primary last" *ngIf="entry && cleared" (click)="done()">{{ 'safety.done' | t }}</button>
 
     <section>
       <h2>{{ 'settings.disclaimer' | t }}</h2>

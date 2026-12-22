@@ -423,7 +423,7 @@ export function understand(said: string, at: VoiceContext): Heard {
     return stray > 2 ? { do: 'none' } : { do: 'weight', weight: given.weight };
   }
   // 做十五个, 12公斤做12个: without 了 or 刚 it can be a plan as well as a report
-  const plan = /做\s*\d/.test(t) && !/了|完|刚|才/.test(t);
+  const plan = /做\s*\d/.test(t.replace(IN_RESERVE, ' ')) && !/了|完|刚|才/.test(t);
   // "20 a side" on a barbell leaves out the bar and the other side
   const perSide = given.weight !== undefined && !at.perHand && /每边|一边|(per|a|each) side/.test(t);
   // "... done, next" says two things

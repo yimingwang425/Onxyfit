@@ -48,7 +48,13 @@ export const routes: Routes = [
   // open to anyone: the app stores and the sign-up page link to it
   {
     path: 'privacy',
-    loadComponent: () => import('./legal/privacy.page').then(m => m.PrivacyPage)
+    data: { doc: 'privacy' },
+    loadComponent: () => import('./legal/legal.page').then(m => m.LegalPage)
+  },
+  {
+    path: 'terms',
+    data: { doc: 'terms' },
+    loadComponent: () => import('./legal/legal.page').then(m => m.LegalPage)
   },
   {
     path: 'support',

@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { HttpTestingController } from '@angular/common/http/testing';
 import { I18n } from '../i18n/i18n.service';
 import { OnboardingPage } from '../onboarding/onboarding.page';
-import { PRIVACY_VERSION } from '../legal/legal';
+import { PRIVACY_VERSION, TERMS_VERSION } from '../legal/legal';
 import { Safety, cleared, needsCare } from '../services/safety.service';
 import { SafetyPage } from './safety.page';
 
@@ -28,19 +28,19 @@ describe('health notice and AI consent', () => {
   });
 
   it('asks who has not read the notice, and sends only whether calories may be cut', async () => {
-    const o = open({ noticeAt: null, care: false, privacyVersion: PRIVACY_VERSION, aiConsentAt: null, weightLossOff: null });
+    const o = open({ noticeAt: null, care: false, privacyVersion: PRIVACY_VERSION, termsVersion: TERMS_VERSION, aiConsentAt: null, weightLossOff: null });
     expect(o.page.editing).toBeTrue();
     o.page.flags = new Set(['EATING']);
     const saved = o.page.saveNotice();
     const sent = o.http.expectOne(isSafety('PUT'));
     expect(sent.request.body).toEqual({ care: true });
-    sent.flush({ noticeAt: '2026-12-22T00:00:00Z', care: true, privacyVersion: PRIVACY_VERSION, aiConsentAt: null, weightLossOff: 'CARE' });
+    sent.flush({ noticeAt: '2026-12-22T00:00:00Z', care: true, privacyVersion: PRIVACY_VERSION, termsVersion: TERMS_VERSION, aiConsentAt: null, weightLossOff: 'CARE' });
     await saved;
     expect(o.page.noticeRead).toBeTrue();
   });
 
   it('keeps the AI off when agreeing could not be saved', async () => {
-    const o = open({ noticeAt: '2026-12-22T00:00:00Z', care: false, privacyVersion: PRIVACY_VERSION, aiConsentAt: null, weightLossOff: null });
+    const o = open({ noticeAt: '2026-12-22T00:00:00Z', care: false, privacyVersion: PRIVACY_VERSION, termsVersion: TERMS_VERSION, aiConsentAt: null, weightLossOff: null });
     o.page.aiAgreed = true;
     const saved = o.page.setAi(true);
     o.http.expectOne(isSafety('PUT')).flush('', { status: 500, statusText: 'x' });
@@ -67,7 +67,7 @@ describe('health notice and AI consent', () => {
     expect(page.goal).toBe('MAINTAIN');
   });
 
-  const READ: Safety = { noticeAt: '2026-12-22T00:00:00Z', care: false, privacyVersion: PRIVACY_VERSION, aiConsentAt: null, weightLossOff: null };
+  const READ: Safety = { noticeAt: '2026-12-22T00:00:00Z', care: false, privacyVersion: PRIVACY_VERSION, termsVersion: TERMS_VERSION, aiConsentAt: null, weightLossOff: null };
   const boxes = (el: HTMLElement) => Array.from(el.querySelectorAll<HTMLInputElement>('input[type=checkbox]'));
 
   it('turns the AI on only after the user ticks the box and presses agree', async () => {
@@ -86,19 +86,23 @@ describe('health notice and AI consent', () => {
     expect(o.http.expectOne(isSafety('PUT')).request.body).toEqual({ aiConsent: true });
   });
 
-  it('asks again when the privacy policy has changed, and lets them on once they agree', async () => {
-    const old = { ...READ, privacyVersion: 'older' };
+  it('asks again when the terms or the policy have changed, for only what changed, and lets them on once they agree', async () => {
+    const old = { ...READ, termsVersion: null };
+    expect(cleared({ ...READ, privacyVersion: 'older' })).toBeFalse();
     expect(cleared(READ)).toBeTrue();
     expect(cleared(old)).toBeFalse();
     const o = open(old);
     const el: HTMLElement = o.fixture.nativeElement;
-    expect(el.textContent).toContain('has changed since you last agreed');
+    expect(el.textContent).toContain('changed or are new');
     expect(el.querySelector('ion-back-button')).toBeNull();
     expect(el.querySelector('.last')).toBeNull();
-    o.page.healthAgreed = true;
-    const saved = o.page.agreeHealth();
+    expect(boxes(el.querySelector('.consent')!).map(b => b.checked)).toEqual([false]);
+    await o.page.agree();
+    o.http.expectNone(isSafety('PUT'));
+    o.page.termsAgreed = true;
+    const saved = o.page.agree();
     const sent = o.http.expectOne(isSafety('PUT'));
-    expect(sent.request.body).toEqual({ healthConsent: PRIVACY_VERSION });
+    expect(sent.request.body).toEqual({ terms: TERMS_VERSION });
     sent.flush(READ);
     await saved;
     o.fixture.detectChanges();

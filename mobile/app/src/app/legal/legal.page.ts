@@ -1,15 +1,16 @@
 import { Component, ViewEncapsulation, effect, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { ActivatedRoute } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { IonBackButton, IonButtons, IonContent, IonHeader, IonTitle, IonToolbar } from '@ionic/angular/standalone';
 import { firstValueFrom } from 'rxjs';
 import { I18n, TPipe } from '../i18n/i18n.service';
 import { AuthService } from '../services/auth';
-import { fillPolicy, isDraft, toHtml } from './legal';
+import { LEGAL_VERSIONS, LegalDoc, fillLegal, isDraft, toHtml } from './legal';
 
-/** The privacy policy. Open to anyone, signed in or not: the stores link to it. */
+/** The privacy policy or the terms of use, by route. Open to anyone, signed in or not: the stores link to them. */
 @Component({
-  selector: 'app-privacy',
+  selector: 'app-legal',
   standalone: true,
   imports: [CommonModule, TPipe, IonHeader, IonToolbar, IonTitle, IonContent, IonButtons, IonBackButton],
   // the policy's own elements come from its text, so scoped styles would not reach them
@@ -18,12 +19,12 @@ import { fillPolicy, isDraft, toHtml } from './legal';
     <ion-header class="ion-no-border">
       <ion-toolbar>
         <ion-buttons slot="start"><ion-back-button [defaultHref]="home" color="dark" text=""></ion-back-button></ion-buttons>
-        <ion-title>{{ 'legal.privacy' | t }}</ion-title>
+        <ion-title>{{ 'legal.' + doc | t }}</ion-title>
         <button slot="end" type="button" class="policy-lang" (click)="toggle()">{{ lang() === 'zh' ? 'English' : '中文' }}</button>
       </ion-toolbar>
     </ion-header>
     <ion-content>
-      <p class="policy-note" *ngIf="draft" role="note">{{ 'legal.draft' | t }}</p>
+      <p class="policy-note" *ngIf="draft()" role="note">{{ 'legal.draft' | t }}</p>
       <p class="policy-note" *ngIf="failed()" role="alert">{{ 'legal.failed' | t }}</p>
       <article class="policy" [lang]="lang()" [innerHTML]="html()"></article>
     </ion-content>
@@ -44,14 +45,16 @@ import { fillPolicy, isDraft, toHtml } from './legal';
     .policy th { font-weight: 600; color: var(--ink-2); }
   `,
 })
-export class PrivacyPage {
-  readonly draft = isDraft();
+export class LegalPage {
+  readonly doc: LegalDoc;
+  readonly draft = signal(false);
   readonly lang = signal<'en' | 'zh'>('en');
   readonly html = signal('');
   readonly failed = signal(false);
   readonly home: string;
 
-  constructor(private http: HttpClient, i18n: I18n, auth: AuthService) {
+  constructor(private http: HttpClient, route: ActivatedRoute, i18n: I18n, auth: AuthService) {
+    this.doc = route.snapshot.data['doc'] ?? 'privacy';
     this.home = auth.isLoggedIn() ? '/tabs/tab4' : '/auth/welcome';
     this.lang.set(i18n.lang());
     effect(() => void this.load(this.lang()));
@@ -63,9 +66,10 @@ export class PrivacyPage {
 
   private async load(lang: 'en' | 'zh') {
     try {
-      const md = await firstValueFrom(this.http.get(`assets/legal/privacy.${lang}.md`, { responseType: 'text' }));
+      const md = await firstValueFrom(this.http.get(`assets/legal/${this.doc}.${lang}.md`, { responseType: 'text' }));
       if (lang !== this.lang()) return;
-      this.html.set(toHtml(fillPolicy(md, lang)));
+      this.draft.set(isDraft(md, LEGAL_VERSIONS[this.doc]));
+      this.html.set(toHtml(fillLegal(md, lang, LEGAL_VERSIONS[this.doc])));
       this.failed.set(false);
     } catch {
       this.failed.set(true);

@@ -12,8 +12,9 @@ import {
   IonButton,
   IonItem,
   IonInput,
-  AlertController, IonList, IonLabel, IonIcon } from '@ionic/angular/standalone';
-import { Router } from '@angular/router';
+  AlertController, IonList, IonLabel, IonIcon, IonRouterLink } from '@ionic/angular/standalone';
+import { Router, RouterLink } from '@angular/router';
+import { BillingService } from '../../services/billing.service';
 import { AuthService } from '../../services/auth';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
@@ -32,7 +33,9 @@ import { environment } from '../../../environments/environment';
     IonBackButton,
     IonButton,
     IonItem,
-    IonInput
+    IonInput,
+    IonRouterLink,
+    RouterLink
   ],
   templateUrl: './delete-account.page.html',
   styleUrls: ['./delete-account.page.scss']
@@ -49,8 +52,15 @@ export class DeleteAccountPage {
     private router: Router,
     private auth: AuthService,
     private alertCtrl: AlertController,
-    private http: HttpClient
+    private http: HttpClient,
+    private billing: BillingService
   ) {}
+
+  /** Paying in a store, which only the user can stop: deleting the account here does not. */
+  get subscribed(): boolean {
+    const s = this.billing.status();
+    return (s?.status === 'ACTIVE' || s?.status === 'GRACE') && s.willRenew !== false;
+  }
 
   get canDelete(): boolean {
     return this.confirmText === 'DELETE';

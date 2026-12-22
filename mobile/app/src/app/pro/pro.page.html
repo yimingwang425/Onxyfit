@@ -37,6 +37,7 @@
       </div>
       <button type="button" class="cta" (click)="buy()">{{ (billing.status()?.status === 'TRIAL' ? 'pro.keep' : 'pro.get') | t }}</button>
       <p class="fine">{{ 'pro.fine' | t }}</p>
+      <p class="fine"><a [routerLink]="['/terms']">{{ 'legal.terms' | t }}</a> · <a [routerLink]="['/privacy']">{{ 'legal.privacy' | t }}</a></p>
     </ng-container>
 
     <div class="links" *ngIf="billing.status()?.enforced">

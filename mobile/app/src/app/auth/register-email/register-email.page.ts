@@ -58,7 +58,7 @@ export class RegisterEmailPage {
     ]]
   });
 
-  /** Read the privacy policy, and is old enough. */
+  /** Old enough, agrees to the terms of use and has read the privacy policy. */
   agreed = false;
   loading = false;
   error = '';

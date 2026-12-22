@@ -18,6 +18,11 @@
       {{ 'del.body' | t }}
     </p>
 
+    <div class="subscription" *ngIf="subscribed" role="alert">
+      <p>{{ 'del.sub' | t }}</p>
+      <a [routerLink]="['/pro']">{{ 'del.manage' | t }}</a>
+    </div>
+
     <div class="confirm-section">
       <p class="confirm-label">{{ 'del.type' | t }}</p>
       <ion-item lines="none" class="confirm-input-wrapper">

@@ -7,7 +7,7 @@ import { Capacitor } from '@capacitor/core';
 import { firstValueFrom } from 'rxjs';
 import { I18n, TPipe } from '../i18n/i18n.service';
 import { ConsentCheckComponent } from '../legal/consent-check.component';
-import { PRIVACY_VERSION } from '../legal/legal';
+import { PRIVACY_VERSION, TERMS_VERSION } from '../legal/legal';
 import { DataExportService } from '../services/data-export.service';
 import { PlanService } from '../services/plan.service';
 import { HealthFlag, SafetyService, needsCare } from '../services/safety.service';
@@ -17,7 +17,7 @@ import { HealthNoticeComponent } from './health-notice.component';
 /**
  * Health and privacy: the consent to us using health data, the health notice, the consent to AI
  * processing, and the user's copy of their data. Shown by itself to someone who has not read the notice
- * or not agreed to the current privacy policy, and whenever something needs the AI while it is off.
+ * or not agreed to the current terms or privacy policy, and whenever something needs the AI while it is off.
  */
 @Component({
   selector: 'app-safety',
@@ -33,9 +33,10 @@ export class SafetyPage {
   noticeRead = true;
   /** Agreed to the current privacy policy. */
   healthOk = true;
-  /** Agreed to an earlier one. */
-  policyChanged = false;
+  /** Agreed to the current terms of use. */
+  termsOk = true;
   healthAgreed = false;
+  termsAgreed = false;
   /** The app sent them here before letting them in. */
   entry = false;
   aiOn = false;
@@ -69,8 +70,8 @@ export class SafetyPage {
         this.care = !!s?.care;
         // no profile yet means nothing to agree to: onboarding asks
         this.healthOk = !s || s.privacyVersion === PRIVACY_VERSION;
-        this.policyChanged = !this.healthOk && !!s?.privacyVersion;
-        this.entry = !this.noticeRead || !this.healthOk;
+        this.termsOk = !s || s.termsVersion === TERMS_VERSION;
+        this.entry = !this.cleared;
         this.aiOn = !!s?.aiConsentAt;
         this.aiSince = s?.aiConsentAt ? new Date(s.aiConsentAt) : null;
         this.editing = !this.noticeRead;
@@ -80,13 +81,18 @@ export class SafetyPage {
   }
 
   get cleared(): boolean {
-    return this.noticeRead && this.healthOk;
+    return this.noticeRead && this.healthOk && this.termsOk;
   }
 
-  async agreeHealth() {
-    if (!this.healthAgreed) return;
-    await this.save({ healthConsent: PRIVACY_VERSION }, false);
-    if (!this.error) this.healthOk = true;
+  /** Every box that is shown has been ticked. */
+  get canAgree(): boolean {
+    return (this.healthOk || this.healthAgreed) && (this.termsOk || this.termsAgreed);
+  }
+
+  async agree() {
+    if (!this.canAgree) return;
+    await this.save({ ...(this.healthOk ? {} : { healthConsent: PRIVACY_VERSION }), ...(this.termsOk ? {} : { terms: TERMS_VERSION }) }, false);
+    if (!this.error) this.healthOk = this.termsOk = true;
   }
 
   /** The answer to the notice. A changed answer changes what the plan may do, so the plan is rebuilt. */
@@ -117,7 +123,7 @@ export class SafetyPage {
     if (on && this.asked) this.nav.back();
   }
 
-  private async save(change: { care?: boolean; aiConsent?: boolean; healthConsent?: string }, rebuild: boolean) {
+  private async save(change: { care?: boolean; aiConsent?: boolean; healthConsent?: string; terms?: string }, rebuild: boolean) {
     this.saving = true;
     this.error = '';
     try {

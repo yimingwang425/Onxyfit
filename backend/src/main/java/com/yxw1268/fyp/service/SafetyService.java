@@ -11,7 +11,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
-/** The health notice, and the two consents: to us using health data, and to AI processing. */
+/** The health notice, the terms of use, and the two consents: to us using health data, and to AI processing. */
 @Service
 @Transactional
 public class SafetyService {
@@ -20,10 +20,11 @@ public class SafetyService {
      * @param noticeAt when the health notice was read, null if never
      * @param care the plan must not cut calories
      * @param privacyVersion the privacy policy under which the user agreed to us using their health data, null if not
+     * @param termsVersion the terms of use the user agreed to, null if none
      * @param aiConsentAt when the user agreed to AI processing, null if not
      * @param weightLossOff why losing weight is off (age, care, underweight), or null
      */
-    public record Safety(Instant noticeAt, boolean care, String privacyVersion, Instant aiConsentAt, String weightLossOff) {}
+    public record Safety(Instant noticeAt, boolean care, String privacyVersion, String termsVersion, Instant aiConsentAt, String weightLossOff) {}
 
     private final UserProfileRepository profiles;
 
@@ -41,8 +42,9 @@ public class SafetyService {
      * @param care the user's answer to the health notice, which also records that they read it; null leaves it
      * @param aiConsent agree (true) or withdraw (false); null leaves it
      * @param healthConsent the privacy policy version agreed to; null leaves it. Withdrawing is deleting the account.
+     * @param terms the version of the terms of use agreed to; null leaves it
      */
-    public Safety update(String login, Boolean care, Boolean aiConsent, String healthConsent) {
+    public Safety update(String login, Boolean care, Boolean aiConsent, String healthConsent, String terms) {
         UserProfile profile = profiles
             .findOneByUserLogin(login)
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.CONFLICT, "Set up your profile first."));
@@ -52,6 +54,7 @@ public class SafetyService {
             profile.setHealthNoticeAt(now);
         }
         recordHealthConsent(profile, healthConsent);
+        profile.getUser().acceptTerms(terms);
         if (aiConsent != null) {
             if (!aiConsent) {
                 profile.setAiConsentAt(null);
@@ -75,6 +78,7 @@ public class SafetyService {
             profile.getHealthNoticeAt(),
             Boolean.TRUE.equals(profile.getCareMode()),
             profile.getPrivacyVersion(),
+            profile.getUser().getTermsVersion(),
             profile.getAiConsentAt(),
             held == null ? null : held.name()
         );

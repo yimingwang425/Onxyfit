@@ -20,6 +20,7 @@ describe('AppComponent', () => {
     expect(startPage('/workout', true)).toBe('/tabs/tab1');
     // the app stores link to the policy, for people without an account
     expect(startPage('/privacy', false)).toBe('/privacy');
+    expect(startPage('/terms', false)).toBe('/terms');
   });
 
   it('clears the password earlier versions kept on the phone after sign-up', () => {

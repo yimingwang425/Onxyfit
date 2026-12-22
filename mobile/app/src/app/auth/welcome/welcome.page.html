@@ -16,7 +16,7 @@
         <ion-button expand="block" fill="clear" class="btn-secondary" [routerLink]="['/auth/login-email']">
           {{ 'wel.have' | t }}
         </ion-button>
-        <a class="policy-link" [routerLink]="['/privacy']">{{ 'legal.privacy' | t }}</a>
+        <p class="policy-link"><a [routerLink]="['/terms']">{{ 'legal.terms' | t }}</a> · <a [routerLink]="['/privacy']">{{ 'legal.privacy' | t }}</a></p>
       </div>
     </div>
 

@@ -17,9 +17,12 @@ import com.yxw1268.fyp.domain.SupportThread;
 import com.yxw1268.fyp.domain.User;
 import com.yxw1268.fyp.domain.UserProfile;
 import com.yxw1268.fyp.repository.UserProfileRepository;
+import com.yxw1268.fyp.repository.UserRepository;
 import com.yxw1268.fyp.service.DataExportService;
+import com.yxw1268.fyp.service.OtpService;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.metamodel.EntityType;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.HashMap;
@@ -51,6 +54,12 @@ class PrivacyIT {
 
     @Autowired
     private UserProfileRepository profiles;
+
+    @Autowired
+    private UserRepository users;
+
+    @Autowired
+    private OtpService otpService;
 
     private User newUser() {
         String email = RandomStringUtils.randomAlphabetic(10).toLowerCase() + "@example.com";
@@ -114,6 +123,30 @@ class PrivacyIT {
         assertThat(after.get("privacyVersion").asText()).isEqualTo("2");
         assertThat(after.get("aiConsentAt").isNull()).isTrue();
         assertThat(after.get("noticeAt").isNull()).isTrue();
+    }
+
+    @Test
+    void registeringNeedsTheTermsAndKeepsWhichOnes() throws Exception {
+        String email = RandomStringUtils.randomAlphabetic(10).toLowerCase() + "@example.com";
+        Map<String, Object> body = new HashMap<>(Map.of("login", email, "email", email, "password", "long-enough", "langKey", "zh"));
+        body.put("tempToken", otpService.issueToken(email, OtpService.Purpose.REGISTER_TOKEN, Duration.ofMinutes(5)));
+        register(body).andExpect(status().isBadRequest());
+        body.put("termsVersion", "1");
+        register(body).andExpect(status().isCreated());
+        User u = users.findOneByLogin(email).orElseThrow();
+        assertThat(u.getTermsVersion()).isEqualTo("1");
+        assertThat(u.getTermsAcceptedAt()).isNotNull();
+        assertThat(u.getLangKey()).isEqualTo("zh");
+
+        create(u, "1").andExpect(status().isCreated());
+        JsonNode after = safety(u, Map.of("terms", "2"));
+        assertThat(after.get("termsVersion").asText()).isEqualTo("2");
+        // agreeing to new terms is not agreeing to a new privacy policy
+        assertThat(after.get("privacyVersion").asText()).isEqualTo("1");
+    }
+
+    private ResultActions register(Map<String, Object> body) throws Exception {
+        return mockMvc.perform(post("/api/register").contentType(MediaType.APPLICATION_JSON).content(om.writeValueAsBytes(body)));
     }
 
     @Test

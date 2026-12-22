@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ActivatedRoute } from '@angular/router';
-import { IonBackButton, IonButtons, IonContent, IonHeader, IonIcon, IonSpinner, IonToolbar, ToastController } from '@ionic/angular/standalone';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { IonBackButton, IonButtons, IonContent, IonHeader, IonIcon, IonRouterLink, IonSpinner, IonToolbar, ToastController } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import { barbellOutline, chatbubblesOutline, checkmark, constructOutline, notificationsOutline, pulseOutline, receiptOutline } from 'ionicons/icons';
 import { I18n, TPipe } from '../i18n/i18n.service';
@@ -25,7 +25,7 @@ const ICONS: Record<ProFeature, string> = {
   templateUrl: 'pro.page.html',
   styleUrls: ['pro.page.scss'],
   standalone: true,
-  imports: [CommonModule, IonHeader, IonToolbar, IonButtons, IonBackButton, IonContent, IonIcon, IonSpinner, TPipe],
+  imports: [CommonModule, IonHeader, IonToolbar, IonButtons, IonBackButton, IonContent, IonIcon, IonSpinner, IonRouterLink, RouterLink, TPipe],
 })
 export class ProPage {
   readonly icons = ICONS;

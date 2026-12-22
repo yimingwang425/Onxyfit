@@ -21,4 +21,11 @@
         </update>
         <rollback/>
     </changeSet>
+    <!-- The terms of use agreed to at sign-up, or on the next visit for accounts from before. -->
+    <changeSet id="20261225000000-3" author="onyxfit">
+        <addColumn tableName="jhi_user">
+            <column name="terms_version" type="varchar(20)"/>
+            <column name="terms_accepted_at" type="${datetimeType}"/>
+        </addColumn>
+    </changeSet>
 </databaseChangeLog>

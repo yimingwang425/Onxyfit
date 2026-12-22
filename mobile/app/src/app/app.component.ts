@@ -12,7 +12,7 @@ import { AiConsentGate } from './services/safety.service';
 const LINKED = ['/support', '/admin'];
 
 export function startPage(path: string, loggedIn: boolean): string {
-  if (path === '/privacy') return path;
+  if (path === '/privacy' || path === '/terms') return path;
   if (!loggedIn) return '/auth/welcome';
   return LINKED.includes(path) ? path : '/tabs/tab1';
 }

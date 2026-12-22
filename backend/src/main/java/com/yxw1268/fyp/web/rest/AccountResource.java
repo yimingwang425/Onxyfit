@@ -103,6 +103,9 @@ public class AccountResource {
         if (isPasswordLengthInvalid(managedUserVM.getPassword())) {
             throw new InvalidPasswordException();
         }
+        if (StringUtils.isBlank(managedUserVM.getTermsVersion())) {
+            throw new BadRequestAlertException("Agree to the terms of use first", "userManagement", "termsnotaccepted");
+        }
         // The login is the email address, and that address must have just been verified by OTP.
         String email = OtpService.normalizeEmail(managedUserVM.getEmail());
         if (!email.equals(OtpService.normalizeEmail(managedUserVM.getLogin()))) {
@@ -111,7 +114,7 @@ public class AccountResource {
         if (!otpService.isTokenValid(email, Purpose.REGISTER_TOKEN, managedUserVM.getTempToken())) {
             throw new BadRequestAlertException("Email address has not been verified", "userManagement", "emailnotverified");
         }
-        userService.registerUser(managedUserVM, managedUserVM.getPassword());
+        userService.registerUser(managedUserVM, managedUserVM.getPassword(), managedUserVM.getTermsVersion());
         otpService.consumeToken(email, Purpose.REGISTER_TOKEN, managedUserVM.getTempToken());
         // the new user is about to try the app, so get the ML service out of sleep now
         mlServiceWarmUp.wakeUp();

@@ -1,14 +1,18 @@
 /**
- * The privacy policy's version. Changing it asks every user to read the policy and agree again, so
- * change it when what we do with their data changes, not for wording. Drop "draft" when it is final.
+ * The versions of the privacy policy and the terms of use. Changing one asks every user to read it and
+ * agree again, so change it when its substance changes, not for wording. Drop "draft" when it is final.
  */
 export const PRIVACY_VERSION = 'draft-1';
+export const TERMS_VERSION = 'draft-1';
+
+export type LegalDoc = 'privacy' | 'terms';
+export const LEGAL_VERSIONS: Record<LegalDoc, string> = { privacy: PRIVACY_VERSION, terms: TERMS_VERSION };
 
 type Text = string | { en: string; zh: string };
 
 /**
- * What only the operator can fill in, shown where the policy has {{name}}. An empty one shows as
- * missing and keeps the policy marked as a draft. docs/legal/README.md says where each comes from.
+ * What only the operator can fill in, shown where the texts have {{name}}. An empty one shows as
+ * missing and keeps a text that uses it marked as a draft. docs/legal/README.md says where each comes from.
  */
 export const LEGAL_DETAILS: Record<string, Text> = {
   effective: '',
@@ -26,16 +30,21 @@ export const LEGAL_DETAILS: Record<string, Text> = {
   logRetention: '',
   backupRetention: '',
   usHealthPolicy: '',
+  // terms of use
+  refund: '',
+  liabilityCap: '',
+  governingLaw: '',
 };
 
-export function isDraft(details: Record<string, Text> = LEGAL_DETAILS, version = PRIVACY_VERSION): boolean {
-  return version.startsWith('draft') || Object.values(details).some(d => !d);
+export function isDraft(md: string, version: string, details: Record<string, Text> = LEGAL_DETAILS): boolean {
+  const used = (md.match(/{{\w+}}/g) ?? []).map(m => m.slice(2, -2)).filter(name => name !== 'version');
+  return version.startsWith('draft') || used.some(name => !details[name]);
 }
 
-/** Puts the details into the policy's text. */
-export function fillPolicy(md: string, lang: 'en' | 'zh', details: Record<string, Text> = LEGAL_DETAILS): string {
+/** Puts the details into a text. */
+export function fillLegal(md: string, lang: 'en' | 'zh', version: string, details: Record<string, Text> = LEGAL_DETAILS): string {
   return md.replace(/{{(\w+)}}/g, (_, name: string) => {
-    if (name === 'version') return PRIVACY_VERSION;
+    if (name === 'version') return version;
     const d = details[name];
     return (typeof d === 'object' ? d[lang] : d) || (lang === 'zh' ? '【待补充】' : '[to be added]');
   });
@@ -49,7 +58,7 @@ function inline(s: string): string {
     .replace(/(https:\/\/[\w./-]*[\w/])/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
 }
 
-/** The little Markdown the policy uses: headings, paragraphs, lists and tables. */
+/** The little Markdown these texts use: headings, paragraphs, lists and tables. */
 export function toHtml(md: string): string {
   return md
     .trim()

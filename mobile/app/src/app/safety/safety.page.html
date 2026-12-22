@@ -9,11 +9,12 @@
   <div class="page">
     <p class="error" *ngIf="error" role="alert">{{ error }}</p>
 
-    <section class="consent" *ngIf="!healthOk">
-      <h2>{{ 'hc.title' | t }}</h2>
-      <p>{{ (policyChanged ? 'hc.updated' : 'hc.lead') | t }}</p>
-      <app-consent-check [(checked)]="healthAgreed">{{ 'legal.health' | t }} <a [routerLink]="['/privacy']">{{ 'legal.privacy' | t }}</a>{{ 'legal.healthEnd' | t }}</app-consent-check>
-      <button type="button" class="primary" [disabled]="saving || !healthAgreed" (click)="agreeHealth()">{{ 'hc.agree' | t }}</button>
+    <section class="consent" *ngIf="!healthOk || !termsOk">
+      <h2>{{ 'hc.titleBoth' | t }}</h2>
+      <p>{{ 'hc.leadBoth' | t }}</p>
+      <app-consent-check *ngIf="!termsOk" [(checked)]="termsAgreed">{{ 'legal.termsCheck' | t }} <a [routerLink]="['/terms']">{{ 'legal.terms' | t }}</a>{{ 'legal.signup3' | t }}</app-consent-check>
+      <app-consent-check *ngIf="!healthOk" [(checked)]="healthAgreed">{{ 'legal.health' | t }} <a [routerLink]="['/privacy']">{{ 'legal.privacy' | t }}</a>{{ 'legal.healthEnd' | t }}</app-consent-check>
+      <button type="button" class="primary" [disabled]="saving || !canAgree" (click)="agree()">{{ 'hc.agree' | t }}</button>
       <p class="small"><a [routerLink]="['/auth/delete-account']">{{ 'hc.refuse' | t }}</a></p>
     </section>
 
@@ -46,6 +47,7 @@
       <p>{{ 'data.lead' | t }}</p>
       <div class="row">
         <button type="button" class="ghost" [disabled]="exporting" (click)="exportData()">{{ (exporting ? 'data.preparing' : file ? 'data.save' : 'data.export') | t }}</button>
+        <a class="ghost" [routerLink]="['/terms']">{{ 'legal.terms' | t }}</a>
         <a class="ghost" [routerLink]="['/privacy']">{{ 'legal.privacy' | t }}</a>
       </div>
       <p class="small" *ngIf="exportFailed" role="alert">{{ 'data.failed' | t }}</p>

@@ -2,6 +2,8 @@ import { Injectable } from '@angular/core';
 import { BehaviorSubject, Observable, of } from 'rxjs';
 import { delay, map } from 'rxjs/operators';
 import { HttpClient } from '@angular/common/http';
+import { I18n } from '../i18n/i18n.service';
+import { TERMS_VERSION } from '../legal/legal';
 import { environment } from '../../environments/environment';
 
 @Injectable({
@@ -17,7 +19,7 @@ export class RegisterService {
 
   private API_URL = environment.apiUrl;
 
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient, private i18n: I18n) {}
 
   setEmail(email: string) { this.email$.next(email); }
 
@@ -49,7 +51,9 @@ export class RegisterService {
         login: email,
         email: email,
         password: password,
-        langKey: 'en',
+        // also the language of the terms they agreed to
+        langKey: this.i18n.lang(),
+        termsVersion: TERMS_VERSION,
         tempToken: tempToken
       };
 

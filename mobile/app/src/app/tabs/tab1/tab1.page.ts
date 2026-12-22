@@ -135,7 +135,7 @@ export class Tab1Page {
     this.weekDayToday = now.getDay();
     this.showCoachIntro = !localStorage.getItem('coach_intro_seen');
 
-    // who has not read the health notice, or not agreed to the current privacy policy, does so now
+    // who has not read the health notice, or not agreed to the current terms and privacy policy, does so now
     const check = (s: Safety | null) => {
       if (s && !cleared(s)) this.router.navigate(['/safety']);
     };

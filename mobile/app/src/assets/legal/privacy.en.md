@@ -25,7 +25,7 @@ Representatives in the EU, the UK or China: {{representatives}}
 
 | Category | What | Why | Required? |
 |---|---|---|---|
-| Account | Email, password (stored only as a hash), the name you choose | Sign-up, login, password reset | Email and password |
+| Account | Email, password (stored only as a hash), the name you choose, and which version of our terms and policy you agreed to and when | Sign-up, login, password reset | Email and password |
 | Body data ★ | Age, the sex option used to estimate metabolism, height, weight, waist | Working out calories and training, showing trends | For a plan, all but waist |
 | Goals and preferences | Goal, activity level, diet, foods you avoid, cooking effort, training days, equipment, experience | Building your plan | Goal, activity level and diet |
 | Health-related ★ | Allergies, joints to spare, injuries you tell the coach about, and whether your plan may cut calories | Avoiding unsuitable food, exercises and weight loss | Optional, but matters for safety |

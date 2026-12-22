@@ -49,5 +49,9 @@ def test_the_apps_own_text_makes_no_claims():
             # a disclaimer names what the app does not do
             disclaims = re.search(r'不能替代|不构成|not a substitute|not medical advice', text)
             found += [f'{path.name}: {hit}' for hit in claims.forbidden(text, medical=bool(disclaims), copy=True)]
+    for path in (ROOT / 'mobile/app/src/assets/legal').glob('*.md'):
+        for line in path.read_text(encoding='utf-8').splitlines():
+            disclaims = re.search(r'不能替代|not a substitute|manage a disease', line)
+            found += [f'{path.name}: {hit}' for hit in claims.forbidden(line, medical=bool(disclaims), copy=True)]
     assert len(files) > 20
     assert found == []

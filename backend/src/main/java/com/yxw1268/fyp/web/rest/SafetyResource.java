@@ -25,7 +25,7 @@ import org.springframework.web.server.ResponseStatusException;
 @RequestMapping("/api/safety")
 public class SafetyResource {
 
-    public record Update(Boolean care, Boolean aiConsent, @Size(max = 20) String healthConsent) {}
+    public record Update(Boolean care, Boolean aiConsent, @Size(max = 20) String healthConsent, @Size(max = 20) String terms) {}
 
     private final SafetyService safetyService;
 
@@ -41,7 +41,7 @@ public class SafetyResource {
 
     @PutMapping("")
     public Safety update(@Valid @RequestBody Update update) {
-        return safetyService.update(login(), update.care(), update.aiConsent(), update.healthConsent());
+        return safetyService.update(login(), update.care(), update.aiConsent(), update.healthConsent(), update.terms());
     }
 
     private static String login() {

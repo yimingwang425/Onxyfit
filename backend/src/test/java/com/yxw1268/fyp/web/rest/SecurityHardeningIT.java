@@ -194,6 +194,7 @@ class SecurityHardeningIT {
         body.put("email", email);
         body.put("password", "new-password");
         body.put("langKey", "en");
+        body.put("termsVersion", "1");
         if (tempToken != null) {
             body.put("tempToken", tempToken);
         }

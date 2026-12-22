@@ -18,6 +18,10 @@ public class ManagedUserVM extends AdminUserDTO {
     /** Token returned by POST /api/register/verify-otp, proving the email was verified. */
     private String tempToken;
 
+    /** The version of the terms of use the user agreed to; registering needs one. */
+    @Size(max = 20)
+    private String termsVersion;
+
     public ManagedUserVM() {
         // Empty constructor needed for Jackson.
     }
@@ -36,6 +40,14 @@ public class ManagedUserVM extends AdminUserDTO {
 
     public void setTempToken(String tempToken) {
         this.tempToken = tempToken;
+    }
+
+    public String getTermsVersion() {
+        return termsVersion;
+    }
+
+    public void setTermsVersion(String termsVersion) {
+        this.termsVersion = termsVersion;
     }
 
     // prettier-ignore

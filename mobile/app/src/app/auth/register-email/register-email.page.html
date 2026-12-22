@@ -22,7 +22,7 @@
             placeholder="name@example.com"
           ></ion-input>
         </ion-item>
-        <app-consent-check class="agree" [(checked)]="agreed">{{ 'legal.signup' | t }} <a [routerLink]="['/privacy']">{{ 'legal.privacy' | t }}</a>{{ 'legal.signupEnd' | t }}</app-consent-check>
+        <app-consent-check class="agree" [(checked)]="agreed">{{ 'legal.signup1' | t }} <a [routerLink]="['/terms']">{{ 'legal.terms' | t }}</a>{{ 'legal.signup2' | t }} <a [routerLink]="['/privacy']">{{ 'legal.privacy' | t }}</a>{{ 'legal.signup3' | t }}</app-consent-check>
 
         <div *ngIf="form.controls['email']?.invalid && form.controls['email']?.touched" class="error-text">
           <ion-text *ngIf="form.controls['email']?.errors?.['required']">{{ 'auth.emailRequired' | t }}</ion-text>

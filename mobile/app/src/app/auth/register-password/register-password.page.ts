@@ -53,8 +53,7 @@ export class RegisterPasswordPage {
       return;
     }
     this.registerService.tempPassword = this.form.value.password || '';
-    localStorage.setItem('temp_register_password', this.registerService.tempPassword);
-    
+
     this.router.navigateByUrl('/auth/register-password-confirm');
   }
 }

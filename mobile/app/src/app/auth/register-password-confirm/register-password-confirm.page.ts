@@ -59,8 +59,7 @@ export class RegisterPasswordConfirmPage {
       return;
     }
 
-    const savedPw = this.registerService.tempPassword
-      || localStorage.getItem('temp_register_password') || '';
+    const savedPw = this.registerService.tempPassword || '';
 
     const confirm = this.form.value.confirmPassword as string || '';
 
@@ -96,6 +95,7 @@ export class RegisterPasswordConfirmPage {
       };
 
       await lastValueFrom(this.auth.login(loginCreds));
+      this.registerService.tempPassword = undefined;
       
       console.log('Automatic login successful');
 

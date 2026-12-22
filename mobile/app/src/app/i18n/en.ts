@@ -898,7 +898,7 @@ export const EN = {
   "ai.lead": "The coach, your meals, food photos and menus use an AI model run by another company. We need your OK before any of your data goes there.",
   "ai.asked": "That needs the AI, which is off. Turn it on here if you're happy with the following.",
   "ai.sent": "What is sent",
-  "ai.sent.d": "Your goal, targets, diet, allergies and foods you avoid. With the coach, also your messages, plan, food and weight records and saved notes. Food and menu photos when you use them.",
+  "ai.sent.d": "Your goal, targets, diet, allergies and foods you avoid. With the coach, also your messages, whether weight loss is off for you, your plan, your food, training, weight, waist and mood records, and saved notes. Food and menu photos when you use them.",
   "ai.never": "What is never sent",
   "ai.never.d": "Your name, email and account. The camera form check runs on your phone, and its video never leaves it. We don't keep your photos.",
   "ai.who": "Who receives it",

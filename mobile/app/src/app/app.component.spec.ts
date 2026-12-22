@@ -19,4 +19,11 @@ describe('AppComponent', () => {
     expect(startPage('/support', false)).toBe('/auth/welcome');
     expect(startPage('/workout', true)).toBe('/tabs/tab1');
   });
+
+  it('clears the password earlier versions kept on the phone after sign-up', () => {
+    localStorage.setItem('temp_register_password', 'secret');
+    TestBed.configureTestingModule({ imports: [AppComponent], providers: [provideRouter([])] });
+    TestBed.createComponent(AppComponent);
+    expect(localStorage.getItem('temp_register_password')).toBeNull();
+  });
 });

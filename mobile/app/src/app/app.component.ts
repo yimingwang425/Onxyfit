@@ -38,6 +38,8 @@ export class AppComponent {
     gate: ProGate,
     consent: AiConsentGate
   ) {
+    // earlier versions left the password chosen at sign-up here
+    localStorage.removeItem('temp_register_password');
     this.initializeApp();
     // the plan decides which upgrade prompts show; the server enforces it either way
     if (this.auth.isLoggedIn()) billing.refresh().subscribe({ error: () => undefined });

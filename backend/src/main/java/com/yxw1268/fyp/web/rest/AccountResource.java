@@ -196,7 +196,7 @@ public class AccountResource {
         String userLogin = SecurityUtils.getCurrentUserLogin()
             .orElseThrow(() -> new AccountResourceException("Current user login not found"));
 
-        LOG.info("User {} requested account deletion", userLogin);
+        LOG.info("Account deletion requested");
 
         userProfileRepository.findOneByUserLogin(userLogin).ifPresent(profile -> {
             Long profileId = profile.getId();
@@ -217,7 +217,7 @@ public class AccountResource {
 
         userService.deleteUser(userLogin);
 
-        LOG.info("Account {} and all associated data deleted successfully", userLogin);
+        LOG.info("Account and all associated data deleted");
     }
 
     private static boolean isPasswordLengthInvalid(String password) {

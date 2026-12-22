@@ -11,6 +11,7 @@ import java.util.HexFormat;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.regex.Pattern;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -133,6 +134,12 @@ public class OtpService {
         Optional<OtpRecord> record = findValidToken(email, purpose, token);
         record.ifPresent(otpRecordRepository::delete);
         return record.isPresent();
+    }
+
+    /** Addresses of people who asked for a code and never finished are not kept. */
+    @Scheduled(cron = "0 37 3 * * *")
+    public void deleteExpired() {
+        otpRecordRepository.deleteExpired(Instant.now());
     }
 
     private Optional<OtpRecord> findValidToken(String email, Purpose purpose, String token) {

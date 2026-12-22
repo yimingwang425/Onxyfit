@@ -1,0 +1,167 @@
+# OnyxFit Privacy Policy (draft)
+
+> **Draft. Not reviewed by a lawyer and not ready to publish.** Text in [brackets] must be filled in or checked. See [README](README.md).
+
+Effective: [date] · Version: draft 1
+
+## The short version
+
+- We collect your email, body measurements, food and training records to build and adjust your fitness plan.
+- Data goes to DeepSeek, an AI company in China, only after you agree to turn on the AI features. Calorie targets, your training plan and tracking work without them.
+- The camera form check runs on your phone. Its video is never uploaded or stored.
+- Food and menu photos are used to recognise what is in them. We don't keep them.
+- We don't sell your data or use it for advertising.
+- You can delete your account in the app at any time, and the data in our database goes with it.
+
+## 1. Who we are
+
+OnyxFit (https://onyx-fit.app and the mobile app) is run by [legal name of the person or company], [address]. We decide how your personal data is used, which makes us the "data controller".
+
+Privacy questions: [dedicated privacy email], or Me, Help and support in the app.
+
+[If applicable: name and contact details of the EU, UK and China representatives and the data protection officer]
+
+## 2. What we collect
+
+**What you give us**
+
+| Category | What | Why | Required? |
+|---|---|---|---|
+| Account | Email, password (stored only as a hash), the name you choose | Sign-up, login, password reset | Email and password |
+| Body data ★ | Age, the sex option used to estimate metabolism, height, weight, waist | Working out calories and training, showing trends | For a plan, all but waist |
+| Goals and preferences | Goal, activity level, diet, foods you avoid, cooking effort, training days, equipment, experience | Building your plan | Goal, activity level and diet |
+| Health-related ★ | Allergies, joints to spare, injuries you tell the coach about, and whether your plan may cut calories | Avoiding unsuitable food, exercises and weight loss | Optional, but matters for safety |
+| Daily records ★ | Food, weights and reps, how a set felt, mood, notes | Tracking progress and adjusting the plan | Optional |
+| Coach conversations ★ | Your messages, the coach's replies, what the coach remembers | Answering you and fitting the plan to you | Optional |
+| Photos | Food and menu photos | Recognising food and dishes | Optional |
+| Support messages | What you write to us, with your language, app version and type of device system | Helping you | Optional |
+| Ratings | Your thumbs up or down on AI results, the reason and any comment | Improving quality | Optional |
+
+★ Health information. In the EU, China and elsewhere it has special legal protection.
+
+**The health question at first use.** We ask whether you are pregnant or breastfeeding, have had an eating disorder, or have a long-term condition or an injury. Which of these you pick is not uploaded or stored. We record only that you have seen the notice and whether your plan may cut calories.
+
+**What is created automatically**
+
+- **Subscription status:** trial, payment status, product, store and end date. We never receive your card details.
+- **Service logs:** time, IP address, errors and, in some entries, your account email, for security and fixing problems. Logs don't contain your coach conversations or what you ate.
+- **Web statistics:** pages visited, where you came from, rough region, device and browser type, and loading speed, provided by Vercel. [Check: the fields Vercel currently collects]
+
+**We don't collect** your precise location, contacts or advertising ID. Photos are re-compressed on your phone before upload, so details such as where they were taken are not sent with them.
+
+## 3. Camera form check
+
+Pose recognition runs entirely on your device. We never receive video, images or body landmarks.
+
+## 4. AI features
+
+The coach, meals, meal swaps, food logging by photo or text, and menu help use an AI model from DeepSeek. **Until you agree, we send it nothing.**
+
+| Feature | What is sent |
+|---|---|
+| Meals and swaps | Calorie and nutrition targets, which days you train, diet, allergies, foods you avoid, cooking effort, what you asked for in a swap |
+| Coach | Your message and the recent conversation; goal, diet, allergies and foods you avoid; whether weight loss is off and the broad reason (age, the health notice or low weight, never which condition); what the coach remembers; and the plan, food, training, weight, waist and mood records needed to answer |
+| Food logging | The food photo or your description |
+| Menu help | The menu photo, text or name of the place |
+
+- **Never sent:** your email, name, account number or password. If you write personal details in a message, they are sent with it.
+- **Who receives it:** DeepSeek [check: full name of the contracting entity], in China, where it is processed.
+- **What they do with it:** DeepSeek's own terms apply. It may keep the content for a time and may use it, with identifying details removed, to improve its services. [Check DeepSeek's current Open Platform terms on training and retention. Do not publish before this is checked]
+- **Weekly update:** while AI features are on, your plan is updated automatically each Sunday, which also sends what is needed for meals.
+- **Withdrawing:** turn it off in Me, Settings, Health and privacy, and nothing more is sent. This doesn't affect what was processed before.
+
+AI can be wrong, and we label what it writes. Your plan is calculated automatically as guidance and has no legal effect on you. You can change it, or ask a person in support to look at it.
+
+## 5. Our legal grounds
+
+| Purpose | Ground (EU and UK) |
+|---|---|
+| Your account, plan, records and subscription | Our contract with you |
+| Handling health information | Your explicit consent |
+| Sending data to the AI model | Your explicit consent |
+| Security, preventing abuse, fixing problems | Legitimate interests |
+| Web statistics | [Legitimate interests or consent: for a lawyer to decide] |
+| Legal requirements | Legal obligation |
+
+In mainland China we rely on your consent or on what is needed for our contract with you. We ask for separate consent to handle sensitive personal information, to provide it to another handler and to send it abroad. [Lawyer to confirm]
+
+Without the required information we can't build your plan. Everything else is optional.
+
+## 6. Who handles your data
+
+We don't sell personal data or share it for advertising. These companies help us run the service:
+
+| Company | Role | Data | Where |
+|---|---|---|---|
+| Railway | Runs our server and database | Everything we store | [region] |
+| Render | Runs our AI gateway | What is sent to the AI, passing through and not stored | [region] |
+| Vercel | Web hosting and statistics | IP address, web statistics | [region] |
+| DeepSeek | AI model | See section 4, only with your consent | China |
+| Resend | Sends email | Email address, codes, support alerts (never the conversation) | [region] |
+| RevenueCat, App Store, Google Play | Subscriptions | A random ID and purchase status; the store handles payment | [region] |
+
+[Until the app charges money, the RevenueCat and stores row can be removed]
+
+**Our staff.** When we answer a support message we see your account email, your messages, when you joined, your subscription status, language, app version, and whether you have set up a profile. The support screen doesn't show body data, food records or coach conversations.
+
+**AI assistants you connect.** If you create a token under Connect an AI assistant and give it to a tool such as Claude or Cursor, that tool can read and change your plan and records under its own privacy policy. You can revoke the token at any time.
+
+We may also provide data where the law requires it, or in a merger or sale, in which case we'll tell you beforehand.
+
+## 7. Transfers to other countries
+
+Your data may be processed outside your country, including in [hosting regions] and, with AI features on, in China. Laws there may differ from yours.
+
+Safeguards we use: [for a lawyer to decide: EU standard contractual clauses, the UK addendum, China's standard contract for exporting personal information]. You can ask us for a copy.
+
+## 8. How long we keep it
+
+| Data | Kept for |
+|---|---|
+| Account, profile, plans, food and training records | Until you delete them or your account |
+| Coach conversations and change history | 90 days |
+| Injuries the coach remembers | 30 days; other notes until you delete them |
+| Support conversations | 1 year after the last message |
+| Verification codes | Valid for 10 minutes; expired records are cleared daily |
+| Food and menu photos, camera video | Not kept |
+| Service logs | [Check: log retention at Railway, Render and Vercel] |
+| Database backups | [Check: whether backups are on, and for how long] |
+
+When you delete your account, this data is deleted from our database at once. Copies in backups disappear when the backup expires. Store purchase records and content already sent to DeepSeek are covered by those companies' policies.
+
+## 9. Your rights
+
+Depending on where you live, you can:
+
+- see, copy and correct your data;
+- delete it, or delete the whole account in Me, Settings, Delete your account;
+- withdraw consent and turn off AI features;
+- restrict or object to some uses;
+- get your data in a common format or move it to another service;
+- ask how an automatic result was worked out;
+- complain to your local regulator.
+
+For anything you can't do in the app, write to [dedicated privacy email]. We'll check it is you and answer within [30 days] ([15 working days] in mainland China). This is free, and we won't treat you differently for asking.
+
+## 10. What is stored on your phone
+
+To keep you signed in and show your plan offline, the app stores a login token, your email, name, current plan, weight history and settings on your device. Logging out clears the token, profile and plan; a few settings, such as language, stay. We don't use advertising cookies.
+
+## 11. Security
+
+Data travels over encrypted connections. Passwords and AI assistant tokens are stored only as hashes, each user can reach only their own data, and admin functions are limited to authorised people. No system is perfectly secure. If a breach may affect you, we'll notify you and the regulator as the law requires.
+
+## 12. Children
+
+OnyxFit is for people aged 16 and over, and weight loss is only for adults. We don't knowingly collect data from anyone under 16. If you think we have, contact us and we'll delete it.
+
+## 13. Changes
+
+We'll tell you in the app before an important change. If we want to use sensitive data in a new way or send it to someone new, we'll ask for your consent again.
+
+## 14. Your region
+
+- **EU and UK:** you can complain to the data protection authority where you live.
+- **Mainland China:** recipients outside China are listed in section 6. [Add each one's contact details, purpose and method of processing]
+- **Singapore:** our data protection contact is [dedicated privacy email].
+- **United States:** we don't sell personal data or share it for cross-site advertising. Washington and some other states have a separate health data policy: [link, not yet drafted].

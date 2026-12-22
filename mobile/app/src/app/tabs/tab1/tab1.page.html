@@ -24,18 +24,30 @@
       </div>
     </div>
 
+    <!-- today's session: the first exercise, moving, with the muscle it works lit up -->
+    <div class="hero" *ngIf="hasPlan && todayIsTrainingDay && !workoutDoneToday" [routerLink]="['/tabs/tab3']">
+      <div class="hero-text">
+        <strong>{{ sessionTitle }}</strong>
+        <small>{{ 'home.sessionMeta' | t: { n: exerciseCount, min: sessionMinutes } }}</small>
+        <button type="button" (click)="$event.stopPropagation(); startWorkout()">{{ 'home.start' | t }}</button>
+      </div>
+      <div class="hero-figure" *ngIf="firstExercise as x" aria-hidden="true">
+        @defer {
+          <app-move-demo [exercise]="x.id" [tempo]="x.tempo" [muscles]="x.muscles"></app-move-demo>
+        }
+      </div>
+    </div>
+
     <section>
       <h2>{{ 'home.upNext' | t }}</h2>
       <div class="list">
-        <div class="row" *ngIf="hasPlan && todayIsTrainingDay" [routerLink]="['/tabs/tab3']">
+        <div class="row" *ngIf="hasPlan && todayIsTrainingDay && workoutDoneToday" [routerLink]="['/tabs/tab3']">
           <span class="tile"><ion-icon name="barbell-outline"></ion-icon></span>
           <span class="row-text">
             <strong>{{ sessionTitle }}</strong>
-            <small *ngIf="!workoutDoneToday">{{ 'home.sessionMeta' | t: { n: exerciseCount, min: sessionMinutes } }}</small>
-            <small *ngIf="workoutDoneToday" class="good">{{ 'home.workoutDone' | t }}</small>
+            <small class="good">{{ 'home.workoutDone' | t }}</small>
           </span>
-          <button type="button" class="pill" *ngIf="!workoutDoneToday" (click)="$event.stopPropagation(); startWorkout()">{{ 'home.start' | t }}</button>
-          <ion-icon *ngIf="workoutDoneToday" name="checkmark-circle" class="done-mark"></ion-icon>
+          <ion-icon name="checkmark-circle" class="done-mark"></ion-icon>
         </div>
         <div class="row" *ngIf="hasPlan && !todayIsTrainingDay">
           <span class="tile"><ion-icon name="moon-outline"></ion-icon></span>
@@ -71,9 +83,9 @@
 
     <div class="tiles">
       <button type="button" class="qa" [routerLink]="['/food']"><span><ion-icon name="camera-outline"></ion-icon></span>{{ 'home.qaFood' | t }}</button>
+      <button type="button" class="qa" [routerLink]="['/order']"><span><ion-icon name="receipt-outline"></ion-icon></span>{{ 'home.qaOrder' | t }}</button>
       <button type="button" class="qa" (click)="logWeight()"><span><ion-icon name="scale-outline"></ion-icon></span>{{ 'home.qaWeight' | t }}</button>
       <button type="button" class="qa" (click)="toggleWorkoutDone()" [disabled]="!hasPlan"><span><ion-icon [name]="workoutDoneToday ? 'checkmark-circle' : 'barbell-outline'"></ion-icon></span>{{ (workoutDoneToday ? 'home.qaTrained' : 'home.qaTrain') | t }}</button>
-      <button type="button" class="qa" [routerLink]="['/shopping']" [disabled]="!hasPlan"><span><ion-icon name="cart-outline"></ion-icon></span>{{ 'home.qaShop' | t }}</button>
     </div>
 
     <section *ngIf="foodToday as f">
@@ -86,12 +98,12 @@
           <div class="stat">
             <span class="stat-label">{{ 'home.calories' | t }}</span>
             <span class="stat-value"><b>{{ f.eaten.kcal | number }}</b><ng-container *ngIf="f.target"> / {{ f.target.kcal | number }}</ng-container></span>
-            <div class="bar" *ngIf="f.target"><i [style.width.%]="percent(f.eaten.kcal, f.target.kcal)"></i></div>
+            <app-arc *ngIf="f.target" [value]="percent(f.eaten.kcal, f.target.kcal)"></app-arc>
           </div>
           <div class="stat">
             <span class="stat-label">{{ 'home.protein' | t }}</span>
             <span class="stat-value"><b>{{ f.eaten.proteinG | number: '1.0-0' }}</b><ng-container *ngIf="f.target"> / {{ f.target.proteinG | number: '1.0-0' }} g</ng-container></span>
-            <div class="bar" *ngIf="f.target"><i [style.width.%]="percent(f.eaten.proteinG, f.target.proteinG)"></i></div>
+            <app-arc *ngIf="f.target" [value]="percent(f.eaten.proteinG, f.target.proteinG)"></app-arc>
           </div>
         </div>
         <p class="day-kind" *ngIf="f.target">

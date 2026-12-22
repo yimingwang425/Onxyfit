@@ -18,6 +18,11 @@ export const routes: Routes = [
     loadComponent: () => import('./food/food-log.page').then(m => m.FoodLogPage)
   },
   {
+    path: 'order',
+    canActivate: [AuthGuard],
+    loadComponent: () => import('./order/order.page').then(m => m.OrderPage)
+  },
+  {
     path: 'onboarding',
     canActivate: [AuthGuard],
     loadComponent: () => import('./onboarding/onboarding.page').then(m => m.OnboardingPage)

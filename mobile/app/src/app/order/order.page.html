@@ -1,0 +1,110 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-buttons slot="start"><ion-back-button defaultHref="/tabs/tab1" color="dark" text=""></ion-back-button></ion-buttons>
+    <ion-title>{{ 'order.title.page' | t }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="page">
+    <div class="slots" role="radiogroup" [attr.aria-label]="'fl.meal' | t">
+      <button type="button" *ngFor="let s of slots" role="radio" [attr.aria-checked]="slot === s.value" [class.on]="slot === s.value" (click)="setSlot(s.value)">
+        {{ 'slot.' + s.value | t }}
+      </button>
+    </div>
+
+    <!-- what is left for this meal -->
+    <section class="left" *ngIf="budget as b">
+      <ng-container *ngIf="b.kcal; else noPlan">
+        <span class="label">{{ 'order.left' | t }}</span>
+        <p class="big">{{ b.kcal | number }}<small> kcal</small><i></i>{{ b.proteinG }}<small> g {{ 'order.protein' | t }}</small></p>
+        <p class="line">{{ budgetLine }}</p>
+        <p class="line" *ngIf="b.assumedEaten.length">{{ 'fl.assumed' | t: { slots: slotList(b.assumedEaten) } }}</p>
+        <p class="line strong" *ngIf="b.status === 'tight'">{{ 'order.tight' | t }}</p>
+      </ng-container>
+      <ng-template #noPlan>
+        <p class="line strong">{{ 'order.noPlan' | t }}</p>
+        <button type="button" class="ghost" [routerLink]="['/tabs/tab2']">{{ 'order.getPlan' | t }}</button>
+      </ng-template>
+    </section>
+
+    <p class="error" *ngIf="error" role="alert">{{ error }}</p>
+
+    <!-- the menu: a photo, its text, or just the kind of place -->
+    <section *ngIf="!choice && !reading && !choosing && budget?.kcal" class="input">
+      <button type="button" class="camera" (click)="pickPhoto()">
+        <ion-icon name="camera-outline"></ion-icon>
+        <span><strong>{{ 'order.photo' | t }}</strong><small>{{ 'order.photoHint' | t }}</small></span>
+      </button>
+      <textarea [(ngModel)]="text" rows="3" maxlength="3000" [placeholder]="'order.placeholder' | t" [attr.aria-label]="'order.placeholder' | t"></textarea>
+      <button type="button" class="primary" *ngIf="text.trim()" (click)="readText()">{{ 'order.go' | t }}</button>
+      <div class="places" *ngIf="!text.trim()">
+        <button type="button" *ngFor="let p of places" (click)="readPlace(p)">{{ 'order.place.' + p | t }}</button>
+      </div>
+      <p class="fine">{{ 'order.privacy' | t }}</p>
+    </section>
+
+    <div class="working" *ngIf="reading || (choosing && !choice)" role="status">
+      <svg viewBox="0 0 120 30" aria-hidden="true"><path d="M5 25A20 20 0 0 1 25 5H115" pathLength="100" /></svg>
+      <p>{{ 'order.reading' | t }}</p>
+    </div>
+
+    <ng-container *ngIf="choice as c">
+      <ng-container *ngIf="!reading">
+        <p class="typical" *ngIf="typical">{{ 'order.typical' | t }}</p>
+
+        <article class="pick" *ngFor="let p of c.picks; let i = index" [class.first]="i === 0" [class.dim]="choosing">
+          <div class="pick-head">
+            <h2>{{ dishes[p.dish].name }}</h2>
+            <span class="price" *ngIf="dishes[p.dish].price">{{ dishes[p.dish].price }}</span>
+          </div>
+          <p class="ask">{{ changes(p) || ('order.asIs' | t) }}</p>
+          <div class="gauges">
+            <div>
+              <span><b>{{ p.kcal | number }}</b> kcal</span>
+              <app-arc [value]="percent(p.kcal, c.budget.kcal)"></app-arc>
+            </div>
+            <div>
+              <span><b>{{ p.proteinG | number: '1.0-0' }}</b> g {{ 'order.protein' | t }}</span>
+              <app-arc [value]="percent(p.proteinG, c.budget.proteinG)"></app-arc>
+            </div>
+          </div>
+          <p class="range">
+            <ng-container *ngIf="range(p) as r; else printed">{{ 'order.range' | t: { low: (r.low | number) ?? '', high: (r.high | number) ?? '' } }}</ng-container>
+            <ng-template #printed>{{ 'order.printed' | t }}</ng-template>
+            <ng-container *ngIf="p.verdict !== 'fit'"> · {{ 'order.v.' + p.verdict | t }}</ng-container>
+          </p>
+          <button type="button" class="log" [disabled]="logging !== null" (click)="log(p, i)">{{ (logging === i ? 'order.logging' : 'order.log') | t }}</button>
+        </article>
+        <p class="line strong" *ngIf="!c.picks.length">{{ 'order.nothing' | t }}</p>
+
+        <p class="caution" *ngIf="c.allergies.length">{{ 'order.allergy' | t }}</p>
+
+        <section *ngIf="c.blocked.length">
+          <h3>{{ 'order.blocked' | t }}</h3>
+          <div class="row" *ngFor="let b of c.blocked"><span>{{ dishes[b.dish].name }}</span><small>{{ reason(b) }}</small></div>
+        </section>
+
+        <section *ngIf="c.others.length">
+          <button type="button" class="more" [attr.aria-expanded]="showOthers" (click)="showOthers = !showOthers">
+            {{ (showOthers ? 'order.hideOthers' : 'order.others') | t: { n: c.others.length } }}
+          </button>
+          <ng-container *ngIf="showOthers">
+            <div class="row" *ngFor="let o of c.others">
+              <span>{{ dishes[o.dish].name }}</span>
+              <small>{{ dishes[o.dish].kcal | number }} kcal · {{ dishes[o.dish].proteinG | number: '1.0-0' }} g · {{ 'order.v.' + o.verdict | t }}</small>
+            </div>
+          </ng-container>
+        </section>
+        <p class="fine" *ngIf="unread.length">{{ 'order.unread' | t: { names: unread.join(', ') } }}</p>
+
+        <div class="again">
+          <button type="button" class="ghost" (click)="pickPhoto()"><ion-icon name="add-outline"></ion-icon>{{ (typical ? 'order.realMenu' : 'order.anotherPage') | t }}</button>
+          <button type="button" class="ghost" (click)="startOver()"><ion-icon name="refresh-outline"></ion-icon>{{ 'order.startOver' | t }}</button>
+        </div>
+        <p class="fine">{{ 'order.estimates' | t }}</p>
+      </ng-container>
+    </ng-container>
+    <input #photoInput type="file" accept="image/*" hidden (change)="onPhoto($event)" />
+  </div>
+</ion-content>

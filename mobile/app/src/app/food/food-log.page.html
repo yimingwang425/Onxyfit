@@ -19,7 +19,7 @@
           <ng-container *ngIf="day.target"> / {{ day.target.kcal | number }}</ng-container> kcal
         </span>
       </div>
-      <div class="bar" *ngIf="day.target"><span [style.width.%]="percent(day.eaten.kcal, day.target.kcal)"></span></div>
+      <app-arc *ngIf="day.target" [value]="percent(day.eaten.kcal, day.target.kcal)"></app-arc>
       <div class="summary-row">
         <span class="summary-label">{{ 'fl.protein' | t }}</span>
         <span class="summary-value">
@@ -27,7 +27,7 @@
           <ng-container *ngIf="day.target"> / {{ day.target.proteinG | number: '1.0-0' }}</ng-container> g
         </span>
       </div>
-      <div class="bar protein" *ngIf="day.target"><span [style.width.%]="percent(day.eaten.proteinG, day.target.proteinG)"></span></div>
+      <app-arc *ngIf="day.target" [value]="percent(day.eaten.proteinG, day.target.proteinG)"></app-arc>
       <p class="summary-note" *ngIf="!day.target">{{ 'fl.noTarget' | t }}</p>
     </section>
     <div class="center" *ngIf="loadingDay"><ion-spinner name="dots"></ion-spinner></div>
@@ -58,6 +58,9 @@
       </button>
       <button type="button" class="add" [class.active]="describing" (click)="describing = !describing; error = null">
         <ion-icon name="create-outline"></ion-icon><span>{{ 'fl.describe' | t }}</span>
+      </button>
+      <button type="button" class="add" [routerLink]="['/order']" [queryParams]="{ slot: slot }">
+        <ion-icon name="receipt-outline"></ion-icon><span>{{ 'fl.order' | t }}</span>
       </button>
     </div>
     <input #photoInput type="file" accept="image/*" capture="environment" hidden (change)="onPhoto($event)" />

@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
 import { IonBackButton, IonButtons, IonContent, IonHeader, IonIcon, IonSpinner, IonToolbar, ToastController } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
-import { barbellOutline, chatbubblesOutline, checkmark, constructOutline, notificationsOutline, pulseOutline } from 'ionicons/icons';
+import { barbellOutline, chatbubblesOutline, checkmark, constructOutline, notificationsOutline, pulseOutline, receiptOutline } from 'ionicons/icons';
 import { I18n, TPipe } from '../i18n/i18n.service';
 import { BillingService, PRO_FEATURES, PlanId, Price, ProFeature, daysLeft, priceRegion, prices } from '../services/billing.service';
 
@@ -13,6 +13,7 @@ const ICONS: Record<ProFeature, string> = {
   insight: 'pulse-outline',
   follow_up: 'notifications-outline',
   coach: 'chatbubbles-outline',
+  order: 'receipt-outline',
 };
 
 /**
@@ -43,7 +44,7 @@ export class ProPage {
     private i18n: I18n,
     private toast: ToastController
   ) {
-    addIcons({ barbellOutline, constructOutline, pulseOutline, notificationsOutline, chatbubblesOutline, checkmark });
+    addIcons({ barbellOutline, constructOutline, pulseOutline, notificationsOutline, chatbubblesOutline, checkmark, receiptOutline });
   }
 
   ionViewWillEnter() {

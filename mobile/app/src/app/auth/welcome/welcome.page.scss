@@ -1,5 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap');
-
 ion-content {
   --background: #ffffff;
 }
@@ -18,6 +16,11 @@ ion-content {
   padding-right: 32px;
 
   text-align: left;
+}
+
+.logo {
+  align-self: flex-start;
+  width: 132px;
 }
 
 .bottom-container {

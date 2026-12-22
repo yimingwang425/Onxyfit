@@ -58,7 +58,7 @@ BREAK_DOWN_PROMPT = """You break restaurant dishes down into ingredients for a f
 
 - "foods": the ingredients with grams, at most """ + str(MAX_FOODS) + """, largest first. "f" is a name from the food table below, written exactly as in the table, without the calorie figure. Give the weight in the form the name says (cooked rice cooked, raw meat raw).
 - Include what is easy to forget: cooking oil, batter, the bun, the dressing, the cheese. Leave out salt, spices, herbs, garlic, water and anything under 5 g, unless it is an allergen. A bowl of rice or noodles that comes with the dish is part of it; rice sold separately is not.
-- If nothing in the table is close, use {"f": "short English name", "g": grams, "r": role, "per100g": {"kcal": n, "protein": n, "carb": n, "fat": n}}.
+- If nothing in the table is close, use {"f": "short English name", "zh": "its Chinese name", "g": grams, "r": role, "per100g": {"kcal": n, "protein": n, "carb": n, "fat": n}}.
 - "r", the ingredient's role: "staple" (rice, noodles, bread, potato), "protein", "veg", "sauce" (only a sauce or dressing that could be served on the side), "oil" (cooked in, can't be taken out), "other".
 - "type": "main", "side", "drink" or "dessert".
 - "allergens": what the dish usually contains, including in sauces, from PEANUT, TREE_NUT, DAIRY, EGG, FISH, SHELLFISH, SOY, GLUTEN, SESAME. When in doubt, include it.
@@ -148,7 +148,7 @@ def _food(raw, table):
         per100 = {k: _number(given.get(k), 0, 900 if k == 'kcal' else 100) for k in NUTRIENTS}
         if any(v is None for v in per100.values()):
             per100 = dict(zip(NUTRIENTS, TYPICAL[role]))
-        zh, source = '', 'estimate'
+        zh, source = _text(raw.get('zh'), 30), 'estimate'
     return {'food': name, 'zh': zh, 'grams': grams, 'role': role, 'source': source, 'per100g': per100}
 
 

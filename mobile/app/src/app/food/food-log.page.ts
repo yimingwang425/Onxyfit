@@ -1,7 +1,7 @@
 import { Component, ElementRef, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import {
   IonHeader, IonToolbar, IonTitle, IonContent, IonButtons, IonBackButton, IonSpinner, IonIcon
@@ -9,7 +9,7 @@ import {
 import { addIcons } from 'ionicons';
 import {
   cameraOutline, createOutline, trashOutline, calendarOutline, chatbubbleEllipsesOutline, closeOutline, checkmarkOutline,
-  removeCircleOutline, swapVerticalOutline
+  removeCircleOutline, swapVerticalOutline, receiptOutline
 } from 'ionicons/icons';
 import {
   EditableItem, FoodDay, FoodDraft, FoodEntry, FoodLogService, MealSlot, RepairProposal, SLOTS,
@@ -18,6 +18,7 @@ import {
 import { PlanService } from '../services/plan.service';
 import { I18n, TPipe } from '../i18n/i18n.service';
 import { MealNamePipe } from '../i18n/meal-text';
+import { ArcComponent } from '../components/arc/arc.component';
 
 interface PlannedMeal {
   name: string;
@@ -30,6 +31,7 @@ const SOURCE_ICONS: Record<FoodEntry['source'], string> = {
   TEXT: 'create-outline',
   PLAN: 'calendar-outline',
   COACH: 'chatbubble-ellipses-outline',
+  MENU: 'receipt-outline',
   SKIPPED: 'remove-circle-outline',
 };
 
@@ -46,7 +48,7 @@ const EVENING_HOUR = 17;
   standalone: true,
   templateUrl: 'food-log.page.html',
   styleUrls: ['food-log.page.scss'],
-  imports: [CommonModule, FormsModule, TPipe, MealNamePipe, IonHeader, IonToolbar, IonTitle, IonContent, IonButtons, IonBackButton, IonSpinner, IonIcon],
+  imports: [CommonModule, FormsModule, RouterLink, ArcComponent, TPipe, MealNamePipe, IonHeader, IonToolbar, IonTitle, IonContent, IonButtons, IonBackButton, IonSpinner, IonIcon],
 })
 export class FoodLogPage {
   @ViewChild('photoInput') photoInput?: ElementRef<HTMLInputElement>;
@@ -88,11 +90,12 @@ export class FoodLogPage {
     private food: FoodLogService,
     private plans: PlanService,
     private route: ActivatedRoute,
+    private router: Router,
     private i18n: I18n,
   ) {
     addIcons({
       cameraOutline, createOutline, trashOutline, calendarOutline, chatbubbleEllipsesOutline, closeOutline, checkmarkOutline,
-      removeCircleOutline, swapVerticalOutline,
+      removeCircleOutline, swapVerticalOutline, receiptOutline,
     });
   }
 
@@ -103,6 +106,12 @@ export class FoodLogPage {
     }
     this.loadDay();
     this.loadPlanned();
+    if (this.route.snapshot.queryParamMap.get('logged')) {
+      // back from ordering: the pick is saved, so see whether the rest of today should change
+      this.router.navigate([], { queryParams: { logged: null }, queryParamsHandling: 'merge', replaceUrl: true });
+      this.flash(this.i18n.t('order.logged'));
+      this.checkRepair();
+    }
   }
 
   ionViewWillLeave() {

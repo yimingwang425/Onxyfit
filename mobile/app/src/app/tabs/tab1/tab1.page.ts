@@ -7,12 +7,12 @@ import { addIcons } from 'ionicons';
 import {
   barbellOutline,
   cameraOutline,
-  cartOutline,
   chatbubbleEllipsesOutline,
   checkmark,
   checkmarkCircle,
   chevronForward,
   moonOutline,
+  receiptOutline,
   restaurantOutline,
   scaleOutline,
   sparklesOutline,
@@ -24,6 +24,8 @@ import { CoachNudge, CoachService } from '../../services/coach.service';
 import { FoodDay, FoodLogService, MealSlot, slotForNow } from '../../services/food-log.service';
 import { MealPlanService } from '../../services/meal-plan';
 import { TrainingService } from '../../services/training.service';
+import { ArcComponent } from '../../components/arc/arc.component';
+import { MoveDemoComponent } from '../../training/demo/move-demo.component';
 import { I18n, TPipe } from '../../i18n/i18n.service';
 
 /** A planned meal of today, and whether it has been dealt with (logged, or logged as skipped). */
@@ -42,7 +44,7 @@ const MEAL_ORDER: MealSlot[] = ['breakfast', 'lunch', 'snack', 'dinner'];
   templateUrl: 'tab1.page.html',
   styleUrls: ['tab1.page.scss'],
   standalone: true,
-  imports: [CommonModule, RouterLink, IonContent, IonIcon, TPipe],
+  imports: [CommonModule, RouterLink, IonContent, IonIcon, TPipe, ArcComponent, MoveDemoComponent],
 })
 export class Tab1Page {
   @ViewChild('sparklineCanvas') private sparklineCanvas: ElementRef | undefined;
@@ -64,6 +66,8 @@ export class Tab1Page {
   sessionTitle = '';
   exerciseCount = 0;
   sessionMinutes = 0;
+  /** The exercise shown moving on today's card. */
+  firstExercise: { id: string; tempo: [number, number, number] | null; muscles: string[] } | null = null;
 
   /** What was logged as eaten today, against the plan's targets; null until loaded. */
   foodToday: FoodDay | null = null;
@@ -105,7 +109,7 @@ export class Tab1Page {
     addIcons({
       barbellOutline,
       cameraOutline,
-      cartOutline,
+      receiptOutline,
       chatbubbleEllipsesOutline,
       checkmark,
       checkmarkCircle,
@@ -145,6 +149,16 @@ export class Tab1Page {
         this.exerciseCount = day.exercises.length;
         this.sessionMinutes = day.minutes;
         if (day.completed) this.workoutDoneToday = true;
+        const first = day.exercises[0];
+        if (!first) {
+          this.firstExercise = null;
+        } else if (first.id !== this.firstExercise?.id) {
+          const id = first.id;
+          this.training.guides([id]).subscribe({
+            next: (g) => (this.firstExercise = { id, tempo: g[id]?.tempo ?? null, muscles: g[id]?.target ?? [] }),
+            error: () => (this.firstExercise = { id, tempo: null, muscles: [] }),
+          });
+        }
       },
       error: () => {},
     });

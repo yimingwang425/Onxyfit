@@ -88,6 +88,59 @@ h1 {
   .quiet { background: transparent; color: var(--ink-2); }
 }
 
+// --- today's session: the one black block on the page. The figure is white on it, and the muscle at
+// work is the only colour in the app's chrome.
+.hero {
+  --fill: transparent;
+  --line: rgba(255, 255, 255, 0.28);
+  --md-body: #ffffff;
+  --md-far: #6d6d72;
+  --md-cue: transparent;
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  min-height: 164px;
+  margin-top: 14px;
+  border-radius: var(--radius-l);
+  background: #000;
+  color: #fff;
+  overflow: hidden;
+  cursor: pointer;
+}
+.hero-text {
+  position: relative;
+  z-index: 1;
+  flex: 0 0 46%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 16px 0 16px 16px;
+  strong { font-size: 24px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; }
+  small { margin-top: 4px; font-size: var(--fs-footnote); color: rgba(255, 255, 255, 0.72); }
+  button {
+    margin-top: auto;
+    height: 36px;
+    padding: 0 18px;
+    border: none;
+    border-radius: 999px;
+    background: #fff;
+    color: #000;
+    font-size: var(--fs-subhead);
+    font-weight: 600;
+  }
+}
+.hero-figure {
+  flex: 1;
+  display: grid;
+  align-items: center;
+  pointer-events: none;
+  ::ng-deep {
+    .md-tempo, .md-cue, .md-paused { display: none; }
+    .md-stage { border-radius: 0; }
+    .md-svg { transform: scale(1.22); transform-origin: 50% 88%; }
+  }
+}
+
 // --- sections
 section { margin-top: 22px; }
 h2 {
@@ -231,14 +284,7 @@ h2 {
   white-space: nowrap;
   b { font-size: var(--fs-headline); color: var(--ink); font-weight: 700; }
 }
-.bar {
-  height: 4px;
-  margin-top: 6px;
-  border-radius: 2px;
-  background: var(--line);
-  overflow: hidden;
-  i { display: block; height: 100%; border-radius: 2px; background: var(--ink); }
-}
+.stat app-arc { margin-top: 6px; }
 .meal {
   display: flex;
   align-items: center;

@@ -52,7 +52,7 @@ export interface FoodEntry {
   slot: MealSlot | null;
   title: string;
   /** SKIPPED: the user skipped this meal, so it does not count as eaten as planned. */
-  source: 'PHOTO' | 'TEXT' | 'PLAN' | 'COACH' | 'SKIPPED';
+  source: 'PHOTO' | 'TEXT' | 'PLAN' | 'COACH' | 'MENU' | 'SKIPPED';
   kcal: number;
   proteinG: number;
   carbG: number;
@@ -199,7 +199,7 @@ export class FoodLogService {
     return this.http.post<FoodDraft>(`${this.endpoint}/estimate`, { ...input, lang: foodLang() });
   }
 
-  save(entry: { slot: MealSlot | null; source: 'PHOTO' | 'TEXT'; title?: string; items: EditableItem[]; fromTable: number | null }): Observable<FoodEntry> {
+  save(entry: { slot: MealSlot | null; source: 'PHOTO' | 'TEXT' | 'MENU'; title?: string; items: EditableItem[]; fromTable: number | null }): Observable<FoodEntry> {
     const items = entry.items.map((i) => ({
       name: i.name,
       grams: i.grams,

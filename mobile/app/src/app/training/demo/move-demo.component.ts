@@ -30,7 +30,7 @@ import { DEMO_CSS, Demo, Muscle, Phase, Prepared, frameAt, phases, prepare, rend
   encapsulation: ViewEncapsulation.None,
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="md" *ngIf="demo" [class.compact]="compact">
+    <div class="move-demo" *ngIf="demo" [class.compact]="compact">
       <button type="button" class="md-stage" (click)="toggle()" [attr.aria-label]="(playing() ? 'md.pause_' : 'md.play') | t">
         <svg #svg class="md-svg" [attr.viewBox]="prep?.viewBox" role="img" [attr.aria-label]="label"></svg>
         <span class="md-paused" *ngIf="!playing()" aria-hidden="true">
@@ -47,9 +47,9 @@ import { DEMO_CSS, Demo, Muscle, Phase, Prepared, frameAt, phases, prepare, rend
     DEMO_CSS +
       `
 app-move-demo { display: block; }
-.md { display: flex; flex-direction: column; gap: 6px; }
+.move-demo { display: flex; flex-direction: column; gap: 6px; }
 .md-stage { position: relative; display: block; width: 100%; aspect-ratio: 4 / 3; padding: 0; border: 0; border-radius: 14px; background: var(--fill, #f3f3f3); overflow: hidden; cursor: pointer; }
-.md.compact .md-stage { aspect-ratio: 2 / 1; }
+.move-demo.compact .md-stage { aspect-ratio: 2 / 1; }
 .md-paused { position: absolute; right: 10px; bottom: 10px; width: 30px; height: 30px; border-radius: 50%; background: rgba(0, 0, 0, .55); display: grid; place-items: center; }
 .md-paused svg { width: 16px; height: 16px; fill: #fff; }
 .md-tempo { display: flex; gap: 4px; }

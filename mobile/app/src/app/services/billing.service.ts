@@ -21,8 +21,8 @@ export interface BillingStatus {
 }
 
 /** The Pro features, as the server names them in a 402. */
-export type ProFeature = 'coach' | 'progression' | 'repair' | 'insight' | 'follow_up';
-export const PRO_FEATURES: ProFeature[] = ['progression', 'repair', 'insight', 'follow_up', 'coach'];
+export type ProFeature = 'coach' | 'progression' | 'repair' | 'insight' | 'follow_up' | 'order';
+export const PRO_FEATURES: ProFeature[] = ['progression', 'repair', 'order', 'insight', 'follow_up', 'coach'];
 
 export type PlanId = 'annual' | 'monthly';
 

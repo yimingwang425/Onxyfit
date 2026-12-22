@@ -190,3 +190,10 @@ def test_the_routes_need_the_token_and_say_when_the_model_is_away(client, monkey
     assert client.post('/api/menu/read', json={'text': 'x'}).status_code == 401
     monkeypatch.setattr(service, '_menu_llm', lambda _: None)
     assert client.post('/api/menu/read', headers=AUTH, json={'text': 'x'}).status_code == 503
+
+
+def test_an_ingredient_off_the_table_keeps_its_chinese_name():
+    food = menu._food({'f': 'beef shank', 'zh': '牛腱', 'g': 100, 'r': 'protein',
+                       'per100g': {'kcal': 170, 'protein': 28, 'carb': 0, 'fat': 6}}, {})
+    assert (food['zh'], food['source']) == ('牛腱', 'estimate')
+    assert menu._food({'f': 'beef shank', 'g': 100, 'r': 'protein'}, {})['zh'] == ''

@@ -59,6 +59,6 @@ export class AppComponent {
       setTimeout(() => {
         this.showSplash = false;
       }, 500);
-    }, 2000);
+    }, 1100);
   }
 }

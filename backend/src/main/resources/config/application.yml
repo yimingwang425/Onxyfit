@@ -227,6 +227,8 @@ jhipster:
 
 # Subscriptions (see docs/billing.md)
 app:
+  # Where this API is reached from outside, for the unsubscribe button of mail apps. Empty: the emails have only the link.
+  public-api-url: ${PUBLIC_API_URL:}
   admin:
     # Accounts that are administrators, by login (the address they registered with), separated by commas.
     logins: ${ADMIN_LOGINS:}

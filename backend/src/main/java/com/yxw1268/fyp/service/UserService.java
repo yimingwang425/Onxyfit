@@ -5,6 +5,7 @@ import com.yxw1268.fyp.domain.Authority;
 import com.yxw1268.fyp.domain.User;
 import com.yxw1268.fyp.repository.AuthorityRepository;
 import com.yxw1268.fyp.repository.AgentTokenRepository;
+import com.yxw1268.fyp.repository.ReviewReminderRepository;
 import com.yxw1268.fyp.repository.SubscriptionRepository;
 import com.yxw1268.fyp.repository.SupportThreadRepository;
 import com.yxw1268.fyp.repository.UserRepository;
@@ -46,6 +47,7 @@ public class UserService {
     private final SubscriptionRepository subscriptionRepository;
 
     private final AgentTokenRepository agentTokenRepository;
+    private final ReviewReminderRepository reviewReminderRepository;
 
     private final SupportThreadRepository supportThreadRepository;
 
@@ -56,6 +58,7 @@ public class UserService {
         CacheManager cacheManager,
         SubscriptionRepository subscriptionRepository,
         AgentTokenRepository agentTokenRepository,
+        ReviewReminderRepository reviewReminderRepository,
         SupportThreadRepository supportThreadRepository
     ) {
         this.userRepository = userRepository;
@@ -64,6 +67,7 @@ public class UserService {
         this.cacheManager = cacheManager;
         this.subscriptionRepository = subscriptionRepository;
         this.agentTokenRepository = agentTokenRepository;
+        this.reviewReminderRepository = reviewReminderRepository;
         this.supportThreadRepository = supportThreadRepository;
     }
 
@@ -254,6 +258,7 @@ public class UserService {
             .ifPresent(user -> {
                 subscriptionRepository.deleteByUserId(user.getId());
                 agentTokenRepository.deleteByUserId(user.getId());
+                reviewReminderRepository.deleteByUserId(user.getId());
                 supportThreadRepository.deleteByUserId(user.getId());
                 userRepository.delete(user);
                 this.clearUserCaches(user);

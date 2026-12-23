@@ -32,7 +32,7 @@ Language models are good at understanding "I had beef noodles and only have half
 - **Coach.** An agent with typed tools. Logs can be undone; plan changes are proposals the user confirms. Numbers in replies are checked against the data it read.
 - **Training.** No LLM. A rule engine handles equipment, volume, double progression, deloads and sore joints.
 - **Adaptation.** A Kalman filter over weigh-ins estimates real energy expenditure, and the calorie target moves only when the evidence beats the uncertainty.
-- **Weekly review.** The engine says whether the plan works, whether a miss was in the eating or in the plan, and what pattern it sees ("Friday is the workout you miss most"). The user picks one thing to work on, and the next review opens with whether it was met. The LLM only picks which of the coach's notes explains a pattern.
+- **Weekly review.** The engine says whether the plan works, whether a miss was in the eating or in the plan, and what pattern it sees ("Friday is the workout you miss most"). The user picks one thing to work on, and the next review opens with whether it was met. The LLM only picks which of the coach's notes explains a pattern. An opt-in Sunday reminder says it is ready, and nothing about the user's health.
 - **Talk to the workout.** "60 for 8", "30 more seconds", "my knee hurts": understood by rules on the phone, read back, one tap to undo. Questions go to the coach.
 - **Form check (beta).** Pose estimation runs on the device; video never leaves the phone.
 - **Safety.** No data reaches the model without the user's consent, and everything but the AI features works without it. Weight loss is off for under-18s, pregnancy, a history of eating disorders and low body weight, whatever goal is set.

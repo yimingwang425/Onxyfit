@@ -6,6 +6,7 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import org.slf4j.Logger;
@@ -35,29 +36,41 @@ public class ResendMailClient {
     }
 
     public void send(String toEmail, String subject, String htmlContent) {
-        try {
-            String jsonBody = objectMapper.writeValueAsString(
-                Map.of("from", FROM, "to", List.of(toEmail), "subject", subject, "html", htmlContent)
-            );
+        send(toEmail, subject, htmlContent, Map.of(), null);
+    }
 
-            HttpRequest request = HttpRequest.newBuilder()
+    /**
+     * @param headers extra headers of the email itself
+     * @param idempotencyKey a second call with the same key within a day sends nothing; null for none
+     * @return whether the mail service took it
+     */
+    public boolean send(String toEmail, String subject, String htmlContent, Map<String, String> headers, String idempotencyKey) {
+        try {
+            Map<String, Object> body = new HashMap<>(Map.of("from", FROM, "to", List.of(toEmail), "subject", subject, "html", htmlContent));
+            if (!headers.isEmpty()) body.put("headers", headers);
+            String jsonBody = objectMapper.writeValueAsString(body);
+
+            HttpRequest.Builder builder = HttpRequest.newBuilder()
                 .uri(URI.create("https://api.resend.com/emails"))
                 .timeout(Duration.ofSeconds(15))
                 .header("Authorization", "Bearer " + apiKey)
                 .header("Content-Type", "application/json")
-                .POST(HttpRequest.BodyPublishers.ofString(jsonBody))
-                .build();
+                .POST(HttpRequest.BodyPublishers.ofString(jsonBody));
+            if (idempotencyKey != null) builder.header("Idempotency-Key", idempotencyKey);
 
-            HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+            HttpResponse<String> response = httpClient.send(builder.build(), HttpResponse.BodyHandlers.ofString());
             if (response.statusCode() >= 300) {
                 LOG.warn("Resend API returned {}: {}", response.statusCode(), response.body());
+                return false;
             }
+            return true;
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             LOG.error("Interrupted while sending email via Resend", e);
         } catch (Exception e) {
             LOG.error("Failed to send email via Resend", e);
         }
+        return false;
     }
 
     /**

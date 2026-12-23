@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <!--
+        Users who asked for an email on Sundays when their review is ready. A row means it is on;
+        turning it off deletes it. Deleted with the account.
+    -->
+    <changeSet id="20261227000000-1" author="onyxfit">
+        <createTable tableName="review_reminder">
+            <column name="id" type="bigint">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="user_id" type="bigint">
+                <constraints nullable="false" unique="true" uniqueConstraintName="ux_review_reminder__user_id"/>
+            </column>
+            <column name="send_hour" type="integer">
+                <constraints nullable="false"/>
+            </column>
+            <column name="zone" type="varchar(64)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="off_token" type="varchar(64)">
+                <constraints nullable="false" unique="true" uniqueConstraintName="ux_review_reminder__off_token"/>
+            </column>
+            <column name="last_sunday" type="date"/>
+            <column name="created_at" type="${datetimeType}">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <addForeignKeyConstraint baseColumnNames="user_id" baseTableName="review_reminder"
+                                 constraintName="fk_review_reminder__user_id"
+                                 referencedColumnNames="id" referencedTableName="jhi_user"
+                                 onDelete="CASCADE"/>
+    </changeSet>
+</databaseChangeLog>

@@ -33,6 +33,11 @@ export const routes: Routes = [
     canActivate: [AuthGuard],
     loadComponent: () => import('./review/review.page').then(m => m.ReviewPage)
   },
+  // from the reminder email, signed in or not
+  {
+    path: 'reminder-off/:token',
+    loadComponent: () => import('./review/reminder-off.page').then(m => m.ReminderOffPage)
+  },
   // the old step-by-step profile setup
   { path: 'auth/setup-name', redirectTo: 'onboarding' },
   {

@@ -1,7 +1,9 @@
 package com.yxw1268.fyp.web.rest;
 
 import com.yxw1268.fyp.security.SecurityUtils;
+import com.yxw1268.fyp.service.ReviewReminderService;
 import com.yxw1268.fyp.service.WeekReviewService;
+import java.time.Instant;
 import java.time.LocalDate;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -13,9 +15,11 @@ import org.springframework.web.server.ResponseStatusException;
 public class WeekReviewResource {
 
     private final WeekReviewService service;
+    private final ReviewReminderService reminders;
 
-    public WeekReviewResource(WeekReviewService service) {
+    public WeekReviewResource(WeekReviewService service, ReviewReminderService reminders) {
         this.service = service;
+        this.reminders = reminders;
     }
 
     @GetMapping
@@ -36,6 +40,32 @@ public class WeekReviewResource {
     @PostMapping("/link")
     public WeekReviewService.View link(@RequestBody DateVM body) {
         return service.link(login(), body.localDate());
+    }
+
+    /** The Sunday email saying the review is ready. */
+    @GetMapping("/reminder")
+    public ReviewReminderService.View reminder() {
+        return reminders.get(login());
+    }
+
+    /** @param zone the user's time zone, such as Asia/Singapore */
+    public record ReminderVM(Integer hour, String zone) {}
+
+    @PutMapping("/reminder")
+    public ReviewReminderService.View remind(@RequestBody ReminderVM body) {
+        return reminders.turnOn(login(), body.hour(), body.zone(), Instant.now());
+    }
+
+    @DeleteMapping("/reminder")
+    public ReviewReminderService.View stopReminding() {
+        return reminders.turnOff(login());
+    }
+
+    /** From the email, without signing in. A POST only: mail scanners open every link. */
+    @PostMapping("/reminder/off")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void stopFromEmail(@RequestParam("token") String token) {
+        reminders.turnOffByToken(token);
     }
 
     private static String login() {

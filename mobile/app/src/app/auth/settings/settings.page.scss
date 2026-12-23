@@ -80,3 +80,13 @@ ion-content {
   font-size: var(--fs-subhead);
   color: var(--ink-2);
 }
+// a card among the rows above and below it
+.reminder {
+  display: block;
+  margin: -24px 0 24px;
+  --rem-bg: #FFFFFF;
+  --rem-border: 1px solid #F2F2F2;
+  --rem-radius: 16px;
+  --rem-pad: 14px 16px 14px 20px;
+  --rem-field: var(--fill);
+}

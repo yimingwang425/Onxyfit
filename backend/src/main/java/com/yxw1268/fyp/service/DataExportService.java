@@ -10,6 +10,7 @@ import com.yxw1268.fyp.domain.CoachNote;
 import com.yxw1268.fyp.domain.FoodLog;
 import com.yxw1268.fyp.domain.Plan;
 import com.yxw1268.fyp.domain.ProgressLog;
+import com.yxw1268.fyp.domain.ReviewReminder;
 import com.yxw1268.fyp.domain.Subscription;
 import com.yxw1268.fyp.domain.SupportMessage;
 import com.yxw1268.fyp.domain.SupportThread;
@@ -47,6 +48,7 @@ public class DataExportService {
         "resetKey",
         "resetDate",
         "tokenHash",
+        "offToken",
         "createdBy",
         "lastModifiedBy",
         // how support works through its inbox, not something about the user
@@ -79,6 +81,7 @@ public class DataExportService {
         m.put(WeeklyReview.class, "e.profile.user.login");
         m.put(AiFeedback.class, "e.profile.user.login");
         m.put(Subscription.class, "e.user.login");
+        m.put(ReviewReminder.class, "e.user.login");
         m.put(AgentToken.class, "e.user.login");
         m.put(SupportThread.class, "e.user.login");
         m.put(SupportMessage.class, "e.thread.user.login");

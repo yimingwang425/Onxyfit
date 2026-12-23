@@ -135,6 +135,7 @@ jhipster:
 
 # application:
 app:
+  public-api-url: ${PUBLIC_API_URL:https://onyxfit-backend-production.up.railway.app}
   ml-service:
     url: ${ML_SERVICE_URL:https://onyxfit-ml.onrender.com}
     # Shared secret sent to the ML service; must match ML_SERVICE_TOKEN on that service

@@ -7,12 +7,14 @@ import { I18n } from './i18n/i18n.service';
 import { UserProfileService } from './services/user-profile';
 import { BillingService, ProGate } from './services/billing.service';
 import { AiConsentGate } from './services/safety.service';
+import { ReviewReminderService } from './services/review-reminder.service';
+import { onPhoneReminderTap } from './review/phone-reminder';
 
 /** Pages our emails link to: opened as asked. Anything else starts from Today, as an app does. */
-const LINKED = ['/support', '/admin'];
+const LINKED = ['/support', '/admin', '/review'];
 
 export function startPage(path: string, loggedIn: boolean): string {
-  if (path === '/privacy' || path === '/terms') return path;
+  if (path === '/privacy' || path === '/terms' || path.startsWith('/reminder-off/')) return path;
   if (!loggedIn) return '/auth/welcome';
   return LINKED.includes(path) ? path : '/tabs/tab1';
 }
@@ -37,7 +39,8 @@ export class AppComponent {
     profiles: UserProfileService,
     billing: BillingService,
     gate: ProGate,
-    consent: AiConsentGate
+    consent: AiConsentGate,
+    reminders: ReviewReminderService
   ) {
     // earlier versions left the password chosen at sign-up here
     localStorage.removeItem('temp_register_password');
@@ -55,7 +58,13 @@ export class AppComponent {
     // what the server writes follows the app's language: on start, and whenever it changes
     effect(() => {
       const lang = i18n.lang();
-      if (this.auth.isLoggedIn()) profiles.syncLocale(lang);
+      if (this.auth.isLoggedIn()) {
+        profiles.syncLocale(lang);
+        void reminders.book();
+      }
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && this.auth.isLoggedIn()) void reminders.book();
     });
   }
 
@@ -70,6 +79,8 @@ export class AppComponent {
       console.error('Error during app init navigation', err);
       await this.router.navigateByUrl('/auth/welcome', { replaceUrl: true });
     }
+    // after the first page, or that would replace what the notification opens
+    onPhoneReminderTap(path => this.auth.isLoggedIn() && this.router.navigateByUrl(path));
 
     setTimeout(() => {
       this.splashExit = true;

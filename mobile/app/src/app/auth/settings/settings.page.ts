@@ -21,6 +21,7 @@ import { chevronForward } from 'ionicons/icons';
 import { AuthService } from '../../services/auth';
 import { PasswordResetService } from '../../services/password-reset';
 import { AlertController } from '@ionic/angular';
+import { ReviewReminderComponent } from '../../review/review-reminder.component';
 import { I18n, LangSetting, TPipe } from '../../i18n/i18n.service';
 
 @Component({
@@ -42,7 +43,8 @@ import { I18n, LangSetting, TPipe } from '../../i18n/i18n.service';
     IonButtons,
     IonBackButton,
     IonIcon,
-    TPipe
+    TPipe,
+    ReviewReminderComponent
   ],
   templateUrl: './settings.page.html',
   styleUrls: ['./settings.page.scss']

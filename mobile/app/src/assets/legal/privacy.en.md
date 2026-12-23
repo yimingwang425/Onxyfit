@@ -33,6 +33,7 @@ Representatives in the EU, the UK or China: {{representatives}}
 | Coach conversations ★ | Your messages, the coach's replies, what the coach remembers | Answering you and fitting the plan to you | Optional |
 | Photos | Food and menu photos | Recognising food and dishes | Optional |
 | Support messages | What you write to us, with your language, app version and type of device system | Helping you | Optional |
+| Sunday reminder email | The hour you pick and your time zone (such as Europe/London) | Sending it at your local time | Optional, off by default |
 | Ratings | Your thumbs up or down on AI results, the reason and any comment | Improving quality | Optional |
 
 ★ Health information. In the EU, China and elsewhere it has special legal protection.
@@ -82,6 +83,7 @@ AI can be wrong, and we label what it writes. Your plan is calculated automatica
 | Purpose | Ground (EU and UK) |
 |---|---|
 | Your account, plan, records and subscription | Our contract with you |
+| The Sunday reminder email | Your consent; turn it off any time in the app or from the email |
 | Handling health information | Your explicit consent, asked for separately where you enter your body data |
 | Sending data to the AI model | Your explicit consent |
 | Security, preventing abuse, fixing problems | Legitimate interests |
@@ -102,7 +104,7 @@ We don't sell personal data or share it for advertising. These companies help us
 | Render | Runs our AI gateway | What is sent to the AI, passing through and not stored | {{renderRegion}} |
 | Vercel | Web hosting and statistics | IP address, web statistics | {{vercelRegion}} |
 | DeepSeek | AI model | See section 4, only with your consent | China |
-| Resend | Sends email | Email address, codes, support alerts (never the conversation) | {{resendRegion}} |
+| Resend | Sends email | Email address, codes, support alerts (never the conversation), and the Sunday reminder if you turn it on (no health information) | {{resendRegion}} |
 | RevenueCat, App Store, Google Play | Subscriptions | A random ID and purchase status; the store handles payment | {{paymentsRegion}} |
 
 **Our staff.** When we answer a support message we see your account email, your messages, when you joined, your subscription status, language, app version, and whether you have set up a profile. The support screen doesn't show body data, food records or coach conversations.
@@ -127,6 +129,7 @@ Safeguards we use: {{transfer}}. You can ask us for a copy.
 | Coach conversations and change history | 90 days |
 | Injuries the coach remembers | 30 days; other notes until you delete them |
 | Support conversations | 1 year after the last message |
+| Sunday reminder settings | Until you turn it off |
 | Verification codes | Valid for 10 minutes; expired records are cleared daily |
 | Food and menu photos, camera video, voice recordings | Not kept |
 | Service logs | {{logRetention}} |

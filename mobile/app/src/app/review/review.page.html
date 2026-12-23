@@ -15,6 +15,7 @@
     <div class="empty" *ngIf="view && !view.available">
       <h1>{{ 'rv.none' | t }}</h1>
       <p>{{ 'rv.noneNote' | t }}</p>
+      <app-review-reminder class="remind"></app-review-reminder>
     </div>
 
     <ng-container *ngIf="view?.available && view?.review as r">
@@ -79,6 +80,8 @@
         </div>
         <p class="sub error" role="alert" *ngIf="saveFailed">{{ 'common.notSavedMessage' | t }}</p>
       </section>
+
+      <app-review-reminder class="remind"></app-review-reminder>
 
       <section>
         <table class="nums">

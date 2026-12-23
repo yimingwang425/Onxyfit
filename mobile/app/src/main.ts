@@ -26,7 +26,9 @@ bootstrapApplication(AppComponent, {
 });
 
 // Initialize Vercel Web Analytics
-inject();
+// (the link in the reminder email holds a token, which is nobody's business)
+const withoutToken = <T extends { url: string }>(event: T): T => ({ ...event, url: event.url.replace(/(\/reminder-off\/)[^/?#]+/, '$1token') });
+inject({ beforeSend: withoutToken });
 
 // Initialize Vercel Speed Insights
-injectSpeedInsights();
+injectSpeedInsights({ beforeSend: withoutToken });

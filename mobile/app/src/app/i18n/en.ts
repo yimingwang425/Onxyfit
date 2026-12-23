@@ -1191,6 +1191,23 @@ export const EN = {
   "rv.cardFocus": "This week's focus",
   "rv.cardPick": "Last week in review · pick this week's focus",
   "rv.cardReview": "See last week's review",
+  "rem.title": "Remind me on Sundays",
+  "rem.offPhone": "A notification from this phone when the review is ready.",
+  "rem.offEmail": "A short email when the review is ready.",
+  "rem.byPhone": "As a notification on this phone.",
+  "rem.byEmail": "Skipped if you logged nothing that week. Sent to {email}",
+  "rem.when": "Sunday at",
+  "rem.usePhone": "Use phone notifications instead",
+  "rem.useEmail": "Email me instead",
+  "rem.denied": "Notifications for OnyxFit are off in your phone's settings.",
+  "rem.pushTitle": "Your weekly review is ready",
+  "rem.pushBody": "See whether the plan worked, and pick one thing for this week.",
+  "rem.offTitle": "Turn off Sunday emails?",
+  "rem.offNote": "Your weekly review stays in the app. You can turn the emails on again there.",
+  "rem.offButton": "Turn off",
+  "rem.offDone": "Sunday emails are off",
+  "rem.offDoneNote": "You can turn them on again in Settings.",
+  "rem.openApp": "Open OnyxFit",
 };
 
 export type Messages = Record<keyof typeof EN, string>;

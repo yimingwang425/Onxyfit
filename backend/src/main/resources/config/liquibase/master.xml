@@ -43,5 +43,6 @@
     <include file="config/liquibase/changelog/20261224010000_disabled_default_accounts.xml" relativeToChangelogFile="false"/>
     <include file="config/liquibase/changelog/20261225000000_added_privacy_consent.xml" relativeToChangelogFile="false"/>
     <include file="config/liquibase/changelog/20261226000000_added_weekly_review.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20261227000000_added_review_reminder.xml" relativeToChangelogFile="false"/>
     <!-- jhipster-needle-liquibase-add-incremental-changelog - JHipster will add incremental liquibase changelogs here -->
 </databaseChangeLog>

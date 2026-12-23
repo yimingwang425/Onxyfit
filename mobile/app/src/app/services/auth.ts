@@ -3,6 +3,7 @@ import { Observable, of, tap } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { environment } from '../../environments/environment';
+import { turnOffPhoneReminder } from '../review/phone-reminder';
 
 const TOKEN_KEY = 'authenticationToken';
 
@@ -82,6 +83,7 @@ export class AuthService {
       localStorage.removeItem('current_ai_plan');
       localStorage.removeItem('plan_synced_on');
       localStorage.removeItem('plan_regenerate');
+      turnOffPhoneReminder();
       
       this.router.navigateByUrl('/auth/welcome', { replaceUrl: true });
 

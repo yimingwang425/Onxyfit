@@ -18,6 +18,8 @@ describe('AppComponent', () => {
     expect(startPage('/support', true)).toBe('/support');
     expect(startPage('/support', false)).toBe('/auth/welcome');
     expect(startPage('/workout', true)).toBe('/tabs/tab1');
+    expect(startPage('/review', true)).toBe('/review');
+    expect(startPage('/reminder-off/abc', false)).toBe('/reminder-off/abc');
     // the app stores link to the policy, for people without an account
     expect(startPage('/privacy', false)).toBe('/privacy');
     expect(startPage('/terms', false)).toBe('/terms');

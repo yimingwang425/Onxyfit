@@ -33,6 +33,7 @@ import com.yxw1268.fyp.repository.WeeklyReviewRepository;
 import com.yxw1268.fyp.security.AuthoritiesConstants;
 import com.yxw1268.fyp.service.MlServiceClient;
 import com.yxw1268.fyp.service.PlanService;
+import com.yxw1268.fyp.service.WeekReviewService;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -89,6 +90,9 @@ class WeekReviewIT {
 
     @Autowired
     private PlanService planService;
+
+    @Autowired
+    private WeekReviewService service;
 
     @MockBean
     private MlServiceClient ml;
@@ -183,6 +187,20 @@ class WeekReviewIT {
         mockMvc
             .perform(put("/api/review/focus").with(me()).contentType(MediaType.APPLICATION_JSON).content("{\"kind\":\"sessions\"}"))
             .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void thereIsSomethingToOpenOnceAWeekIsLoggedAndUntilAFocusIsPicked() throws Exception {
+        assertThat(service.worthOpening(login, SUNDAY)).isFalse();
+        planSince(SUNDAY.minusDays(14));
+        assertThat(service.worthOpening(login, SUNDAY)).isFalse();
+        log(SUNDAY.minusDays(6), 80.0, true);
+        assertThat(service.worthOpening(login, SUNDAY)).isTrue();
+        String kind = review().at("/review/options/0/kind").asText();
+        mockMvc
+            .perform(put("/api/review/focus").with(me()).contentType(MediaType.APPLICATION_JSON).content("{\"localDate\":\"" + TODAY + "\",\"kind\":\"" + kind + "\"}"))
+            .andExpect(status().isOk());
+        assertThat(service.worthOpening(login, SUNDAY)).isFalse();
     }
 
     @Test

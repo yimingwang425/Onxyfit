@@ -216,6 +216,16 @@ public class WeekReviewService {
         );
     }
 
+    /**
+     * Whether to tell someone their review is ready: something was logged last week, and they have not
+     * already been there and picked what to work on.
+     */
+    @Transactional(readOnly = true)
+    public boolean worthOpening(String login, LocalDate sunday) {
+        View v = review(profile(login), sunday);
+        return v.available() && v.focus() == null && v.days().stream().anyMatch(d -> d.trained() || d.food() || d.weighed());
+    }
+
     /** Work on one of the things the review offers this week, or on nothing (null). */
     public View choose(String login, LocalDate clientDate, String kind) {
         UserProfile profile = profile(login);

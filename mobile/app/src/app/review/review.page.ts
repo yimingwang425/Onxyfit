@@ -9,6 +9,8 @@ import { catchError } from 'rxjs/operators';
 import { I18n, TPipe } from '../i18n/i18n.service';
 import { Finding, Focus, ReviewService, ReviewView, WeekNumbers } from '../services/review.service';
 import { TrainingService } from '../services/training.service';
+import { ReviewReminderService } from '../services/review-reminder.service';
+import { ReviewReminderComponent } from './review-reminder.component';
 import { ReviewText } from './review-text';
 
 const KG_PER_LB = 0.45359237;
@@ -23,7 +25,7 @@ const KG_PER_LB = 0.45359237;
   standalone: true,
   templateUrl: './review.page.html',
   styleUrls: ['./review.page.scss'],
-  imports: [CommonModule, RouterLink, TPipe, IonHeader, IonToolbar, IonTitle, IonButtons, IonBackButton, IonContent, IonIcon, IonSpinner],
+  imports: [CommonModule, RouterLink, TPipe, IonHeader, IonToolbar, IonTitle, IonButtons, IonBackButton, IonContent, IonIcon, IonSpinner, ReviewReminderComponent],
 })
 export class ReviewPage {
   view: ReviewView | null = null;
@@ -37,6 +39,7 @@ export class ReviewPage {
   constructor(
     private reviews: ReviewService,
     private training: TrainingService,
+    private reminders: ReviewReminderService,
     readonly text: ReviewText,
     private i18n: I18n
   ) {
@@ -57,6 +60,7 @@ export class ReviewPage {
       next: view => {
         this.view = view;
         this.loading = false;
+        if (view.available) this.reminders.seen(view.weekStart);
         // the page stands without it, so a failure is not worth a word
         if (view.linkOpen) this.reviews.findLink().subscribe({ next: v => this.view && (this.view = { ...this.view, link: v.link }), error: () => undefined });
       },

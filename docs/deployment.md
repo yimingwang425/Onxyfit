@@ -40,11 +40,12 @@ gunicorn app:app --timeout 120 --workers 2
 | `DATABASE_USERNAME` / `DATABASE_PASSWORD` | ✅ | |
 | `SECRET` | ✅ | JWT 签名密钥（Base64，512 位）。**已经有就不要换**，换了所有人要重新登录 |
 | `MAIL_USERNAME` / `MAIL_PASSWORD` | ✅ | Gmail 地址和应用专用密码。后端启动需要这两个变量 |
-| `RESEND_API_KEY` | ✅ | 注册验证码、改密码和客服提醒都由 Resend 发送。**没有它，新用户收不到验证码** |
+| `RESEND_API_KEY` | ✅ | 注册验证码、改密码、客服提醒和周日提醒都由 Resend 发送。**没有它，新用户收不到验证码** |
 | `ADMIN_LOGINS` | | 管理员的登录邮箱，多个用逗号分隔。见下面的“管理后台” |
 | `SUPPORT_EMAIL` | | 有用户发来客服消息时，提醒邮件发到这里 |
 | `ML_SERVICE_TOKEN` | ✅ | 和 Render 上的一致 |
 | `ML_SERVICE_URL` | | 默认 `https://onyxfit-ml.onrender.com` |
+| `PUBLIC_API_URL` | | 后端的公开地址，默认就是现在的 Railway 地址。换了域名要改，否则邮箱自带的“退订”按钮会失效 |
 | `APP_BASE_URL` | | 邮件里的链接地址，默认 `https://onyx-fit.app` |
 | `BILLING_ENFORCED` | | 默认 `false`：所有人都是 Pro。商店商品上架后再改 `true`，步骤见 [billing.md](billing.md) |
 | `REVENUECAT_WEBHOOK_AUTH` | | 收费前再配 |
@@ -85,7 +86,8 @@ curl https://onyxfit-backend-production.up.railway.app/management/health
 4. 练一组并完成训练，看到下次的重量。
 5. 在引导里选“先不用 AI”再走一遍：计划和训练应该照常，餐单处显示开启入口。
 6. 「我 → 帮助与客服」发一条消息，用管理员账号在后台回复，确认两边都能看到，邮件也能收到。
-7. 「我 → 连接 AI 助手」生成令牌，在 Claude Code 里问"今天练什么"。
+7. 「我 → 设置」打开周日提醒，到周日确认邮件准时收到，再点邮件里的“关闭提醒”。
+8. 「我 → 连接 AI 助手」生成令牌，在 Claude Code 里问"今天练什么"。
 
 再用一个**老账号**登录，确认旧计划能打开。旧数据和新结构的兼容性在测试里用的是 H2，没有用真实的线上数据验证过。
 
@@ -107,7 +109,7 @@ curl https://onyxfit-backend-production.up.railway.app/management/health
 
 - 包名已定为 `app.onyxfit`（对应域名 onyx-fit.app；Android 包名不允许连字符），显示名 `OnyxFit`。**上架后不能再改**，要换就在第一次提交前换。
 - iOS 的相机、相册、麦克风和语音识别用途说明已加，还没在真机上验证。
-- 新增了语音识别插件：在 Mac 上到 `mobile/app` 运行 `npm ci && npx cap sync ios`，它会更新 `Podfile.lock`。真机要试：中英文识别、念回的声音、边放音乐边说话。
+- 新增了语音识别和本地通知插件：在 Mac 上到 `mobile/app` 运行 `npm ci && npx cap sync ios`，它会更新 `Podfile.lock`。真机要试：中英文识别、念回的声音、边放音乐边说话；打开周日提醒，确认弹出授权、周日收到通知、点通知能打开回顾页。
 - Android 工程还没生成（`npx cap add android`）。
 - 原生壳的来源（`capacitor://localhost`、`https://localhost`）要加进 CORS。
 - 合规清单见 [compliance.md](compliance.md)：隐私政策、用户协议、数据删除说明的页面；中国大陆分发还需要 App 备案。

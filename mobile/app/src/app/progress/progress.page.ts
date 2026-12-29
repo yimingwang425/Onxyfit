@@ -248,6 +248,34 @@ export class ProgressPage {
     return rows;
   }
 
+  /** The band the estimate of what this person burns has been in, narrowing plan by plan; null before the second plan. */
+  get learning() {
+    const now = this.trend?.expenditureKcal;
+    const points: { maintenanceKcal: number; sdKcal: number }[] = [...(this.trend?.learning ?? [])];
+    if (points.length < 2 || now == null) return null;
+    points.push({ maintenanceKcal: now, sdKcal: this.trend?.expenditureSdKcal ?? 0 }); // the number shown above
+
+    const low = Math.min(...points.map(p => p.maintenanceKcal - p.sdKcal));
+    const high = Math.max(...points.map(p => p.maintenanceKcal + p.sdKcal));
+    const x = (i: number) => Math.round((i / (points.length - 1)) * 314);
+    const y = (v: number) => Math.round(4 + ((high - v) / Math.max(1, high - low)) * 88);
+    const at = (f: (p: (typeof points)[0]) => number) => points.map((p, i) => `${x(i)},${y(f(p))}`);
+    const last = points[points.length - 1];
+    const ten = (v: number) => Math.round(v / 10) * 10;
+    const recent = (this.trend?.points ?? []).slice(-28);
+    return {
+      band: [...at(p => p.maintenanceKcal + p.sdKcal), ...at(p => p.maintenanceKcal - p.sdKcal).reverse()].join(' '),
+      line: at(p => p.maintenanceKcal).join(' '),
+      formulaY: y(points[0].maintenanceKcal),
+      endX: x(points.length - 1),
+      endY: y(last.maintenanceKcal),
+      first: ten(points[0].sdKcal),
+      last: ten(last.sdKcal),
+      weeks: points.length,
+      sparse: recent.filter(p => p.weightKg != null).length < (recent.length / 7) * 2.5,
+    };
+  }
+
   private drawWeightChart() {
     this.chart?.destroy();
     this.chart = undefined;

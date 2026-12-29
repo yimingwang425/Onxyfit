@@ -171,8 +171,12 @@ class AdaptivePlanIT {
 
     /** Pretend the user's current plan has been followed for a week. */
     private void ageCurrentPlan(UserProfile profile) {
+        ageCurrentPlan(profile, 7);
+    }
+
+    private void ageCurrentPlan(UserProfile profile, int days) {
         Plan plan = planRepository.findFirstByProfileIdOrderByCreatedAtDesc(profile.getId()).orElseThrow();
-        plan.setCreatedAt(Instant.now().minus(7, ChronoUnit.DAYS));
+        plan.setCreatedAt(Instant.now().minus(days, ChronoUnit.DAYS));
         planRepository.saveAndFlush(plan);
     }
 
@@ -318,7 +322,7 @@ class AdaptivePlanIT {
         mealsAvailable();
 
         int firstCalories = generate(alice).get("caloriesKcal").asInt();
-        ageCurrentPlan(profile);
+        ageCurrentPlan(profile, 21);
         // a 500 kcal deficit should lose about 0.45 kg a week; this user is flat at 80 kg
         for (int daysAgo = 20; daysAgo >= 0; daysAgo -= 2) {
             log(profile, daysAgo, 80.0, false);
@@ -326,16 +330,19 @@ class AdaptivePlanIT {
 
         JsonNode second = generate(alice);
 
-        // flat weight on the targets puts maintenance far below the formula; a week moves it at most 150 kcal
-        assertThat(second.get("details").get("calorieAdjustmentKcal").asInt()).isEqualTo(-150);
-        assertThat(second.get("details").get("maintenanceKcal").asInt()).isEqualTo(2590);
-        assertThat(second.get("caloriesKcal").asInt()).isEqualTo(firstCalories - 150);
-        assertThat(second.get("details").get("reasons").toString()).contains("real maintenance at about").contains("lowered by 150 kcal");
+        // flat weight on the targets puts maintenance below the formula. Without a food log that can be
+        // eating more just as well, so the cut stops at 5% of the formula and the user is asked to log
+        int cut = second.get("details").get("calorieAdjustmentKcal").asInt();
+        assertThat(cut).isEqualTo(-137);
+        assertThat(second.get("caloriesKcal").asInt()).isEqualTo(firstCalories - 140);
+        assertThat(second.get("details").get("reasons").toString()).contains("real maintenance at about").contains("lowered by 137 kcal").contains("log your food");
+        // what was learned is kept for the plans to come
+        assertThat(second.get("details").get("learned").get("maintenanceKcal").asInt()).isLessThan(second.get("details").get("maintenanceKcal").asInt());
 
         // the correction is remembered: with nothing new to learn, a third plan keeps it
         JsonNode third = generate(alice);
-        assertThat(third.get("details").get("calorieAdjustmentKcal").asInt()).isEqualTo(-150);
-        assertThat(third.get("caloriesKcal").asInt()).isEqualTo(firstCalories - 150);
+        assertThat(third.get("details").get("calorieAdjustmentKcal").asInt()).isEqualTo(cut);
+        assertThat(third.get("caloriesKcal").asInt()).isEqualTo(firstCalories - 140);
     }
 
     @Test
@@ -344,7 +351,7 @@ class AdaptivePlanIT {
         UserProfile profile = createProfile(alice, Goal.LOSE);
         mealsAvailable();
         generate(alice);
-        ageCurrentPlan(profile);
+        ageCurrentPlan(profile, 28);
 
         // nothing yet: no trend, and how many weigh-ins it takes
         mockMvc
@@ -607,7 +614,7 @@ class AdaptivePlanIT {
         // the first plan has nothing to report on
         assertThat(generate(alice).hasNonNull("weeklyReport")).isFalse();
 
-        ageCurrentPlan(profile);
+        ageCurrentPlan(profile, 21);
         for (int daysAgo = 20; daysAgo >= 0; daysAgo -= 2) {
             log(profile, daysAgo, 80.0, daysAgo == 2 || daysAgo == 4 || daysAgo == 6);
         }
@@ -616,8 +623,8 @@ class AdaptivePlanIT {
         assertThat(report)
             .contains("Last week you completed 3 of 4 planned workouts.")
             .contains("Your weight is holding steady.")
-            .contains("the estimate used was lowered by 150 kcal")
-            .contains("This week: about 2090 kcal a day and 4 workouts.");
+            .contains("the estimate used was lowered by 137 kcal")
+            .contains("This week: about 2100 kcal a day and 4 workouts.");
 
         // regenerating mid-week keeps the report rather than writing a misleading new one
         assertThat(generate(alice).get("weeklyReport").asText()).isEqualTo(report);

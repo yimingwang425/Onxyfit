@@ -1289,4 +1289,11 @@ export const ZH: Partial<Messages> = {
   "sq.help.emergency": "有紧急危险",
   "sq.help.emergencyAny": "如果现在有紧急危险，请拨打当地急救电话。",
   "sq.help.note": "你随时可以继续在这里说话。小队接下来一周不会主动打扰你。",
+  "prog.learning": "它正在了解你",
+  "prog.learningAlt": "{weeks} 份计划里，对你消耗的估计从 ±{from} 缩小到 ±{to} kcal",
+  "prog.learnStart": "刚开始：±{sd} kcal",
+  "prog.learnNow": "现在：±{sd} kcal",
+  "prog.learnNote": "灰色是还不确定的范围，虚线是最初的公式。你的热量目标每周跟着黑线调一点。",
+  "prog.learnFaster": "灰色是还不确定的范围。每周称 3 次以上，会缩小得快很多。",
+  "prog.foodWouldTell": "体重变化比计划慢。记几天饮食，才能分清是吃得多了，还是消耗比估算低。",
 };

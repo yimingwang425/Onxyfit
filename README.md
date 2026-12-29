@@ -31,7 +31,7 @@ Language models are good at understanding "I had beef noodles and only have half
 - **Ordering.** The LLM reads the menu and sizes up each dish; a search picks what fits the rest of the day, with changes worth asking for ("half the rice").
 - **Coach.** An agent with typed tools. Logs can be undone; plan changes are proposals the user confirms. Numbers in replies are checked against the data it read.
 - **Training.** No LLM. A rule engine handles equipment, volume, double progression, deloads and sore joints.
-- **Adaptation.** A Kalman filter over weigh-ins estimates real energy expenditure, and the calorie target moves only when the evidence beats the uncertainty.
+- **Adaptation.** A Kalman filter over weigh-ins estimates real energy expenditure, and the calorie target moves only when the evidence beats the uncertainty. When weight moves slowly it tells eating more from burning less, instead of cutting calories for both.
 - **Weekly review.** The engine says whether the plan works, whether a miss was in the eating or in the plan, and what pattern it sees ("Friday is the workout you miss most"). The user picks one thing to work on, and the next review opens with whether it was met. The LLM only picks which of the coach's notes explains a pattern. An opt-in Sunday reminder says it is ready, and nothing about the user's health.
 - **Talk to the workout.** "60 for 8", "30 more seconds", "my knee hurts": understood by rules on the phone, read back, one tap to undo. Questions go to the coach.
 - **Training squad.** One or two AI partners with their own characters train on the same plan, in a group chat with the coach. Each partner is its own agent: it decides whether to speak, bets, remembers, and writes small scenes that a director agent turns into animation. When they may write first (9:00 to 21:00, three times a week at most) is a rule in code, not theirs to decide.
@@ -59,6 +59,7 @@ Offline results, with misses included. Method, intervals and history are in [doc
 | Weekly review: weight really standing still, called "working" (simulated users) | 12–17% at weeks 3–4, about 8% at week 6. **The weak spot** |
 | Squad chat: messages that mean danger, caught, third holdout set | 29/29 (95% CI 88–100%), 0/40 false alarms; **the first two sets missed the bar** |
 | Squad partners told apart with names hidden | 78% on holdout users with the first version, **below our 85% bar** |
+| Calorie target, median distance from the one a perfect estimate would give, users who follow the plan (simulated, holdout) | 160 kcal at the start, 123 after 4 weeks, 73 after 8, 55 after 26. **A month is not enough**, and we don't claim it |
 | Coach cost (v1 run) | About $0.34 per 1,000 messages |
 
 These measure the system, not health outcomes: there is no user study yet, and the adaptation results come from simulated users.

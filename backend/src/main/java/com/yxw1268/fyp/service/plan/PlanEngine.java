@@ -12,6 +12,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.function.Function;
 import java.util.Locale;
 
 /**
@@ -31,18 +32,14 @@ public final class PlanEngine {
 
     static final double KCAL_PER_KG = 7700;
 
-    /**
-     * How much of an observed weight-trend error is corrected per week. A quarter reaches the right
-     * level within a couple of months without chasing the noise in body weight once there; in
-     * simulation it left half the error that correcting half did (see AdaptationSimulationTest).
-     */
-    static final double ADAPTATION_GAIN = 0.25;
     static final int MAX_WEEKLY_CALORIE_STEP = 150;
     static final int MAX_CALORIE_ADJUSTMENT = 500;
+    /** Or this share of the formula, where that is more: a quarter covers all but the rarest people. */
+    static final double MAX_ADJUSTMENT_SHARE = 0.25;
     /** Corrections smaller than this are measurement noise. */
     static final int MIN_CALORIE_STEP = 25;
     /** The energy model's estimate moves targets only when it is this many SDs from where they are. */
-    static final double UNCERTAINTY_DEADBAND = 0.5;
+    static final double UNCERTAINTY_DEADBAND = 0.3;
 
     // The weight trend is read from the weigh-ins of the last TREND_WINDOW_DAYS only, and only when
     // there are at least MIN_WEIGH_INS of them with the first and last at least MIN_TREND_SPAN_DAYS
@@ -90,7 +87,8 @@ public final class PlanEngine {
         // --- energy
         double bmr = bmr(input);
         int formulaMaintenance = (int) Math.round(bmr * activityFactor(input));
-        int adjustment = clamp(state.calorieAdjustmentKcal(), -MAX_CALORIE_ADJUSTMENT, MAX_CALORIE_ADJUSTMENT);
+        int most = Math.max(MAX_CALORIE_ADJUSTMENT, (int) (MAX_ADJUSTMENT_SHARE * formulaMaintenance));
+        int adjustment = clamp(state.calorieAdjustmentKcal(), -most, most);
         int maintenance = formulaMaintenance + adjustment;
 
         double target =
@@ -244,7 +242,9 @@ public final class PlanEngine {
             state.recoveryWeek(),
             constraint == null || constraint.isEmpty() ? null : constraint,
             null,
-            null
+            null,
+            input.weightKg(),
+            state.learned()
         );
         return new PlanTargets(
             roundTo((int) Math.round(target), 10),
@@ -353,128 +353,62 @@ public final class PlanEngine {
      * Update what is known about a user from how the previous plan went.
      *
      * @param previous the details of the plan that was being followed
-     * @param previousCalories that plan's average daily calorie target
      * @param previousCreatedAt when that plan was created
      * @param logs the user's tracking entries, any order
      */
-    public static AdaptiveState adapt(PlanDetails previous, int previousCalories, Instant previousCreatedAt, List<LogEntry> logs, Instant now) {
-        return adapt(previous, previousCalories, previousCreatedAt, logs, now, ADAPTATION_GAIN, Lang.EN, Estimator.DEFAULT);
+    public static AdaptiveState adapt(PlanDetails previous, Instant previousCreatedAt, List<LogEntry> logs, Instant now) {
+        return adapt(previous, previousCreatedAt, logs, now, Lang.EN);
     }
 
     /** As above, with the explanations written in the given language. */
     public static AdaptiveState adapt(
         PlanDetails previous,
-        int previousCalories,
         Instant previousCreatedAt,
         List<LogEntry> logs,
         Instant now,
         Lang lang
     ) {
-        return adapt(previous, previousCalories, previousCreatedAt, logs, now, ADAPTATION_GAIN, lang, Estimator.DEFAULT);
-    }
-
-    /**
-     * As {@link #adapt(PlanDetails, int, Instant, List, Instant)}, with the share of the weight-trend
-     * error corrected per week given explicitly. Exists so simulations can compare settings.
-     */
-    static AdaptiveState adapt(PlanDetails previous, int previousCalories, Instant previousCreatedAt, List<LogEntry> logs, Instant now, double gain) {
-        return adapt(previous, previousCalories, previousCreatedAt, logs, now, gain, Lang.EN, Estimator.TREND);
-    }
-
-    /** How the weekly update reads a user's real maintenance. */
-    enum Estimator {
-        /** Least-squares weight trend against the plan's expected change; a share of the gap corrected weekly. */
-        TREND,
-        /** {@link EnergyModel}: weight and maintenance estimated together from the scale and the food log. */
-        ENERGY_MODEL;
-
-        /** Chosen on the simulation in AdaptationSimulationTest. */
-        static final Estimator DEFAULT = ENERGY_MODEL;
-    }
-
-    static AdaptiveState adapt(PlanDetails previous, int previousCalories, Instant previousCreatedAt, List<LogEntry> logs, Instant now, Estimator estimator) {
-        return adapt(previous, previousCalories, previousCreatedAt, logs, now, ADAPTATION_GAIN, Lang.EN, estimator);
-    }
-
-    static AdaptiveState adapt(
-        PlanDetails previous,
-        int previousCalories,
-        Instant previousCreatedAt,
-        List<LogEntry> logs,
-        Instant now,
-        double gain,
-        Lang lang,
-        Estimator estimator
-    ) {
         int adjustment = previous.calorieAdjustmentKcal();
         int offset = previous.trainingOffset();
+        Learned learned = previous.learned();
 
         if (!hasRunItsWeek(previousCreatedAt, now)) {
             // Regenerated mid-week: nothing new to learn yet, keep what we know.
-            return new AdaptiveState(adjustment, offset, previous.recoveryWeek(), List.of());
+            return new AdaptiveState(adjustment, offset, previous.recoveryWeek(), List.of(), learned);
         }
 
         List<String> reasons = new ArrayList<>();
         LocalDate today = LocalDate.ofInstant(now, java.time.ZoneOffset.UTC);
 
         // --- the scale (and the food log) correct the maintenance estimate
-        Double observed = estimator == Estimator.TREND ? weeklyWeightTrend(logs, today) : null;
-        if (estimator == Estimator.ENERGY_MODEL) {
-            // Against the plan's targets only, not the food log: what the targets have to be for this
-            // user, eating the way they do, to get the intended change. The food log would give true
-            // maintenance instead, which leaves anyone who eats over target over it (simulation E).
-            EnergyModel.Estimate estimate = energyEstimate(
-                previous,
-                LocalDate.ofInstant(previousCreatedAt, java.time.ZoneOffset.UTC),
-                logs,
-                today,
-                false
-            );
-            if (estimate != null && estimate.trendReady()) {
-                int wanted = clamp(
-                    (int) Math.round(estimate.maintenanceKcal() - previous.formulaMaintenanceKcal()),
-                    -MAX_CALORIE_ADJUSTMENT,
-                    MAX_CALORIE_ADJUSTMENT
-                );
-                int step = clamp(wanted - adjustment, -MAX_WEEKLY_CALORIE_STEP, MAX_WEEKLY_CALORIE_STEP);
-                // a gap well inside the estimate's own uncertainty is not worth moving targets for
-                double deadband = Math.max(MIN_CALORIE_STEP, UNCERTAINTY_DEADBAND * estimate.maintenanceSdKcal());
-                if (Math.abs(wanted - adjustment) >= deadband) {
-                    adjustment += step;
-                    reasons.add(maintenanceReason(estimate, step, lang));
-                }
-            }
+        LocalDate started = LocalDate.ofInstant(previousCreatedAt, java.time.ZoneOffset.UTC);
+        // Against the plan's targets, not the food log: what the targets have to be for this
+        // user, eating the way they do, to get the intended change (simulation E).
+        EnergyModel.Estimate estimate = energyEstimate(previous, started, logs, today, false);
+        if (estimate != null) {
+            learned = estimate.learned();
         }
-        if (observed != null) {
-            double expected = (previousCalories - previous.maintenanceKcal()) * 7 / KCAL_PER_KG;
-            double error = observed - expected;
-            // Losing faster than the plan predicts means real maintenance is higher than assumed, and vice versa.
-            int step = clamp(
-                (int) Math.round(-error * KCAL_PER_KG / 7 * gain),
-                -MAX_WEEKLY_CALORIE_STEP,
-                MAX_WEEKLY_CALORIE_STEP
-            );
-            int updated = clamp(adjustment + step, -MAX_CALORIE_ADJUSTMENT, MAX_CALORIE_ADJUSTMENT);
-            if (Math.abs(step) >= MIN_CALORIE_STEP && updated != adjustment) {
-                int applied = updated - adjustment;
-                reasons.add(
-                    applied > 0
-                        ? lang.format(
-                            "Your weight has been changing by %+.2f kg a week where the plan expected %+.2f, so your estimated maintenance was raised by %d kcal.",
-                            "你的体重每周变化 %+.2f kg，计划预期是 %+.2f kg，所以估算的维持热量上调了 %d kcal。",
-                            observed,
-                            expected,
-                            applied
-                        )
-                        : lang.format(
-                            "Your weight has been changing by %+.2f kg a week where the plan expected %+.2f, so your estimated maintenance was lowered by %d kcal.",
-                            "你的体重每周变化 %+.2f kg，计划预期是 %+.2f kg，所以估算的维持热量下调了 %d kcal。",
-                            observed,
-                            expected,
-                            -applied
-                        )
-                );
-                adjustment = updated;
+        if (estimate != null && estimate.trendReady()) {
+            int formula = previous.formulaMaintenanceKcal();
+            int most = Math.max(MAX_CALORIE_ADJUSTMENT, (int) (MAX_ADJUSTMENT_SHARE * formula));
+            int wanted = clamp((int) Math.round(estimate.maintenanceKcal() - formula), -most, most);
+            Hold hold = wanted < adjustment ? holdCut(previous, started, logs, today, wanted) : null;
+            int allowed = wanted;
+            if (hold != null) {
+                // a food log can show that earlier cuts went too far; having no log can't
+                allowed = Math.max(wanted, hold.overKcal() == null ? Math.min(adjustment, hold.lowest()) : hold.lowest());
+            }
+            double gap = allowed - adjustment;
+            // a gap well inside the estimate's own uncertainty is not worth moving targets for
+            double deadband = Math.max(MIN_CALORIE_STEP, UNCERTAINTY_DEADBAND * estimate.maintenanceSdKcal());
+            int step = Math.abs(gap) >= deadband ? clamp((int) gap, -MAX_WEEKLY_CALORIE_STEP, MAX_WEEKLY_CALORIE_STEP) : 0;
+            adjustment += step;
+            boolean backUp = hold != null && step > 0;
+            if (step != 0 && !backUp) {
+                reasons.add(maintenanceReason(estimate, step, lang));
+            }
+            if (backUp || (hold != null && allowed - wanted >= MIN_CALORIE_STEP)) {
+                reasons.add(hold.reason(backUp ? step : 0, lang));
             }
         }
 
@@ -515,7 +449,7 @@ public final class PlanEngine {
             );
         }
 
-        return new AdaptiveState(adjustment, offset, recoveryWeek, List.copyOf(reasons));
+        return new AdaptiveState(adjustment, offset, recoveryWeek, List.copyOf(reasons), learned);
     }
 
     // ------------------------------------------------------------------ the scale, the bar and the plate together
@@ -641,12 +575,105 @@ public final class PlanEngine {
                 );
             }
         }
-        return new AdaptiveState(adjustment, offset, state.recoveryWeek(), List.copyOf(reasons));
+        return new AdaptiveState(adjustment, offset, state.recoveryWeek(), List.copyOf(reasons), state.learned());
+    }
+
+    /** Days of food logs, of the last four weeks, that say whether somebody eats what the plan says. */
+    static final int FOOD_DAYS_TO_TELL = 8;
+    /** Food logs that average this much over plan say the plan isn't what is being eaten, kcal. */
+    static final int OVER_PLAN_KCAL = 75;
+    /** Without a food log, targets are cut to this share under the formula and no further. */
+    static final double CUT_WITHOUT_LOG_SHARE = 0.05;
+
+    /**
+     * Why targets are not cut further.
+     *
+     * @param lowest the lowest adjustment allowed
+     * @param overKcal how much more than planned was eaten on logged days, or null without a food log
+     */
+    record Hold(int lowest, Integer overKcal) {
+        String reason(int raisedKcal, Lang lang) {
+            if (raisedKcal > 0) {
+                return lang.format(
+                    "On the days you logged you ate about %d kcal more than planned, so you burn more than the scale alone suggested. Your target goes up by %d kcal.",
+                    "记录饮食的日子里，你平均比计划多吃约 %d kcal，说明你的消耗比只看体重推算的高。热量目标上调 %d kcal。",
+                    roundTo(overKcal, 10),
+                    raisedKcal
+                );
+            }
+            return overKcal == null
+                ? lang.pick(
+                    "Your weight moves slower than planned. That can be because you burn less than estimated or because you eat more than planned, and the scale alone can't tell. So your calories aren't cut further yet: log your food on a few days this week and the next update will know.",
+                    "体重变化比计划慢，可能是你消耗得比估算少，也可能是吃得比计划多，只看体重分不出来。所以先不再往下减热量：这周记几天饮食，下次更新就能判断。"
+                )
+                : lang.format(
+                    "On the days you logged you ate about %d kcal more than planned, which explains why your weight moves slower. What you burn hasn't dropped, so your target isn't cut for it.",
+                    "记录饮食的日子里，你平均比计划多吃约 %d kcal，体重变化慢主要是这个原因。你的消耗并没有变低，所以不会因此再压低热量目标。",
+                    roundTo(overKcal, 10)
+                );
+        }
+    }
+
+    /**
+     * Weight that moves slower than planned means that the user burns less than thought, or eats more.
+     * Cutting the target is right for the first and, for the second, sets a target ever further from
+     * how they live. The food log tells them apart; without one, cuts stop early and we ask for it.
+     */
+    private static Hold holdCut(PlanDetails plan, LocalDate started, List<LogEntry> logs, LocalDate today, int wanted) {
+        Function<LocalDate, Double> planned = EnergyModel.plannedFrom(plan, started);
+        List<LogEntry> logged = logs
+            .stream()
+            .filter(l -> l.loggedKcal() != null && l.date().isAfter(today.minusDays(TREND_WINDOW_DAYS)) && planned.apply(l.date()) != null)
+            .toList();
+        if (logged.size() < FOOD_DAYS_TO_TELL) {
+            return new Hold((int) Math.round(-CUT_WITHOUT_LOG_SHARE * plan.formulaMaintenanceKcal()), null);
+        }
+        double over = logged.stream().mapToDouble(l -> l.loggedKcal() - planned.apply(l.date())).average().orElse(0);
+        if (over <= OVER_PLAN_KCAL) {
+            return null;
+        }
+        EnergyModel.Estimate real = energyEstimate(plan, started, logs, today, true);
+        return new Hold((int) Math.round(real.maintenanceKcal() - plan.formulaMaintenanceKcal()), (int) Math.round(over));
+    }
+
+    /** Targets are being held because there is too little food logged to know why weight moves slowly. */
+    public static boolean foodLogWouldTell(PlanDetails plan, List<LogEntry> logs, LocalDate today) {
+        long logged = logs.stream().filter(l -> l.loggedKcal() != null && l.date().isAfter(today.minusDays(TREND_WINDOW_DAYS))).count();
+        return logged < FOOD_DAYS_TO_TELL &&
+            plan.learned() != null &&
+            plan.learned().maintenanceKcal() - plan.maintenanceKcal() <= -OVER_PLAN_KCAL &&
+            plan.calorieAdjustmentKcal() < 0;
+    }
+
+    /**
+     * What was learned, carried over to a changed profile. The learned correction made up for the
+     * old formula; put on top of a formula that has since been put right, it would count twice.
+     */
+    public static AdaptiveState rebased(AdaptiveState state, PlanDetails previous, PlanInput input) {
+        int formula = (int) Math.round(bmr(input) * activityFactor(input));
+        double jump = previous.weightKg() == null
+            ? 0
+            : EnergyModel.formulaJump(
+                new EnergyModel.Known(null, previous.formulaMaintenanceKcal(), previous.weightKg(), null),
+                new EnergyModel.Known(null, formula, input.weightKg(), null)
+            );
+        if (jump == 0 || state.learned() == null) {
+            return state;
+        }
+        Learned l = state.learned();
+        double[] after = EnergyModel.afterProfileChange(l.maintenanceKcal(), l.sdKcal(), jump, previous.formulaMaintenanceKcal());
+        int kept = (int) Math.round(after[0] - l.maintenanceKcal() - jump);
+        return new AdaptiveState(
+            state.calorieAdjustmentKcal() + kept,
+            state.trainingOffset(),
+            state.recoveryWeek(),
+            state.reasons(),
+            new Learned((int) Math.round(after[0]), (int) Math.round(after[1]), l.weightKg())
+        );
     }
 
     /** The energy model over a user's logs, with the plan's targets for the days without a food log. */
     public static EnergyModel.Estimate energyEstimate(PlanDetails plan, List<LogEntry> logs, LocalDate today) {
-        List<EnergyModel.Day> days = logs.stream().map(l -> new EnergyModel.Day(l.date(), l.weightKg(), l.loggedKcal())).toList();
         return energyEstimate(plan, null, logs, today, true);
     }
 
@@ -660,7 +687,18 @@ public final class PlanEngine {
             .stream()
             .map(l -> new EnergyModel.Day(l.date(), l.weightKg(), useFoodLog ? l.loggedKcal() : null))
             .toList();
-        return EnergyModel.estimate(days, EnergyModel.plannedFrom(plan, started), plan.formulaMaintenanceKcal(), today);
+        EnergyModel.Past past = EnergyModel.pastOf(plan, started);
+        return EnergyModel.estimate(days, useFoodLog ? past.formulaOnly() : past, plan.formulaMaintenanceKcal(), today, EnergyModel.WINDOW_DAYS);
+    }
+
+    /**
+     * What was really lost or gained a week, kg: the weight trend without the water that a change of
+     * diet moves, which in the first two weeks would look like losing too fast. Null when there are
+     * too few weigh-ins to tell.
+     */
+    public static Double weeklyTissueChange(PlanDetails plan, LocalDate started, List<LogEntry> logs, LocalDate today) {
+        EnergyModel.Estimate estimate = energyEstimate(plan, started, logs, today, false);
+        return estimate == null || !estimate.trendReady() ? null : estimate.tissueWeeklyKg();
     }
 
     private static String maintenanceReason(EnergyModel.Estimate e, int step, Lang lang) {

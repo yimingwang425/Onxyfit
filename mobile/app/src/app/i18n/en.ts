@@ -1295,6 +1295,13 @@ export const EN = {
   "sq.help.emergency": "In danger right now",
   "sq.help.emergencyAny": "If you are in danger right now, call your local emergency number.",
   "sq.help.note": "You can keep writing here whenever you like. Your squad won't message you first for a week.",
+  "prog.learning": "It is getting to know you",
+  "prog.learningAlt": "Uncertainty of what you burn over {weeks} plans: from ±{from} to ±{to} kcal",
+  "prog.learnStart": "Start: ±{sd} kcal",
+  "prog.learnNow": "Now: ±{sd} kcal",
+  "prog.learnNote": "The grey band is how unsure the estimate is. The dashed line is the formula it started from. Your calorie target follows the black line, a little each week.",
+  "prog.learnFaster": "The grey band is how unsure the estimate is. Weighing yourself 3 or more times a week narrows it much faster.",
+  "prog.foodWouldTell": "Weight is moving slower than planned. Log your food on a few days, so we can tell whether you eat more or burn less.",
 };
 
 export type Messages = Record<keyof typeof EN, string>;

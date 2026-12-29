@@ -261,19 +261,27 @@ public class PlanService {
         if (previousDetails != null) {
             logs = recentLogs(profile, now, previousDetails);
             Plan prev = previous.orElseThrow();
-            state = PlanEngine.adapt(previousDetails, prev.getCaloriesKcal(), prev.getCreatedAt(), logs, now, Lang.of(profile.getLocale()));
+            state = PlanEngine.adapt(previousDetails, prev.getCreatedAt(), logs, now, Lang.of(profile.getLocale()));
             if (PlanEngine.hasRunItsWeek(prev.getCreatedAt(), now)) {
                 signals = bodySignals(profile, LocalDate.ofInstant(now, ZoneOffset.UTC));
                 state = PlanEngine.crossCheck(
                     state,
                     SafeGoal.of(profile).goal(),
-                    PlanEngine.weeklyWeightTrend(logs, LocalDate.ofInstant(now, ZoneOffset.UTC)),
+                    PlanEngine.weeklyTissueChange(
+                        previousDetails,
+                        LocalDate.ofInstant(prev.getCreatedAt(), ZoneOffset.UTC),
+                        logs,
+                        LocalDate.ofInstant(now, ZoneOffset.UTC)
+                    ),
                     profile.getWeightKg() == null ? 0 : profile.getWeightKg().doubleValue(),
                     signals,
                     previousDetails.calorieAdjustmentKcal(),
                     Lang.of(profile.getLocale())
                 );
             }
+        }
+        if (previousDetails != null) {
+            state = PlanEngine.rebased(state, previousDetails, toInput(profile));
         }
         // Something the user asked for "this week only" lasts until the plan has run its week
         WeekConstraint constraint = previousDetails != null && !PlanEngine.hasRunItsWeek(previous.orElseThrow().getCreatedAt(), now)
@@ -437,12 +445,12 @@ public class PlanService {
             return Optional.of(convertJsonToObject(planMapper.toDto(plan)));
         }
 
-        AdaptiveState state = new AdaptiveState(details.calorieAdjustmentKcal(), details.trainingOffset(), false, List.of());
+        AdaptiveState state = new AdaptiveState(details.calorieAdjustmentKcal(), details.trainingOffset(), false, List.of(), details.learned());
         String kept = keptUsualVolume(Lang.of(profile.getLocale()));
         if (plan.getWeeklyReport() != null && !plan.getWeeklyReport().contains(kept)) {
             plan.setWeeklyReport(plan.getWeeklyReport() + (kept.endsWith("。") ? "" : " ") + kept);
         }
-        return Optional.of(rebuildInPlace(plan, PlanEngine.build(toInput(profile), state, details.weekConstraint())));
+        return Optional.of(rebuildInPlace(plan, PlanEngine.build(toInput(profile), PlanEngine.rebased(state, details, toInput(profile)), details.weekConstraint())));
     }
 
     /**
@@ -455,7 +463,7 @@ public class PlanService {
         if (details == null) {
             return Optional.empty();
         }
-        return Optional.of(rebuildInPlace(current.orElseThrow(), PlanEngine.build(toInput(profile), stateOf(details), details.weekConstraint())));
+        return Optional.of(rebuildInPlace(current.orElseThrow(), PlanEngine.build(toInput(profile), PlanEngine.rebased(stateOf(details), details, toInput(profile)), details.weekConstraint())));
     }
 
     /** Give an existing plan new targets and training; it keeps its id, its place in the weekly cycle and its meals. */
@@ -481,7 +489,7 @@ public class PlanService {
     }
 
     private static AdaptiveState stateOf(PlanDetails details) {
-        return new AdaptiveState(details.calorieAdjustmentKcal(), details.trainingOffset(), details.recoveryWeek(), List.of());
+        return new AdaptiveState(details.calorieAdjustmentKcal(), details.trainingOffset(), details.recoveryWeek(), List.of(), details.learned());
     }
 
     /**
@@ -636,6 +644,9 @@ public class PlanService {
      * @param waistChangeCm the waist over four weeks, null without two measurements two weeks apart
      * @param insightLocked the measured maintenance is a Pro feature and this account is on the free plan:
      *     it is left out (the weight trend and the intake comparison stay)
+     * @param learning what was known at the start of each plan so far, oldest first; empty when locked
+     * @param foodLogWouldTell weight moves slower than planned and only a few days of food logs can say
+     *     whether that is what was eaten or what is burned
      */
     public record BodyTrend(
         List<EnergyModel.Point> points,
@@ -652,8 +663,19 @@ public class PlanService {
         Integer targetAvgKcal,
         List<WaistPoint> waist,
         Double waistChangeCm,
-        boolean insightLocked
+        boolean insightLocked,
+        List<LearningPoint> learning,
+        boolean foodLogWouldTell
     ) {}
+
+    /**
+     * What was known when one plan started.
+     *
+     * @param maintenanceKcal what the user was thought to burn, read against the plans' targets
+     * @param sdKcal how unsure that was, one SD
+     * @param targetKcal the calories the plan asked for, a day on average
+     */
+    public record LearningPoint(LocalDate from, int maintenanceKcal, int sdKcal, int targetKcal) {}
 
     public record WaistPoint(LocalDate date, double cm) {}
 
@@ -667,11 +689,15 @@ public class PlanService {
             ? details.formulaMaintenanceKcal()
             : PlanEngine.build(toInput(profile), AdaptiveState.INITIAL).details().formulaMaintenanceKcal();
         java.util.function.Function<LocalDate, Double> planned = EnergyModel.plannedFrom(details, started);
+        // what plans learned was read against their targets; this estimate reads the food log too
+        EnergyModel.Past past = EnergyModel.pastOf(details, started);
 
         List<LogEntry> logs = recentLogs(profile, now, details);
         List<EnergyModel.Day> days = logs.stream().map(l -> new EnergyModel.Day(l.date(), l.weightKg(), l.loggedKcal())).toList();
-        EnergyModel.Estimate chart = EnergyModel.estimate(days, planned, formula, today, TREND_CHART_DAYS);
-        EnergyModel.Estimate recent = EnergyModel.estimate(days, planned, formula, today, EnergyModel.WINDOW_DAYS);
+        EnergyModel.Estimate chart = EnergyModel.estimate(days, past.formulaOnly(), formula, today, TREND_CHART_DAYS);
+        LocalDate windowStart = today.minusDays(EnergyModel.WINDOW_DAYS - 1L);
+        boolean fromFood = days.stream().filter(d -> d.loggedKcal() != null && !d.date().isBefore(windowStart)).count() >= FOOD_LOG_DAYS_FOR_EXPENDITURE;
+        EnergyModel.Estimate recent = EnergyModel.estimate(days, fromFood ? past.formulaOnly() : past, formula, today, EnergyModel.WINDOW_DAYS);
 
         List<LogEntry> lastTwoWeeks = logs.stream().filter(l -> l.loggedKcal() != null && l.date().isAfter(today.minusDays(INTAKE_COMPARE_DAYS + 1L))).toList();
         Integer loggedAvg = lastTwoWeeks.isEmpty()
@@ -681,7 +707,6 @@ public class PlanService {
             ? null
             : (int) Math.round(lastTwoWeeks.stream().mapToDouble(l -> planned.apply(l.date())).average().orElse(0));
 
-        boolean fromFood = recent != null && recent.loggedDays() >= FOOD_LOG_DAYS_FOR_EXPENDITURE;
         boolean locked = profile.getUser() != null && !billingService.isPro(profile.getUser().getLogin());
         boolean showExpenditure = !locked && recent != null && recent.maintenanceReady() && (fromFood || details != null);
         int weighIns = recent == null ? 0 : recent.weighIns();
@@ -710,8 +735,32 @@ public class PlanService {
             targetAvg,
             waistByDay.entrySet().stream().map(e -> new WaistPoint(e.getKey(), e.getValue())).toList(),
             BodySignals.waistChange(waistByDay, today),
-            locked
+            locked,
+            locked ? List.of() : learning(details, started),
+            !locked && details != null && PlanEngine.foodLogWouldTell(details, logs, today)
         );
+    }
+
+    /** How the estimate of what the user burns came closer, plan by plan. */
+    private static List<LearningPoint> learning(PlanDetails details, LocalDate started) {
+        List<LearningPoint> out = new ArrayList<>();
+        if (details == null) {
+            return out;
+        }
+        for (PlanDetails.PastWeek w : details.historyAfter(started)) {
+            if (w.formulaKcal() != null) {
+                boolean known = w.learned() != null;
+                out.add(
+                    new LearningPoint(
+                        w.fromDate(),
+                        known ? w.learned().maintenanceKcal() : w.formulaKcal(),
+                        known ? w.learned().sdKcal() : EnergyModel.formulaSd(w.formulaKcal()),
+                        (int) Math.round(w.calories().stream().mapToInt(Integer::intValue).average().orElse(0) / 10) * 10
+                    )
+                );
+            }
+        }
+        return out;
     }
 
     /**

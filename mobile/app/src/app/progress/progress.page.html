@@ -42,6 +42,19 @@
           </div>
           <p class="sub">{{ (trend!.expenditureFromFood ? 'prog.burnFromFood' : 'prog.burnFromPlan') | t: { formula: kcal(trend!.formulaKcal) } }}</p>
         </ng-container>
+        <!-- how the estimate closed in on this person, plan by plan -->
+        <figure class="learning" *ngIf="learning as l">
+          <figcaption>{{ 'prog.learning' | t }}</figcaption>
+          <svg viewBox="0 0 320 96" role="img" [attr.aria-label]="'prog.learningAlt' | t: { from: l.first, to: l.last, weeks: l.weeks }">
+            <polygon class="band" [attr.points]="l.band" />
+            <line class="formula" x1="0" x2="320" [attr.y1]="l.formulaY" [attr.y2]="l.formulaY" />
+            <polyline class="line" [attr.points]="l.line" />
+            <circle [attr.cx]="l.endX" [attr.cy]="l.endY" r="4" />
+          </svg>
+          <div class="ends"><span>{{ 'prog.learnStart' | t: { sd: l.first } }}</span><span>{{ 'prog.learnNow' | t: { sd: l.last } }}</span></div>
+          <p class="foot-note">{{ (l.sparse ? 'prog.learnFaster' : 'prog.learnNote') | t }}</p>
+        </figure>
+        <a class="tell" *ngIf="trend!.foodLogWouldTell" [routerLink]="['/tabs/tab3']">{{ 'prog.foodWouldTell' | t }}<ion-icon name="chevron-forward" aria-hidden="true"></ion-icon></a>
         <ng-template #burnPending>
           <div class="locked" *ngIf="trend!.insightLocked; else burnWait">
             <p>{{ 'prog.burnLocked' | t }}</p>

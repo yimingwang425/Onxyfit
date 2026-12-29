@@ -149,7 +149,16 @@ class PlanEngineTest {
     // ------------------------------------------------------------------ adapting
 
     private static PlanDetails previous(Goal goal) {
-        return build(goal, ActivityLevel.MODERATE).details();
+        return followed(build(goal, ActivityLevel.MODERATE).details());
+    }
+
+    /** The same plan, followed for some months already. */
+    private static PlanDetails followed(PlanDetails plan) {
+        PlanDetails out = plan;
+        for (int week = 12; week > 1; week--) {
+            out = out.withHistory(out.historyAfter(TODAY.minusDays(7L * week)));
+        }
+        return out;
     }
 
     /** Weigh-ins every other day for three weeks, changing by the given amount per week. */
@@ -205,66 +214,37 @@ class PlanEngineTest {
         PlanDetails prev = previous(Goal.LOSE);
         int calories = prev.maintenanceKcal() - 500;
         // a 500 kcal deficit predicts about -0.45 kg a week
-        AdaptiveState state = PlanEngine.adapt(prev, calories, WEEK_AGO, weighIns(80, -0.4545), NOW);
+        AdaptiveState state = PlanEngine.adapt(prev, WEEK_AGO, weighIns(80, -0.4545), NOW);
         assertThat(state.calorieAdjustmentKcal()).isZero();
         assertThat(state.reasons()).isEmpty();
-    }
-
-    @Test
-    void losingSlowerThanPlannedLowersTheMaintenanceEstimate() {
-        PlanDetails prev = previous(Goal.LOSE);
-        int calories = prev.maintenanceKcal() - 500;
-        // expected -0.45, observed -0.25: +0.20 kg/week error = 225 kcal/day, a quarter corrected per week
-        AdaptiveState state = PlanEngine.adapt(prev, calories, WEEK_AGO, weighIns(80, -0.25), NOW, PlanEngine.Estimator.TREND);
-        assertThat(state.calorieAdjustmentKcal()).isCloseTo(-56, within(2));
-        assertThat(state.reasons()).singleElement().asString().contains("lowered");
-    }
-
-    @Test
-    void losingFasterThanPlannedRaisesIt() {
-        PlanDetails prev = previous(Goal.MAINTAIN);
-        AdaptiveState state = PlanEngine.adapt(prev, prev.maintenanceKcal(), WEEK_AGO, weighIns(80, -0.2), NOW, PlanEngine.Estimator.TREND);
-        // -0.2 kg/week where none was expected = 220 kcal/day, a quarter corrected
-        assertThat(state.calorieAdjustmentKcal()).isCloseTo(55, within(2));
-        assertThat(state.reasons()).singleElement().asString().contains("raised");
-    }
-
-    @Test
-    void correctionsAreBoundedPerWeekAndInTotal() {
-        PlanDetails prev = previous(Goal.MAINTAIN);
-        // a wild reading: -3 kg a week
-        AdaptiveState once = PlanEngine.adapt(prev, prev.maintenanceKcal(), WEEK_AGO, weighIns(80, -3), NOW, PlanEngine.Estimator.TREND);
-        assertThat(once.calorieAdjustmentKcal()).isEqualTo(PlanEngine.MAX_WEEKLY_CALORIE_STEP);
-
-        PlanDetails nearLimit = PlanEngine.build(person(Goal.MAINTAIN, ActivityLevel.MODERATE), new AdaptiveState(450, 0, List.of())).details();
-        AdaptiveState capped = PlanEngine.adapt(nearLimit, nearLimit.maintenanceKcal(), WEEK_AGO, weighIns(80, -3), NOW, PlanEngine.Estimator.TREND);
-        assertThat(capped.calorieAdjustmentKcal()).isEqualTo(PlanEngine.MAX_CALORIE_ADJUSTMENT);
     }
 
     @Test
     void energyModelLowersMaintenanceWhenLosingSlowerThanPlanned() {
         PlanDetails prev = previous(Goal.LOSE);
         int calories = prev.maintenanceKcal() - 500;
-        AdaptiveState state = PlanEngine.adapt(prev, calories, WEEK_AGO, weighIns(80, -0.1), NOW);
+        AdaptiveState state = PlanEngine.adapt(prev, WEEK_AGO, weighIns(80, -0.1), NOW);
         assertThat(state.calorieAdjustmentKcal()).isNegative().isGreaterThanOrEqualTo(-PlanEngine.MAX_WEEKLY_CALORIE_STEP);
-        assertThat(state.reasons()).singleElement().asString().contains("lowered").contains("weigh-ins");
+        assertThat(state.reasons().get(0)).contains("lowered").contains("weigh-ins");
     }
 
     @Test
     void energyModelRaisesItWhenLosingFasterAndStaysWithinBounds() {
         PlanDetails prev = previous(Goal.MAINTAIN);
-        AdaptiveState once = PlanEngine.adapt(prev, prev.maintenanceKcal(), WEEK_AGO, weighIns(80, -3), NOW);
+        AdaptiveState once = PlanEngine.adapt(prev, WEEK_AGO, weighIns(80, -3), NOW);
         assertThat(once.calorieAdjustmentKcal()).isEqualTo(PlanEngine.MAX_WEEKLY_CALORIE_STEP);
 
-        PlanDetails nearLimit = PlanEngine.build(person(Goal.MAINTAIN, ActivityLevel.MODERATE), new AdaptiveState(400, 0, List.of())).details();
-        AdaptiveState capped = PlanEngine.adapt(nearLimit, nearLimit.maintenanceKcal(), WEEK_AGO, weighIns(80, -3), NOW);
-        assertThat(capped.calorieAdjustmentKcal()).isEqualTo(PlanEngine.MAX_CALORIE_ADJUSTMENT);
+        PlanDetails nearLimit = followed(
+            PlanEngine.build(person(Goal.MAINTAIN, ActivityLevel.MODERATE), new AdaptiveState(600, 0, List.of())).details()
+        );
+        AdaptiveState capped = PlanEngine.adapt(nearLimit, WEEK_AGO, weighIns(80, -3), NOW);
+        assertThat(capped.calorieAdjustmentKcal()).isEqualTo((int) (PlanEngine.MAX_ADJUSTMENT_SHARE * nearLimit.formulaMaintenanceKcal()));
     }
 
     @Test
     void energyModelLeavesASteadyUserAlone() {
         PlanDetails prev = previous(Goal.MAINTAIN);
-        AdaptiveState state = PlanEngine.adapt(prev, prev.maintenanceKcal(), WEEK_AGO, weighIns(80, 0), NOW);
+        AdaptiveState state = PlanEngine.adapt(prev, WEEK_AGO, weighIns(80, 0), NOW);
         assertThat(state.calorieAdjustmentKcal()).isZero();
         assertThat(state.reasons()).isEmpty();
     }
@@ -272,7 +252,7 @@ class PlanEngineTest {
     @Test
     void nothingIsLearnedFromAPlanThatHasBarelyStarted() {
         PlanDetails prev = PlanEngine.build(person(Goal.MAINTAIN, ActivityLevel.MODERATE), new AdaptiveState(100, -1, List.of())).details();
-        AdaptiveState state = PlanEngine.adapt(prev, prev.maintenanceKcal(), NOW.minus(2, ChronoUnit.DAYS), weighIns(80, -3), NOW);
+        AdaptiveState state = PlanEngine.adapt(prev, NOW.minus(2, ChronoUnit.DAYS), weighIns(80, -3), NOW);
         assertThat(state.calorieAdjustmentKcal()).isEqualTo(100);
         assertThat(state.trainingOffset()).isEqualTo(-1);
         assertThat(state.reasons()).isEmpty();
@@ -281,7 +261,7 @@ class PlanEngineTest {
     @Test
     void withoutLogsNothingChanges() {
         PlanDetails prev = previous(Goal.LOSE);
-        AdaptiveState state = PlanEngine.adapt(prev, prev.maintenanceKcal() - 500, WEEK_AGO, List.of(), NOW);
+        AdaptiveState state = PlanEngine.adapt(prev, WEEK_AGO, List.of(), NOW);
         assertThat(state.calorieAdjustmentKcal()).isZero();
         assertThat(state.trainingOffset()).isZero();
         assertThat(state.reasons()).isEmpty();
@@ -300,7 +280,7 @@ class PlanEngineTest {
     @Test
     void missingMostSessionsLightensTraining() {
         PlanDetails prev = previous(Goal.MAINTAIN); // 4 sessions
-        AdaptiveState state = PlanEngine.adapt(prev, prev.maintenanceKcal(), WEEK_AGO, sessionsThisWeek(1), NOW);
+        AdaptiveState state = PlanEngine.adapt(prev, WEEK_AGO, sessionsThisWeek(1), NOW);
         assertThat(state.trainingOffset()).isEqualTo(-1);
         assertThat(state.reasons()).singleElement().asString().contains("1 of 4");
     }
@@ -308,24 +288,24 @@ class PlanEngineTest {
     @Test
     void completingHalfOrMoreKeepsTrainingAsIs() {
         PlanDetails prev = previous(Goal.MAINTAIN);
-        assertThat(PlanEngine.adapt(prev, prev.maintenanceKcal(), WEEK_AGO, sessionsThisWeek(2), NOW).trainingOffset()).isZero();
+        assertThat(PlanEngine.adapt(prev, WEEK_AGO, sessionsThisWeek(2), NOW).trainingOffset()).isZero();
     }
 
     @Test
     void completingEverythingStepsBackUpButNeverAboveTheDefault() {
         PlanDetails lightened = PlanEngine.build(person(Goal.MAINTAIN, ActivityLevel.ACTIVE), new AdaptiveState(0, -1, List.of())).details();
-        AdaptiveState up = PlanEngine.adapt(lightened, lightened.maintenanceKcal(), WEEK_AGO, sessionsThisWeek(4), NOW);
+        AdaptiveState up = PlanEngine.adapt(lightened, WEEK_AGO, sessionsThisWeek(4), NOW);
         assertThat(up.trainingOffset()).isZero();
 
         PlanDetails prev = previous(Goal.MAINTAIN);
-        assertThat(PlanEngine.adapt(prev, prev.maintenanceKcal(), WEEK_AGO, sessionsThisWeek(4), NOW).trainingOffset()).isZero();
+        assertThat(PlanEngine.adapt(prev, WEEK_AGO, sessionsThisWeek(4), NOW).trainingOffset()).isZero();
     }
 
     @Test
     void someoneWhoNeverLogsWorkoutsIsNotAssumedToHaveSkippedThem() {
         PlanDetails prev = previous(Goal.MAINTAIN);
         // weigh-ins only, no workout ever marked complete
-        AdaptiveState state = PlanEngine.adapt(prev, prev.maintenanceKcal(), WEEK_AGO, weighIns(80, 0), NOW);
+        AdaptiveState state = PlanEngine.adapt(prev, WEEK_AGO, weighIns(80, 0), NOW);
         assertThat(state.trainingOffset()).isZero();
     }
 
@@ -342,7 +322,7 @@ class PlanEngineTest {
     @Test
     void severalRunDownDaysMakeALighterWeek() {
         PlanDetails prev = previous(Goal.MAINTAIN);
-        AdaptiveState state = PlanEngine.adapt(prev, prev.maintenanceKcal(), WEEK_AGO, moods("Tired", "Neutral", "Stressed", "Tired"), NOW);
+        AdaptiveState state = PlanEngine.adapt(prev, WEEK_AGO, moods("Tired", "Neutral", "Stressed", "Tired"), NOW);
         assertThat(state.recoveryWeek()).isTrue();
         assertThat(state.reasons()).singleElement().asString().contains("tired or stressed on 3 days");
 
@@ -358,14 +338,14 @@ class PlanEngineTest {
     @Test
     void aCoupleOfRunDownDaysOrOldOnesDoNot() {
         PlanDetails prev = previous(Goal.MAINTAIN);
-        assertThat(PlanEngine.adapt(prev, prev.maintenanceKcal(), WEEK_AGO, moods("Tired", "Energetic", "Stressed"), NOW).recoveryWeek()).isFalse();
+        assertThat(PlanEngine.adapt(prev, WEEK_AGO, moods("Tired", "Energetic", "Stressed"), NOW).recoveryWeek()).isFalse();
 
         List<LogEntry> old = List.of(
             new LogEntry(TODAY.minusDays(8), null, false, "Tired"),
             new LogEntry(TODAY.minusDays(9), null, false, "Tired"),
             new LogEntry(TODAY.minusDays(10), null, false, "Tired")
         );
-        assertThat(PlanEngine.adapt(prev, prev.maintenanceKcal(), WEEK_AGO, old, NOW).recoveryWeek()).isFalse();
+        assertThat(PlanEngine.adapt(prev, WEEK_AGO, old, NOW).recoveryWeek()).isFalse();
     }
 
     @Test
@@ -375,8 +355,8 @@ class PlanEngineTest {
             new AdaptiveState(0, 0, true, List.of())
         ).details();
 
-        assertThat(PlanEngine.adapt(recovering, recovering.maintenanceKcal(), NOW.minus(2, ChronoUnit.DAYS), List.of(), NOW).recoveryWeek()).isTrue();
-        assertThat(PlanEngine.adapt(recovering, recovering.maintenanceKcal(), WEEK_AGO, moods("Energetic", "Neutral"), NOW).recoveryWeek()).isFalse();
+        assertThat(PlanEngine.adapt(recovering, NOW.minus(2, ChronoUnit.DAYS), List.of(), NOW).recoveryWeek()).isTrue();
+        assertThat(PlanEngine.adapt(recovering, WEEK_AGO, moods("Energetic", "Neutral"), NOW).recoveryWeek()).isFalse();
     }
 
     // ------------------------------------------------------------------ this week only
@@ -486,5 +466,76 @@ class PlanEngineTest {
             .isNotEmpty()
             .allMatch(r -> r.chars().anyMatch(c -> Character.UnicodeScript.of(c) == Character.UnicodeScript.HAN))
             .anyMatch(r -> r.contains("蛋白质定为每公斤体重"));
+    }
+
+    // ------------------------------------------------------------------ burns less, or eats more?
+
+    private static List<LogEntry> stalled(Integer loggedKcal) {
+        LocalDate today = LocalDate.ofInstant(NOW, java.time.ZoneOffset.UTC);
+        List<LogEntry> logs = new java.util.ArrayList<>();
+        for (int i = 42; i > 0; i--) {
+            logs.add(new LogEntry(today.minusDays(i), i % 2 == 0 ? 80.0 : null, false, null, loggedKcal == null ? null : (double) loggedKcal));
+        }
+        return logs;
+    }
+
+    /** Six weeks at the same weight on a plan to lose, with a correction already in place. */
+    private static AdaptiveState afterStalling(int adjustment, List<LogEntry> logs) {
+        PlanTargets plan = PlanEngine.build(person(Goal.LOSE, ActivityLevel.MODERATE), new AdaptiveState(adjustment, 0, List.of()));
+        return PlanEngine.adapt(followed(plan.details()), WEEK_AGO, logs, NOW);
+    }
+
+    @Test
+    void withoutAFoodLogCutsStopEarlyAndAskForOne() {
+        int formula = PlanEngine.build(person(Goal.LOSE, ActivityLevel.MODERATE), AdaptiveState.INITIAL).details().formulaMaintenanceKcal();
+        int adjustment = 0;
+        AdaptiveState state = null;
+        for (int week = 0; week < 5; week++) {
+            state = afterStalling(adjustment, stalled(null));
+            adjustment = state.calorieAdjustmentKcal();
+        }
+        assertThat(adjustment).isBetween((int) (-0.05 * formula) - 1, -50);
+        assertThat(state.reasons()).anyMatch(r -> r.contains("log your food on a few days"));
+    }
+
+    @Test
+    void eatingMoreThanPlannedIsNotAnsweredWithALowerTarget() {
+        PlanDetails details = PlanEngine.build(person(Goal.LOSE, ActivityLevel.MODERATE), AdaptiveState.INITIAL).details();
+        // weight stands still because they eat what they burn, and the log says so
+        AdaptiveState state = afterStalling(0, stalled(details.formulaMaintenanceKcal()));
+        assertThat(state.calorieAdjustmentKcal()).isGreaterThan(-60);
+        assertThat(state.reasons()).anyMatch(r -> r.contains("kcal more than planned"));
+
+        // earlier cuts that the log shows went too far are taken back
+        AdaptiveState back = afterStalling(-300, stalled(details.formulaMaintenanceKcal()));
+        assertThat(back.calorieAdjustmentKcal()).isGreaterThan(-300);
+        assertThat(back.reasons()).anyMatch(r -> r.contains("goes up by"));
+        // having no log is no reason to take them back
+        assertThat(afterStalling(-300, stalled(null)).calorieAdjustmentKcal()).isEqualTo(-300);
+
+        // the log says they eat to plan: then they do burn less, and the target follows
+        AdaptiveState burnsLess = afterStalling(0, stalled((int) (details.maintenanceKcal() - 500)));
+        assertThat(burnsLess.calorieAdjustmentKcal()).isEqualTo(-PlanEngine.MAX_WEEKLY_CALORIE_STEP);
+    }
+
+    @Test
+    void aCorrectedProfileDoesNotCountWhatWasLearnedTwice() {
+        // said "light", weigh-ins said 350 more; now corrects it to "active"
+        PlanInput light = person(Goal.MAINTAIN, ActivityLevel.LIGHT);
+        PlanInput active = person(Goal.MAINTAIN, ActivityLevel.ACTIVE);
+        int formula = PlanEngine.build(light, AdaptiveState.INITIAL).details().formulaMaintenanceKcal();
+        Learned learned = new Learned(formula + 350, 80, light.weightKg());
+        AdaptiveState state = new AdaptiveState(350, 0, false, List.of(), learned);
+        PlanDetails before = PlanEngine.build(light, state).details();
+
+        PlanDetails after = PlanEngine.build(active, PlanEngine.rebased(state, before, active)).details();
+        int jump = after.formulaMaintenanceKcal() - formula;
+        assertThat(jump).isGreaterThan(400);
+        assertThat(after.maintenanceKcal() - before.maintenanceKcal()).isBetween((int) (0.45 * jump), (int) (0.62 * jump));
+        assertThat(after.learned().sdKcal()).isGreaterThan(200);
+
+        // nothing changed: nothing moves; nothing learned: the new formula is taken as it is
+        assertThat(PlanEngine.rebased(state, before, light)).isEqualTo(state);
+        assertThat(PlanEngine.rebased(AdaptiveState.INITIAL, before, active)).isEqualTo(AdaptiveState.INITIAL);
     }
 }

@@ -37,6 +37,29 @@ h2 { margin: 0 0 6px; font-size: var(--fs-headline); font-weight: 700; letter-sp
 .big { font-size: var(--fs-title1); font-weight: 700; font-variant-numeric: tabular-nums; small { font-size: var(--fs-subhead); font-weight: 600; color: var(--ink-2); } }
 .delta { font-size: var(--fs-footnote); color: var(--ink-2); }
 .chart { height: 150px; margin-top: 8px; }
+.learning {
+  margin: 14px 0 0;
+  figcaption { font-size: var(--fs-subhead); font-weight: 600; }
+  svg { display: block; width: 100%; margin: 8px 0 4px; overflow: visible; }
+  .band { fill: var(--fill); }
+  .line { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+  .formula { stroke: var(--ink-3); stroke-width: 1; stroke-dasharray: 3 4; }
+  .ends { display: flex; justify-content: space-between; font-size: var(--fs-footnote); font-variant-numeric: tabular-nums; color: var(--ink-2); span:last-child { font-weight: 600; color: var(--ink); } }
+}
+.tell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: var(--radius-m);
+  background: var(--fill);
+  color: var(--ink);
+  font-size: var(--fs-footnote);
+  line-height: 1.4;
+  text-decoration: none;
+  ion-icon { flex-shrink: 0; margin-left: auto; color: var(--ink-3); }
+}
 .chip {
   padding: 2px 8px;
   border-radius: 999px;

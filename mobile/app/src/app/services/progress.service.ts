@@ -38,6 +38,10 @@ export interface BodyTrend {
   waistChangeCm: number | null;
   /** The measured maintenance is Pro and this account is on the free plan: it is left out. */
   insightLocked?: boolean;
+  /** What each plan so far started from, oldest first: the estimate and how unsure it was. */
+  learning?: { from: string; maintenanceKcal: number; sdKcal: number; targetKcal: number }[];
+  /** Weight moves slowly and only some food logging can say why. */
+  foodLogWouldTell?: boolean;
 }
 
 export type Mood = 'Energetic' | 'Neutral' | 'Tired' | 'Stressed';

@@ -193,3 +193,37 @@ def test_the_player_knows_every_word_the_director_may_use():
     assert set(squad_stage.DOES) - cases == set()
     assert set(squad_stage.HAPPENS) - cases == set()
     assert (set(squad_stage.THINGS) | set(squad_stage.PLACES)) - names - set(squad_stage.POINTS) == set()
+
+
+def test_after_checking_in_the_partners_decide_whether_where_and_who():
+    quiet = Models().step(body('arrived'))
+    assert quiet['beats'] == [] and not quiet['more']  # nobody is made to say anything
+    assert [me['arrivals'] for me in quiet['memory']['partners'].values()] == [['没发'], ['没发']]
+    m = Models(juno=send('先看群。', urge=4, where='group'), kai=send('上次那件事，我想通了。', urge=8, where='private', remember='他想学慢放'))
+    r = m.step(body('arrived', trainHour=19))
+    assert [(b['who'], b['where']) for b in r['beats']] == [('kai', 'private')] and r['more']
+    assert r['memory']['partners']['kai']['diary'] == ['私聊：他想学慢放']
+    # the other one decides again, without knowing what was said in private, and then everybody has had their chance
+    asked = Models(juno=send('先看群。', where='group'), kai=send('再说一句。', where='group'))
+    again = asked.step(body('arrived', memory=r['memory'], spoke=['kai']))
+    assert [(b['who'], b['where']) for b in again['beats']] == [('juno', 'group')] and not again['more'] and set(asked.asked) == {'juno'}
+    assert Models(juno=send('在。', where='group')).step(body('arrived', muted=['juno', 'kai']))['beats'] == []
+
+
+@pytest.mark.parametrize('line', ['你是废物吗。', '他妈的，又是你。', '滚蛋。', '这重量，傻逼才推。', '卧槽，真来了。', '妈的，输了。', 'Move, idiot.', 'That was a shitty set.', 'Damn, you came.', '你真菜。', '逼字你自己留着。'])
+def test_nobody_swears_or_calls_anyone_names(line):
+    for who in ('rhea', 'coach'):
+        assert any('骂人' in p or '贬低' in p for p in squad.problems(who, line, {}))
+
+
+@pytest.mark.parametrize('line', ['热身做得像在排队。', '你的水壶比你先到位。', '垃圾桶都比我站得直。', '我操心的是秒表。', '我靠着墙等。', '他妈妈的配方。', '球滚走了。', '泡沫轴你滚动得太快了。', 'Your warm-up has a warm-up.', 'I classify that as a pass.', 'That bar path was creative.'])
+def test_a_sharp_tongue_is_fine(line):
+    assert squad.problems('rhea', line, {}) == []
+
+
+def test_somebody_who_reads_english_is_never_sent_chinese():
+    m = Models(juno=[send('红毯到位。', where='group', stage='铺毛巾'), send('Red carpet is down.', where='group', stage='铺毛巾')])
+    r = m.step(body('arrived', lang='en', muted=['kai']))
+    assert [(b['say'], b['stage']) for b in r['beats']] == [('Red carpet is down.', '铺毛巾')]
+    coach = Models(coach=[call('say', text='先热身。'), call('say', text='Warm up first.')])
+    assert coach.step(body(room=[said('how do I warm up')], lang='en'))['beats'][0]['say'] == 'Warm up first.'

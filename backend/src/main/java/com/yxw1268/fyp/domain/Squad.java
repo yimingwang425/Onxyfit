@@ -66,6 +66,10 @@ public class Squad implements Serializable {
     @Column(name = "after_date")
     private LocalDate afterDate;
 
+    /** The last time the user said they were at the gym. */
+    @Column(name = "arrived_at")
+    private Instant arrivedAt;
+
     /** The last day somebody could have written first, whether or not they did. */
     @Column(name = "reach_date")
     private LocalDate reachDate;
@@ -232,5 +236,13 @@ public class Squad implements Serializable {
 
     public void setBusyUntil(Instant busyUntil) {
         this.busyUntil = busyUntil;
+    }
+
+    public Instant getArrivedAt() {
+        return arrivedAt;
+    }
+
+    public void setArrivedAt(Instant arrivedAt) {
+        this.arrivedAt = arrivedAt;
     }
 }

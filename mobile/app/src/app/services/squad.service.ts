@@ -46,6 +46,8 @@ export interface Squad {
   quietToday: boolean;
   threads: SquadThread[];
   left: number;
+  /** When the user checked in at the gym today. */
+  arrivedAt?: string | null;
 }
 export interface SquadChat {
   messages: SquadMessage[];
@@ -64,12 +66,25 @@ export interface SquadChange {
   zone?: string;
 }
 
+/** What the rest of the app shows of the squad. note: the newest message since checking in that has not been seen. */
+export interface SquadBadge {
+  unread: number;
+  squad: boolean;
+  arrivedAt: string | null;
+  note: { thread: string; message: SquadMessage } | null;
+}
+/** After checking in, whether somebody wrote is asked this often, this many times. They may well not write. */
+const LISTEN_MS = 4000;
+const LISTEN_TIMES = 20;
+
 /** The training squad: who is in it, and its chats. The partners answer in their own time, so an open chat keeps asking. */
 @Injectable({ providedIn: 'root' })
 export class SquadService {
   private readonly endpoint = `${environment.apiUrl}/squad`;
   /** Messages the user has not seen, for the badge on the tab. */
   readonly unread = signal(0);
+  readonly badge = signal<SquadBadge | null>(null);
+  private listening?: ReturnType<typeof setInterval>;
 
   constructor(private http: HttpClient) {}
 
@@ -77,15 +92,41 @@ export class SquadService {
   load(): Observable<Squad | null> {
     return this.http.get<Squad>(this.endpoint, { observe: 'response' }).pipe(
       map((r: HttpResponse<Squad>) => r.body),
-      tap(s => this.unread.set(s?.threads.reduce((n, t) => n + t.unread, 0) ?? 0))
+      tap(s =>
+        this.show({ unread: s?.threads.reduce((n, t) => n + t.unread, 0) ?? 0, squad: !!s, arrivedAt: s?.arrivedAt ?? null, note: this.badge()?.note ?? null })
+      )
     );
   }
 
   refreshUnread(): Observable<number> {
-    return this.http.get<{ unread: number }>(`${this.endpoint}/unread`).pipe(
-      map(r => r.unread ?? 0),
-      tap(n => this.unread.set(n))
+    return this.http.get<SquadBadge>(`${this.endpoint}/unread`).pipe(
+      tap(b => this.show(b)),
+      map(b => b.unread ?? 0)
     );
+  }
+
+  /** The user is at the gym. The partners decide for themselves whether to write, so nothing here waits for them. */
+  arrived(): Observable<SquadBadge> {
+    return this.http.post<SquadBadge>(`${this.endpoint}/arrived`, {}).pipe(
+      tap(b => {
+        this.show(b);
+        this.listen();
+      })
+    );
+  }
+
+  private show(b: SquadBadge) {
+    this.badge.set(b);
+    this.unread.set(b.unread ?? 0);
+  }
+
+  private listen() {
+    clearInterval(this.listening);
+    let left = LISTEN_TIMES;
+    this.listening = setInterval(() => {
+      if (--left <= 0) clearInterval(this.listening);
+      if (!document.hidden) this.refreshUnread().subscribe({ error: () => undefined });
+    }, LISTEN_MS);
   }
 
   create(change: SquadChange): Observable<Squad> {
@@ -97,7 +138,12 @@ export class SquadService {
   }
 
   breakUp(): Observable<void> {
-    return this.http.delete<void>(this.endpoint).pipe(tap(() => this.unread.set(0)));
+    return this.http.delete<void>(this.endpoint).pipe(
+      tap(() => {
+        this.unread.set(0);
+        this.badge.set(null);
+      })
+    );
   }
 
   read(thread: string): Observable<SquadChat> {

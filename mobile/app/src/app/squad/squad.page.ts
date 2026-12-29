@@ -9,6 +9,7 @@ import { AiConsentComponent } from '../safety/ai-consent.component';
 import { SafetyService } from '../services/safety.service';
 import { MAX_PARTNERS, PARTNER_IDS, PartnerId, Squad, SquadService, SquadThread } from '../services/squad.service';
 import { INTRO } from './cast';
+import { SquadArriveComponent } from './arrive.component';
 import { SquadFaceComponent } from './face.component';
 import { CharacterId } from './rig';
 import { SquadSceneComponent } from './scene.component';
@@ -20,7 +21,7 @@ const POLL_MS = 6000;
 @Component({
   selector: 'app-squad',
   standalone: true,
-  imports: [FormsModule, RouterLink, TPipe, IonContent, IonSpinner, MeButtonComponent, AiConsentComponent, SquadFaceComponent, SquadSceneComponent],
+  imports: [FormsModule, RouterLink, TPipe, IonContent, IonSpinner, MeButtonComponent, AiConsentComponent, SquadArriveComponent, SquadFaceComponent, SquadSceneComponent],
   templateUrl: 'squad.page.html',
   styleUrls: ['squad.page.scss'],
 })

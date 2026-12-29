@@ -33,6 +33,7 @@
         <strong>{{ sessionTitle }}</strong>
         <small>{{ 'home.sessionMeta' | t: { n: exerciseCount, min: sessionMinutes } }}</small>
         <button type="button" (click)="$event.stopPropagation(); startWorkout()">{{ 'home.start' | t }}</button>
+        <app-squad-arrive></app-squad-arrive>
       </div>
       <div class="hero-figure" *ngIf="firstExercise as x" aria-hidden="true">
         @defer {
@@ -40,6 +41,7 @@
         }
       </div>
     </div>
+    <app-squad-note></app-squad-note>
 
     <section>
       <h2>{{ 'home.upNext' | t }}</h2>

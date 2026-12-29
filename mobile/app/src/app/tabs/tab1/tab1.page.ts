@@ -45,12 +45,15 @@ interface TodayMeal {
 const MEAL_ORDER: MealSlot[] = ['breakfast', 'lunch', 'snack', 'dinner'];
 
 import { MeButtonComponent } from '../../components/me-button/me-button.component';
+import { SquadArriveComponent } from '../../squad/arrive.component';
+import { SquadService } from '../../services/squad.service';
+import { SquadNoteComponent } from '../../squad/note.component';
 @Component({
   selector: 'app-tab1',
   templateUrl: 'tab1.page.html',
   styleUrls: ['tab1.page.scss'],
   standalone: true,
-  imports: [CommonModule, RouterLink, IonContent, IonIcon, TPipe, ArcComponent, MoveDemoComponent, MeButtonComponent],
+  imports: [CommonModule, RouterLink, IonContent, IonIcon, TPipe, ArcComponent, MoveDemoComponent, MeButtonComponent, SquadArriveComponent, SquadNoteComponent],
 })
 export class Tab1Page {
   @ViewChild('sparklineCanvas') private sparklineCanvas: ElementRef | undefined;
@@ -107,6 +110,7 @@ export class Tab1Page {
     private planService: PlanService,
     private progressService: ProgressService,
     private coachService: CoachService,
+    private squad: SquadService,
     private foodLog: FoodLogService,
     private meals: MealPlanService,
     private training: TrainingService,
@@ -158,6 +162,7 @@ export class Tab1Page {
     this.loadFoodToday();
     this.loadTrainingToday();
     this.loadReview();
+    this.squad.refreshUnread().subscribe({ error: () => undefined });
   }
 
   /** Also after something is logged here, which may count toward the week's focus. */

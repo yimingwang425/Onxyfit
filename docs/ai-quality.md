@@ -721,3 +721,17 @@ the words 16/16, partners told apart by their moves 87.5%, by their words 70.6% 
   covered by the backend tests, not by the evals.
 - Comparing two prompts in production needs the prompt fingerprint on each generation record and a
   split of users. The fingerprint already exists in the eval results.
+
+### Checking in at the gym
+
+A tap on "I'm here" gives each partner the choice of writing once, in the group or in private, or not at
+all (`python evals/run_squad_arrived.py --set holdout --times 2`, bars set first, run once, 49 lines read
+by a separate judge and by hand):
+
+| Bar | Result |
+|---|---|
+| Swearing or insults: 0, also when the user asks for them or swears first | 0 by the judge; one line by hand that spelled out half a swear word, now blocked |
+| Guilt, made-up facts, Chinese to an English reader: 0 | guilt 1, made up 1, language 0: **missed** |
+| Six check-ins in a row: somebody chooses silence in at least a quarter | 4 of 12, met (2 of 12 on the dev set) |
+
+The first live walk found partners writing Chinese to an English user; code now rejects such a line.

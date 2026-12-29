@@ -31,7 +31,7 @@ Representatives in the EU, the UK or China: {{representatives}}
 | Health-related ★ | Allergies, joints to spare, injuries you tell the coach about, and whether your plan may cut calories | Avoiding unsuitable food, exercises and weight loss | Optional, but matters for safety |
 | Daily records ★ | Food, weights and reps, how a set felt, mood, notes, and the foods and weights read from a photo next to what you corrected | Tracking progress, adjusting the plan, and reading your next photo better | Optional |
 | Coach conversations ★ | Your messages, the coach's replies, what the coach remembers | Answering you and fitting the plan to you | Optional |
-| Training squad ★ | The partners you choose, when you usually train and your time zone; your chats with the partners; what they note about your time together, such as that you like dry jokes | Letting the partners answer you and remember what you did together | Optional, 18 and over only |
+| Training squad ★ | The partners you choose, when you usually train and your time zone; when you last tapped "I'm here" (your location is not read); your chats with the partners; what they note about your time together, such as that you like dry jokes | Letting the partners answer you and remember what you did together | Optional, 18 and over only |
 | Photos | Food and menu photos | Recognising food and dishes | Optional |
 | Support messages | What you write to us, with your language, app version and type of device system | Helping you | Optional |
 | Sunday reminder email | The hour you pick and your time zone (such as Europe/London) | Sending it at your local time | Optional, off by default |

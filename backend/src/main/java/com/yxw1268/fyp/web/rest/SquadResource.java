@@ -36,10 +36,16 @@ public class SquadResource {
         return view == null ? ResponseEntity.noContent().build() : ResponseEntity.ok(view);
     }
 
-    /** {@code GET /api/squad/unread} : for the badge. */
+    /** {@code GET /api/squad/unread} : for the badge, and for today's card. */
     @GetMapping("/unread")
-    public Map<String, Long> unread() {
-        return Map.of("unread", squad.unread(login()));
+    public SquadService.Badge unread() {
+        return squad.badge(login());
+    }
+
+    /** {@code POST /api/squad/arrived} : the user is at the gym. The partners may write, or not. */
+    @PostMapping("/arrived")
+    public SquadService.Badge arrived() {
+        return squad.arrived(login());
     }
 
     @PostMapping

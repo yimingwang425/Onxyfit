@@ -401,4 +401,52 @@ class SquadIT {
         assertThat(sent.get(0).get("logs").get(0).get("weight").asText()).isEqualTo("12 kg");
         assertThat(read(send(post("/api/squad/after"), login, Map.of())).get("talking").asBoolean()).isFalse();
     }
+
+    @Test
+    void afterCheckingInThePartnersMayWriteInTheGroupOrInPrivateOrNotAtAll() throws Exception {
+        String login = withSquad();
+        messages.deleteAll(messages.findAll().stream().filter(m -> !m.isSeen()).toList());
+        JsonNode before = read(mockMvc.perform(get("/api/squad/unread").with(as(login))));
+        assertThat(before.get("squad").asBoolean()).isTrue();
+        assertThat(before.get("arrivedAt").isNull()).isTrue();
+
+        rounds.add(round(true, beat("kai", "About last time.", "where", "private")));
+        rounds.add(round(false, beat("juno", "Doors open.", "where", "group")));
+        assertThat(read(send(post("/api/squad/arrived"), login, Map.of())).get("arrivedAt").isNull()).isFalse();
+        settle(login);
+        assertThat(sent).hasSize(2).allMatch(b -> b.get("kind").asText().equals("arrived"));
+        assertThat(sent.get(0).get("trainHour").asInt()).isEqualTo(19);
+        // the other one knows that Kai had a turn, not what was said
+        assertThat(sent.get(1).get("spoke").toString()).isEqualTo("[\"kai\"]");
+        assertThat(sent.get(1).get("room").toString()).doesNotContain("About last time");
+        assertThat(chat(login, "kai").get("messages").findValuesAsText("text")).containsExactly("About last time.");
+        JsonNode badge = read(mockMvc.perform(get("/api/squad/unread").with(as(login))));
+        assertThat(badge.get("note").get("thread").asText()).isEqualTo("group");
+        assertThat(badge.get("note").get("message").get("text").asText()).isEqualTo("Doors open.");
+        assertThat(chat(login, "group").get("messages").findValuesAsText("text")).contains("Doors open.").doesNotContain("About last time.");
+
+        // once a day
+        read(send(post("/api/squad/arrived"), login, Map.of()));
+        settle(login);
+        assertThat(sent).hasSize(2);
+        assertThat(read(mockMvc.perform(get("/api/squad/unread").with(as(login)))).get("note").isNull()).isTrue();
+    }
+
+    @Test
+    void nobodyIsAskedAfterCheckingInWhenTheUserWantsItQuietAndNothingIsSentOnceTrainingHasStarted() throws Exception {
+        for (Map<String, Object> wish : List.<Map<String, Object>>of(Map.of("quietToday", true), Map.of("muted", List.of("juno", "kai")), Map.of("proactive", false))) {
+            String login = withSquad();
+            read(send(put("/api/squad"), login, wish));
+            assertThat(read(send(post("/api/squad/arrived"), login, Map.of())).get("arrivedAt").isNull()).isFalse();
+            settle(login);
+            assertThat(sent).isEmpty();
+        }
+        String login = withSquad();
+        String today = java.time.LocalDate.now(java.time.ZoneId.of("Asia/Shanghai")).toString();
+        send(post("/api/training/sets"), login, Map.of("localDate", today, "exerciseId", "goblet_squat", "setIndex", 1, "weightKg", 12, "reps", 10)).andExpect(status().isOk());
+        rounds.add(round(false, beat("juno", "Too late.", "where", "group")));
+        read(send(post("/api/squad/arrived"), login, Map.of()));
+        settle(login);
+        assertThat(chat(login, "group").get("messages").findValuesAsText("text")).doesNotContain("Too late.");
+    }
 }

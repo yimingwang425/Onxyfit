@@ -95,6 +95,7 @@
         @if (scene(); as c) {
           <app-squad-scene class="hero" [cast]="c.cast" [steps]="c.steps"></app-squad-scene>
         }
+        <div class="here"><app-squad-arrive></app-squad-arrive></div>
         <nav class="chats">
           @for (t of s.threads; track t.id) {
             <a [routerLink]="['/squad', t.id]">

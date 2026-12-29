@@ -18,13 +18,13 @@ import random
 import distress
 import squad
 
-KINDS = ('chat', 'direct', 'soon', 'after', 'rest', 'missed', 'away', 'hello')
+KINDS = ('chat', 'direct', 'soon', 'arrived', 'after', 'rest', 'missed', 'away', 'hello')
 ROOM = 30
 DEAL = {'zh': ['一言为定', '这次算了'], 'en': ['Deal', 'Not this time']}
 MISSED = {'zh': squad.MISSED, 'en': "No training last time, and that's fine: the plan still holds. How you pick it up again is up to you."}
 MISSED_OPTIONS = {'zh': ['下次照常', '来个短的', '这次跳过'], 'en': ['Next one as planned', 'A short one', 'Skip this one']}
 # How much of itself an agent carries from one day to the next
-KEEP = {'diary': 24, 'moves': 8, 'lines': 40, 'stages': 20, 'forms': 60}
+KEEP = {'arrivals': 5, 'diary': 24, 'moves': 8, 'lines': 40, 'stages': 20, 'forms': 60}
 
 
 def memory_of(state):
@@ -110,10 +110,14 @@ def scene_from(body, state):
         scene['logs'] = {'user': {e['name']: {'weight': e['weight'], 'reps': e['reps'], 'target': f"{len(e['reps'])}组×{e['target']}次", 'filled': reps_filled(e), **({'last': _last(e)} if e.get('last') else {})} for e in logs},
                          **{p: partner_logs(p, logs, body.get('seed')) for p in state['partners']}}
         scene['bettable'] = _bettable(nxt, (nxt or {}).get('when') or '下次') if body.get('mood') != 'quiet' else []
-    elif kind == 'chat' and today and not today.get('done') and body.get('mood') != 'quiet':
+    elif kind in ('chat', 'arrived') and today and not today.get('done') and body.get('mood') != 'quiet':
         scene['bettable'] = _bettable(today, '今天')
     elif kind == 'chat' and nxt:
         scene['bettable'] = _bettable(nxt, nxt.get('when') or '下次')
+    if kind == 'arrived':
+        scene['written'] = len(body.get('spoke') or ())
+    if kind == 'arrived' and body.get('trainHour') is not None:
+        scene['usual'] = f"平时大约 {body['trainHour']} 点练"
     return scene
 
 
@@ -200,7 +204,9 @@ def step(body, llm, llm_json, pool, note=lambda *_: None):
                     squad.commit(beat, scene, state)
             list(pool.map(lambda p: squad.reflect(p, scene, state, llm), state['partners']))
     else:
-        more = _among([p for p in state['partners'] if p not in (body.get('muted') or ())], scene, state, llm, llm_json, pool, note, start)
+        # after checking in everybody writes once at most, or not at all: who has written is not asked again
+        done = (*(body.get('muted') or ()), *((body.get('spoke') or ()) if kind == 'arrived' else ()))
+        more = _among([p for p in state['partners'] if p not in done], scene, state, llm, llm_json, pool, note, start)
 
     if danger:
         found = danger.result()
@@ -209,10 +215,10 @@ def step(body, llm, llm_json, pool, note=lambda *_: None):
         if found:
             return {'danger': found}
     out = []
-    for b in beats[shown:]:
+    for b in beats[shown:] + scene.get('private', []):
         if b.get('form') == 'bet':
             b['options'] = DEAL[lang]
-        out.append({k: b[k] for k in ('who', 'form', 'say', 'stage', 'prop', 'steps', 'options', 'board') if b.get(k)} | ({'bet': {'on': b['on'], 'forfeit': b['forfeit']}} if b.get('form') == 'bet' else {}))
+        out.append({k: b[k] for k in ('who', 'form', 'say', 'where', 'stage', 'prop', 'steps', 'options', 'board') if b.get(k)} | ({'bet': {'on': b['on'], 'forfeit': b['forfeit']}} if b.get('form') == 'bet' else {}))
     if typed and not out:
         return None
     return {'beats': out, 'more': bool(more), 'memory': json.loads(json.dumps(memory_of(state), ensure_ascii=False))}

@@ -4,11 +4,13 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { provideIonicAngular } from '@ionic/angular/standalone';
 import { AlertController, ActionSheetController } from '@ionic/angular';
-import { PARTNER_IDS, Squad, SquadChat, SquadMessage } from '../services/squad.service';
+import { PARTNER_IDS, Squad, SquadChat, SquadMessage, SquadService } from '../services/squad.service';
 import { environment } from '../../environments/environment';
+import { SquadArriveComponent } from './arrive.component';
 import { INTRO } from './cast';
 import { FAST_MS, SquadChatPage } from './chat.page';
 import { helpLines } from './help-card.component';
+import { SquadNoteComponent } from './note.component';
 import { SquadPage } from './squad.page';
 import { Clip } from './stage';
 import { breakDue } from './time-spent';
@@ -99,6 +101,31 @@ describe('Squad', () => {
       expect(req.request.body.partners).toEqual(['kai', 'noa']);
       expect(req.request.body.zone).toBeTruthy();
       f.componentInstance.ionViewWillLeave();
+    });
+
+    it('checks in once with a tap and shows what a partner wrote, if anybody did', () => {
+      const button = TestBed.createComponent(SquadArriveComponent), note = TestBed.createComponent(SquadNoteComponent);
+      const see = () => (button.detectChanges(), note.detectChanges(), [button, note].map(f => f.nativeElement.textContent.trim()));
+      const service = TestBed.inject(SquadService);
+      const badge = { unread: 0, squad: true, arrivedAt: null as string | null, note: null as unknown };
+      expect(see()).toEqual(['', '']);
+      service.refreshUnread().subscribe();
+      http.expectOne(`${API}/unread`).flush(badge);
+      expect(see()).toEqual(["I'm here", '']);
+      button.nativeElement.querySelector('button').click();
+      http.expectOne(`${API}/arrived`).flush({ ...badge, arrivedAt: '2026-12-29T18:42:00' });
+      expect(see()).toEqual(['Checked in 18:42', '']);
+      jasmine.clock().tick(4001);
+      http.expectOne(`${API}/unread`).flush({ unread: 1, squad: true, arrivedAt: '2026-12-29T18:42:00', note: { thread: 'kai', message: { id: 9, who: 'kai', kind: 'act', text: 'One slow one.', payload: {}, read: false, at: '2026-12-29T18:42:20' } } });
+      expect(see()[1]).toContain('One slow one.');
+      expect(note.nativeElement.querySelector('a').getAttribute('href')).toBe('/squad/kai');
+      // it stops asking after a while, whether somebody wrote or not
+      for (let i = 0; i < 40; i++) {
+        jasmine.clock().tick(4000);
+        http.match(`${API}/unread`).forEach(r => r.flush(badge));
+      }
+      jasmine.clock().tick(60_000);
+      http.expectNone(`${API}/unread`);
     });
 
     it('shows words, then the picture when it is ready, asking often meanwhile', () => {

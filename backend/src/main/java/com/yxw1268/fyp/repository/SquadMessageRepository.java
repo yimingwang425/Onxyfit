@@ -39,6 +39,9 @@ public interface SquadMessageRepository extends JpaRepository<SquadMessage, Long
 
     Optional<SquadMessage> findFirstBySquadIdAndSenderOrderByIdDesc(Long squadId, String sender);
 
+    /** The newest one the user has not seen, by anybody but those named. */
+    Optional<SquadMessage> findFirstBySquadIdAndSenderNotInAndSeenFalseAndCreatedAtAfterOrderByIdDesc(Long squadId, List<String> not, Instant after);
+
     @Transactional
     @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query("update SquadMessage m set m.seen = true where m.squad.id = :squadId and m.thread = :thread and m.seen = false and m.sender <> 'user'")

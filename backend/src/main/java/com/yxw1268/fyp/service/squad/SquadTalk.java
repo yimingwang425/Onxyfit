@@ -43,6 +43,10 @@ public class SquadTalk {
     /** What a user wrote that the partners must never see again: the safety card answered it. */
     public static final String HELD = "held";
     public static final String DANGER = "danger";
+    /** The user checked in at the gym: each partner may write once, in the group or in private, or not. */
+    static final String ARRIVED = "arrived";
+    /** Not a chat: nobody is shown as typing while they make up their minds. */
+    private static final String NOWHERE = "-";
     /** The picture is still being made. */
     static final String DRAWING = "drawing";
 
@@ -87,7 +91,7 @@ public class SquadTalk {
     }
 
     /**
-     * @param kind hello, soon, after, rest, missed or away; null to only answer what the user wrote
+     * @param kind hello, soon, arrived, after, rest, missed or away; null to only answer what the user wrote
      * @param proactive nobody asked for it: it counts against how often the squad may write first
      */
     public void start(Long squadId, String login, String kind, boolean proactive) {
@@ -96,7 +100,7 @@ public class SquadTalk {
 
     private void talk(Long squadId, String login, String occasion, boolean proactive) {
         String kind = occasion;
-        String thread = GROUP;
+        String thread = ARRIVED.equals(occasion) ? NOWHERE : GROUP;
         for (int i = 0; i < MAX_EXCHANGES; i++) {
             if (squads.claim(squadId, thread, Instant.now(), Instant.now().plus(TURN)) == 0) return; // whoever is talking will see it
             boolean spoke;
@@ -141,7 +145,13 @@ public class SquadTalk {
         Map<String, Object> body = new LinkedHashMap<>(facts.of(squad, profile, SquadFacts.local(squad, Instant.now())));
         body.put("kind", kind);
         body.put("partners", list(squad.getPartners()));
-        body.put("muted", proactive ? list(squad.getMuted()) : List.of());
+        boolean arrived = ARRIVED.equals(kind);
+        body.put("muted", proactive || arrived ? list(squad.getMuted()) : List.of());
+        List<String> spoke = new ArrayList<>();
+        if (arrived) {
+            body.put("trainHour", squad.getTrainHour());
+            body.put("spoke", spoke);
+        }
         if ("direct".equals(kind)) body.put("with", thread);
         List<Map<String, Object>> room = room(squadId, thread, asked);
         int since = asked.size();
@@ -151,7 +161,7 @@ public class SquadTalk {
         List<SquadMessage> unread = new ArrayList<>(asked);
         boolean more = true;
         for (int round = 0; round < MAX_ROUNDS && more; round++) {
-            squads.keepTurn(squadId, thread, Instant.now().plus(TURN));
+            squads.keepTurn(squadId, arrived ? NOWHERE : thread, Instant.now().plus(TURN));
             body.put("room", room);
             body.put("since", since);
             body.put("memory", parse(memory));
@@ -161,6 +171,8 @@ public class SquadTalk {
                 return true;
             }
             if (!(said.get("beats") instanceof List<?> beats)) return round > 0;
+            // the set has begun while they were thinking: from now on nobody writes
+            if (arrived && training(squad, profile)) return true;
             // read by the squad: from here the user sees that it arrived
             unread.forEach(m -> m.setSeen(true));
             messages.saveAll(unread);
@@ -169,9 +181,13 @@ public class SquadTalk {
             squads.remember(squadId, memory);
             for (Object raw : beats) {
                 if (!(raw instanceof Map<?, ?> beat)) continue;
-                SquadMessage m = save(squadId, thread, beat, proactive);
-                room.add(line(m));
-                since++;
+                boolean apart = arrived && "private".equals(beat.get("where")) && beat.get("who") != null;
+                SquadMessage m = save(squadId, apart ? String.valueOf(beat.get("who")) : thread, beat, proactive);
+                spoke.add(m.getSender());
+                if (!apart) {
+                    room.add(line(m));
+                    since++;
+                }
                 if (beat.get("stage") != null && beat.get("steps") == null) {
                     Map<String, Object> request = Map.of("partners", body.get("partners"), "memory", parse(memory), "room", List.copyOf(room), "beat", beat);
                     drawing.execute(() -> draw(consent.orElseThrow(), request, m.getId(), trace));
@@ -188,6 +204,10 @@ public class SquadTalk {
             }
         }
         return true;
+    }
+
+    private boolean training(Squad squad, UserProfile profile) {
+        return facts.of(squad, profile, SquadFacts.local(squad, Instant.now())).get("logs") instanceof List<?> logs && !logs.isEmpty();
     }
 
     /**

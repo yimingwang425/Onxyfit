@@ -98,7 +98,8 @@ public class SquadService {
         boolean quietToday,
         List<ThreadView> threads,
         long left,
-        Instant createdAt
+        Instant createdAt,
+        Instant arrivedAt
     ) {}
 
     /** @param stuck the squad did not manage to read the user's last message */
@@ -121,9 +122,51 @@ public class SquadService {
             .orElse(null);
     }
 
+    /**
+     * What the rest of the app shows of the squad.
+     *
+     * @param squad there is one
+     * @param arrivedAt when the user checked in today, or null
+     * @param note the newest message since then that the user has not seen, with the chat it is in
+     */
+    public record Badge(long unread, boolean squad, Instant arrivedAt, Note note) {}
+
+    public record Note(String thread, Message message) {}
+
     @Transactional(readOnly = true)
-    public long unread(String login) {
-        return squads.findOneByUserLogin(login).map(s -> messages.unread(s.getId())).orElse(0L);
+    public Badge badge(String login) {
+        Squad s = squads.findOneByUserLogin(login).orElse(null);
+        if (s == null) return new Badge(0, false, null, null);
+        Instant arrived = arrivedToday(s) ? s.getArrivedAt() : null;
+        Note note = arrived == null
+            ? null
+            : messages
+                .findFirstBySquadIdAndSenderNotInAndSeenFalseAndCreatedAtAfterOrderByIdDesc(s.getId(), List.of(SquadTalk.USER, SquadTalk.APP), arrived)
+                .map(m -> new Note(m.getThread(), message(m)))
+                .orElse(null);
+        return new Badge(messages.unread(s.getId()), true, arrived, note);
+    }
+
+    /**
+     * The user is at the gym. That is noted once a day, and the partners get the chance to write: who, where and whether
+     * at all is up to them. Nobody is asked when the user wants it quiet or has started training.
+     */
+    public Badge arrived(String login) {
+        Squad s = squad(login);
+        if (arrivedToday(s)) return badge(login);
+        s.setArrivedAt(now());
+        s.setSeenAt(now());
+        s.setAway(false);
+        squads.saveAndFlush(s);
+        UserProfile profile = profiles.findOneByUserLogin(login).orElse(null);
+        boolean paused = s.getPausedUntil() != null && s.getPausedUntil().isAfter(now());
+        boolean allMuted = SquadTalk.list(s.getMuted()).containsAll(SquadTalk.list(s.getPartners()));
+        if (s.isProactive() && !paused && !allMuted && !today(s).equals(s.getQuietDate()) && AiConsent.of(profile).isPresent()) speak(s, login, SquadTalk.ARRIVED);
+        return badge(login);
+    }
+
+    private static boolean arrivedToday(Squad s) {
+        return s.getArrivedAt() != null && SquadFacts.local(s, s.getArrivedAt()).toLocalDate().equals(today(s));
     }
 
     public View create(String login, Change change) {
@@ -323,7 +366,8 @@ public class SquadService {
                 )
                 .toList(),
             left(s, login),
-            s.getCreatedAt()
+            s.getCreatedAt(),
+            arrivedToday(s) ? s.getArrivedAt() : null
         );
     }
 

@@ -17,7 +17,7 @@ button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .pill{flex:none;min-height:44px;border-radius:99px;background:var(--fill);padding:0 14px 0 8px;font-size:15px;font-weight:600;display:flex;align-items:center;gap:6px}
 .pill[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .pill svg{width:30px;height:30px;border-radius:50%;background:#fff;margin-inline-end:-10px}.pill svg:last-of-type{margin-inline-end:0}
-#behind{padding:0 16px;margin-inline-start:auto}
+.h{display:flex;align-items:center;justify-content:space-between;margin-top:18px}.h h1{margin:0}#behind{padding:0 16px}
 .day{font-size:20px;font-weight:700;margin:30px 0 2px}.kind{color:var(--dim);font-size:14px;margin:18px 0 8px}
 .m{display:flex;gap:10px;margin:0 0 16px}.m>svg{flex:none;width:38px;height:38px;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 1px var(--line)}
 .m>div{flex:1}.n{font-size:13px;font-weight:700;margin-bottom:4px}.n small{font-weight:400;color:var(--dim);border:1px solid var(--line);border-radius:4px;padding:0 4px;margin-inline-start:6px;font-size:13px}
@@ -32,7 +32,7 @@ button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .none{color:var(--dim);font-size:15px}
 footer{padding:30px 0 60px;color:var(--dim);font-size:14px}
 </style></head><body>
-<header><div><h1>训练小队样片</h1><p class="sub">用户是模拟的。搭子和教练说什么、做什么，由 AI 现场决定，一字未改。动画滚到就播，点一下重播。</p></div></header>
+<header><div><div class="h"><h1>训练小队样片</h1><button class="pill" id="behind" aria-pressed="false">幕后</button></div><p class="sub">用户是模拟的。搭子和教练说什么、做什么，由 AI 现场决定，一字未改。动画滚到就播，点一下重播。</p></div></header>
 <div class="top"><main class="bar" id="bar"></main></div>
 <main id="list"></main>
 <script>
@@ -64,8 +64,7 @@ function message(b, next, partners, board){
 
 function show(){
   const g = DATA[on]; clips = [];
-  $('bar').innerHTML = DATA.map((d, i) => `<button class="pill" data-g="${i}" aria-pressed="${i === on}">${d.partners.map(p => Squad.portrait(p, 'calm')).join('')}${d.partners.map(p => NAME[p]).join('、')}</button>`).join('')
-    + `<button class="pill" id="behind" aria-pressed="${document.body.classList.contains('behind')}">幕后</button>`;
+  $('bar').innerHTML = DATA.map((d, i) => `<button class="pill" data-g="${i}" aria-pressed="${i === on}">${d.partners.map(p => Squad.portrait(p, 'calm')).join('')}${d.partners.map(p => NAME[p]).join('、')}</button>`).join('');
   let day = '', board = '', h = `<p class="none" style="margin-top:18px">模拟用户：${esc(g.user)}</p>`;
   for (const s of g.scenes) {
     if (s.when !== day) { day = s.when; h += `<h2 class="day">${esc(day)}</h2>`; }

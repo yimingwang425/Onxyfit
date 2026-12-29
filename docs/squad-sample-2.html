@@ -1,0 +1,2512 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>训练小队样片</title>
+<meta name="claude:search" content="训练小队的样片：几组 AI 健身搭子和模拟用户练习的聊天记录，每条消息带一小段线条动画，滚动到就播放，点一下重播。可以切换小队，打开幕后看搭子当时在想什么。白底黑字，像聊天应用。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#000);--ink:light-dark(#000,#fff);--dim:light-dark(#5e5e5e,#a6a6a6);--fill:light-dark(#f3f3f3,#1c1c1c);--line:light-dark(#e2e2e2,#333)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans SC",sans-serif;overflow-x:clip}
+main,header>div{max-width:620px;margin:0 auto;padding:0 16px}
+h1{font-size:32px;line-height:1.1;letter-spacing:-.02em;margin:22px 0 6px}
+p{margin:0}.sub{color:var(--dim);font-size:15px}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:start;padding:0}
+button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.top{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line);margin-top:16px}
+.bar{display:flex;gap:8px;align-items:center;padding-block:10px;overflow-x:auto;scrollbar-width:none}
+.pill{flex:none;min-height:44px;border-radius:99px;background:var(--fill);padding:0 14px 0 8px;font-size:15px;font-weight:600;display:flex;align-items:center;gap:6px}
+.pill[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.pill svg{width:30px;height:30px;border-radius:50%;background:#fff;margin-inline-end:-10px}.pill svg:last-of-type{margin-inline-end:0}
+.h{display:flex;align-items:center;justify-content:space-between;margin-top:18px}.h h1{margin:0}#behind{padding:0 16px}
+.day{font-size:20px;font-weight:700;margin:30px 0 2px}.kind{color:var(--dim);font-size:14px;margin:18px 0 8px}
+.m{display:flex;gap:10px;margin:0 0 16px}.m>svg{flex:none;width:38px;height:38px;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 1px var(--line)}
+.m>div{flex:1}.n{font-size:13px;font-weight:700;margin-bottom:4px}.n small{font-weight:400;color:var(--dim);border:1px solid var(--line);border-radius:4px;padding:0 4px;margin-inline-start:6px;font-size:13px}
+.clip{display:block;position:relative;width:100%;max-width:440px;aspect-ratio:390/290;background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.clip svg{position:absolute;inset:0;width:100%;height:100%}
+.say{display:inline-block;background:var(--fill);border-radius:18px;padding:9px 14px;margin-top:6px}
+.do{color:var(--dim);font-size:14px;margin-top:6px}
+.o{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.o span{border:1px solid var(--line);border-radius:99px;padding:5px 12px;font-size:14px}.o .on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.you{justify-content:flex-end}.you p{background:var(--ink);color:var(--bg);border-radius:18px;padding:9px 14px}
+.bet{border:1.5px solid var(--ink);border-radius:14px;padding:10px 12px;margin-top:8px;font-size:15px;max-width:440px}.bet b{display:block}
+.th{display:none;margin-top:8px;font-size:14px;color:var(--dim);border-top:1px solid var(--line);padding-top:6px;max-width:440px}.behind .th{display:block}
+.none{color:var(--dim);font-size:15px}
+footer{padding:30px 0 60px;color:var(--dim);font-size:14px}
+</style></head><body>
+<header><div><div class="h"><h1>训练小队样片</h1><button class="pill" id="behind" aria-pressed="false">幕后</button></div><p class="sub">用户是模拟的。搭子和教练说什么、做什么，由 AI 现场决定，一字未改。动画滚到就播，点一下重播。</p></div></header>
+<div class="top"><main class="bar" id="bar"></main></div>
+<main id="list"></main>
+<script>
+var Squad = (() => {
+  var __defProp = Object.defineProperty;
+  var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
+  var __getOwnPropNames = Object.getOwnPropertyNames;
+  var __hasOwnProp = Object.prototype.hasOwnProperty;
+  var __export = (target, all) => {
+    for (var name in all)
+      __defProp(target, name, { get: all[name], enumerable: true });
+  };
+  var __copyProps = (to, from, except, desc) => {
+    if (from && typeof from === "object" || typeof from === "function") {
+      for (let key of __getOwnPropNames(from))
+        if (!__hasOwnProp.call(to, key) && key !== except)
+          __defProp(to, key, { get: () => from[key], enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable });
+    }
+    return to;
+  };
+  var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
+
+  // <stdin>
+  var stdin_exports = {};
+  __export(stdin_exports, {
+    Clip: () => Clip,
+    portrait: () => portrait
+  });
+
+  // rig.ts
+  var DEG = Math.PI / 180;
+  var add = (p, q, k = 1) => [p[0] + q[0] * k, p[1] + q[1] * k, p[2] + q[2] * k];
+  var mix = (a, b, t) => a + (b - a) * t;
+  var mix3 = (p, q, t) => [mix(p[0], q[0], t), mix(p[1], q[1], t), mix(p[2], q[2], t)];
+  var sub = (p, q) => add(p, q, -1);
+  var len = (p) => Math.hypot(p[0], p[1], p[2]);
+  var unit = (p) => {
+    const n = len(p) || 1;
+    return [p[0] / n, p[1] / n, p[2] / n];
+  };
+  var dot = (p, q) => p[0] * q[0] + p[1] * q[1] + p[2] * q[2];
+  var LOOKS = {
+    milo: { top: "#F2B84B", height: 0.94, wide: 0.9, shorts: true, shoe: "#fff", tempo: 1, size: 0.85, slump: 5, snap: 0.3 },
+    rhea: { top: "#D9563F", height: 1.03, wide: 0.94, shorts: false, shoe: "#fff", tempo: 0.72, size: 0.8, slump: -3, snap: 1 },
+    juno: { top: "#3E7BFA", height: 0.98, wide: 1, shorts: false, shoe: "#F2B84B", tempo: 0.8, size: 1.25, slump: 0, snap: 0.7 },
+    kai: { top: "#3E9B6E", height: 1.06, wide: 1.16, shorts: true, shoe: "#000", tempo: 1.75, size: 1, slump: 0, snap: 0 },
+    noa: { top: "#8A6BD1", height: 1, wide: 0.96, shorts: false, shoe: "#fff", tempo: 1.2, size: 0.85, slump: 11, snap: 0.1 },
+    coach: { top: "#000", height: 1.08, wide: 1.1, shorts: false, shoe: "#fff", tempo: 1, size: 0.9, slump: -2, snap: 0.4 }
+  };
+  var STAND = {
+    x: 0,
+    z: 0,
+    y: 0,
+    yaw: 0,
+    tilt: 0,
+    roll: 0,
+    hip: 73,
+    back: 0,
+    pitch: 0,
+    side: 0,
+    twist: 0,
+    headYaw: 0,
+    headPitch: 0,
+    headRoll: 0,
+    footL: [10, 4, 0],
+    footR: [-10, 4, 0],
+    handL: [25, 58, 4],
+    handR: [-25, 58, 4],
+    knees: 0.15,
+    heel: 0
+  };
+  var THIGH = 34;
+  var SHIN = 34;
+  var TORSO = 42;
+  var UPPER = 27;
+  var FORE = 26;
+  var NECK = 31;
+  function torsoOf(p) {
+    const a = p.pitch * DEG, s = p.side * DEG, t = p.twist * DEG;
+    const up = unit([Math.sin(s), Math.cos(a) * Math.cos(s), Math.sin(a)]);
+    const left0 = [Math.cos(t), 0, -Math.sin(t)];
+    const left = unit(sub(left0, [up[0] * dot(left0, up), up[1] * dot(left0, up), up[2] * dot(left0, up)]));
+    const fwd = [left[1] * up[2] - left[2] * up[1], left[2] * up[0] - left[0] * up[2], left[0] * up[1] - left[1] * up[0]];
+    return { hip: [0, p.hip, -p.back], up, left, fwd };
+  }
+  function onTorso(p, q) {
+    const f = torsoOf(p);
+    return add(add(add(f.hip, f.left, q[0]), f.up, q[1]), f.fwd, q[2]);
+  }
+  function reach(from, to, l1, l2, pole) {
+    let d = sub(to, from), n = len(d);
+    const long = Math.min(1.32, Math.max(1, n / (l1 + l2 - 0.2)));
+    l1 *= long;
+    l2 *= long;
+    const max = l1 + l2 - 0.2;
+    if (n > max) {
+      d = unit(d);
+      d = [d[0] * max, d[1] * max, d[2] * max];
+      n = max;
+    }
+    if (n < 6) {
+      d = [0, -6, 0];
+      n = 6;
+    }
+    const dir = unit(d), along = (l1 * l1 - l2 * l2 + n * n) / (2 * n), off = Math.sqrt(Math.max(0, l1 * l1 - along * along));
+    const flat = unit(sub(pole, [dir[0] * dot(pole, dir), dir[1] * dot(pole, dir), dir[2] * dot(pole, dir)]));
+    return [add(add(from, dir, along), flat, off), add(from, d)];
+  }
+  function solve(p, look) {
+    const f = torsoOf(p), neck = add(f.hip, f.up, TORSO), w = 17 * look.wide;
+    const sL = add(add(neck, f.left, w), f.up, -5), sR = add(add(neck, f.left, -w), f.up, -5);
+    const armL = [sL, ...reach(sL, p.handL, UPPER, FORE, [0.55, -0.55, -0.75])];
+    const armR = [sR, ...reach(sR, p.handR, UPPER, FORE, [-0.55, -0.55, -0.75])];
+    const hL = add(f.hip, [8, -2, 0]), hR = add(f.hip, [-8, -2, 0]);
+    const legL = [hL, ...reach(hL, p.footL, THIGH, SHIN, [0.12 + p.knees, 0.1, 1 - p.knees * 0.7])];
+    const legR = [hR, ...reach(hR, p.footR, THIGH, SHIN, [-0.12 - p.knees, 0.1, 1 - p.knees * 0.7])];
+    const hy = p.headYaw * DEG, hp = p.headPitch * DEG, hr = p.headRoll * DEG;
+    const fw0 = add([f.fwd[0] * Math.cos(hy), f.fwd[1] * Math.cos(hy), f.fwd[2] * Math.cos(hy)], f.left, Math.sin(hy));
+    const headFwd = unit(add([fw0[0] * Math.cos(hp), fw0[1] * Math.cos(hp), fw0[2] * Math.cos(hp)], f.up, -Math.sin(hp)));
+    let headUp = unit(add([f.up[0] * Math.cos(hp), f.up[1] * Math.cos(hp), f.up[2] * Math.cos(hp)], fw0, Math.sin(hp)));
+    headUp = unit(add(headUp, f.left, Math.tan(hr)));
+    const head = add(add(neck, f.up, 7), headUp, NECK - 7);
+    const toe = (k, a) => add(a, unit([(k[0] - a[0]) * 0.35, p.heel ? -0.5 : 0, 1]), 9);
+    const world = (q) => place(q, p, look), way = (q) => turn(q, p);
+    const all = (xs) => xs.map(world);
+    const toeL = world(toe(legL[1], legL[2])), toeR = world(toe(legR[1], legR[2]));
+    return {
+      hip: world(f.hip),
+      neck: world(neck),
+      head: world(head),
+      headUp: way(headUp),
+      headFwd: way(headFwd),
+      left: way(f.left),
+      fwd: way(f.fwd),
+      up: way(f.up),
+      hipLeft: way([1, 0, 0]),
+      armL: all(armL),
+      armR: all(armR),
+      legL: all(legL),
+      legR: all(legR),
+      toeL,
+      toeR
+    };
+  }
+  function turn(q, p) {
+    const t = p.tilt * DEG, r = p.roll * DEG, y = p.yaw * DEG;
+    let [a, b, c] = q;
+    [b, c] = [b * Math.cos(t) - c * Math.sin(t), b * Math.sin(t) + c * Math.cos(t)];
+    [a, b] = [a * Math.cos(r) + b * Math.sin(r), -a * Math.sin(r) + b * Math.cos(r)];
+    return [a * Math.cos(y) + c * Math.sin(y), b, -a * Math.sin(y) + c * Math.cos(y)];
+  }
+  function place(q, p, look) {
+    const flat = Math.min(1, Math.max(Math.abs(Math.sin(p.tilt * DEG)), Math.abs(Math.sin(p.roll * DEG))));
+    const k = look.height, r = turn([q[0], q[1] - 62 * flat, q[2]], p);
+    return [p.x + r[0] * k, p.y + 11 * flat + r[1] * k, p.z + r[2] * k];
+  }
+  var VIEW = { depth: 0.3 };
+  var project = (q) => [q[0], -q[1] + q[2] * VIEW.depth];
+  var n1 = (v) => v.toFixed(1);
+  var at2 = (q) => {
+    const [x, y] = project(q);
+    return `${n1(x)} ${n1(y)}`;
+  };
+  var poly = (qs, width, color) => `<polyline points="${qs.map(at2).join(" ")}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  function hull(points) {
+    const s = [...points].sort((p, q) => p[0] - q[0] || p[1] - q[1]);
+    const cross = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+    const half = (list) => {
+      const h = [];
+      for (const q of list) {
+        while (h.length > 1 && cross(h[h.length - 2], h[h.length - 1], q) <= 0) h.pop();
+        h.push(q);
+      }
+      h.pop();
+      return h;
+    };
+    return [...half(s), ...half(s.reverse())];
+  }
+  var INK = 'stroke="#000" stroke-linejoin="round" stroke-linecap="round"';
+  var HAIR = {
+    milo: {
+      front: '<path d="M27 40c-2-16 8-25 24-25s25 9 22 24c-3-6-8-9-12-10-3 4-9 5-14 4 1-1 2-3 2-4-8 1-16 4-22 11z"/>',
+      side: '<path d="M30 52c-7-20 1-37 21-37 13 0 21 7 21 17-6 0-9-3-11-4-3 5-9 6-13 5 0 6-2 9-5 12-2-2-6-1-6 2 0 3 2 4 3 5-3 3-7 4-10 0z"/>',
+      back: '<path d="M27 44c-3-18 7-29 23-29s26 11 23 29c0 9-3 16-6 21-5 3-29 3-34 0-3-5-6-12-6-21z"/>'
+    },
+    rhea: {
+      front: '<path d="M27 44c-3-18 7-30 23-30s26 12 23 30c-3-10-8-15-14-17-10 1-24 3-32 17z"/><path d="M68 18c12-6 20 4 17 16-2 9-1 15 4 20-12-1-17-10-15-19 1-7-1-11-6-17z"/>',
+      side: '<path d="M30 50c-6-20 3-36 21-36 13 0 20 7 21 19-8-2-14-5-19-5-1 9-5 16-10 20-4 3-9 5-13 2z"/><path d="M34 24c-14-8-24 2-22 16 1 11-1 18-8 23 15 1 22-9 21-20-1-8 2-12 9-19z"/>',
+      back: '<path d="M27 44c-3-18 7-30 23-30s26 12 23 30c0 7-2 12-6 16-10 4-24 4-34 0-4-4-6-9-6-16z"/><path d="M50 34c-11 6-15 30-9 52 3 9 15 9 18 0 6-22 2-46-9-52z" stroke="#fff" stroke-width="3"/><rect x="42" y="29" width="16" height="8" rx="4" fill="#D9563F" stroke="#000" stroke-width="2.200"/>'
+    },
+    juno: {
+      front: '<circle cx="34" cy="28" r="12"/><circle cx="48" cy="20" r="13"/><circle cx="64" cy="26" r="13"/><circle cx="25" cy="42" r="10"/><circle cx="75" cy="41" r="10"/><circle cx="24" cy="55" r="7"/><circle cx="76" cy="55" r="7"/><path d="M33 40c5-8 28-9 34 0v8H33z" fill="#fff"/>',
+      side: '<circle cx="34" cy="26" r="13"/><circle cx="50" cy="19" r="13"/><circle cx="64" cy="24" r="10"/><circle cx="26" cy="41" r="13"/><circle cx="31" cy="56" r="11"/><circle cx="42" cy="38" r="11"/>',
+      back: '<circle cx="34" cy="28" r="13"/><circle cx="50" cy="21" r="14"/><circle cx="66" cy="28" r="13"/><circle cx="26" cy="43" r="12"/><circle cx="74" cy="43" r="12"/><circle cx="30" cy="58" r="11"/><circle cx="70" cy="58" r="11"/><circle cx="50" cy="60" r="14"/><circle cx="50" cy="42" r="20"/>'
+    },
+    kai: {
+      front: '<path d="M29 38c0-14 9-22 21-22s21 8 21 22c-2-5-4-7-6-8-9 2-21 2-30 0-2 1-4 3-6 8z"/><path d="M29 52c1 16 10 24 21 24s20-8 21-24c-3 6-6 7-9 6-7-4-17-4-24 0-3 1-6 0-9-6z"/>',
+      side: '<path d="M31 48c-5-19 3-32 20-32 12 0 19 6 20 15-9 1-17 0-22-2 0 7-3 10-6 12-1 6-6 9-12 7z"/><path d="M45 50c1 5 5 8 11 7 5-1 11-1 15 0 1 11-6 20-16 20-9 0-13-12-10-27z"/>',
+      back: '<path d="M28 46c-3-19 7-30 22-30s25 11 22 30c-1 5-3 8-5 10-9 3-25 3-34 0-2-2-4-5-5-10z"/>'
+    },
+    noa: {
+      front: '<path d="M25 72c-5-20-6-58 25-58s30 38 25 58c-3 1-6 1-8 0 4-14 4-28-1-37-8 0-18-3-24-9-5 8-11 14-10 28 0 7 1 13 2 18-3 1-6 1-9 0z"/>',
+      side: '<path d="M26 74c-8-22-6-60 25-60 14 0 20 8 21 19-7 0-13-2-18-6-1 14-5 30-5 47-7 3-17 3-23 0z"/>',
+      back: '<path d="M25 74c-6-22-6-60 25-60s31 38 25 60c-14 4-36 4-50 0z"/><path d="M40 72c-2-10-2-18-1-26M60 72c2-10 2-18 1-26" fill="none" stroke="#fff" stroke-width="1.6"/>'
+    },
+    coach: {
+      front: '<path d="M27 36c0-14 10-21 23-21s23 7 23 21z"/><path d="M24 37q26-8 52 0" fill="none" stroke="#000" stroke-width="5" stroke-linecap="round"/>',
+      side: '<path d="M29 37c0-14 9-22 22-22s21 8 21 20z"/><path d="M64 32h20c3 0 3 6 0 6H62z"/>',
+      back: '<path d="M27 40c-1-16 9-25 23-25s24 9 23 25z"/><path d="M30 44c0 6 2 10 5 13h30c3-3 5-7 5-13z"/>'
+    }
+  };
+  var eye = (x, y, face, blink, dir = 0) => {
+    if (face === "dizzy") return `<path d="M${x - 3.4} ${y - 3.4}l6.800 6.800m0-6.800l-6.800 6.800" fill="none" ${INK} stroke-width="2.200"/>`;
+    if (blink || face === "shut" || face === "sleepy") return `<path d="M${x - 3.6} ${y + 0.5}q3.600 ${face === "sleepy" ? 1 : 3} 7.200 0" fill="none" ${INK} stroke-width="2.200"/>`;
+    if (face === "happy" || face === "proud") return `<path d="M${x - 3.6} ${y + 1.5}q3.600-5 7.200 0" fill="none" ${INK} stroke-width="2.300"/>`;
+    if (face === "strain") return `<path d="M${x - 3.4} ${y - 3}l${dir < 0 ? "6.800 3-6.800 3" : "0 0"}" fill="none" ${INK} stroke-width="2.200"/>` + (dir < 0 ? "" : `<path d="M${x + 3.4} ${y - 3}l-6.800 3 6.800 3" fill="none" ${INK} stroke-width="2.200"/>`);
+    if (face === "shock") return `<circle cx="${x}" cy="${y}" r="5" fill="#fff" ${INK} stroke-width="2"/><circle cx="${x}" cy="${y}" r="1.700"/>`;
+    if (face === "deadpan") return `<path d="M${x - 4} ${y - 2}h8" ${INK} stroke-width="2.200"/><circle cx="${x}" cy="${y + 0.6}" r="2.100"/>`;
+    if (face === "suspicious") return `<path d="M${x - 4} ${y - 1.5}h8" ${INK} stroke-width="2"/><circle cx="${x + 1.8}" cy="${y + 0.8}" r="2"/>`;
+    return `<circle cx="${x}" cy="${y}" r="2.300"/>`;
+  };
+  var brow = (x, y, face, dir) => face === "sad" ? `<path d="M${x - 4} ${y - 8 + (dir < 0 ? 2 : -1)}l8 ${dir < 0 ? -3 : 3}" ${INK} stroke-width="2"/>` : face === "focus" ? `<path d="M${x - 4} ${y - 7 + (dir < 0 ? -1.5 : 1)}l8 ${dir < 0 ? 2.5 : -2.5}" ${INK} stroke-width="2.200"/>` : "";
+  var MOUTHS = {
+    calm: "M-6 0q6 3 12 0",
+    happy: "M-8-2q8 11 16 0z",
+    proud: "M-6 0q7 5 13-2",
+    shock: "M-3.500 1a3.500 4.500 0 1 0 7 0a3.500 4.500 0 1 0-7 0z",
+    strain: "M-7-1h14v5h-14zM-2-1v5M3-1v5",
+    deadpan: "M-5 0h10",
+    sleepy: "M-3 1q3 3 6 0",
+    sad: "M-6 3q6-5 12 0",
+    dizzy: "M-7 1q2-4 4 0t4 0 4 0",
+    shut: "M-5 1q5 2 10 0",
+    suspicious: "M-5 1l10-2",
+    focus: "M-4 0h8"
+  };
+  var REST_MOUTH = { rhea: "deadpan", juno: "happy" };
+  var mouth = (k, x, y, face, open, s = 1) => {
+    const kind = face === "calm" ? REST_MOUTH[k] ?? "calm" : face, light = k === "kai" ? "#fff" : "#000";
+    if (open > 0.25) return `<ellipse cx="${x}" cy="${y + 1}" rx="${n1(4.5 * s)}" ry="${n1(1.5 + open * 4)}" fill="#fff" stroke="${light === "#fff" ? "#000" : "#000"}" stroke-width="2.200"/>`;
+    return `<path transform="translate(${x} ${y}) scale(${s} 1)" d="${MOUTHS[kind]}" fill="${/z$/.test(MOUTHS[kind]) || kind === "strain" ? "#fff" : "none"}" stroke="${kind === "strain" || kind === "happy" || kind === "shock" ? "#000" : light}" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/>`;
+  };
+  var HEN = '<path d="M36 16c-6-8 2-14 6-9 1-9 11-9 11 0 6-6 13 0 7 9z" fill="#D9563F" stroke="#000" stroke-width="2"/><path d="M26 32c2-22 46-22 48 0z" fill="#fff" stroke="#000" stroke-width="2.400"/>';
+  var PAPER = '<path d="M22 30L50 2l28 28q-28-8-56 0z" fill="#fff" stroke="#000" stroke-width="2.400" stroke-linejoin="round"/><path d="M50 2L44 26" stroke="#000" stroke-width="1.600"/>';
+  function headArt(k, view, face, o = {}) {
+    const dx = o.dx ?? 0, dy = o.dy ?? 0, wear = o.wear ?? [], hat = wear.includes("chicken_hat"), blink = !!o.blink, open = o.open ?? 0;
+    const over = (hat ? HEN : "") + (wear.includes("paper_hat") ? PAPER : "");
+    if (view === "back") {
+      return `<path d="M30 42c0-14 8-22 20-22s20 8 20 22c0 20-8 31-20 31S30 62 30 42z" fill="#fff" ${INK} stroke-width="2.600"/>${HAIR[k].back}${over}` + (wear.includes("headset") ? '<path d="M27 46c-4-40 50-40 46 0" fill="none" stroke="#000" stroke-width="3.500"/>' : "") + (wear.includes("towel_head") ? '<path d="M24 40c-2-34 54-34 52 0l2 28H22z" fill="#fff" stroke="#000" stroke-width="2.400" stroke-linejoin="round"/>' : "");
+    }
+    if (view === "side") {
+      return `<path d="M32 44c0-15 8-24 20-24 11 0 18 7 19 17l1 5 5 7c1 2-1 3-4 3l0 5c0 3 0 5-1 7-1 6-8 8-16 8-14 0-24-11-24-28z" fill="#fff" ${INK} stroke-width="2.600"/>` + (hat ? "" : HAIR[k].side) + `<path d="M41 45c-4-3-8 1-6 6 1 3 4 4 6 2" fill="#fff" ${INK} stroke-width="2"/>` + eye(63, 45, face, blink, -1) + brow(63, 45, face, 1) + mouth(k, 66, 61, face, open, 0.6) + (k === "milo" ? '<g fill="none" stroke="#000" stroke-width="2.400"><circle cx="63" cy="45" r="6.500"/><path d="M56 44L41 47"/></g>' : "") + (wear.includes("sunglasses") ? '<path d="M42 41h31v4c-1 7-15 7-17 0H42z" fill="#000"/>' : "") + over + (wear.includes("headset") ? '<path d="M44 46c-8-38 18-38 8 0" fill="none" stroke="#000" stroke-width="3.500"/><rect x="37" y="42" width="14" height="16" rx="7" fill="#8A6BD1" stroke="#000" stroke-width="2"/><path d="M46 57q8 10 22 8" fill="none" stroke="#000" stroke-width="2.200"/>' : "") + (wear.includes("towel_head") ? '<path d="M28 60c-10-46 46-56 48-26-14 2-22 2-24 34z" fill="#fff" stroke="#000" stroke-width="2.400" stroke-linejoin="round"/>' : "");
+    }
+    const ex = 8.5 * (1 - Math.abs(dx) / 40);
+    return `<path d="M30 42c0-14 8-22 20-22s20 8 20 22c0 20-8 33-20 33S30 62 30 42z" fill="#fff" ${INK} stroke-width="2.600"/>${hat ? "" : HAIR[k].front}<g transform="translate(${n1(dx)} ${n1(dy)})">${eye(50 - ex, 46, face, blink, -1)}${eye(50 + ex, 46, face, blink, 1)}${brow(50 - ex, 46, face, -1)}${brow(50 + ex, 46, face, 1)}<path d="M${50 + dx * 0.15} 48l${dx > 3 ? 2.5 : -2} 6h${dx > 3 ? -3 : 3}" fill="none" ${INK} stroke-width="1.800"/>${mouth(k, 50, 61, face, open)}` + (k === "milo" ? `<g fill="none" stroke="#000" stroke-width="2.400"><circle cx="${50 - ex - 0.5}" cy="46" r="6.500"/><circle cx="${50 + ex + 0.5}" cy="46" r="6.500"/><path d="M47.500 45h5"/></g>` : "") + (wear.includes("sunglasses") ? '<path d="M31 41h38v4c0 6-14 7-17 0h-4c-3 7-17 6-17 0z" fill="#000"/>' : "") + "</g>" + over + (wear.includes("headset") ? '<path d="M28 46c-4-40 48-40 44 0" fill="none" stroke="#000" stroke-width="3.500"/><rect x="22" y="42" width="8" height="14" rx="4" fill="#8A6BD1" stroke="#000" stroke-width="2"/><rect x="70" y="42" width="8" height="14" rx="4" fill="#8A6BD1" stroke="#000" stroke-width="2"/><path d="M27 56c2 10 8 12 14 12" fill="none" stroke="#000" stroke-width="2.200"/>' : "") + (wear.includes("towel_head") ? '<path d="M24 72c-6-66 58-66 52 0l-9-2c4-40-38-40-34 0z" fill="#fff" stroke="#000" stroke-width="2.400" stroke-linejoin="round"/>' : "");
+  }
+  function portrait(k, face = "calm") {
+    return `<svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="#f3f3f3"/><path d="M12 108c0-20 15-28 38-28s38 8 38 28z" fill="${LOOKS[k].top}" stroke="#000" stroke-width="2.600"/><path d="M42 68v14q8 7 16 0V68" fill="#fff" stroke="#000" stroke-width="2.600"/>${headArt(k, "front", face)}</svg>`;
+  }
+  function drawBody(k, b, face, o = {}) {
+    const look = LOOKS[k], s = look.height, parts = [];
+    const zOf = (...q) => q.reduce((m, p) => m + p[2], 0) / q.length;
+    const mid = zOf(b.hip, b.neck);
+    const arm = (j, id) => {
+      const z = Math.max(zOf(j[1], j[2]), zOf(j[1], j[1], j[2]));
+      parts.push({ z: z + (z > mid ? 9 : -9), svg: poly(j, 13 * s, "#000") + poly([j[0], j[1]], 8 * s, look.top) + poly([j[1], j[2]], 8 * s, "#fff") + `<circle cx="${n1(j[2][0])}" cy="${n1(project(j[2])[1])}" r="${n1(5.2 * s)}" fill="#fff" ${INK} stroke-width="2.400" data-h="${id}"/>` });
+    };
+    const leg = (j, toe) => {
+      const ankle = add(j[2], [0, 0, 0]), body = poly(j, 14.5 * s, "#000") + (look.shorts ? poly([mix3(j[0], j[1], 0.72), j[1], j[2]], 9 * s, "#fff") : "");
+      parts.push({ z: zOf(...j) - 1, svg: body + poly([ankle, toe], 12 * s, "#000") + poly([ankle, toe], 7 * s, look.shoe) });
+    };
+    leg(b.legL, b.toeL);
+    leg(b.legR, b.toeR);
+    const ring = (c, left, w, d) => Array.from({ length: 12 }, (_, i) => {
+      const a = i * 30 * DEG;
+      return project(add(add(c, left, Math.cos(a) * w * s), b.fwd, Math.sin(a) * d * s));
+    });
+    const shape = hull([...ring(add(b.neck, b.up, -2 * s), b.left, 12.5 * look.wide, 7), ...ring(add(b.neck, b.up, -9 * s), b.left, 17 * look.wide, 10), ...ring(add(b.hip, b.up, 1 * s), b.hipLeft, 14.5 * look.wide, 10)]);
+    const outline = `<polygon points="${shape.map((q) => q.map(n1).join()).join(" ")}" fill="${look.top}" ${INK} stroke-width="${n1(5 * s)}"/><polygon points="${shape.map((q) => q.map(n1).join()).join(" ")}" fill="${look.top}"/>`;
+    const seat = `<polygon points="${hull([...ring(b.hip, b.hipLeft, 14 * look.wide, 10), ...ring(add(b.hip, b.up, -7 * s), b.hipLeft, 12, 8)]).map((q) => q.map(n1).join()).join(" ")}" fill="#000" ${INK} stroke-width="4"/>`;
+    parts.push({ z: mid - 2, svg: seat }, { z: mid, svg: outline });
+    if (o.cape) {
+      const from = add(b.neck, b.fwd, -9 * s), w = 15, q = (l, u, f2) => at2(add(add(add(from, b.left, l * s), b.up, u * s), b.fwd, f2 * s));
+      parts.push({ z: mid + (b.fwd[2] > 0 ? -12 : 12), svg: `<path d="M${q(-w, -2, 0)}L${q(-30, -62, -16)}L${q(0, -56, -20)}L${q(30, -62, -16)}L${q(w, -2, 0)}z" fill="#fff" ${INK} stroke-width="2.600"/>` });
+    }
+    if (o.apron) {
+      const q = (l, u, f2) => at2(add(add(add(b.hip, b.hipLeft, l * s), b.up, u * s), b.fwd, f2 * s));
+      parts.push({ z: mid + (b.fwd[2] > -0.3 ? 3 : -9), svg: `<path d="M${q(-14, 6, 9)}L${q(-17, -34, 13)}L${q(17, -34, 13)}L${q(14, 6, 9)}z" fill="#fff" ${INK} stroke-width="2.600"/>` });
+    }
+    if (o.medal && b.fwd[2] > -0.3) {
+      const q = (l, u, f2) => project(add(add(add(b.neck, b.left, l * s), b.up, u * s), b.fwd, f2 * s)), [mx, my] = q(0, -26, 12);
+      parts.push({ z: mid + 2, svg: `<path d="M${q(-9, -2, 6).map(n1).join(" ")}L${n1(mx)} ${n1(my)}L${q(9, -2, 6).map(n1).join(" ")}" fill="none" stroke="#D9563F" stroke-width="4"/><circle cx="${n1(mx)}" cy="${n1(my + 5)}" r="8" fill="#F2B84B" stroke="#000" stroke-width="2.200"/>` });
+    }
+    const f = b.headFwd, h = b.headUp, ear = h[0] * f[1] - h[1] * f[0];
+    const view = Math.abs(ear) > 0.62 ? "side" : f[2] < -0.3 || f[1] < -0.8 ? "back" : "front", flip = view === "side" && ear > 0 ? -1 : 1;
+    const [ux, uy] = [b.headUp[0], -b.headUp[1] + b.headUp[2] * VIEW.depth], show = Math.hypot(ux, uy);
+    const angle = show > 0.3 ? Math.atan2(ux, -uy) / DEG : 0;
+    const [hx, hy] = project(b.head), scale = 0.84 * s;
+    const neck = poly([add(b.neck, b.up, -3 * s), mix3(b.neck, b.head, 0.5)], 13 * s, "#000") + poly([add(b.neck, b.up, -3 * s), mix3(b.neck, b.head, 0.5)], 8 * s, "#fff");
+    parts.push({ z: mid + (b.up[2] > 0.3 ? 14 : 3), svg: neck });
+    parts.push({ z: mid + (b.up[2] > 0.3 ? 16 : b.up[2] < -0.3 ? -6 : 5), svg: `<g transform="translate(${n1(hx)} ${n1(hy)}) rotate(${n1(angle)}) scale(${n1(scale * flip * 100)}e-2 ${n1(scale * 100)}e-2) translate(-50 -47)">${headArt(k, view, face, { ...o, dx: view === "front" ? f[0] * 15 : 0, dy: view === "front" ? -f[1] * 13 : 0 })}</g>` });
+    arm(b.armL, "l");
+    arm(b.armR, "r");
+    return parts;
+  }
+
+  // props.ts
+  var S = 'stroke="#000" stroke-linejoin="round" stroke-linecap="round"';
+  var esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  var plate = (r) => `<circle r="${r}" fill="#333" ${S} stroke-width="2.400"/><circle r="${r * 0.55}" fill="none" stroke="#fff" stroke-width="1.600"/><circle r="3" fill="#fff"/>`;
+  var PROPS = {
+    notebook: {
+      foot: 8,
+      art: `<path d="M0 9L-15 5V-13L0-9L15-13V5z" fill="#fff" ${S} stroke-width="2.400"/><path d="M0-9V9M-11-7l7 2M-11-2l7 2M4-5l7-2M4 0l7-2" fill="none" ${S} stroke-width="1.400"/>`,
+      broken: `<path d="M-9-13H10V10H-9z" fill="#F2B84B" ${S} stroke-width="2.400"/><path d="M-5-13V10M-1-6H6" ${S} stroke-width="1.600"/>`
+    },
+    jar: { foot: 15, art: `<path d="M-12-15H12v5q5 3 5 8v13q0 5-5 5h-24q-5 0-5-5v-13q0-5 5-8z" fill="#eef6fb" ${S} stroke-width="2.400"/><path d="M-13-16H13" ${S} stroke-width="5"/>${[[-9, 11], [-2, 12], [6, 11], [11, 8], [-6, 5], [2, 5], [8, 2], [-10, 2]].map(([x, y], i) => `<ellipse cx="${x}" cy="${y}" rx="4.500" ry="3.500" fill="${i % 3 ? "#8f8f8f" : "#c9c9c9"}" ${S} stroke-width="1.200"/>`).join("")}` },
+    pebble: { foot: 5, round: true, art: `<path d="M-7 1q0-7 8-6 7 1 6 6-1 4-7 4t-7-4z" fill="#8f8f8f" ${S} stroke-width="2"/>` },
+    calculator: { foot: 12, art: `<rect x="-10" y="-14" width="20" height="27" rx="3" fill="#333" ${S} stroke-width="2.200"/><rect x="-7" y="-11" width="14" height="7" fill="#cfe3d8"/><path d="M-6 0h2M-1 0h2M4 0h2M-6 4.500h2M-1 4.500h2M4 4.500h2M-6 9h2M-1 9h2M4 9h2" stroke="#fff" stroke-width="2.600"/>` },
+    level: { foot: 5, art: `<rect x="-28" y="-6" width="56" height="12" rx="2" fill="#F2B84B" ${S} stroke-width="2.200"/><rect x="-10" y="-3.500" width="20" height="7" rx="3.500" fill="#d7f0b8" ${S} stroke-width="1.500"/><circle cx="2" r="2.400" fill="#fff" ${S} stroke-width="1.200"/>` },
+    scissors: { foot: 8, art: `<path d="M-6 8L6-14M6 8L-6-14" ${S} stroke-width="3"/><g fill="#D9563F" ${S} stroke-width="2"><circle cx="-8" cy="11" r="6"/><circle cx="8" cy="11" r="6"/></g><circle cx="-8" cy="11" r="2.500" fill="#fff"/><circle cx="8" cy="11" r="2.500" fill="#fff"/>` },
+    ribbon_piece: { foot: 6, art: `<path d="M-22-3q8-9 16-2t16 0 14-3v9q-6 5-14 3t-16 0-16 2z" fill="#D9563F" ${S} stroke-width="2"/>` },
+    handle: { foot: 34, art: `<path d="M-14 0H14" ${S} stroke-width="5"/>` },
+    pen: { foot: 2, art: `<path d="M-1 3L7-13" ${S} stroke-width="4.500"/><path d="M0 1L7-13" stroke="#F2B84B" stroke-width="1.800"/>` },
+    paper: { foot: 10, art: `<path d="M-10-13H10V13H-10z" fill="#fff" ${S} stroke-width="2.200"/><path d="M-6-7H6M-6-2H6M-6 3H2" ${S} stroke-width="1.400"/>` },
+    trophy: {
+      foot: 5,
+      art: `<path d="M-11-30H11v11c0 14-22 14-22 0z" fill="#F2B84B" ${S} stroke-width="2.400"/><path d="M-11-27c-11-2-9 11 1 11M11-27c11-2 9 11-1 11M0-9v8" fill="none" ${S} stroke-width="2.400"/><path d="M-9-2H9V5H-9z" ${S} stroke-width="2"/>`,
+      broken: `<path d="M-9-2H9V5H-9z" ${S} stroke-width="2"/>`
+    },
+    trophy_cup: { foot: 6, round: true, art: `<g transform="translate(0 13)"><path d="M-11-30H11v11c0 14-22 14-22 0z" fill="#F2B84B" ${S} stroke-width="2.400"/><path d="M-11-27c-11-2-9 11 1 11M11-27c11-2 9 11-1 11M0-9v5" fill="none" ${S} stroke-width="2.400"/></g>` },
+    medal: { foot: 6, worn: "medal", art: `<path d="M-7-18L0-3L7-18" fill="none" stroke="#D9563F" stroke-width="4"/><circle cy="3" r="8" fill="#F2B84B" ${S} stroke-width="2.400"/><circle cy="3" r="3.500" fill="none" stroke="#000" stroke-width="1.300"/>` },
+    water: { foot: 13, art: `<rect x="-7" y="-14" width="14" height="27" rx="4" fill="#bfe0ff" ${S} stroke-width="2.400"/><path d="M-5-20H5v6H-5z" ${S} stroke-width="1.500"/><path d="M-3-6v12" stroke="#fff" stroke-width="2.500" stroke-linecap="round"/>` },
+    dumbbell: { foot: 8, round: true, art: `<path d="M-13 0H13" ${S} stroke-width="5"/><path d="M-14-8V8M14-8V8" ${S} stroke-width="8"/><path d="M-20-4v8M20-4v8" ${S} stroke-width="5"/>` },
+    plate: { foot: 17, round: true, art: plate(17) },
+    foam_roller: { foot: 9, round: true, art: `<rect x="-24" y="-9" width="48" height="18" rx="9" fill="#9ed3b8" ${S} stroke-width="2.400"/><ellipse cx="16" rx="5" ry="6" fill="#fff" ${S} stroke-width="1.800"/><path d="M-14-5v10M-5-5v10" stroke="#000" stroke-width="1.300"/>` },
+    metronome: { foot: 3, art: `<path d="M-8-26H8L13 3H-13z" fill="#d9a066" ${S} stroke-width="2.400"/><path d="M-9-4H9" ${S} stroke-width="1.600"/><path d="M0-5L6-32" ${S} stroke-width="2"/><circle cx="4" cy="-22" r="2.800"/>` },
+    stopwatch: { foot: 9, art: `<circle r="10" fill="#fff" ${S} stroke-width="2.600"/><path d="M0-10v-5M-3-15h6M0 0V-6M0 0l4 2" fill="none" ${S} stroke-width="2"/>` },
+    laptop: { foot: 3, art: `<path d="M-19-22H19V1H-19z" fill="#d8d8d8" ${S} stroke-width="2.400"/><path d="M-13-15H6M-13-10H11M-13-5H2" ${S} stroke-width="1.400"/><path d="M-24 2H24l-3 5h-42z" fill="#fff" ${S} stroke-width="2.200"/>`, broken: `<path d="M-22 0H22v6H-22z" fill="#d8d8d8" ${S} stroke-width="2.400"/><path d="M-22 3H22" ${S} stroke-width="1.200"/>` },
+    phone: { foot: 9, art: `<rect x="-6" y="-11" width="12" height="21" rx="2.500" ${S} stroke-width="2"/><rect x="-4.500" y="-8" width="9" height="14" fill="#fff"/>` },
+    megaphone: { foot: 6, art: `<path d="M-6-5L20-16V12L-6 2z" fill="#fff" ${S} stroke-width="2.400"/><path d="M-2 3v8" ${S} stroke-width="4"/>` },
+    balloon: { foot: 4, art: `<path d="M0 0q8-22 0-46" fill="none" ${S} stroke-width="1.500"/><ellipse cy="-62" rx="15" ry="18" fill="#D9563F" ${S} stroke-width="2.400"/><path d="M-6-70q2-4 6-4" fill="none" stroke="#fff" stroke-width="2.200" stroke-linecap="round"/>` },
+    flower: { foot: 8, art: `<path d="M0 8V-12" ${S} stroke-width="2.200"/><g fill="#fff" ${S} stroke-width="1.800"><circle cx="-6" cy="-16" r="5"/><circle cx="6" cy="-16" r="5"/><circle cy="-22" r="5"/><circle cy="-10" r="5"/></g><circle cy="-16" r="3.500" fill="#F2B84B"/>` },
+    coin: { foot: 5, round: true, art: `<circle r="6" fill="#F2B84B" ${S} stroke-width="2.200"/><path d="M0-2.500v5" ${S} stroke-width="1.600"/>` },
+    tape: { foot: 8, round: true, art: `<circle r="8" fill="#e8c98f" ${S} stroke-width="2.300"/><circle r="3.500" fill="#fff" ${S} stroke-width="1.800"/>` },
+    key: { foot: 4, art: `<circle cx="-5" r="5" fill="#F2B84B" ${S} stroke-width="2"/><path d="M0 0H11M8 0v4" fill="none" ${S} stroke-width="2.200"/>` },
+    towel: { foot: 5, worn: "cape", art: `<path d="M-14-5q14 7 28 0l2 22q-16 6-32 0z" fill="#fff" ${S} stroke-width="2.400"/><path d="M-13 9q13 5 27 0" fill="none" stroke="#3E7BFA" stroke-width="2.200"/>` },
+    banner: { foot: 14, art: `<path d="M-40-14H40V14H-40z" fill="#fff" ${S} stroke-width="2.600"/><path d="M-40-14V14M40-14V14" ${S} stroke-width="5"/>` },
+    rope: { foot: 4, art: `<path d="M-14 2c4-12 24-12 26-2s-20 8-16-2 14-4 14 0" fill="none" ${S} stroke-width="3.200"/><path d="M-14 2c4-12 24-12 26-2s-20 8-16-2 14-4 14 0" fill="none" stroke="#e8c98f" stroke-width="1.200"/>` },
+    cushion: { foot: 6, art: `<path d="M-20-5q20-6 40 0q4 6 0 11q-20 4-40 0q-4-5 0-11z" fill="#c9b8ef" ${S} stroke-width="2.300"/>` },
+    umbrella: { foot: 10, art: `<path d="M0 12V-52" ${S} stroke-width="3"/><path d="M0 12q0 7 6 5" fill="none" ${S} stroke-width="3"/><path d="M-36-46c4-34 68-34 72 0-7-6-12-6-18 0-6-6-12-6-18 0-6-6-12-6-18 0-6-6-11-6-18 0z" fill="#F2B84B" ${S} stroke-width="2.400"/>` },
+    ruler: { foot: 4, art: `<path d="M-26-5H26V5H-26z" fill="#e8c98f" ${S} stroke-width="2.200"/><path d="M-19-5v5M-12-5v3M-5-5v5M2-5v3M9-5v5M16-5v3" stroke="#000" stroke-width="1.300"/>` },
+    sign: { foot: 30, art: `<path d="M0 30V-12" ${S} stroke-width="4"/><path d="M-30-44H30V-12H-30z" fill="#fff" ${S} stroke-width="2.600"/>` },
+    bag: { foot: 15, art: `<path d="M-14-13c0-16 28-16 28 0" fill="none" ${S} stroke-width="3"/><path d="M-28-13H28l3 28H-31z" fill="#333" ${S} stroke-width="2.400"/><path d="M-22-4H22" stroke="#fff" stroke-width="2"/>` },
+    charger: { foot: 6, art: `<rect x="-7" y="-12" width="14" height="19" rx="3" fill="#fff" ${S} stroke-width="2.200"/><path d="M1-9l-4 7h5l-3 6" fill="none" stroke="#F2B84B" stroke-width="2.200" stroke-linejoin="round"/><path d="M0 7q0 9 12 7" fill="none" ${S} stroke-width="1.800"/>` },
+    cup: { foot: 9, art: `<path d="M-8-11H8L6 9H-6z" fill="#fff" ${S} stroke-width="2.300"/><path d="M-7-4H7L6 3H-6z" fill="#c98b4b"/><path d="M-9-11H9" ${S} stroke-width="4"/>` },
+    sticky: { foot: 8, art: `<path d="M-9-9H9V4L4 9H-9z" fill="#F2D94B" ${S} stroke-width="2"/><path d="M-5-3H5M-5 2H1" ${S} stroke-width="1.400"/>` },
+    egg: { foot: 7, round: true, art: `<path d="M0-9c6 0 8 8 8 11s-4 6-8 6-8-3-8-6 2-11 8-11z" fill="#fff" ${S} stroke-width="2.200"/>` },
+    kettlebell: { foot: 24, art: `<path d="M-8 6c-6-16 22-16 16 0" fill="none" ${S} stroke-width="5"/><circle cy="13" r="12" fill="#333" ${S} stroke-width="2.400"/>` },
+    ball: { foot: 28, round: true, art: `<circle r="28" fill="#c9b8ef" ${S} stroke-width="2.600"/><path d="M-24-10q24 12 48 0M-26 8q26 12 52 0" fill="none" stroke="#000" stroke-width="1.300"/>` },
+    tube: { foot: 5, round: true, art: `<path d="M-20-5H18V5H-20z" fill="#fff" ${S} stroke-width="2.200"/><ellipse cx="18" rx="3" ry="5" fill="#ddd" ${S} stroke-width="1.800"/>` },
+    gong: { foot: 14, art: `<path d="M-20-14H20" ${S} stroke-width="3"/><circle cy="4" r="16" fill="#F2B84B" ${S} stroke-width="2.600"/><circle cy="4" r="6" fill="none" stroke="#000" stroke-width="1.500"/>` },
+    sunglasses: { foot: 4, worn: "sunglasses", art: `<path d="M-15-3H15v3c0 6-11 6-13 0h-4c-2 6-13 6-13 0z" ${S} stroke-width="2"/>` },
+    headset: { foot: 8, worn: "headset", art: `<path d="M-10 6c-4-26 24-26 20 0" fill="none" ${S} stroke-width="3"/><rect x="-13" y="2" width="7" height="11" rx="3" fill="#8A6BD1" ${S} stroke-width="1.800"/><rect x="6" y="2" width="7" height="11" rx="3" fill="#8A6BD1" ${S} stroke-width="1.800"/>` },
+    chicken_hat: { foot: 4, worn: "chicken_hat", art: `<path d="M-9-10c-4-6 1-10 4-6 1-6 8-6 8 0 4-4 9 0 5 6z" fill="#D9563F" ${S} stroke-width="1.800"/><path d="M-17 4c2-19 32-19 34 0z" fill="#fff" ${S} stroke-width="2.200"/>` },
+    paper_hat: { foot: 3, worn: "paper_hat", art: `<path d="M-20 3L0-17L20 3q-20-6-40 0z" fill="#fff" ${S} stroke-width="2.200"/>` }
+  };
+  var wrap = (t, n) => t.length <= n ? [t] : t.length <= n * 2 ? [t.slice(0, Math.ceil(t.length / 2)), t.slice(Math.ceil(t.length / 2))] : [t.slice(0, n), t.slice(n, n * 2)];
+  var lines = (t, n, size, y = 0) => {
+    const r = wrap(t, n);
+    return r.map((x, i) => `<text x="0" y="${(y + (i - (r.length - 1) / 2) * size * 1.35 + size * 0.35).toFixed(1)}" text-anchor="middle" font-size="${size}" font-weight="700">${esc(x)}</text>`).join("");
+  };
+  var SET = {
+    mirror: { reach: 112, wide: 40, art: (f) => `<g transform="scale(${f} 1)"><path d="M-16 4L18-10V-176L-16-160z" fill="#e9f2f8" ${S} stroke-width="4"/></g>` },
+    board: { reach: 0, back: true, wide: 130, art: (_f, t) => `<rect x="-66" y="-176" width="132" height="66" rx="4" fill="#fff" ${S} stroke-width="2.600"/>${t ? `<g transform="translate(0 -143)">${lines(t, 10, 13)}</g>` : ""}` },
+    bench: { reach: 0, wide: 100, top: 38, art: () => `<path d="M-38-32V0M38-32V0M-46 0h16M30 0h16" ${S} stroke-width="5"/><rect x="-52" y="-42" width="104" height="12" rx="6" fill="#c9c9c9" ${S} stroke-width="2.600"/>` },
+    stool: { reach: 40, wide: 44, top: 34, art: () => `<path d="M-14-30L-18 0M14-30L18 0M-16-12h32" ${S} stroke-width="4"/><rect x="-22" y="-37" width="44" height="9" rx="3" fill="#e8c98f" ${S} stroke-width="2.600"/>` },
+    box: { reach: 46, wide: 56, top: 40, art: () => `<path d="M-26-40H26V0H-26z" fill="#e8c98f" ${S} stroke-width="2.600"/><path d="M-26-28H26M-8-40v12M8-40v12" ${S} stroke-width="1.600"/>` },
+    door: { reach: 66, wide: 50, art: (f) => `<g transform="scale(${f} 1)"><path d="M-18 4L16-10V-168L-18-154z" fill="#d9d2c5" ${S} stroke-width="3.400"/><circle cx="-10" cy="-76" r="3.500"/></g>` },
+    rack: { reach: 0, back: true, wide: 130, art: () => `<path d="M-52 0V-130M52 0V-130M-62 0h20M42 0h20" ${S} stroke-width="6"/><path d="M-84-108H84" ${S} stroke-width="5"/>${[-76, -68, 68, 76].map((x) => `<path d="M${x}-${x % 2 ? 126 : 130}V-86" ${S} stroke-width="7"/>`).join("")}` },
+    machine: { reach: 0, back: true, wide: 130, art: (_f, t) => `<path d="M50 0V-206H-6M36 0h28" fill="none" ${S} stroke-width="6"/>${t === "busy" ? "" : `<path d="M0-206v30" stroke="#000" stroke-width="2"/><path d="M-36-168q36-16 72 0" fill="none" ${S} stroke-width="5"/>`}${[0, 1, 2, 3, 4].map((i) => `<rect x="39" y="${-60 + i * 11}" width="22" height="9" fill="${i < 2 ? "#fff" : "#999"}" ${S} stroke-width="1.800"/>`).join("")}` },
+    legpress: { reach: 0, wide: 130, art: (f) => `<g transform="scale(${f} 1)"><path d="M-54 0h118M-46 0L-62-58M48 0V-96" fill="none" ${S} stroke-width="6"/><path d="M-56-20h40" ${S} stroke-width="10"/></g>` },
+    scale: { reach: 0, wide: 50, top: 9, art: () => `<path d="M-24-9H24L27 0H-27z" fill="#fff" ${S} stroke-width="2.600"/><path d="M-8-5H8" ${S} stroke-width="2"/>` },
+    mat: { reach: 0, wide: 150, art: () => `<path d="M-74-8H66L74 8H-66z" fill="#cfe3d8" ${S} stroke-width="2.400"/>` },
+    carpet: { reach: 0, wide: 170, art: () => `<path d="M-86-8H78L86 8H-78z" fill="#D9563F" ${S} stroke-width="2.400"/>` },
+    hoop: { reach: 40, wide: 60, art: () => `<ellipse rx="34" ry="11" fill="none" stroke="#000" stroke-width="2.400" stroke-dasharray="6 5"/>` },
+    podium: { reach: 0, wide: 150, top: 34, art: () => `<path d="M-72 0V-20H-24V-34H24V-14H72V0z" fill="#fff" ${S} stroke-width="3"/><path d="M-24-20V0M24-14V0" ${S} stroke-width="2"/>${lines("1", 2, 17, -16)}<g transform="translate(-48 0)">${lines("2", 2, 11, -9)}</g><g transform="translate(48 0)">${lines("3", 2, 9, -7)}</g>` },
+    treadmill: { reach: 0, wide: 140, top: 10, art: (f) => `<g transform="scale(${f} 1)"><path d="M-62-10H52V0H-62z" fill="#c9c9c9" ${S} stroke-width="2.600"/><path d="M-54-6H40" ${S} stroke-width="3"/><path d="M50-6L62-92M62-92H40" fill="none" ${S} stroke-width="5"/><path d="M50-104H70V-88H50z" ${S} stroke-width="2"/></g>` },
+    locker: { reach: 0, back: true, wide: 90, art: () => `<path d="M-40-150H40V0H-40z" fill="#dfe5ea" ${S} stroke-width="3"/><path d="M0-150V0M-28-136h16M-28-130h16M12-136h16M12-130h16" ${S} stroke-width="2"/><circle cx="-7" cy="-76" r="2.500"/><circle cx="7" cy="-76" r="2.500"/>` },
+    ladder: { reach: 40, wide: 60, top: 58, art: () => `<path d="M-10-86L-28 0M10-86L28 0M-10-86H10M-14-66H14M-19-44H19M-23-22H23" fill="none" ${S} stroke-width="5"/>` },
+    rower: { reach: 0, wide: 170, top: 28, art: (f) => `<g transform="scale(${f} 1)"><path d="M-66 0V-20M70 0V-96M-74 0H82" fill="none" ${S} stroke-width="6"/><path d="M-72-24H4" ${S} stroke-width="9"/><path d="M52-4L60-40" ${S} stroke-width="7"/><rect x="60" y="-84" width="22" height="66" fill="#fff" ${S} stroke-width="3"/><path d="M62-70h18M62-58h18M62-46h18M62-34h18" ${S} stroke-width="3"/></g>` },
+    ribbon: { reach: 0, wide: 170, art: (_f, t) => `<path d="M-74 0V-66M74 0V-66M-84 0h20M64 0h20" ${S} stroke-width="5"/>${t === "cut" ? '<path d="M-74-60q12 34 4 58M74-60q-12 34-4 58" fill="none" stroke="#000" stroke-width="10"/><path d="M-74-60q12 34 4 58M74-60q-12 34-4 58" fill="none" stroke="#D9563F" stroke-width="6.500"/>' : `<path d="M-74-65Q0-54 74-65V-56Q0-45-74-56z" fill="#D9563F" ${S} stroke-width="2"/><path d="M0-52l-13-9v18zM0-52l13-9v18z" fill="#D9563F" ${S} stroke-width="2"/>`}` },
+    clock: { reach: 0, back: true, wide: 60, art: () => `<circle cy="-176" r="22" fill="#fff" ${S} stroke-width="4"/><path d="M0-176V-190M0-176l9 5" ${S} stroke-width="3"/>` },
+    dumbbell_rack: { reach: 62, wide: 90, art: () => `<path d="M-42 0V-62M42 0V-62M-46-24H46M-46-56H46" ${S} stroke-width="4.500"/>${[-28, 0, 28].map((x) => `<g transform="translate(${x} -33) scale(.62)">${'<path d="M-13 0H13" stroke="#000" stroke-width="5"/><path d="M-14-8V8M14-8V8" stroke="#000" stroke-width="9" stroke-linecap="round"/>'}</g><g transform="translate(${x} -64) scale(.52)"><path d="M-13 0H13" stroke="#000" stroke-width="5"/><path d="M-14-8V8M14-8V8" stroke="#000" stroke-width="9" stroke-linecap="round"/></g>`).join("")}` }
+  };
+
+  // stage.ts
+  var PARTNERS = Object.keys(LOOKS);
+  var POCKET = ["notebook", "pen", "paper", "coin", "key", "phone", "tape", "medal", "sunglasses", "paper_hat", "stopwatch", "flower", "ruler", "sticky", "egg", "charger", "umbrella", "tube", "pebble", "calculator", "level", "scissors", "ribbon_piece"];
+  var HEAVY = ["dumbbell", "kettlebell"];
+  var SMALL = ["trophy", "medal", "water", "cup", "coin", "egg", "notebook", "laptop", "jar", "metronome", "flower", "stopwatch", "calculator"];
+  var WEIGHTS = ["barbell", "barbell_back", "dumbbells", "pulley"];
+  var ONE_THING = ["walk", "run", "tiptoe", "turn", "step_back", "stomp", "jog", "spin", "jump", "climb", "step_down", "stand", "get_up", "pop_up", "sit", "lie", "crouch", "kneel", "bow", "nod", "shake_head", "look", "peek", "ignore", "sway", "tremble", "sigh", "sleep", "wait", "stay", "freeze", "dance", "say", "blow", "read", "cheer"];
+  var WITH_IT = ["put_down", "place", "hold", "hug", "show", "raise", "give", "throw", "toss", "drop", "wear", "put_on", "balance", "fall", "trip", "type", "unroll", "write", "take", "pick_up", "train", "flip", "hide", "shout", "close", "lower", "measure"];
+  var clone = (p) => ({ ...p, footL: [...p.footL], footR: [...p.footR], handL: [...p.handL], handR: [...p.handR] });
+  var clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  var curve = (u, ease) => {
+    const soft = u * u * (3 - 2 * u);
+    if (ease <= 0) return soft;
+    const c = 1.1, v = u - 1, snap = 1 + (c + 1) * v * v * v + c * v * v;
+    return mix(soft, snap, ease);
+  };
+  function blend(a, b, u) {
+    const o = {};
+    for (const k of Object.keys(a)) {
+      const p = a[k], q = b[k];
+      o[k] = Array.isArray(p) ? p.map((v, i) => mix(v, q[i], u)) : mix(p, q, u);
+    }
+    const out = o, far = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
+    out.handL[2] += Math.sin(Math.PI * u) * Math.min(14, far(a.handL, b.handL) * 0.22);
+    out.handR[2] += Math.sin(Math.PI * u) * Math.min(14, far(a.handR, b.handR) * 0.22);
+    return out;
+  }
+  function hand(p, h, s, w) {
+    if (typeof h !== "string") return [h[0] * s, h[1], h[2]];
+    const T = (a, b, c) => onTorso(p, [a * s, b, c]), sh = 17 * w;
+    const spots = {
+      side: () => {
+        const q = T(sh + 1, 37, 0), lying = Math.abs(p.tilt) > 45;
+        return lying ? T(sh + 8, -14, 0) : [q[0] + 6 * s, q[1] - 51, q[2] + 4];
+      },
+      hip: () => T(18, 4, 4),
+      chest: () => T(5, 25, 19),
+      belly: () => T(4, 8, 18),
+      cross: () => T(-11, 22, 16),
+      desk: () => T(7, 15, 27),
+      mouth: () => T(3, 55, 24),
+      eyes: () => T(6, 69, 25),
+      brow: () => T(16, 75, 15),
+      crown: () => T(6, 103, 2),
+      ear: () => T(26, 68, 4),
+      nape: () => T(12, 60, -16),
+      chin: () => T(3, 49, 21),
+      up: () => T(17, 106, 5),
+      upout: () => T(44, 92, 4),
+      out: () => T(66, 36, 4),
+      fwd: () => T(10, 38, 52),
+      fwdup: () => T(14, 66, 40),
+      low: () => T(12, 8, 44),
+      behind: () => T(4, 6, -13),
+      knee: () => [14 * s, 40, 26],
+      floor: () => [13 * s, 8, 36],
+      floorside: () => [40 * s, 8, 4],
+      toes: () => [11 * s, 12, 14],
+      point: () => T(2, 38, 56),
+      high: () => T(9, 84, 36),
+      press: () => T(16, 34, 54),
+      rackpos: () => T(17, 38, 12)
+    };
+    return (spots[h] ?? spots["side"])();
+  }
+  var Actor = class {
+    constructor(id, home, look = LOOKS[id]) {
+      this.id = id;
+      this.home = home;
+      this.look = look;
+      this.t = 0;
+      this.segs = [];
+      this.faces = [];
+      this.fx = [];
+      this.talk = [];
+      this.counted = 0;
+      this.lastDid = "";
+      this.repeats = false;
+      this.hl = "side";
+      this.hr = "side";
+      this.locked = false;
+      this.posture = "stand";
+      this.mood = "calm";
+      this.holding = {};
+      this.pose = clone(STAND);
+      this.pose.x = home;
+      Object.assign(this.pose, this.rest());
+      this.resolve();
+    }
+    /** How this one stands when nothing is asked of it. */
+    rest() {
+      const s = this.look.slump;
+      return { pitch: s * 0.7, headPitch: s * 0.7, hip: 73 - Math.max(0, s) * 0.15, back: Math.max(0, s) * 0.3 };
+    }
+    resolve() {
+      this.pose.handL = hand(this.pose, this.hl, 1, this.look.wide);
+      this.pose.handR = hand(this.pose, this.hr, -1, this.look.wide);
+    }
+    /** Moves to a changed posture in `d` seconds, at this character's own speed. */
+    to(d, patch, o = {}) {
+      const from = clone(this.pose), { hl: wantL, hr: wantR, ...rest } = patch, hl = this.locked ? void 0 : wantL, hr = this.locked ? void 0 : wantR, dur = Math.max(0.05, d * (o.raw ? 1 : this.look.tempo));
+      Object.assign(this.pose, rest);
+      if (hl !== void 0) this.hl = hl;
+      if (hr !== void 0) this.hr = hr;
+      this.resolve();
+      this.segs.push({ t0: this.t, t1: this.t + dur, from, to: clone(this.pose), ease: o.ease ?? this.look.snap, extra: o.extra });
+      this.t += dur;
+      return this;
+    }
+    /** Repeats a small movement on top of the present posture for `d` seconds. */
+    act(d, extra) {
+      return this.to(d, {}, { extra, raw: true });
+    }
+    wait(d) {
+      this.t += d;
+      return this;
+    }
+    size(v) {
+      return v * this.look.size;
+    }
+    turnTo(yaw, d = 0.35) {
+      let y = yaw;
+      while (y - this.pose.yaw > 180) y -= 360;
+      while (y - this.pose.yaw < -180) y += 360;
+      return Math.abs(y - this.pose.yaw) < 4 ? this : this.to(d * (0.6 + Math.abs(y - this.pose.yaw) / 200), { yaw: y, headYaw: 0 }, { extra: shuffle });
+    }
+    sample(T) {
+      let s;
+      for (const g of this.segs) {
+        if (g.t0 <= T) s = g;
+        else break;
+      }
+      if (!s) return clone(this.segs[0]?.from ?? this.pose);
+      const u = clamp((T - s.t0) / (s.t1 - s.t0), 0, 1), p = blend(s.from, s.to, curve(u, s.ease));
+      if (s.extra && u < 1) s.extra(u, T - s.t0, p);
+      return p;
+    }
+  };
+  var shuffle = (u, t, p) => {
+    p.footL[1] += Math.max(0, Math.sin(t * 22)) * 5 * Math.sin(Math.PI * u);
+    p.footR[1] += Math.max(0, -Math.sin(t * 22)) * 5 * Math.sin(Math.PI * u);
+  };
+  var at = (marks, t) => {
+    let v;
+    for (const m of marks) if (t >= m.t0 && t < m.t1) v = m.v;
+    return v;
+  };
+  var POSTURES = {
+    stand: (a) => ({ ...a.rest(), y: 0, tilt: 0, roll: 0, side: 0, twist: 0, headYaw: 0, headRoll: 0, footL: [10, 4, 0], footR: [-10, 4, 0], knees: 0.15, heel: 0 }),
+    crouch: () => ({ tilt: 0, roll: 0, hip: 26, back: 12, pitch: 30, side: 0, twist: 0, headPitch: -16, footL: [14, 4, 3], footR: [-14, 4, 3], knees: 0.55, heel: 0, hl: "knee", hr: "knee" }),
+    sit: (a) => ({ y: 0, tilt: 0, roll: 0, hip: 13, back: 4, pitch: 6 + Math.max(0, a.look.slump), side: 0, twist: 0, headPitch: a.look.slump * 0.5, footL: [-13, 6, 25], footR: [13, 6, 30], knees: 1, heel: 0, hl: [28, 18, 22], hr: [28, 18, 22] }),
+    seat: (a) => ({ tilt: 0, roll: 0, hip: 42, back: 0, pitch: 4 + Math.max(0, a.look.slump), side: 0, twist: 0, headPitch: a.look.slump * 0.5, footL: [12, 4, 32], footR: [-12, 4, 32], knees: 0.25, heel: 0, hl: [14, 46, 24], hr: [14, 46, 24] }),
+    kneel: () => ({ tilt: 0, roll: 0, hip: 37, back: 0, pitch: 4, side: 0, twist: 0, headPitch: 0, footL: [12, 4, 22], footR: [-11, 5, -30], knees: 0.1, heel: 0 }),
+    lie: () => ({ y: 0, tilt: -90, roll: 0, hip: 72, back: 0, pitch: 0, side: 0, twist: 0, headPitch: 0, headYaw: 0, footL: [10, 4, 0], footR: [-10, 4, 0], knees: 0.15, hl: "side", hr: "side" }),
+    prone: () => ({ y: 0, tilt: 90, roll: 0, hip: 72, back: 0, pitch: 0, side: 0, twist: 0, headPitch: -45, headYaw: 0, footL: [10, 4, 0], footR: [-10, 4, 0], hl: [24, 104, 14], hr: [24, 104, 14] }),
+    allfours: () => ({ y: 0, tilt: 0, roll: 0, hip: 38, back: 26, pitch: 84, side: 0, twist: 0, headPitch: -50, footL: [10, 5, -52], footR: [-10, 5, -52], knees: 0, hl: [17, 6, 14], hr: [17, 6, 14] })
+  };
+  var COMFORTABLE = 8.5;
+  var MAX_RATE = 1.7;
+  var Clip = class {
+    constructor(scene) {
+      /** Seconds, as played. */
+      this.duration = 0;
+      this.length = 0;
+      this.rate = 1;
+      this.missing = [];
+      this.actors = [];
+      this.things = {};
+      this.spots = {};
+      this.insets = [];
+      this.board = [];
+      this.box = [0, 0];
+      this.tall = 232;
+      this.signs = {};
+      this.cutAt = Infinity;
+      this.build(scene, 1);
+      if (this.length > COMFORTABLE * MAX_RATE) this.build(scene, clamp(COMFORTABLE * MAX_RATE / this.length, 0.45, 1));
+      this.rate = clamp(this.length / COMFORTABLE, 1, MAX_RATE);
+      this.duration = this.length / this.rate;
+      this.frame();
+    }
+    build(scene, pace) {
+      this.things = {};
+      this.spots = {};
+      this.insets = [];
+      this.board = [];
+      this.signs = {};
+      this.cutAt = Infinity;
+      this.missing.length = 0;
+      const look = (c) => ({ ...LOOKS[c], tempo: LOOKS[c].tempo * pace });
+      const seen = scene.steps.flatMap((s) => [s.who, s.to]).filter((n) => !!n && PARTNERS.includes(n));
+      const cast = scene.cast.filter((c) => seen.includes(c)).concat(seen.filter((c) => !scene.cast.includes(c)).filter((c, i, l) => l.indexOf(c) === i));
+      const shown = cast.length ? cast : scene.cast.slice(0, 1);
+      this.actors = shown.map((c, i) => new Actor(c, shown.length === 1 ? 0 : shown.length === 2 ? i ? 66 : -66 : (i - 1) * 92, look(c)));
+      if (scene.board !== void 0) {
+        this.furnish("board");
+        this.board.push({ t0: 0, t1: 1e9, v: scene.board });
+      }
+      let start = 0.25, end = 0.25;
+      for (const said of scene.steps) {
+        const step = said.hold ? { ...said, hold: said.hold * pace } : { ...said };
+        if (!step.together) start = end;
+        const began = start, a = this.actors.find((x) => x.id === step.who);
+        if (a) {
+          a.t = Math.max(a.t, began);
+          if (step.face) {
+            a.mood = step.face;
+            a.faces.push({ t0: a.t, t1: 1e9, v: step.face });
+          }
+          const t0 = a.t;
+          a.repeats = step.do === "count" && scene.steps.filter((x) => x.who === step.who && x.do === "count").length > 1;
+          this.perform(a, step);
+          a.lastDid = step.do;
+          if (step.hold) a.wait(clamp(step.hold, 0, 4));
+          if (step.fx) a.fx.push({ t0: step.fx === "impact" || step.fx === "stars" ? Math.max(t0, a.t - 0.9) : t0 + 0.1, t1: a.t + 0.7, v: step.fx });
+          end = Math.max(end, a.t);
+        } else {
+          end = Math.max(end, this.happen(step, began));
+        }
+      }
+      this.length = end + 1.1;
+    }
+    // ---------------------------------------------------------------- where things are
+    furnish(name, near) {
+      if (this.spots[name]) return this.spots[name];
+      const art = SET[name], many = this.actors.length > 1, side = near && near.home > 0 ? 1 : near && near.home < 0 ? -1 : 1, taken = Object.entries(this.spots).filter(([, s]) => s.z > -30).map(([, s]) => Math.sign(s.x));
+      const out = taken.includes(side) && !taken.includes(-side) && !many ? -side : side;
+      let spot;
+      if (name === "board") spot = { x: 0, z: -52, flip: 1 };
+      else if (["mat", "carpet", "hoop", "scale"].includes(name)) spot = { x: near ? near.pose.x : 0, z: 4, flip: 1 };
+      else if (name === "clock") spot = { x: many ? 0 : out * 62, z: -52, flip: 1 };
+      else if (!many && ["podium", "treadmill"].includes(name)) spot = { x: out * 64, z: 0, flip: 1 };
+      else if (art.back) spot = { x: many ? out * 70 : 0, z: -34, flip: 1 };
+      else if (art.reach === 0) spot = { x: many ? out * 78 : 0, z: -4, flip: out };
+      else spot = { x: (many ? out * 66 : 0) + out * (art.reach + (many ? 14 : 34)), z: name === "dumbbell_rack" ? -18 : 0, flip: out };
+      return this.spots[name] = spot;
+    }
+    thing(name, first) {
+      return this.things[name] ??= { keys: [{ ...first, t0: 0, t1: 0 }], text: [] };
+    }
+    /** Has the actor holding a thing, taking it out of nowhere only when it has not been seen yet. */
+    have(a, name, grip = "R") {
+      if (!PROPS[name]) {
+        this.missing.push(name);
+        return;
+      }
+      if (!this.things[name]) {
+        const late = a.t > 0.6 && POCKET.includes(name);
+        this.thing(name, { t0: 0, t1: 0, by: a, grip, hidden: late });
+        if (late) this.key(name, { t0: a.t + 0.15, t1: a.t + 0.15, by: a, grip });
+        a.holding[grip] = name;
+        return;
+      }
+      const last = this.last(name);
+      if (last.by === a && last.grip === grip) return;
+      if (last.by === a) {
+        this.key(name, { t0: a.t, t1: a.t + 0.15, by: a, grip });
+        this.let(name);
+        a.holding[grip] = name;
+        return;
+      }
+      if (last.by) {
+        this.key(name, { t0: a.t, t1: a.t + 0.3, by: a, grip });
+        this.let(name);
+        a.holding[grip] = name;
+        return;
+      }
+      this.fetch(a, name, grip);
+    }
+    /** Books and laptops are opened again before they are read or written in. */
+    open(name, t) {
+      if (["notebook", "laptop"].includes(name) && this.things[name] && this.last(name).broken) this.key(name, { ...this.last(name), t0: t, t1: t, broken: false });
+    }
+    let(name) {
+      for (const a of this.actors) for (const g of Object.keys(a.holding)) if (a.holding[g] === name) delete a.holding[g];
+    }
+    key(name, k) {
+      this.things[name].keys.push(k);
+    }
+    last(name) {
+      const k = this.things[name].keys;
+      return k[k.length - 1];
+    }
+    /** Where something or someone is at this moment. */
+    where(name, a) {
+      if (!name) return null;
+      if (name === "user" || name === "camera" || name === "front") return { x: a?.pose.x ?? 0, z: 44, reach: 0, yaw: 0 };
+      if (name === "self" || name === "face") return { x: a?.pose.x ?? 0, z: a?.pose.z ?? 0, reach: 0, yaw: a?.pose.yaw ?? 0 };
+      if (name === "away") return { x: a?.pose.x ?? 0, z: -40, reach: 0, yaw: 180 };
+      if (name === "left") return { x: (a?.pose.x ?? 0) - 70, z: 0, reach: 0, yaw: -90 };
+      if (name === "right") return { x: (a?.pose.x ?? 0) + 70, z: 0, reach: 0, yaw: 90 };
+      if (name === "center") return { x: 0, z: 10, reach: 0 };
+      if (name === "home") return { x: a?.home ?? 0, z: 0, reach: 0, yaw: 0 };
+      if (name === "floor") return { x: a?.pose.x ?? 0, z: 30, reach: 0 };
+      const other = this.actors.find((x) => x.id === name);
+      if (other) return { x: other.pose.x, z: other.pose.z, reach: 72 };
+      if (name === "board") {
+        const s = this.furnish(name, a), d = (a?.home ?? 0) > 0 ? 1 : -1;
+        return { x: s.x + d * 98, z: -18, reach: 0, yaw: 128 };
+      }
+      if (SET[name]) {
+        const s = this.furnish(name, a);
+        return { x: s.x, z: s.z, reach: SET[name].reach, ...SET[name].back ? { yaw: 180 } : {} };
+      }
+      if (PROPS[name]) {
+        if (!this.things[name]) {
+          const on = Object.entries(this.spots).find(([n, s]) => Math.abs(s.x - (a?.pose.x ?? 0)) < 100 && (HEAVY.includes(name) ? n === "dumbbell_rack" : SMALL.includes(name) && ["bench", "box", "stool"].includes(n)));
+          this.thing(name, { t0: 0, t1: 0, pos: on ? [on[1].x, PROPS[name].foot + (on[0] === "dumbbell_rack" ? 60 : SET[on[0]].top), on[1].z + 3] : [clamp((a?.pose.x ?? 0) + (a && a.home > 0 ? -44 : 44), -150, 150), PROPS[name].foot, 26] });
+        }
+        const p = this.propAt(name, a?.t ?? 1e9).pos;
+        return { x: p[0], z: p[2] - 6, reach: 24 };
+      }
+      this.missing.push(name);
+      return null;
+    }
+    facing(a, name) {
+      const w = this.where(name, a);
+      if (!w) return a.pose.yaw;
+      if (w.yaw !== void 0) return w.yaw * (name === "board" && a.pose.x > 0 ? -1 : 1);
+      const dx = w.x - a.pose.x;
+      return Math.abs(dx) < 6 ? 0 : clamp(Math.atan2(dx, Math.max(0, w.z - a.pose.z) * 0.6) / DEG, -90, 90);
+    }
+    walk(a, x, z, how = "", d0 = 0) {
+      if (a.posture !== "stand") this.posture(a, "stand");
+      const dx = x - a.pose.x, dz = z - a.pose.z, dist = Math.hypot(dx, dz * 0.6);
+      if (dist < 8) return;
+      const run = how === "fast", sneak = how === "sneaky", tired = how === "tired";
+      const speed = run ? 190 : sneak ? 48 : tired ? 58 : 92, d = d0 || clamp(dist / speed, 0.4, 2.6) * Math.sqrt(a.look.tempo);
+      const yaw = Math.abs(dx) < 10 ? dz > 0 ? 0 : 180 : Math.sign(dx) * 90, steps = Math.max(1, Math.round(dist / (run ? 46 : sneak ? 24 : 34)));
+      const stride = run ? 26 : sneak ? 15 : 18, lift = run ? 16 : sneak ? 20 : tired ? 3 : 8, free = { l: a.hl === "side", r: a.hr === "side" };
+      a.turnTo(yaw, 0.22);
+      a.to(d, { x, z, pitch: run ? 16 : sneak ? 14 : tired ? 20 : a.look.slump * 0.7 + 3, ...sneak ? { hl: "chest", hr: "chest" } : {} }, {
+        raw: true,
+        ease: 0,
+        extra: (u, _t, p) => {
+          const f = u * steps * Math.PI, soft = Math.min(1, Math.sin(Math.PI * u) * 2.2);
+          p.footL = [9, 4 + Math.max(0, -Math.sin(f)) * lift * soft, Math.cos(f) * stride * soft];
+          p.footR = [-9, 4 + Math.max(0, Math.sin(f)) * lift * soft, -Math.cos(f) * stride * soft];
+          p.hip -= (2 + Math.abs(Math.cos(f)) * 3) * soft;
+          if (run) p.y += Math.abs(Math.sin(f)) * 7 * soft;
+          if (sneak) p.heel = 1;
+          if (free.l && !sneak) p.handL[2] += -Math.cos(f) * (run ? 26 : 15) * soft;
+          if (free.r && !sneak) p.handR[2] += Math.cos(f) * (run ? 26 : 15) * soft;
+          if (run) {
+            p.handL[1] += 24 * soft;
+            p.handR[1] += 24 * soft;
+          }
+        }
+      });
+      a.to(0.15, { ...a.rest(), ...sneak ? { hl: "side", hr: "side" } : {} }, { raw: true, ease: 0 });
+    }
+    /** Walks up to something, and turns to it. */
+    go(a, name, how = "", near = true) {
+      const w = this.where(name, a);
+      if (!w || name === "front") return;
+      if (near && !(SET[name ?? ""]?.top && a.pose.y > 4 && Math.abs(a.pose.x - w.x) < 40)) {
+        const from = Math.sign(a.pose.x - w.x) || -Math.sign(w.x) || 1, x = w.reach ? w.x + from * w.reach : w.x;
+        const z = name === "user" ? 34 : SET[name ?? ""]?.back ? -16 : name === "away" ? -30 : w.reach ? clamp(w.z, -10, 26) : clamp(w.z, -10, 30);
+        this.walk(a, x, z, how);
+      }
+      a.turnTo(this.facing(a, name));
+    }
+    posture(a, name, d = 0.5, more = {}) {
+      if (a.posture === name && !Object.keys(more).length) return;
+      if (name === "stand" && (a.posture === "lie" || a.posture === "prone")) a.to(0.45, { ...POSTURES["crouch"](a), tilt: 0, y: 0, hl: "floorside", hr: "floorside" });
+      const patch = POSTURES[name](a);
+      if ((name === "lie" || name === "prone") && Math.abs(Math.sin(a.pose.yaw * DEG)) < 0.8) patch.yaw = a.home > 0 ? name === "lie" ? 90 : -90 : name === "lie" ? -90 : 90;
+      if ((name === "lie" || name === "prone") && this.actors.length > 1 && !more.y && Math.abs(a.pose.x) < 96) {
+        patch.x = Math.sign(a.home || 1) * 100;
+        patch.z = a.home > 0 ? 6 : -14;
+      }
+      const free = (h) => ["side", "knee"].includes(String(h)) || Array.isArray(h);
+      a.to(d, { ...patch, ...name === "stand" ? { ...free(a.hl) ? { hl: "side" } : {}, ...free(a.hr) ? { hr: "side" } : {} } : { ...a.holding.L || a.holding.both ? { hl: a.hl } : {}, ...a.holding.R || a.holding.both ? { hr: a.hr } : {} }, ...more });
+      a.posture = name;
+    }
+    free(a) {
+      return a.posture === "stand" ? { hl: a.holding.L || a.holding.both ? a.hl : "side", hr: a.holding.R || a.holding.both ? a.hr : "side" } : { hl: a.holding.L || a.holding.both ? a.hl : POSTURES[a.posture](a).hl, hr: a.holding.R || a.holding.both ? a.hr : POSTURES[a.posture](a).hr };
+    }
+    fetch(a, name, grip) {
+      const p = this.propAt(name, a.t).pos, dx = p[0] - a.pose.x, was = a.posture;
+      if (Math.abs(dx) > 46 || Math.abs(p[2] - a.pose.z) > 50) this.walk(a, p[0] - Math.sign(dx || 1) * 26, clamp(p[2] - 10, -10, 26));
+      if (p[1] < 40 && was === "stand") {
+        a.turnTo(Math.abs(p[0] - a.pose.x) < 8 ? 0 : Math.sign(p[0] - a.pose.x) * 70, 0.25);
+        a.to(0.4, { hip: 38, back: 14, pitch: 48, headPitch: -8, knees: 0.3, hl: grip === "both" ? "floor" : "knee", hr: "floor" });
+      } else a.to(0.3, { hr: "fwd" });
+      this.key(name, { t0: a.t, t1: a.t + 0.12, by: a, grip });
+      this.let(name);
+      a.holding[grip] = name;
+      if (was === "stand") a.to(0.4, { ...a.rest(), back: 0, knees: 0.15, hl: grip === "both" ? "desk" : a.holding.L ? "desk" : "side", hr: "desk" });
+    }
+    /** Puts something down, throws it, lets it fall: it leaves the hand and lands. */
+    land(name, t, pos, o = {}) {
+      const d = o.d ?? 0.45;
+      this.let(name);
+      this.key(name, { t0: t, t1: t + d, broken: this.last(name).broken, pos: [clamp(pos[0], -185, 185), pos[1], pos[2]], ...o });
+      return t + d;
+    }
+    ahead(a, dist, up = 0) {
+      const y = a.pose.yaw * DEG;
+      return [a.pose.x + Math.sin(y) * dist, up, a.pose.z + Math.max(8, Math.cos(y) * dist)];
+    }
+    write(kind, text, t0, d = 1.9) {
+      if (text && kind !== "sign" && !this.insets.some((i) => i.text === text.slice(0, 26))) this.insets.push({ t0, t1: t0 + d, kind, text: text.slice(0, 26) });
+    }
+    // ---------------------------------------------------------------- what people do
+    perform(a, s) {
+      if (s.obj === "sign" && s.text) this.signs["sign"] = s.text;
+      const how = s.how ?? "", slow = how === "slow" ? 1.8 : how === "fast" ? 0.6 : 1, big = (how === "big" ? 1.35 : how === "small" ? 0.55 : 1) * a.look.size, times = clamp(s.times ?? 0, 0, 8);
+      const obj = s.obj && (PROPS[s.obj] || SET[s.obj]) ? s.obj : void 0, prop = obj && PROPS[obj] ? obj : void 0, target = s.to ?? void 0;
+      if (s.obj && !obj && s.do !== "train") this.missing.push(s.obj);
+      const face = () => {
+        if (target) a.turnTo(this.facing(a, target));
+      };
+      const up = () => {
+        if (a.posture !== "stand") this.posture(a, "stand");
+      };
+      const shaky = (_u, t, p) => {
+        const k = Math.sin(t * 46) * 1.5;
+        p.hip += k * 0.5;
+        p.handL[0] += k;
+        p.handR[0] -= k;
+        p.headRoll += k;
+        p.pitch += k * 0.6;
+      };
+      const extra = how === "shaky" ? shaky : void 0;
+      const back = (d = 0.35) => a.to(d, a.posture === "stand" ? { ...a.rest(), side: 0, twist: 0, headYaw: 0, headRoll: 0, back: 0, knees: 0.15, ...this.free(a) } : { headYaw: 0, headRoll: 0, side: 0, headPitch: 0, ...this.free(a) });
+      const big2 = a.holding.both, weight = !!big2 && WEIGHTS.includes(big2);
+      a.locked = !!big2 && ONE_THING.includes(s.do);
+      if (big2 && !a.locked && !(WITH_IT.includes(s.do) && !weight) && !(s.do === "train")) {
+        this.setDown(a, big2);
+        up();
+      }
+      switch (s.do) {
+        // ---- getting about
+        case "walk":
+        case "run":
+        case "tiptoe":
+        case "drag": {
+          if (prop) this.have(a, prop, "R");
+          this.go(a, target ?? "center", s.do === "run" ? "fast" : s.do === "tiptoe" ? "sneaky" : how);
+          break;
+        }
+        case "turn":
+          face();
+          if (!target) a.turnTo(a.pose.yaw + 180);
+          break;
+        case "spin":
+          up();
+          a.to(0.75 * slow, { yaw: a.pose.yaw + 360 * (times || 1), hl: "out", hr: "out" }, { ease: 0, extra: shuffle });
+          back();
+          break;
+        case "jump":
+          up();
+          face();
+          for (let i = 0; i < (times || 1); i++) a.to(0.22, { hip: 50, back: 6, pitch: 16, hl: "behind", hr: "behind" }).to(0.22, { y: 34 * big, hip: 74, pitch: 0, back: 0, footL: [12, 10, -6], footR: [-12, 10, -6], hl: "upout", hr: "upout" }, { ease: 0 }).to(0.2, { y: 0, hip: 54, footL: [12, 4, 0], footR: [-12, 4, 0], hl: "out", hr: "out" }, { ease: 0 });
+          back(0.25);
+          break;
+        case "lift_foot":
+          up();
+          a.to(0.35 * slow, { footL: [11, 40 * big, 22], hl: "out", hr: "out", side: -4 }, { ease: 0 }).act(clamp(s.hold ?? 1, 0.6, 4), (_u, t, p) => {
+            p.side += Math.sin(t * 7) * 3;
+            p.handL[1] += Math.sin(t * 7) * 6;
+            p.handR[1] -= Math.sin(t * 7) * 6;
+          });
+          s.hold = 0;
+          a.to(0.25, { footL: [...STAND.footL], side: 0 });
+          back(0.2);
+          break;
+        case "climb": {
+          const on = target ?? obj ?? "box", set = SET[on];
+          if (!set) break;
+          up();
+          const w = this.where(on, a), top = set.top ?? 10;
+          this.walk(a, w.x - (Math.sign(w.x - a.pose.x) || 1) * (set.wide / 2 + 16), w.z);
+          a.turnTo(Math.sign(w.x - a.pose.x || 1) * 90, 0.2).to(0.35, { footR: [-9, 4 + top, 24], pitch: 18, hip: 66 }).to(0.4, { x: w.x, y: top, footR: [-10, 4, 0], pitch: 4, hip: 72 });
+          a.turnTo(0);
+          break;
+        }
+        case "step_down":
+          a.to(0.35, { y: 0, x: a.pose.x + (a.home > 0 ? -46 : 46), hip: 58 }).to(0.2, { hip: 73 });
+          break;
+        case "step_back": {
+          face();
+          const d = Math.sin(a.pose.yaw * DEG);
+          a.to(0.5 * slow, { x: a.pose.x - (Math.abs(d) > 0.3 ? Math.sign(d) * 26 : 0), z: a.pose.z - (Math.abs(d) > 0.3 ? 0 : 16) }, { ease: 0, extra: shuffle });
+          break;
+        }
+        case "jog": {
+          up();
+          if (target) this.go(a, target, how);
+          const on = target && SET[target]?.top;
+          if (on) a.turnTo(this.spots[target].flip * 90).to(0.25, { y: on });
+          a.act(clamp(s.hold ?? 2, 1, 4), (u, t, p) => {
+            const f = t * (how === "fast" ? 15 : how === "slow" || how === "tired" ? 7 : 11), k = Math.min(1, Math.sin(Math.PI * u) * 5);
+            p.footL = [9, 4 + Math.max(0, -Math.sin(f)) * 16 * k, Math.cos(f) * 22 * k];
+            p.footR = [-9, 4 + Math.max(0, Math.sin(f)) * 16 * k, -Math.cos(f) * 22 * k];
+            p.pitch += 10 * k;
+            p.hip -= 4 * k;
+            p.y += Math.abs(Math.sin(f)) * 5 * k;
+            p.handL[1] += 22 * k;
+            p.handR[1] += 22 * k;
+            p.handL[2] -= Math.cos(f) * 20 * k;
+            p.handR[2] += Math.cos(f) * 20 * k;
+          });
+          s.hold = 0;
+          break;
+        }
+        case "stomp": {
+          const w = this.where(prop ?? target, a);
+          if (w && (prop || target !== "user")) {
+            this.walk(a, w.x - Math.sign(w.x - a.pose.x || 1) * 24, clamp(w.z, -8, 24));
+            a.turnTo(Math.sign(w.x - a.pose.x || 1) * 80);
+          }
+          for (let i = 0; i < (times || 1); i++) a.to(0.2, { footR: [-9, 32, 20], hip: 73 }).to(0.1, { footR: [-9, prop ? 4 + PROPS[prop].foot : 4, 24] }, { raw: true });
+          a.fx.push({ t0: a.t, t1: a.t + 0.4, v: "impact" });
+          a.wait(0.4).to(0.25, { footR: [-10, 4, 0] });
+          break;
+        }
+        // ---- how the body rests
+        case "stand":
+        case "get_up":
+          this.posture(a, "stand", (s.do === "get_up" ? 0.7 : 0.5) * slow);
+          face();
+          break;
+        case "sit": {
+          const on = [target, obj].find((n) => n && SET[n]?.top);
+          if (on) {
+            const w = this.where(on, a);
+            if (Math.abs(w.x - a.pose.x) > 12) this.walk(a, w.x, w.z + 8, how);
+            a.turnTo(0);
+            this.posture(a, "seat", 0.5 * slow, { y: (SET[on].top ?? 38) - 36, footL: [12, 40 - (SET[on].top ?? 38), 32], footR: [-12, 40 - (SET[on].top ?? 38), 32] });
+          } else {
+            if (target && target !== "floor") this.go(a, target, how);
+            if (prop) {
+              this.under(a, prop);
+            }
+            if (prop === "ball") this.posture(a, "seat", 0.5 * slow, { y: 16, footL: [12, -12, 32], footR: [-12, -12, 32] });
+            else this.posture(a, "sit", 0.55 * slow, prop ? { y: 9 } : {});
+          }
+          break;
+        }
+        case "lie": {
+          const on = [target, obj].find((n) => n === "bench");
+          up();
+          if (on) {
+            const w = this.where(on, a);
+            this.walk(a, w.x, w.z + 8);
+            a.turnTo(90);
+            this.posture(a, "lie", 0.6 * slow, { y: 34, footL: [13, 32, -34], footR: [-13, 32, -34] });
+          } else this.posture(a, how === "face_down" || s.how === "front" ? "prone" : "lie", 0.7 * slow);
+          break;
+        }
+        case "crouch":
+          up();
+          if (target) this.go(a, target, how, !!this.where(target, a)?.reach);
+          this.posture(a, "crouch", 0.45 * slow, prop && PROPS[prop] ? {} : {});
+          break;
+        case "kneel":
+          up();
+          face();
+          this.posture(a, "kneel", 0.5 * slow);
+          break;
+        case "lean": {
+          up();
+          if (target) this.go(a, target, how);
+          const d = Math.sign(Math.sin(a.pose.yaw * DEG)) || (a.home > 0 ? 1 : -1);
+          a.turnTo(0).to(0.45, { side: 12 * d, hip: 72, footL: [10 - 14 * d, 4, 0], footR: [-10 - 14 * d, 4, 4], ...d > 0 ? { hl: "out" } : { hr: "out" } });
+          break;
+        }
+        // ---- the whole body
+        case "bow": {
+          const mate = this.actors.find((x) => x.id === target);
+          if (mate) {
+            const gap = a.pose.x - mate.pose.x;
+            if (Math.abs(gap) < 96) this.walk(a, mate.pose.x + (Math.sign(gap) || 1) * 104, a.pose.z);
+            a.turnTo(this.facing(a, target));
+          } else if (target && target !== "user") this.go(a, target, "", !!this.where(target, a)?.reach);
+          else if (target === "user") a.turnTo(a.home > 0 ? -38 : 38);
+          else if (Math.abs(a.pose.yaw) < 30) a.turnTo(a.home > 0 ? -72 : 72);
+          const deep = how === "small" ? 32 : how === "big" || how === "deep" ? 92 : 68, free = !a.holding.R && !a.holding.both;
+          for (let i = 0; i < (times || 1); i++) {
+            a.to(0.55 * slow, { pitch: deep, back: 13 * deep / 70, headPitch: 12, ...free ? { hl: "side", hr: "side" } : {} }, { ease: Math.min(0.3, a.look.snap), extra });
+            a.wait(i + 1 < (times || 1) ? 0.1 : clamp(s.hold ?? 0.7, 0.3, 4));
+            a.to(0.5 * slow, { ...a.rest(), back: 0 }, { ease: 0 });
+          }
+          s.hold = 0;
+          break;
+        }
+        case "nod":
+          face();
+          for (let i = 0; i < (times || 2); i++) a.to(0.16 * slow, { headPitch: 24 * big }).to(0.16 * slow, { headPitch: -4 });
+          back(0.15);
+          break;
+        case "shake_head":
+          face();
+          for (let i = 0; i < (times || 2); i++) a.to(0.16 * slow, { headYaw: 34 * big }).to(0.18 * slow, { headYaw: -34 * big });
+          back(0.15);
+          break;
+        case "look": {
+          const y = this.facing(a, target) - a.pose.yaw, w = target ? this.where(target, a) : null, down = target && PROPS[target] && w ? 22 : target === "floor" ? 34 : how === "up" ? -28 : 0;
+          a.to(0.25 * slow, { headYaw: clamp((y + 540) % 360 - 180, -75, 75), headPitch: down });
+          a.wait(0.5);
+          break;
+        }
+        case "peek": {
+          const w = this.where(target, a), d = w ? Math.sign(w.x - a.pose.x) || 1 : a.home > 0 ? -1 : 1;
+          if (a.posture === "stand") a.to(0.4 * slow, { side: d * 22 * Math.max(0.8, big), headYaw: d * 42, headRoll: 0, twist: d * 14 }).wait(0.7).to(0.18, { side: 0, headYaw: -d * 35, twist: 0, headPitch: -10 });
+          else a.to(0.35 * slow, { headYaw: d * 60, side: d * 10 }).wait(0.6).to(0.15, { headYaw: -d * 30, side: 0 });
+          break;
+        }
+        case "stretch":
+          up();
+          a.to(0.6 * slow, { hl: "up", hr: "up", pitch: -8, headPitch: -14, heel: 1, hip: 75 }, { ease: 0 }).to(0.6, { side: 18 }, { ease: 0 }).to(0.8, { side: -18 }, { ease: 0 });
+          back(0.5);
+          break;
+        case "tremble":
+          a.act(clamp(s.hold ?? 1.4, 0.6, 4), shaky);
+          s.hold = 0;
+          break;
+        case "sway":
+          a.act(1.8, (u, t, p) => {
+            p.side += Math.sin(t * 3.5) * 12 * Math.sin(Math.PI * u);
+            p.headRoll -= Math.sin(t * 3.5) * 8;
+          });
+          break;
+        case "shrug":
+          a.to(0.22, { hl: [44, 92, 22], hr: [44, 92, 22], headRoll: 10 }).wait(0.55);
+          back();
+          break;
+        case "sigh":
+          a.to(0.4, { pitch: -6, headPitch: -12 }).to(0.7, { pitch: 22, headPitch: 26, ...this.free(a) }, { ease: 0 }).wait(0.5);
+          break;
+        case "pant":
+          a.to(0.35, a.posture === "stand" ? { hip: 60, back: 12, pitch: 44, headPitch: -14, hl: [13, 40, 12], hr: [13, 40, 12] } : {}).act(clamp(s.hold ?? 1.6, 1, 4), (_u, t, p) => {
+            p.pitch -= Math.abs(Math.sin(t * 7)) * 5;
+          });
+          s.hold = 0;
+          break;
+        case "dance":
+          up();
+          a.act(2.2 * slow, (u, t, p) => {
+            const k = Math.sin(t * 7), e = Math.min(1, Math.sin(Math.PI * u) * 3);
+            p.side += k * 14 * e;
+            p.hip -= Math.abs(Math.cos(t * 7)) * 8 * e;
+            p.handL = [30 + k * 8, 100 + k * 30 * e, 18];
+            p.handR = [-30 + k * 8, 100 - k * 30 * e, 18];
+            p.footL[1] += Math.max(0, k) * 10 * e;
+            p.footR[1] += Math.max(0, -k) * 10 * e;
+            p.headRoll -= k * 10 * e;
+          });
+          break;
+        case "trip":
+        case "fall":
+        case "collapse": {
+          up();
+          const f = Math.sin(a.pose.yaw * DEG) < -0.3 ? -1 : Math.sin(a.pose.yaw * DEG) > 0.3 ? 1 : a.home > 0 ? -1 : 1;
+          if (s.do === "collapse") {
+            a.to(0.3, { hip: 34, back: 8, pitch: 20, headPitch: 14 });
+            this.posture(a, "sit", 0.3);
+          } else if (how === "back") {
+            a.turnTo(90 * f, 0.15).to(0.14, { pitch: -18, hl: "upout", hr: "upout", footL: [10, 20, 20], y: 6 }).to(0.28, { x: a.pose.x - 20 * f, y: 0, hip: 13, back: 0, pitch: -30, footL: [12, 22, 40], footR: [-12, 6, 40], hl: [26, 6, -26], hr: [26, 6, -26], headPitch: 20 }, { ease: 0 });
+            a.posture = "sit";
+            a.fx.push({ t0: a.t - 0.05, t1: a.t + 0.5, v: "impact" });
+          } else {
+            a.turnTo(90 * f, 0.12).to(0.2, { x: a.pose.x + 16 * f, pitch: 34, footR: [-10, 16, -30], hl: "fwdup", hr: "fwdup" }, { ease: 0 }).to(0.26, { x: a.pose.x + 40 * f, tilt: 90, hip: 70, pitch: -6, headPitch: -20, footL: [10, 4, 0], footR: [-10, 22, -18], hl: [22, 150, 10], hr: [22, 150, 10] }, { ease: 0 }).to(0.1, { y: 5 }).to(0.1, { y: 0 });
+            a.posture = "prone";
+            a.fx.push({ t0: a.t - 0.2, t1: a.t + 0.4, v: "impact" });
+            for (const g of ["L", "R", "both"]) {
+              const n = a.holding[g];
+              if (n) this.land(n, a.t - 0.4, [a.pose.x + 78 * f, PROPS[n].foot, 18], { arc: 46, turns: 1, d: 0.6, bounce: 1 });
+            }
+          }
+          break;
+        }
+        case "pop_up":
+          up();
+          a.to(0.12, { hip: 46, pitch: 18 }).to(0.16, { ...a.rest(), y: 14 }).to(0.12, { y: 0 });
+          break;
+        case "slide_kneel": {
+          up();
+          this.go(a, target ?? "center", "fast", !!target && target !== "user");
+          const d = Math.sign(Math.sin(a.pose.yaw * DEG)) || (a.home > 0 ? -1 : 1);
+          if (target === "user") a.turnTo(0);
+          a.to(0.16, { hip: 40, footL: [11, 5, -26], footR: [-11, 5, -30], pitch: -10, hl: "upout", hr: "upout" }, { ease: 0 });
+          a.fx.push({ t0: a.t, t1: a.t + 0.7, v: "puff" });
+          a.to(0.5, target === "user" ? { z: a.pose.z + 14 } : { x: a.pose.x + (Math.abs(a.pose.x) < 120 ? d * 14 : 0) }, { ease: 0 });
+          a.posture = "kneel";
+          a.wait(0.4);
+          break;
+        }
+        // ---- arms
+        case "open_arms":
+          if (target) face();
+          else a.turnTo(0);
+          a.to(0.25, { hl: "upout", hr: "upout", pitch: -7, headPitch: -8 }).wait(s.hold ? 0.1 : 0.8);
+          if (s.hold) {
+            a.wait(clamp(s.hold, 0, 3));
+            s.hold = 0;
+          }
+          back();
+          break;
+        case "stare": {
+          if (target && target !== "user" && !SET[target]?.back) this.go(a, target);
+          else face();
+          a.to(0.3, a.posture === "stand" ? { pitch: 15, headPitch: -10, ...this.free(a) } : { headPitch: -6 }).wait(clamp(s.hold ?? 1.4, 0.6, 3));
+          s.hold = 0;
+          break;
+        }
+        case "blink":
+          for (let i = 0; i < (times || 1); i++) {
+            a.faces.push({ t0: a.t, t1: a.t + 0.3, v: "shut" });
+            a.to(0.12, { headPitch: 12 }, { raw: true }).wait(0.16).to(0.12, { headPitch: 0 }, { raw: true }).wait(0.2);
+          }
+          break;
+        case "conduct":
+          face();
+          a.to(0.25, { hr: [36, 112, 22], ...a.holding.L || a.holding.both ? {} : { hl: "behind" } }).act(0.62 * (times || 4) * (how === "slow" ? 1.4 : 1), (_u, t, p) => {
+            const w = t * Math.PI * 2 / (how === "slow" ? 1.74 : 1.24);
+            p.handR[0] += Math.sin(w) * 15;
+            p.handR[1] += Math.abs(Math.cos(w)) * 20 - 10;
+            p.headPitch += Math.abs(Math.cos(w)) * 6;
+          });
+          back();
+          break;
+        case "wave":
+          face();
+          a.to(0.25, { hr: [38, 116, 14] }).act(1.1, (_u, t, p) => {
+            p.handR[0] += Math.sin(t * 13) * 11;
+          });
+          back();
+          break;
+        case "beckon":
+          face();
+          a.to(0.25, { hr: "fwdup" }).act(1, (_u, t, p) => {
+            p.handR[1] += Math.sin(t * 12) * 9;
+            p.handR[2] -= Math.max(0, Math.sin(t * 12)) * 10;
+          });
+          back();
+          break;
+        case "point":
+          if (target === "self") {
+            a.turnTo(0).to(0.25, { hr: [9, 104, 17], headPitch: 8 }).to(0.12, { hr: [9, 104, 21] }).to(0.12, { hr: [9, 104, 17] }).wait(0.8);
+            break;
+          }
+          {
+            const w = this.where(target, a), user = !target || target === "user", dx = w ? w.x - a.pose.x : 0;
+            if (target === "board") {
+              a.turnTo(a.pose.x > 0 ? -30 : 30).to(0.25, { ...a.pose.x > 0 ? { hr: [46, 128, 4] } : { hl: [46, 128, 4] }, headYaw: a.pose.x > 0 ? -30 : 30, headPitch: -16 });
+            } else {
+              if (!user) a.turnTo(clamp(Math.sign(dx) * 62, -62, 62));
+              else a.turnTo(0);
+              a.to(0.22, { hr: how === "up" ? "up" : target === "floor" || target && PROPS[target] ? "low" : "point" });
+            }
+            a.wait(0.8);
+            break;
+          }
+        case "cross_arms":
+          face();
+          a.to(0.3, { hl: "cross", hr: "cross", pitch: a.look.slump * 0.7 - 2 }).wait(0.5);
+          break;
+        case "hands_on_hips":
+          face();
+          a.to(0.3, { hl: "hip", hr: "hip", pitch: -3 }).wait(0.5);
+          break;
+        case "hands_behind":
+          face();
+          a.to(0.35, { hl: "behind", hr: "behind", pitch: -2 }).wait(0.5);
+          break;
+        case "facepalm":
+          a.to(0.25, { hr: "eyes", headPitch: 18, pitch: 12 }).wait(0.9);
+          back();
+          break;
+        case "cover_eyes":
+          a.to(0.25, { hl: "eyes", hr: "eyes", headPitch: 8 }).wait(0.8);
+          if (how === "peek") a.to(0.25, { hr: [18, 112, 22] }).wait(0.5);
+          break;
+        case "cover_mouth":
+          a.to(0.2, { hl: "mouth", hr: "mouth" }).wait(0.7);
+          break;
+        case "clap":
+          face();
+          a.to(0.2, { hl: "chest", hr: "chest" }).act(0.3 * (times || 4), (_u, t, p) => {
+            const k = Math.abs(Math.sin(t * 10.5)) * 11;
+            p.handL[0] += k;
+            p.handR[0] -= k;
+            p.handL[2] += 8;
+            p.handR[2] += 8;
+          });
+          back();
+          break;
+        case "high_five":
+        case "fist_bump": {
+          const other = this.actors.find((x) => x.id === target);
+          if (other) {
+            if (Math.abs(other.pose.x - a.pose.x) > 80) this.go(a, target);
+            a.turnTo(this.facing(a, target));
+            other.t = Math.max(other.t, a.t - 0.25);
+            other.turnTo(this.facing(other, a.id));
+            a.t = other.t = Math.max(a.t, other.t);
+            const h = s.do === "high_five" ? "high" : "fwd";
+            other.to(0.22, { hr: h }, { raw: true });
+            a.to(0.22, { hr: h }, { raw: true });
+            a.fx.push({ t0: a.t - 0.02, t1: a.t + 0.35, v: "impact" });
+            a.wait(0.35);
+            other.wait(0.35);
+            other.to(0.3, { hr: "side" });
+          } else {
+            a.turnTo(0).to(0.22, { hr: s.do === "high_five" ? [16, 118, 34] : "fwd" }).wait(0.7);
+          }
+          back();
+          break;
+        }
+        case "salute":
+          up();
+          face();
+          a.to(0.2, { hr: "brow", pitch: -4, hip: 74, hl: a.holding.L ? a.hl : "side" }).wait(0.8);
+          back();
+          break;
+        case "flex":
+          up();
+          a.turnTo(0).to(0.35, { hl: [34, 126, 4], hr: [34, 126, 4], pitch: -4 }).wait(0.9);
+          back();
+          break;
+        case "cheer":
+          up();
+          face();
+          a.to(0.2, { hl: "upout", hr: "upout", pitch: -5 }).act(0.9, (_u, t, p) => {
+            p.y += Math.abs(Math.sin(t * 9)) * 11 * big;
+          });
+          back();
+          break;
+        case "think":
+          a.to(0.3, { hr: "chin", hl: "cross", headPitch: 8, headRoll: 8 }).wait(1.1);
+          break;
+        case "scratch_head":
+          a.to(0.25, { hr: "nape", headRoll: 8, headPitch: 6 }).act(0.9, (_u, t, p) => {
+            p.handR[1] += Math.sin(t * 20) * 3;
+          });
+          back();
+          break;
+        case "count": {
+          const n = times || (a.repeats ? 1 : 3);
+          a.to(0.25, { hr: [16, 100, 34], hl: a.holding.L ? a.hl : "belly", headPitch: 4 });
+          a.counted = a.lastDid === "count" ? a.counted : 0;
+          for (let i = 0; i < n; i++) {
+            a.fx.push({ t0: a.t, t1: a.t + 0.75 * slow, v: `n${Math.min(9, ++a.counted)}` });
+            a.to(0.18, { hr: [16, 108, 38] }, { raw: true }).to(0.57 * slow, { hr: [16, 100, 34] }, { raw: true, ease: 0 });
+          }
+          break;
+        }
+        case "whisper": {
+          const w = this.where(target, a);
+          if (w && target !== "user") this.go(a, target);
+          else a.turnTo(0);
+          a.to(0.3, { pitch: 18, hr: "mouth", headPitch: -4 }).wait(1);
+          back();
+          break;
+        }
+        case "thumbs_up":
+          face();
+          a.to(0.22, { hr: [16, 88, 44] }).wait(0.8);
+          back();
+          break;
+        case "clasp":
+          a.to(0.3, { hl: "chest", hr: "chest", headPitch: 10 }).wait(0.8);
+          break;
+        case "tie_laces":
+          up();
+          this.posture(a, "kneel", 0.4, { pitch: 40, headPitch: how === "sneaky" ? -28 : 14, hl: [10, 12, 26], hr: [-4, 12, 26] });
+          a.act(clamp(s.hold ?? 1.3, 0.8, 4), (_u, t, p) => {
+            p.handL[0] += Math.sin(t * 11) * 4;
+            p.handR[0] -= Math.sin(t * 11) * 4;
+          });
+          s.hold = 0;
+          break;
+        case "knock":
+        case "tap": {
+          const w = this.where(target ?? obj, a);
+          if (w && w.reach) this.go(a, target ?? obj);
+          a.to(0.2, { hr: target && PROPS[target] ? "low" : "fwd" });
+          for (let i = 0; i < (times || 3); i++) a.to(0.09, { hr: target && PROPS[target] ? "desk" : "high" }, { raw: true }).to(0.09, { hr: target && PROPS[target] ? "low" : "fwd" }, { raw: true });
+          back();
+          break;
+        }
+        // ---- with things
+        case "pick_up":
+          if (prop) {
+            if (!this.things[prop]) this.where(prop, a);
+            up();
+            this.have(a, prop, prop === "banner" || prop === "laptop" || prop === "ball" ? "both" : "R");
+            a.to(0.2, { hr: "desk" });
+          }
+          break;
+        case "put_down":
+        case "place":
+          if (prop) {
+            this.have(a, prop, a.holding.both === prop ? "both" : "R");
+            const w = target ? this.where(target, a) : null, set = target && SET[target];
+            if (w && w.reach) this.go(a, target);
+            const top = set && SET[target].top ? SET[target].top : 0, stand = a.posture === "stand", beside = !!w && !!set && !w.reach && top > 20 && stand, d = beside ? Math.sign(w.x - a.pose.x) || (a.home > 0 ? -1 : 1) : 0;
+            if (beside) {
+              this.walk(a, w.x - d * 64, 4);
+              a.turnTo(70 * d);
+            }
+            const p = w && target !== "user" && target !== "floor" ? PARTNERS.includes(target) ? [w.x - Math.sign(w.x - a.pose.x) * 30, 0, w.z + 22] : [w.x - d * 26, 0, w.z + (top ? 2 : 8)] : this.ahead(a, 30);
+            if (stand && top < 20) a.to(0.45 * slow, { hip: 36, back: 14, pitch: 46, hr: "floor", hl: "knee", knees: 0.3 });
+            else a.to(0.35 * slow, { hr: top ? "low" : "floor" });
+            a.t = this.land(prop, a.t, [p[0], PROPS[prop].foot + top, p[2]], { d: 0.16, rot: 0 });
+            if (s.do === "place") a.to(0.18, { hr: stand ? "floor" : "low" });
+            if (stand) a.to(0.4, { ...a.rest(), back: 0, knees: 0.15, hl: "side", hr: "side" });
+            else a.to(0.25, POSTURES[a.posture]?.(a) ?? {});
+            break;
+          }
+          break;
+        case "hold":
+        case "hug":
+          if (prop) {
+            const both = s.do === "hug" || ["banner", "laptop", "foam_roller", "cushion", "plate", "ball", "bag"].includes(prop);
+            this.have(a, prop, both ? "both" : "R");
+            a.to(0.3, both ? { hl: s.do === "hug" ? "cross" : "desk", hr: s.do === "hug" ? "cross" : "desk" } : { hr: "desk" }).wait(0.4);
+          }
+          break;
+        case "show":
+        case "raise":
+          if (prop) {
+            const both = ["banner", "laptop", "plate", "foam_roller", "ball", "sign"].includes(prop) || s.do === "raise" && prop === "trophy";
+            this.have(a, prop, both ? "both" : "R");
+            face();
+            if (!target) a.turnTo(0);
+            a.to(0.35 * slow, s.do === "raise" ? { hl: both ? "up" : a.hl, hr: "up", pitch: -4, headPitch: -12 } : { hl: both ? "fwd" : a.hl, hr: "fwd" });
+            this.write(prop, s.text, a.t - 0.1);
+            a.wait(s.text ? 1.8 : 0.8);
+          }
+          break;
+        case "give":
+          if (prop) {
+            this.have(a, prop, "R");
+            const other = this.actors.find((x) => x.id === target && x !== a);
+            if (other) this.go(a, target);
+            else a.turnTo(0);
+            a.to(0.35 * slow, { hr: "fwd", hl: "fwd", pitch: 12 });
+            if (other) {
+              other.t = Math.max(other.t, a.t - 0.3);
+              other.turnTo(this.facing(other, a.id)).to(0.3, { hr: "fwd" });
+              a.t = other.t = Math.max(a.t, other.t);
+              this.key(prop, { t0: a.t, t1: a.t + 0.2, by: other, grip: "R" });
+              this.let(prop);
+              other.holding.R = prop;
+              other.wait(0.2).to(0.3, { hr: "desk" });
+              a.wait(0.25);
+              back();
+            } else a.wait(1);
+          }
+          break;
+        case "take":
+          if (prop) {
+            const from = this.actors.find((x) => x.id === target && x !== a);
+            if (from) {
+              this.have(from, prop);
+              this.go(a, target);
+              a.to(0.25, { hr: "fwd" });
+              from.t = Math.max(from.t, a.t);
+              this.key(prop, { t0: a.t, t1: a.t + 0.15, by: a, grip: "R" });
+              this.let(prop);
+              a.holding.R = prop;
+              a.to(0.25, { hr: "desk" });
+              from.to(0.25, { hr: "side" });
+            } else this.have(a, prop);
+          }
+          break;
+        case "throw":
+        case "toss":
+          if (prop) {
+            this.have(a, prop, "R");
+            face();
+            const w = this.where(target, a), up2 = !target || how === "up";
+            a.to(0.25, { hr: up2 ? "low" : "nape", twist: up2 ? 0 : -24 }).to(0.14, { hr: up2 ? "high" : "fwdup", twist: 0 }, { raw: true });
+            if (up2) {
+              this.let(prop);
+              const y = 150;
+              this.key(prop, { t0: a.t, t1: a.t + 0.45, pos: add(this.ahead(a, 26), [0, y, 0]), turns: 1 });
+              this.key(prop, { t0: a.t + 0.45, t1: a.t + 0.85, by: a, grip: "R" });
+              a.holding.R = prop;
+              a.to(0.8, { hr: "fwdup", headPitch: -24 }, { raw: true, ease: 0 }).to(0.2, { hr: "desk", headPitch: 4 });
+            } else a.t = this.land(prop, a.t, w ? [w.x, PROPS[prop].foot, w.z + 12] : this.ahead(a, 90, PROPS[prop].foot), { arc: 50, turns: 1, d: 0.6, bounce: 1 });
+            back(0.25);
+          }
+          break;
+        case "drop":
+          if (prop) {
+            this.have(a, prop, a.holding.both === prop ? "both" : "R");
+            const p = this.ahead(a, 20, PROPS[prop].foot);
+            this.land(prop, a.t, p, { d: 0.32, bounce: 1, rot: prop === "balloon" ? 0 : 70 });
+            a.to(0.3, { hl: [30, 84, 24], hr: [30, 84, 24], headPitch: 22 });
+            a.wait(0.3);
+            back();
+          }
+          break;
+        case "push":
+        case "pull":
+        case "slide":
+        case "nudge": {
+          const was = a.posture, what = prop ?? obj ?? (target && (PROPS[target] || SET[target]) ? target : void 0);
+          if (!what) {
+            a.to(0.3, { hl: "fwd", hr: "fwd", pitch: 16 }).wait(0.5);
+            back();
+            break;
+          }
+          const w = this.where(what, a), to = target && target !== what ? this.where(target, a) : null, dir = to && target !== "user" ? Math.sign(to.x - w.x) || 1 : target === "user" ? 0 : a.home > 0 ? -1 : 1, dist = s.do === "nudge" || how === "small" ? 12 : 44, low = !!PROPS[what];
+          if (PROPS[what] && this.last(what).by === a) this.land(what, a.t, this.ahead(a, 28, PROPS[what].foot), { d: 0.2 });
+          const q = this.where(what, a);
+          if (low) {
+            if (a.posture === "stand") {
+              this.walk(a, q.x - (dir || (a.pose.x > q.x ? -1 : 1)) * 30, clamp(q.z, -8, 24), how);
+              a.turnTo((dir || Math.sign(q.x - a.pose.x)) * 80);
+              this.posture(a, "crouch", 0.35);
+            } else a.turnTo(Math.sign(q.x - a.pose.x) * 60);
+          } else {
+            this.go(a, what);
+          }
+          const pull = s.do === "pull";
+          a.to(0.25, low ? { hr: [10, 16, 32], hl: "knee" } : { hl: "fwd", hr: "fwd", pitch: pull ? -16 : 24 });
+          const d = (dist > 20 ? 0.7 : 0.45) * slow * Math.sqrt(a.look.tempo);
+          if (low) {
+            const p = this.propAt(what, a.t).pos;
+            this.key(what, { t0: a.t, t1: a.t + d, pos: [p[0] + dir * dist, p[1], p[2] + (dir ? 0 : dist * 0.5)], rot: 0 });
+            a.to(d, { x: a.pose.x + dir * dist * (dist > 20 ? 0.6 : 0), hr: [10, 16, dist > 20 ? 38 : 44] }, { raw: true, ease: 0, extra: extra ?? (dist > 20 ? shuffle : void 0) });
+          } else {
+            const spot = this.spots[what], m = (pull ? -1 : 1) * Math.sign(q.x - a.pose.x || 1) * Math.min(dist, 26);
+            (spot.mover ??= [{ t0: 0, t1: 0, pos: [spot.x, 0, spot.z] }]).push({ t0: a.t, t1: a.t + d, pos: [spot.x + m, 0, spot.z] });
+            spot.x += m;
+            a.to(d, { x: a.pose.x + m }, { raw: true, ease: 0, extra: shuffle });
+          }
+          a.wait(0.2);
+          if (!low) back();
+          else if (was === "stand") this.posture(a, "stand", 0.4);
+          break;
+        }
+        case "kick": {
+          const w = this.where(prop ?? target, a);
+          if (w && prop) this.walk(a, w.x - Math.sign(w.x - a.pose.x || 1) * 28, clamp(w.z, -8, 24));
+          const f = w ? Math.sign(w.x - a.pose.x) || 1 : 1;
+          a.turnTo(85 * f).to(0.2, { footR: [-9, 14, -26], pitch: 8 }).to(0.13, { footR: [-9, 20, 38], pitch: -10 }, { raw: true });
+          if (prop) this.land(prop, a.t - 0.04, [a.pose.x + f * 110, PROPS[prop].foot, (w?.z ?? 0) + 6], { arc: PROPS[prop].round ? 4 : 26, turns: f * 1.5, d: 0.7 });
+          a.to(0.25, { footR: [-10, 4, 0], pitch: a.look.slump * 0.7 });
+          break;
+        }
+        case "wear":
+        case "put_on":
+          if (prop) {
+            const worn = PROPS[prop].worn;
+            this.have(a, prop, "R");
+            a.to(0.35, { hr: worn === "medal" || worn === "cape" ? "nape" : "crown", hl: worn === "medal" || worn === "cape" ? "nape" : "crown" });
+            const g = worn ? "worn" : "head";
+            this.key(prop, { t0: a.t, t1: a.t + 0.1, by: a, grip: g });
+            this.let(prop);
+            a.holding[g] = prop;
+            back();
+            if (g === "worn") a.wait(0.3);
+          }
+          break;
+        case "balance":
+          if (prop) {
+            this.have(a, prop, "R");
+            a.to(0.4, { hr: "crown", hl: "crown" });
+            this.key(prop, { t0: a.t, t1: a.t + 0.1, by: a, grip: "head", wobble: 1 });
+            this.let(prop);
+            a.holding.head = prop;
+            a.to(0.4, { hl: "out", hr: "out", pitch: 0, headPitch: 0 }).act(clamp(s.hold ?? 1.2, 0.6, 4), (_u, t, p) => {
+              p.side += Math.sin(t * 4) * 5;
+              p.handL[1] += Math.sin(t * 4) * 10;
+              p.handR[1] -= Math.sin(t * 4) * 10;
+            });
+            back();
+            s.hold = 0;
+          }
+          break;
+        case "take_off":
+          if (prop) {
+            a.to(0.3, { hr: PROPS[prop].worn === "medal" || PROPS[prop].worn === "cape" ? "nape" : "crown" });
+            if (this.things[prop]) {
+              this.key(prop, { t0: a.t, t1: a.t + 0.1, by: a, grip: "R" });
+              this.let(prop);
+              a.holding.R = prop;
+            } else this.have(a, prop);
+            a.to(0.3, { hr: "desk" });
+          }
+          break;
+        case "write":
+        case "draw":
+        case "erase": {
+          const on = target === "board" || obj === "board" ? "board" : prop === "paper" || prop === "banner" ? prop : prop === "laptop" ? "laptop" : "notebook";
+          if (on === "board") {
+            this.go(a, "board", how);
+            const d = clamp((s.text?.length ?? 6) * 0.13, 0.9, 1.8) * slow;
+            a.to(0.25, { hr: [18, 124, 40] }).act(d, (u, t, p) => {
+              p.handR[0] += -20 + u * 40;
+              p.handR[1] += Math.sin(t * 15) * 6;
+            });
+            if (s.do === "erase") this.board.push({ t0: a.t - d * 0.4, t1: 1e9, v: "" });
+            if (s.text) {
+              this.board.push({ t0: a.t - d * 0.5, t1: 1e9, v: s.text });
+              this.write("board", s.text, a.t - 0.2);
+            }
+            a.turnTo(a.home > 0 ? -30 : 30);
+            back(0.25);
+          } else if (on === "laptop") this.type(a, s, slow);
+          else {
+            this.have(a, on, "L");
+            this.open(on, a.t);
+            if (!a.holding.R) this.have(a, "pen", "R");
+            a.to(0.3, { hl: "desk", hr: [5, 0, 0], headPitch: 24 });
+            const y = a.pose.handL[1] + 4;
+            a.to(0.1, { hr: [-1, y + 3, a.pose.handL[2] + 4] }, { raw: true }).act(clamp((s.text?.length ?? 6) * 0.12, 0.9, 1.9) * slow, (u, t, p) => {
+              p.handR[0] += Math.sin(t * 17) * 3 - 4 + u * 3 % 1 * 9;
+              p.handR[1] += Math.sin(t * 23) * 2;
+              if (extra) extra(u, t, p);
+            });
+            this.write(on, s.text, a.t - 0.15);
+            if (s.text) a.wait(1.7);
+          }
+          break;
+        }
+        case "read":
+        case "flip": {
+          const n = prop ?? "notebook";
+          this.have(a, n, n === "laptop" ? "both" : "L");
+          this.open(n, a.t);
+          a.to(0.3, { hl: "desk", hr: s.do === "flip" ? "desk" : a.hr, headPitch: 24 });
+          if (s.do === "flip") for (let i = 0; i < (times || 2); i++) a.to(0.13, { hr: [-8, 74, 32] }, { raw: true }).to(0.16, { hr: "desk" }, { raw: true });
+          this.write(n, s.text, a.t);
+          a.wait(s.text ? 1.8 : 1);
+          break;
+        }
+        case "close": {
+          const n = prop ?? "notebook";
+          this.have(a, n, n === "laptop" ? "both" : "L");
+          a.to(0.3, { hl: "desk", hr: "desk", headPitch: 16 });
+          {
+            const [, y, z] = a.pose.handL;
+            a.to(0.2, { hl: [16, y, z], hr: [20, y + 2, z] }).to(0.14, { hl: [5, y, z], hr: [5, y, z] }, { raw: true });
+          }
+          this.key(n, { ...this.last(n), t0: a.t, t1: a.t, broken: true });
+          a.wait(0.45);
+          back(0.3);
+          break;
+        }
+        case "lower": {
+          const n = prop ?? "dumbbell", low = PROPS[n].foot + 4, d = Math.min(1.25, slow) * Math.sqrt(a.look.tempo);
+          up();
+          this.have(a, n, "both");
+          a.turnTo(a.home > 0 ? -40 : 40).to(0.5, { hl: [6, 96, 30], hr: [6, 96, 30], headPitch: 14 }).wait(0.3);
+          if (how === "stuck") {
+            a.to(1.3 * d, { hip: 58, back: 9, pitch: 24, hl: [6, 60, 34], hr: [6, 60, 34], headPitch: 20 }, { ease: 0, raw: true }).wait(0.6);
+            a.to(0.6, { hip: 73, back: 0, pitch: a.look.slump * 0.7, hl: [6, 92, 30], hr: [6, 92, 30], headPitch: 4 }, { ease: 0 });
+          } else {
+            a.to(1.9 * d, { hip: 36, back: 18, pitch: 50, knees: 0.35, hl: [6, low + 4, 36], hr: [6, low + 4, 36], headPitch: 0 }, { ease: 0, raw: true, extra });
+            const q = this.ahead(a, 34, PROPS[n].foot);
+            this.land(n, a.t, q, { d: 0.12, rot: 0 });
+            a.wait(0.4).to(0.6, { ...a.rest(), back: 0, knees: 0.15, hl: "side", hr: "side" });
+          }
+          break;
+        }
+        case "measure": {
+          const n = prop && prop !== target ? prop : "ruler", w = this.where(target, a);
+          if (w && target) this.go(a, target);
+          this.have(a, n, "both");
+          const flat = !!target && (!!PROPS[target] || (SET[target]?.top ?? 99) < 60);
+          if (flat && a.posture === "stand") a.to(0.4, { hip: 48, back: 14, pitch: 40, headPitch: 6 });
+          const y = flat ? Math.max(20, (SET[target]?.top ?? 16) + 14) : 110;
+          a.to(0.3, { hl: [15, y, 36], hr: [15, y, 36] }).act(1.5 * slow, (u, _t, p) => {
+            const k = Math.sin(Math.PI * 2 * u) * 16;
+            p.handL[0] += k;
+            p.handR[0] += k;
+            p.headYaw += k;
+          });
+          if (s.text) this.write("paper", s.text, a.t - 0.2);
+          this.have(a, n, "R");
+          if (a.posture === "stand") a.to(0.35, { ...a.rest(), back: 0, hl: "side", hr: "desk" });
+          break;
+        }
+        case "peel":
+          if (prop) {
+            const w = target && SET[target] ? target : "board", q = this.where(w, a);
+            if (!this.things[prop]) this.thing(prop, { t0: 0, t1: 0, pos: [w === "board" ? q.x * 0.5 : q.x, SET[w].top ? SET[w].top + 10 : w === "board" ? 122 : 100, w === "board" ? -49 : q.z + 3], rot: 6 });
+            this.go(a, w);
+            const flat = !!SET[w].top;
+            a.to(0.25, { hr: flat ? "low" : "high" }).act(0.6, (_u, t, p) => {
+              p.handR[1] += Math.sin(t * 26) * 2.5;
+              p.pitch -= 3;
+            });
+            this.key(prop, { t0: a.t, t1: a.t + 0.1, by: a, grip: "R" });
+            this.let(prop);
+            a.holding.R = prop;
+            a.to(0.16, { hr: [24, 100, 26], pitch: -8 }, { raw: true }).wait(0.3);
+            a.turnTo(0);
+            a.to(0.3, { ...a.rest(), hr: "desk" });
+          }
+          break;
+        case "put_in":
+          if (prop && target) {
+            this.have(a, prop, "R");
+            const mine = PROPS[target] && this.things[target] && this.last(target).by === a;
+            if (!mine) this.go(a, target);
+            const q = mine ? this.propAt(target, a.t).pos : PROPS[target] ? this.propAt(target, a.t).pos : [this.where(target, a).x, 70, 4], low = q[1] < 40;
+            if (low && a.posture === "stand") a.to(0.45 * slow, { hip: 46, back: 14, pitch: 42 });
+            a.to(0.45 * slow, { hr: mine ? [2, a.pose.handL[1] + 38, a.pose.handL[2]] : low ? [6, 56, 38] : "high", headPitch: 20 }).wait(0.35);
+            this.land(prop, a.t, [q[0], q[1] - 2, q[2] + 1], { d: 0.22 });
+            this.key(prop, { ...this.last(prop), t0: a.t + 0.22, t1: a.t + 0.22, hidden: true });
+            this.key(target in this.things ? target : prop, { ...this.last(target in this.things ? target : prop), t0: a.t + 0.23, t1: a.t + 0.6, ...target in this.things ? { wobble: 2 } : {} });
+            a.wait(0.7);
+            if (target in this.things) this.key(target, { ...this.last(target), t0: a.t, t1: a.t, wobble: 0 });
+            if (a.posture === "stand") a.to(0.4, { ...a.rest(), back: 0, hr: "side" });
+          }
+          break;
+        case "cut": {
+          this.have(a, prop ?? "scissors", "R");
+          if (target && SET[target]) {
+            this.go(a, target, "", false);
+            a.to(0.3, { hr: [6, 74, 40], pitch: 14, headPitch: 10 });
+          } else a.to(0.3, { hr: "desk" });
+          a.act(0.7, (_u, t, p) => {
+            p.handR[1] += Math.abs(Math.sin(t * 13)) * 6;
+          });
+          if (target === "ribbon" || !target) {
+            this.furnish("ribbon", a);
+            this.cutAt = Math.min(this.cutAt, a.t);
+          }
+          a.wait(0.3);
+          back();
+          break;
+        }
+        case "type":
+          this.type(a, s, slow);
+          break;
+        case "tap_keys": {
+          const n = prop ?? "calculator";
+          this.have(a, n, "L");
+          a.to(0.3, { hl: "desk", hr: "desk", headPitch: 24 }).to(0.1, { hr: [-3, a.pose.handL[1] + 9, a.pose.handL[2] + 5] }, { raw: true }).act(clamp((times || 5) * 0.22, 0.7, 1.8), (_u, t, p) => {
+            p.handR[1] += Math.abs(Math.sin(t * 14)) * 7;
+          });
+          if (s.text) {
+            this.write("sticky", s.text, a.t);
+            a.wait(1.7);
+          }
+          break;
+        }
+        case "drink": {
+          this.have(a, prop ?? "water", "R");
+          a.to(0.4 * slow, { hr: "mouth", headPitch: -24, pitch: -4 });
+          if (this.last(prop ?? "water").grip) this.last(prop ?? "water").swing = true;
+          const k = prop ?? "water";
+          this.key(k, { t0: a.t, t1: a.t + 0.1, by: a, grip: "R", rot: 115 * (Math.sin(a.pose.yaw * DEG) < 0 ? 1 : -1) });
+          a.wait(clamp(s.hold ?? 1, 0.5, 4));
+          s.hold = 0;
+          this.key(k, { t0: a.t, t1: a.t + 0.2, by: a, grip: "R", rot: 0 });
+          a.to(0.3, { hr: "desk", headPitch: 4, pitch: a.look.slump * 0.7 });
+          break;
+        }
+        case "wipe": {
+          if (prop) this.have(a, prop, "R");
+          else if (target !== "face") this.have(a, "towel", "R");
+          if (!target || target === "face") a.to(0.25, { hr: "brow" }).act(0.8, (_u, t, p) => {
+            p.handR[0] += Math.sin(t * 9) * 8;
+          });
+          else {
+            this.go(a, target);
+            a.to(0.2, { hr: PROPS[target] ? "low" : "high" }).act(1.2, (_u, t, p) => {
+              p.handR[0] += Math.sin(t * 9) * 14;
+              p.handR[1] += Math.cos(t * 9) * 7;
+            });
+            if (target === "board") this.board.push({ t0: a.t - 0.5, t1: 1e9, v: "" });
+          }
+          back();
+          break;
+        }
+        case "stick": {
+          const n = prop ?? "paper", w = target ?? "board";
+          this.have(a, n, "R");
+          this.go(a, w);
+          a.to(0.25, { hr: "high" });
+          if (SET[w]) {
+            const q = this.where(w, a);
+            this.land(n, a.t, [w === "board" ? q.x * 0.5 : q.x, w === "board" ? 122 : 100, w === "board" ? -49 : q.z + 3], { d: 0.1, rot: 6 });
+            for (let i = 0; i < 2; i++) a.to(0.1, { hr: "fwd" }, { raw: true }).to(0.1, { hr: "high" }, { raw: true });
+          }
+          if (s.text) this.write(n, s.text, a.t);
+          a.turnTo(0);
+          back();
+          break;
+        }
+        case "straighten":
+        case "press_down": {
+          if (s.do === "straighten" && prop && (SET[target ?? ""]?.top ?? 0) > 20) {
+            this.perform(a, { ...s, do: "place" });
+            break;
+          }
+          const sheet = ["paper", "sticky"].find((x) => x === prop || (!prop || prop === target) && Object.values(a.holding).includes(x)), wall = target ?? prop;
+          if (sheet && ["board", "mirror", "door", "locker"].includes(wall ?? "")) {
+            this.perform(a, { ...s, do: "stick", obj: sheet, to: wall });
+            break;
+          }
+          if (prop && PROPS[prop] && s.do === "press_down" && (this.things[prop] ? this.last(prop).by === a : true)) {
+            this.have(a, prop, "R");
+            this.setDown(a, prop);
+          }
+          const n = prop ?? target;
+          if (!n) {
+            a.wait(0.5);
+            break;
+          }
+          const was = a.posture, low = !!PROPS[n];
+          if (low && this.things[n] && this.last(n).by === a) {
+            a.to(0.25, { hl: "desk", hr: "desk" });
+          } else {
+            this.go(a, n, how);
+            if (low && was === "stand") this.posture(a, "crouch", 0.4);
+            a.to(0.25, low ? { hl: [15, 18, 30], hr: [15, 18, 30] } : { hl: "fwd", hr: "fwd" });
+          }
+          const down = s.do === "press_down";
+          a.act(down ? 1.2 * slow : 1, (u, t, p) => {
+            if (down) {
+              p.handL[1] -= 4;
+              p.handR[1] -= 4;
+              p.pitch += 5;
+              if (extra) extra(u, t, p);
+            } else {
+              const k = Math.sin(t * 12) * 5 * (1 - u);
+              p.handL[0] += k;
+              p.handR[0] += k;
+            }
+          });
+          if (!down && low && this.last(n).pos) this.key(n, { ...this.last(n), t0: a.t - 0.3, t1: a.t, rot: 0, bounce: 0, wobble: 0, turns: 0, arc: 0 });
+          if (was === "stand") {
+            this.posture(a, "stand", 0.4);
+            a.to(0.2, this.free(a));
+          }
+          break;
+        }
+        case "fold": {
+          const n = prop ?? "towel";
+          this.have(a, n, "both");
+          a.to(0.3, { hl: [24, 90, 28], hr: [24, 90, 28] }).to(0.35 * slow, { hl: [4, 84, 30], hr: [8, 84, 30], headPitch: 16 }).to(0.3, { hl: [20, 76, 28], hr: [20, 76, 28] }).to(0.35 * slow, { hl: [5, 72, 30], hr: [8, 72, 30] }).wait(0.3);
+          break;
+        }
+        case "stack":
+          if (prop) {
+            this.have(a, prop, "R");
+            const w = this.where(target, a);
+            if (w && target) {
+              this.go(a, target);
+              const under = PROPS[target] ? this.propAt(target, a.t).pos : [w.x, SET[target]?.top ?? 40, w.z + 4];
+              a.to(0.4 * slow, under[1] < 40 && a.posture === "stand" ? { hip: 40, back: 14, pitch: 44, hr: "floor" } : { hr: "low" });
+              a.t = this.land(prop, a.t, [under[0], under[1] + (PROPS[target] ? PROPS[target].foot : 0) + PROPS[prop].foot, under[2] + 1], { d: 0.2, rot: 0 });
+              if (a.posture === "stand") a.to(0.35, { ...a.rest(), back: 0, hl: "side", hr: "side" });
+            }
+          }
+          break;
+        case "hang":
+          if (prop) {
+            this.have(a, prop, "R");
+            const mate = this.actors.find((x) => x.id === target && x !== a);
+            if (target) this.go(a, target);
+            a.to(0.35 * slow, { hr: "high" });
+            if (mate && PROPS[prop].worn) {
+              this.key(prop, { t0: a.t, t1: a.t + 0.15, by: mate, grip: "worn" });
+              this.let(prop);
+              mate.holding.worn = prop;
+            } else {
+              const q = this.where(target, a) ?? { x: a.pose.x + 30, z: 0 };
+              this.land(prop, a.t, [q.x, SET[target ?? ""]?.top ? SET[target].top + 14 : 98, q.z + 6], { d: 0.15, rot: 0 });
+            }
+            a.wait(0.2);
+            back();
+          }
+          break;
+        case "stuff":
+          if (prop) {
+            this.have(a, prop, "R");
+            const w = target && target !== "user" ? this.where(target, a) : null;
+            if (w) {
+              this.go(a, target);
+              a.to(0.35 * slow, { hr: PROPS[target] ? "low" : "fwd", pitch: 18 });
+            } else a.to(0.3, { hr: "belly", hl: "belly", headPitch: 20 });
+            for (let i = 0; i < 3; i++) a.to(0.09, { pitch: 24 }, { raw: true }).to(0.09, { pitch: 14 }, { raw: true });
+            this.key(prop, { ...this.last(prop), t0: a.t, t1: a.t, hidden: true });
+            this.let(prop);
+            back();
+          }
+          break;
+        case "wrap": {
+          const n = prop ?? "towel";
+          this.have(a, n, "R");
+          if (n !== "towel") {
+            if (target && target !== "self") this.go(a, target);
+            const low = !!target && (this.where(target, a)?.reach === 24 || (SET[target]?.top ?? 99) < 60);
+            if (low && a.posture === "stand") a.to(0.35, { hip: 46, back: 14, pitch: 42 });
+            a.to(0.2, { hl: low ? [12, 44, 36] : "fwd", hr: low ? [12, 52, 36] : "fwd", headPitch: 14 }).act(1.3 * slow, (_u, t, p) => {
+              p.handR[0] += Math.sin(t * 9) * 16;
+              p.handR[2] += Math.cos(t * 9) * 12;
+              p.handR[1] += Math.sin(t * 9) * 4;
+            });
+            if (a.posture === "stand") a.to(0.35, { ...a.rest(), back: 0 });
+            back();
+            break;
+          }
+          a.to(0.35, { hr: "belly", hl: "belly", headPitch: 18 }).to(0.4, { hl: "behind", hr: "behind" }).act(0.6, (_u, t, p) => {
+            p.handL[1] += Math.sin(t * 16) * 3;
+          });
+          this.key(n, { t0: a.t - 0.7, t1: a.t - 0.7, by: a, grip: "worn", waist: true });
+          this.let(n);
+          a.holding.worn = n;
+          back();
+          break;
+        }
+        case "tear": {
+          const n = prop ?? "paper";
+          this.have(a, n, "L");
+          a.to(0.25, { hl: "desk", hr: "desk" });
+          if (n === "notebook") this.have(a, "paper", "R");
+          a.to(0.25 * slow, { hr: [34, 92, 30], hl: [14, 70, 30] }).wait(0.4);
+          break;
+        }
+        case "hide":
+          if (prop) {
+            this.have(a, prop, "R");
+            a.to(0.22, { hr: "behind", hl: "behind", headPitch: -6 }).wait(0.7);
+          } else {
+            const w = this.where(target, a);
+            if (w) this.walk(a, w.x, -24, "sneaky");
+            a.turnTo(0);
+            this.posture(a, "crouch", 0.3);
+          }
+          break;
+        case "blow":
+          a.to(0.2, { headPitch: 10, pitch: 10, ...a.holding.L || a.holding.R ? { hr: "chin" } : {} });
+          a.talk.push({ t0: a.t, t1: a.t + 0.7, v: 0.5 });
+          a.fx.push({ t0: a.t, t1: a.t + 0.8, v: "breath" });
+          a.wait(0.8);
+          back();
+          break;
+        case "unroll": {
+          const n = obj === "banner" ? "banner" : "carpet";
+          if (n === "banner") {
+            this.have(a, "banner", "both");
+            a.turnTo(0).to(0.35, { hl: "fwd", hr: "fwd" });
+            this.write("banner", s.text, a.t);
+            a.wait(s.text ? 1.8 : 0.8);
+          } else {
+            this.furnish("carpet", a);
+            up();
+            this.posture(a, "crouch", 0.35);
+            a.to(0.6, { x: a.pose.x + (a.home > 0 ? -50 : 50), hl: "floor", hr: "floor" }, { extra: shuffle });
+          }
+          break;
+        }
+        case "say":
+        case "shout":
+          if (prop) {
+            this.have(a, prop, "R");
+            if (prop === "megaphone" || prop === "phone") a.to(0.25, { hr: [6, 114, 34] });
+          }
+          face();
+          a.talk.push({ t0: a.t, t1: a.t + (s.hold ?? 1.2), v: s.do === "shout" ? 1 : 0.55 });
+          a.to(0.2, { hr: a.holding.R ? a.hr : s.do === "shout" ? "mouth" : "fwdup", headPitch: s.do === "shout" ? -12 : 0 }).wait(clamp(s.hold ?? 1.1, 0.6, 4));
+          s.hold = 0;
+          back(0.25);
+          break;
+        case "ignore":
+          a.turnTo(a.pose.yaw > 0 ? -50 : 50, 0.25).to(0.3, { headPitch: -14, ...a.holding.R ? {} : { hl: "behind", hr: "behind" } }).wait(0.7);
+          break;
+        case "sleep":
+          this.posture(a, a.posture === "stand" ? "sit" : a.posture);
+          a.faces.push({ t0: a.t, t1: 1e9, v: "sleepy" });
+          a.to(0.9, { headPitch: 30, pitch: 18 }, { ease: 0 }).wait(1);
+          break;
+        case "train":
+          this.train(a, s, times || 3, slow);
+          break;
+        case "stay":
+        case "wait":
+        case "freeze":
+          face();
+          a.wait(s.hold ? 0 : 0.8);
+          break;
+        default:
+          this.missing.push(s.do);
+          a.wait(0.5);
+      }
+      a.locked = false;
+    }
+    setDown(a, name) {
+      a.locked = false;
+      if (name === "pulley") {
+        this.key(name, { t0: a.t, t1: a.t, by: a, grip: "both", hidden: true });
+        this.let(name);
+        return;
+      }
+      if (a.posture === "stand") a.to(0.35, { hip: 44, back: 16, pitch: 50, hl: "floor", hr: "floor", knees: 0.3 });
+      const low = name === "dumbbells" ? 8 : 21, spot = this.ahead(a, 26);
+      this.land(name, a.t, [spot[0], PROPS[name]?.foot ?? low, WEIGHTS.includes(name) ? -20 : spot[2]], { d: 0.2 });
+      if (a.posture === "stand") a.to(0.3, { ...a.rest(), back: 0, knees: 0.15, hl: "side", hr: "side" });
+    }
+    under(a, prop) {
+      this.have(a, prop, "R");
+      a.to(0.35, { hr: "floor", hip: 40, pitch: 40, back: 10 });
+      this.key(prop, { t0: a.t, t1: a.t + 0.15, by: a, grip: "under" });
+      this.let(prop);
+      a.holding.under = prop;
+    }
+    type(a, s, slow) {
+      this.have(a, "laptop", "both");
+      this.open("laptop", a.t);
+      a.to(0.3, a.posture === "sit" ? { hl: [12, 30, 24], hr: [12, 30, 24], headPitch: 24 } : { hl: "desk", hr: "desk", headPitch: 22 });
+      a.act(1.5 * slow, (_u, t, p) => {
+        p.handL[1] += Math.max(0, Math.sin(t * 24)) * 5;
+        p.handR[1] += Math.max(0, -Math.sin(t * 24)) * 5;
+      });
+      this.write("laptop", s.text, a.t - 0.3);
+      if (s.text) a.wait(1.5);
+    }
+    /** The real lifts, joints and all. how: 'stuck' stops halfway, 'shaky' trembles. */
+    train(a, s, reps, slow) {
+      const stuck = s.how === "stuck", shaky = s.how === "shaky" || stuck, kind = s.obj ?? "squat", d = 0.8 * slow * Math.sqrt(a.look.tempo);
+      const side = a.home > 0 ? -90 : 90, rep = (down, top, first = true) => {
+        if (first) a.to(0.4, top);
+        for (let i = 0; i < reps; i++) {
+          const last = i === reps - 1, tremor = shaky && last ? (_u, t, p) => {
+            const k = Math.sin(t * 44) * 1.6;
+            p.hip += k * 0.4;
+            p.handL[0] += k;
+            p.handR[0] += k;
+            p.pitch += k * 0.5;
+          } : void 0;
+          a.to(d, down, { raw: true, ease: 0, extra: tremor });
+          if (stuck && last) {
+            a.fx.push({ t0: a.t, t1: a.t + 1.5, v: "sweat" });
+            a.faces.push({ t0: a.t, t1: a.t + 1.6, v: "strain" });
+            a.act(1.4, tremor);
+          }
+          a.to(d * 0.8, top, { raw: true, ease: 0, extra: tremor }).wait(0.08);
+        }
+      };
+      const bar = (n) => {
+        if (a.holding.both && a.holding.both !== n) this.setDown(a, a.holding.both);
+        if (a.holding.both !== n) {
+          if (this.things[n]) {
+            this.key(n, { t0: a.t, t1: a.t + 0.1, by: a, grip: "both" });
+            this.let(n);
+          } else {
+            const late = n === "pulley" || a.t > 0.9;
+            this.thing(n, { t0: 0, t1: 0, by: a, grip: "both", hidden: late });
+            if (late) {
+              this.key(n, { t0: a.t, t1: a.t, by: a, grip: "both" });
+            }
+          }
+          a.holding.both = n;
+        }
+      };
+      const bells = () => bar("dumbbells"), stand = () => {
+        if (a.posture !== "stand") this.posture(a, "stand");
+      };
+      switch (kind) {
+        case "squat":
+        case "goblet_squat":
+          stand();
+          if (kind === "squat") bar("barbell_back");
+          else this.have(a, "dumbbell", "both");
+          a.turnTo(side * 0.72);
+          {
+            const h = kind === "squat" ? "rackpos" : "chest";
+            rep({ hip: 28, back: 17, pitch: 38, headPitch: -26, knees: 0.3, hl: h, hr: h }, { hip: 72, back: 0, pitch: 5, headPitch: -2, footL: [14, 4, 0], footR: [-14, 4, 0], hl: h, hr: h });
+          }
+          break;
+        case "deadlift":
+        case "rdl":
+          stand();
+          bar("barbell");
+          a.turnTo(side * 0.8);
+          rep({ hip: kind === "rdl" ? 58 : 46, back: 24, pitch: 72, headPitch: -28, hl: [17, kind === "rdl" ? 34 : 24, 8], hr: [17, kind === "rdl" ? 34 : 24, 8] }, { hip: 72, back: 0, pitch: 2, headPitch: 0, hl: [17, 60, 14], hr: [17, 60, 14] });
+          break;
+        case "split_squat":
+        case "lunge":
+          stand();
+          bells();
+          a.turnTo(side * 0.85);
+          rep({ hip: 36, footL: [9, 4, 24], footR: [-9, 6, -34], pitch: 10, hl: [23, 26, 4], hr: [23, 26, 4], knees: 0 }, { hip: 61, footL: [9, 4, 24], footR: [-9, 6, -34], pitch: 6, hl: [23, 50, 4], hr: [23, 50, 4], knees: 0 });
+          break;
+        case "bench":
+        case "floor_press":
+        case "dumbbell_bench":
+          stand();
+          {
+            const y = kind === "floor_press" ? 0 : 34;
+            if (y) {
+              const w = this.where("bench", a);
+              this.walk(a, w.x, w.z + 6);
+            }
+            a.turnTo(90);
+            this.posture(a, "lie", 0.5, y ? { y, footL: [13, 32, -34], footR: [-13, 32, -34] } : { footL: [12, 28, 2], footR: [-12, 28, 2] });
+            if (kind === "bench") bar("barbell");
+            else bells();
+            rep({ hl: "rackpos", hr: "rackpos" }, { hl: "press", hr: "press" });
+          }
+          break;
+        case "row":
+          stand();
+          bar(s.text === "dumbbells" ? "dumbbells" : "barbell");
+          a.turnTo(side * 0.8);
+          {
+            const base = { hip: 58, back: 20, pitch: 62, headPitch: -22 };
+            rep({ ...base, hl: "belly", hr: "belly" }, { ...base, hl: [17, 34, 14], hr: [17, 34, 14] });
+          }
+          break;
+        case "press":
+        case "shoulder_press":
+          stand();
+          bells();
+          a.turnTo(0);
+          rep({ hl: [38, 116, 8], hr: [38, 116, 8] }, { hl: [27, 172, 2], hr: [27, 172, 2], pitch: -2 });
+          break;
+        case "curl":
+          stand();
+          bells();
+          a.turnTo(side * 0.4);
+          rep({ hl: [20, 60, 14], hr: [20, 60, 14] }, { hl: [19, 98, 24], hr: [19, 98, 24] });
+          break;
+        case "pulldown":
+          stand();
+          {
+            const w = this.where("machine", a);
+            this.walk(a, w.x, -8);
+            a.turnTo(0);
+            this.posture(a, "seat", 0.4, { y: -2 });
+            a.to(0.3, { hl: [34, 132, 10], hr: [34, 132, 10] });
+            bar("pulley");
+            rep({ hl: [30, 98, 14], hr: [30, 98, 14], pitch: -8 }, { hl: [34, 132, 10], hr: [34, 132, 10], pitch: 0 });
+          }
+          break;
+        case "leg_press":
+          stand();
+          {
+            const w = this.where("legpress", a), f = this.spots["legpress"].flip;
+            this.walk(a, w.x - 22 * f, 0);
+            a.turnTo(90 * f);
+            this.posture(a, "seat", 0.4, { y: -14, pitch: -28, hl: "hip", hr: "hip" });
+            rep({ footL: [11, 52, 34], footR: [-11, 52, 34] }, { footL: [11, 62, 62], footR: [-11, 62, 62] });
+          }
+          break;
+        case "seated_row":
+          stand();
+          {
+            const w = this.where("rower", a), f = this.spots["rower"].flip;
+            this.walk(a, w.x - 36 * f, 4);
+            a.turnTo(90 * f);
+            this.posture(a, "seat", 0.4, { y: -8, footL: [11, 30, 60], footR: [-11, 30, 60], hl: "low", hr: "low" });
+            if (!this.things["handle"]) this.thing("handle", { t0: 0, t1: 0, by: a, grip: "both", hidden: true });
+            this.key("handle", { t0: a.t, t1: a.t, by: a, grip: "both" });
+            a.holding.both = "handle";
+            rep({ pitch: -10, hl: "belly", hr: "belly" }, { pitch: 20, hl: [9, 70, 62], hr: [9, 70, 62] });
+            this.key("handle", { t0: a.t, t1: a.t, by: a, grip: "both", hidden: true });
+            this.let("handle");
+          }
+          break;
+        case "plank":
+          stand();
+          a.turnTo(side, 0.3).to(0.6, { tilt: 80, hip: 72, y: 10, ...this.actors.length > 1 ? { x: Math.sign(a.home || 1) * 100 } : {}, pitch: 0, headPitch: -20, hl: [16, 100, 34], hr: [16, 100, 34], footL: [8, 4, 0], footR: [-8, 4, 0] }).act(1 + reps * 0.4, (_u, t, p) => {
+            if (shaky) p.y += Math.sin(t * 40) * 1.2;
+          });
+          a.posture = "prone";
+          break;
+        default:
+          this.missing.push(kind);
+      }
+    }
+    // ---------------------------------------------------------------- what things do on their own
+    happen(s, t) {
+      const name = s.who === "trophy" && s.do === "break" ? "trophy" : s.who;
+      if (SET[name]) {
+        const spot = this.furnish(name, this.actors[0]);
+        const m = spot.mover ??= [{ t0: 0, t1: 0, pos: [spot.x, 0, spot.z] }];
+        if (s.do === "fall" || s.do === "tip") {
+          m.push({ t0: t, t1: t + 0.4, pos: [spot.x, 0, spot.z], rot: s.do === "tip" || SET[name].wide > 90 ? 11 : 84 });
+          for (const a of this.actors) if (a.pose.y > 4 && Math.abs(a.pose.x - spot.x) < 40) {
+            a.t = t;
+            a.to(0.35, { x: spot.x + (s.do === "fall" ? 46 : 8), y: 0, hip: 13, pitch: -24, footL: [12, 20, 38], footR: [-12, 6, 40], hl: [26, 6, -24], hr: [26, 6, -24] }, { raw: true, ease: 0 });
+            a.posture = "sit";
+            a.fx.push({ t0: a.t - 0.05, t1: a.t + 0.4, v: "impact" });
+          }
+          return t + 0.8;
+        }
+        if (s.do === "shake" || s.do === "wobble") {
+          m.push({ t0: t, t1: t + 1, pos: [spot.x, 0, spot.z], wobble: 1 }, { t0: t + 1, t1: t + 1, pos: [spot.x, 0, spot.z] });
+          return t + 1;
+        }
+        return t + 0.3;
+      }
+      if (!PROPS[name]) {
+        this.missing.push(name);
+        return t;
+      }
+      if (!this.things[name]) this.where(name, this.actors[0]);
+      const now = this.propAt(name, t).pos, near = this.where(s.to, this.actors[0]), foot = PROPS[name].foot, holder = this.last(name).by, x = clamp(now[0], -170, 170), dir = near && s.to !== "user" ? Math.sign(near.x - x) || 1 : x > 40 ? -1 : 1;
+      const floor = (dx, dz = 0) => [x + dx, foot, clamp(now[2] + dz, 14, 34)];
+      if (s.text) this.things[name].text.push({ t0: t, t1: 1e9, v: s.text });
+      switch (s.do) {
+        case "roll":
+        case "slide":
+        case "slip":
+        case "run_away": {
+          const dist = near && s.to !== "user" ? near.x - dir * 22 - x : dir * (s.how === "small" ? 34 : 92), d = clamp(Math.abs(dist) / 80, 0.5, 1.6);
+          const start = now[1] > foot + 6 ? this.land(name, t, floor(dir * 10), { d: 0.28 }) : t;
+          return this.land(name, start, floor(dist, s.to === "user" ? 16 : 0), { d, turns: s.do === "roll" || PROPS[name].round ? dist / 60 : 0, rot: 0 });
+        }
+        case "fall":
+        case "drop":
+        case "tip": {
+          const end = this.land(name, t, floor(s.do === "tip" ? 8 : dir * 14), { d: 0.36, bounce: 1, rot: name === "balloon" ? 0 : 88 * dir });
+          if (holder) this.surprise(holder, end);
+          return end + 0.15;
+        }
+        case "hit": {
+          const w = this.actors.find((a) => a.id === s.to) ?? holder ?? this.actors[0];
+          this.let(name);
+          const head = [w.pose.x, w.pose.hip + 108, w.pose.z + 10];
+          this.key(name, { t0: t, t1: t + 0.3, pos: head, turns: 0.5 });
+          w.t = Math.max(w.t, t + 0.28);
+          w.fx.push({ t0: t + 0.28, t1: t + 1.1, v: "stars" });
+          w.faces.push({ t0: t + 0.28, t1: t + 1.2, v: "dizzy" });
+          w.to(0.12, { headPitch: 22, hip: w.pose.hip - 6 }, { raw: true }).to(0.3, { headPitch: 0, hip: w.pose.hip + 6 });
+          return this.land(name, t + 0.3, [w.pose.x + (w.home > 0 ? -30 : 30), foot, 26], { d: 0.4, bounce: 1, rot: 80 });
+        }
+        case "break": {
+          this.thing("trophy_cup", { t0: 0, t1: 0, hidden: true, pos: now });
+          if (name === "trophy") {
+            this.last(name).broken = true;
+            const k = this.last(name);
+            this.key(name, { ...k, t0: t, t1: t + 0.01, broken: true });
+            this.key("trophy_cup", { t0: t, t1: t, pos: [now[0], now[1] + 14, now[2] + 2] });
+            return this.land("trophy_cup", t, [x + dir * 44, 6, 28], { d: 0.6, bounce: 1, turns: 0.8 * dir });
+          }
+          return this.land(name, t, floor(10), { d: 0.35, rot: 80 });
+        }
+        case "fly":
+        case "float":
+          this.let(name);
+          this.key(name, { t0: t, t1: t + (s.do === "float" ? 2 : 0.9), pos: [x + 34 * dir, 250, now[2]], turns: s.do === "fly" && name !== "balloon" ? 1 : 0, wobble: 1 });
+          return t + (s.do === "float" ? 1.4 : 0.9);
+        case "bounce":
+          return this.land(name, t, floor(dir * 26), { d: 0.8, arc: 26, bounce: 2 });
+        case "spin": {
+          const k = { ...this.last(name) };
+          this.key(name, { ...k, t0: t, t1: t + 1.7, pos: k.by ? void 0 : now, spin: true, turns: 0, arc: 0 });
+          this.key(name, { ...k, t0: t + 1.7, t1: t + 1.7, pos: k.by ? void 0 : now, spin: false, turns: 0, arc: 0 });
+          return t + 1.8;
+        }
+        case "cover": {
+          const w = this.actors.find((a) => a.id === s.to) ?? holder ?? this.actors[0];
+          this.let(name);
+          w.t = Math.max(w.t, t + 0.3);
+          this.key(name, { t0: t, t1: t + 0.34, by: w, grip: "head", drape: true });
+          w.holding.head = name;
+          w.to(0.15, { hip: w.pose.hip - 7, hl: "side", hr: "side" }).act(1, (u, tt, p) => {
+            p.side += Math.sin(tt * 9) * 6 * (1 - u);
+          }).to(0.2, { hip: w.pose.hip + 7 });
+          return w.t;
+        }
+        case "swing":
+        case "shake":
+        case "tick":
+        case "wobble": {
+          const k = { ...this.last(name) };
+          this.key(name, { ...k, t0: t, t1: t + 1.2, pos: k.by ? void 0 : now, wobble: s.do === "shake" ? 2 : 1 });
+          this.key(name, { ...k, t0: t + 1.2, t1: t + 1.2, pos: k.by ? void 0 : now, wobble: 0 });
+          return t + 1.2;
+        }
+        case "stop":
+        case "stay":
+        case "appear":
+          if (s.text) this.write(name, s.text, t);
+          return t + (s.text ? 1.9 : 0.5);
+        default:
+          this.missing.push(s.do);
+          return t;
+      }
+    }
+    surprise(a, t) {
+      a.t = Math.max(a.t, t - 0.1);
+      a.faces.push({ t0: a.t, t1: a.t + 1, v: "shock" });
+      a.to(0.15, { headPitch: 20 }, { raw: true });
+    }
+    // ---------------------------------------------------------------- pictures
+    bodyAt(a, T) {
+      const p = a.sample(T), breath = Math.sin(T * (a.id === "kai" ? 1.5 : a.id === "juno" ? 3.4 : 2.3) + a.home) * 1.1;
+      p.pitch -= breath * 0.8;
+      p.headPitch += breath * 0.6;
+      p.handL[1] += breath * 0.6;
+      p.handR[1] += breath * 0.6;
+      if (a.id === "juno" && a.posture === "stand" && Math.abs(p.tilt) < 5 && p.hip > 69) p.hip -= Math.abs(Math.sin(T * 3.4)) * 2.2;
+      return { pose: p, body: solve(p, a.look) };
+    }
+    propAt(name, T, depth = 0) {
+      const ks = this.things[name].keys;
+      let i = 0;
+      for (let j = 1; j < ks.length; j++) if (ks[j].t0 <= T) i = j;
+      const k = ks[i], still = (key, t) => {
+        if (!key.by) return { pos: key.pos ?? [0, 0, 0], rot: key.rot ?? 0 };
+        const { body: b, pose: p } = this.bodyAt(key.by, t), L = b.armL[2], R = b.armR[2], s = key.by.look.height, mid = [(L[0] + R[0]) / 2, (L[1] + R[1]) / 2, (L[2] + R[2]) / 2 + 3];
+        const [ux, uy] = [b.headUp[0], b.headUp[1] - b.headUp[2] * 0.3], lean = Math.atan2(ux, uy) / DEG;
+        if (key.grip === "L") return { pos: add(L, [0, 2, 5]), rot: key.rot ?? 0 };
+        if (key.grip === "both") return { pos: mid[1] > b.head[1] ? add(mid, [0, 8, 26]) : mid, rot: key.rot ?? (name === "banner" ? Math.atan2(-(b.armL[2][1] - b.armR[2][1]), b.armL[2][0] - b.armR[2][0]) / DEG * (Math.abs(L[0] - R[0]) > 20 ? 1 : 0) : 0) };
+        if (key.grip === "head") {
+          const top = add(b.head, b.headUp, 25 * s + PROPS[name].foot);
+          return { pos: add(top, [0, 0, 2]), rot: lean };
+        }
+        if (key.grip === "under") return { pos: [p.x, PROPS[name].foot - 2, p.z + 2], rot: 0 };
+        return { pos: add(R, [0, 2, 5]), rot: key.rot ?? (name === "balloon" ? -30 * (b.armR[0][0] <= b.neck[0] ? 1 : -1) : 0) };
+      };
+      const end = still(k, T);
+      let { pos, rot } = end;
+      const u = k.t1 > k.t0 ? clamp((T - k.t0) / (k.t1 - k.t0), 0, 1) : 1;
+      if (u < 1 && i > 0 && depth < 4) {
+        const was = this.propAt(name, k.t0 - 1e-3, depth + 1), fall = k.pos && k.pos[1] < was.pos[1] - 12, e = k.by ? u : fall && !k.arc ? u * u : u * (2 - u), h = k.pos && !k.arc && fall ? u : e;
+        pos = [mix(was.pos[0], end.pos[0], h), mix(was.pos[1], end.pos[1], e) + (k.arc ?? 0) * Math.sin(Math.PI * u), mix(was.pos[2], end.pos[2], h)];
+        rot = mix(was.rot, end.rot + (k.turns ?? 0) * 360, e);
+      } else if (k.bounce && T < k.t1 + 0.5) {
+        const v = (T - k.t1) / 0.25;
+        pos = add(pos, [0, Math.max(0, Math.abs(Math.sin(Math.PI * Math.min(2, v))) * (v < 1 ? 12 : 4)), 0]);
+      }
+      if (k.turns && u >= 1 && PROPS[name]?.round) rot = end.rot + k.turns * 360 % 360;
+      if (k.wobble && (u < 1 || k.by)) rot += Math.sin(T * (k.wobble > 1 ? 30 : 7)) * (k.wobble > 1 ? 7 : 11);
+      return { pos, rot, key: k };
+    }
+    frame() {
+      let lo = 1e9, hi = -1e9, top = 188;
+      const see = (x, w) => {
+        lo = Math.min(lo, x - w);
+        hi = Math.max(hi, x + w);
+      };
+      for (const s of Object.entries(this.spots)) see(s[1].x, SET[s[0]].wide / 2 + 4);
+      for (let t = 0; t <= this.length; t += 0.2) for (const a of this.actors) {
+        const { body: b, pose: p } = this.bodyAt(a, t);
+        see(p.x, 34);
+        for (const q of [b.head, b.armL[2], b.armR[2], b.legL[2], b.legR[2]]) see(q[0], q === b.head ? 26 : 12);
+        top = Math.max(top, b.head[1] + 30, b.armL[2][1] + 10, b.armR[2][1] + 10);
+        for (const n of Object.keys(this.things)) if (PROPS[n]) {
+          const k = this.propAt(n, t);
+          if (k.key.by && k.key.grip !== "worn") top = Math.max(top, k.pos[1] + 36);
+        }
+      }
+      if (this.spots["clock"]) top = Math.max(top, 236);
+      for (const n of Object.keys(this.things)) if (PROPS[n]) {
+        for (const k of this.things[n].keys) if (k.pos && !k.hidden) see(k.pos[0], n === "banner" ? 44 : 18);
+      }
+      if (this.spots["machine"]) top = Math.max(top, 208);
+      const mid = (lo + hi) / 2, half = Math.max(118, (hi - lo) / 2 + 8);
+      this.box = [mid - half, mid + half];
+      this.tall = Math.min(290, top + 44);
+    }
+    /** One frame, as the inside of an <svg> of the given size. Pass Infinity for the last picture. */
+    render(time, W = 390, H = 290) {
+      const T = Math.min(Math.max(0, time * this.rate), this.length), scale = Math.min(W / (this.box[1] - this.box[0]), H / this.tall), cx = (this.box[0] + this.box[1]) / 2, floorY = H - 34 * scale - (H - this.tall * scale) * 0.32;
+      const parts = [], put = (q, inner, z = q[2], rot = 0, k = 1) => {
+        const [x, y] = project(q);
+        parts.push({ z, svg: `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})${rot ? ` rotate(${rot.toFixed(1)})` : ""}${k !== 1 ? ` scale(${k})` : ""}">${inner}</g>` });
+      };
+      const text = at(this.board, T) ?? "";
+      for (const [n, s] of Object.entries(this.spots)) {
+        const m = s.mover;
+        let x = m ? m[0].pos[0] : s.x, rot = 0;
+        if (m) {
+          for (let i = 1; i < m.length; i++) if (T >= m[i].t0) {
+            const u = m[i].t1 > m[i].t0 ? clamp((T - m[i].t0) / (m[i].t1 - m[i].t0), 0, 1) : 1;
+            x = mix(m[i - 1].pos[0], m[i].pos[0], u);
+            rot = mix(m[i - 1].rot ?? 0, m[i].rot ?? 0, u * u);
+            if (m[i].wobble && u < 1) rot += Math.sin(T * 26) * 3;
+          }
+        }
+        const flat = ["mat", "carpet", "hoop"].includes(n), front = n === "ribbon";
+        put([x, 0, s.z], SET[n].art(s.flip, n === "board" ? text : n === "ribbon" ? T >= this.cutAt ? "cut" : void 0 : this.things["pulley"] ? "busy" : void 0), flat ? -90 : front ? 60 : s.z - (n === "bench" || n === "stool" || n === "box" ? 6 : 12), rot);
+      }
+      let marks = "";
+      for (const a of this.actors) {
+        const { body: b, pose: p } = this.bodyAt(a, T), worn = Object.keys(this.things).filter((n) => {
+          const k = this.things[n] && PROPS[n] ? this.propAt(n, T).key : null;
+          return k?.by === a && k.grip === "worn";
+        }).map((n) => this.propAt(n, T).key.waist ? "apron" : PROPS[n].worn);
+        const face = at(a.faces, T) ?? "calm", blink = (T * 1e3 + a.home * 37) % 3400 < 130, open = (at(a.talk, T) ?? 0) * (0.5 + 0.5 * Math.abs(Math.sin(T * 13)));
+        const drawn = drawBody(a.id, b, face, { blink, open, wear: worn.filter((w) => !!w && w !== "cape" && w !== "medal" && w !== "apron"), apron: worn.includes("apron"), cape: worn.includes("cape"), medal: worn.includes("medal") });
+        const base = p.z;
+        parts.push(...drawn.map((d) => ({ z: base + (d.z - base) * 0.5, svg: d.svg })));
+        const wide = Math.abs(p.tilt) > 40 ? 62 : 24;
+        parts.push({ z: -80, svg: `<ellipse cx="${b.hip[0].toFixed(1)}" cy="${(p.z * 0.3 + 5).toFixed(1)}" rx="${wide}" ry="6" fill="#000" opacity=".08"/>` });
+        if (this.spots["mirror"]) parts.push({ z: this.spots["mirror"].z - 11, svg: this.reflect(a, p, face, worn) });
+        const v = at(a.fx, T);
+        if (v) {
+          const m = a.fx.filter((f) => T >= f.t0 && T < f.t1).pop();
+          marks += this.effect(v, project(b.head), T - m.t0, b.headFwd[0] < -0.3 ? -1 : 1, project(v === "puff" || v === "impact" ? v === "puff" && p.hip < 45 ? [b.hip[0], 6, b.hip[2]] : Math.abs(p.tilt) > 40 || p.hip < 20 ? b.hip : b.armR[2] : b.head));
+        }
+      }
+      for (const n of Object.keys(this.things)) {
+        const q = this.propAt(n, T);
+        if (q.key.hidden || q.key.grip === "worn") continue;
+        if (n.startsWith("barbell") || n === "dumbbells" || n === "pulley") {
+          this.weight(n, q.key, T, put);
+          continue;
+        }
+        const art = q.key.broken && PROPS[n].broken ? PROPS[n].broken : PROPS[n].art, base = q.key.by ? q.key.by.sample(T).z : q.pos[2];
+        const said = at(this.things[n].text, T);
+        if (q.key.drape && T >= q.key.t1) {
+          put(add(q.pos, [0, 0, 0]), `<path d="M-19 8Q0-8 19 8Q30 40 38 116Q26 108 18 117Q8 108 0 117Q-9 108-18 117Q-27 108-38 116Q-30 40-19 8z" fill="#fff" stroke="#000" stroke-width="2.600" stroke-linejoin="round"/><path d="M-14 40Q-20 76-20 100M12 36Q20 76 19 102" fill="none" stroke="#000" stroke-width="1.500" stroke-linecap="round"/>`, base + 70, 0, 1.12);
+          continue;
+        }
+        if (n === "handle") {
+          const m = this.spots["rower"], [x, y] = project(q.pos);
+          parts.push({ z: base - 2, svg: `<path d="M${m.x + 66 * m.flip} -52L${x.toFixed(1)} ${y.toFixed(1)}" stroke="#000" stroke-width="2"/>` });
+        }
+        const paper = n === "sign" ? `<g transform="translate(0 -28)">${lines(this.signs[n] ?? "", 5, 10)}</g>` : n === "banner" && said ? `<g>${lines(said, 9, 9)}</g>` : "";
+        const behind = q.key.by && q.key.by.hr === "behind" && q.key.grip === "R";
+        put(q.pos, q.key.spin ? `<g transform="scale(${Math.cos(T * 15).toFixed(2)} 1)">${art}</g>` : art + paper, q.key.by ? base + (behind ? -14 : (q.pos[2] - base) * 0.5 + 8) : q.pos[2] < -40 ? -50 : q.pos[2] - (q.pos[1] > 90 ? 30 : 0), q.rot, 1.12);
+      }
+      parts.sort((p, q) => p.z - q.z);
+      const inset = this.insets.filter((i) => T >= i.t0 && T < i.t1).pop();
+      return `<g transform="translate(${W / 2} ${floorY.toFixed(1)}) scale(${scale.toFixed(3)}) translate(${(-cx).toFixed(1)} 0)"><path d="M-900 -14H900" stroke="#d6d6d6" stroke-width="2"/>${this.spots["mirror"] ? this.mirrorClip() : ""}${parts.map((p) => p.svg).join("")}${marks}</g>${inset ? this.card(inset, T, W, H) : ""}`;
+    }
+    mirrorClip() {
+      const s = this.spots["mirror"], x = s.x;
+      return `<clipPath id="glass"><path transform="translate(${x} ${(s.z * 0.3).toFixed(1)}) scale(${s.flip} 1)" d="M-14 2L16-10V-173L-14-159z"/></clipPath>`;
+    }
+    /** What the mirror shows: the same body, turned round, a little smaller. */
+    reflect(a, p, face, worn) {
+      const s = this.spots["mirror"], q = clone(p);
+      q.x = 0;
+      q.z = 0;
+      q.yaw = -p.yaw;
+      const gap = Math.abs(s.x - p.x);
+      if (gap > 130) return "";
+      const b = solve(q, a.look), inner = drawBody(a.id, b, face, { medal: worn.includes("medal") }).sort((m, n) => m.z - n.z).map((m) => m.svg).join("");
+      return `<g clip-path="url(#glass)" opacity=".5"><g transform="translate(${(s.x + s.flip * (gap - 84) * 0.4).toFixed(1)} -8) scale(.8)">${inner}</g></g>`;
+    }
+    weight(n, key, T, put) {
+      if (!key.by) {
+        const [x, y, z] = this.propAt(n, T).pos, plate2 = '<ellipse rx="5" ry="21" fill="#333" stroke="#000" stroke-width="2.400"/>', bell = '<path d="M-13 0H13" stroke="#000" stroke-width="5"/><path d="M-13-7v14M13-7v14" stroke="#000" stroke-width="8" stroke-linecap="round"/>';
+        put([x, y, z], n === "dumbbells" ? `<g transform="translate(-20 0)">${bell}</g><g transform="translate(20 0)">${bell}</g>` : `<path d="M-68 0H68" stroke="#000" stroke-width="4.500" stroke-linecap="round"/><g transform="translate(-60 0)">${plate2}</g><g transform="translate(60 0)">${plate2}</g>`, z);
+        return;
+      }
+      const { body: b, pose: p } = this.bodyAt(key.by, T), side = Math.abs(Math.sin(p.yaw * DEG)), disc = (r, w) => `<ellipse rx="${mix(w, r, side).toFixed(1)}" ry="${r}" fill="#333" stroke="#000" stroke-width="2.400"/><ellipse rx="${(mix(w, r, side) * 0.5).toFixed(1)}" ry="${r * 0.5}" fill="none" stroke="#fff" stroke-width="1.500"/>`;
+      if (n === "dumbbells") {
+        for (const h of [b.armL[2], b.armR[2]]) put(h, `<path d="M${-13 * (1 - side * 0.4)} 0H${13 * (1 - side * 0.4)}" stroke="#000" stroke-width="5"/><path d="M${-13 * (1 - side * 0.4)}-7v14M${13 * (1 - side * 0.4)}-7v14" stroke="#000" stroke-width="8" stroke-linecap="round"/>`, p.z + (h[2] - p.z) * 0.5 + 6);
+        return;
+      }
+      if (n === "pulley") {
+        const m = this.spots["machine"], [x, y] = project(add(b.armL[2], [12, 0, 0])), [x0, y0] = project(add(b.armR[2], [-12, 0, 0])), mx = (x + x0) / 2, my = (y + y0) / 2 - 12;
+        put([0, 0, 0], `<path d="M${m.x} ${-206 + m.z * 0.3}L${mx.toFixed(1)} ${my.toFixed(1)}" stroke="#000" stroke-width="2"/><path d="M${x0.toFixed(1)} ${y0.toFixed(1)}Q${mx.toFixed(1)} ${(my - 8).toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)}" fill="none" stroke="#000" stroke-width="5" stroke-linecap="round"/>`, p.z - 6);
+        return;
+      }
+      const grip = n === "barbell_back" ? add(b.neck, b.fwd, -9) : [(b.armL[2][0] + b.armR[2][0]) / 2, (b.armL[2][1] + b.armR[2][1]) / 2, (b.armL[2][2] + b.armR[2][2]) / 2];
+      const l = b.hipLeft, e1 = add(grip, l, 62), e2 = add(grip, l, -62), [x1, y1] = project(e1), [x2, y2] = project(e2), rod = (z) => z;
+      put([0, 0, 0], `<path d="M${x1.toFixed(1)} ${y1.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}" stroke="#000" stroke-width="4.500" stroke-linecap="round"/>`, rod(p.z + (n === "barbell_back" ? -4 : 6)));
+      for (const e of [e1, e2]) put(add(e, l, 0), disc(21, 5), p.z + (e[2] > grip[2] ? 40 : -40));
+    }
+    effect(v, head, t, d, spot) {
+      const [x, y] = head, I = 'stroke="#000" stroke-linecap="round" stroke-linejoin="round"', pop = Math.min(1, t * 7), big = (c, s = 30) => `<text x="${x + 30 * d}" y="${y - 18}" font-size="${(s * pop).toFixed(1)}" font-weight="800" text-anchor="middle">${c}</text>`;
+      if (/^n\d/.test(v)) return big(v.slice(1), 28);
+      switch (v) {
+        case "question":
+          return big("?");
+        case "exclaim":
+          return big("!");
+        case "note":
+          return big("\u266A", 26);
+        case "zzz":
+          return [0, 1, 2].map((i) => `<text x="${x + 22 + i * 11}" y="${y - 14 - i * 13 - t * 9 % 6}" font-size="${11 + i * 4}" font-weight="800">z</text>`).join("");
+        case "bulb":
+          return `<g transform="translate(${x} ${y - 46}) scale(${pop})"><path d="M-9-6a9 9 0 1 1 18 0c0 5-4 6-4 11h-10c0-5-4-6-4-11z" fill="#F2B84B" ${I} stroke-width="2.200"/><path d="M-4 9h8M0-20v-6M-15-14l-5-4M15-14l5-4" ${I} stroke-width="2.200"/></g>`;
+        case "sweat":
+          return [0, 1, 2].map((i) => {
+            const u = (t * 1.3 + i / 3) % 1, s = i % 2 ? 1 : -1;
+            return `<path transform="translate(${(x + s * (18 + u * 16)).toFixed(1)} ${(y - 12 - 14 * Math.sin(u * 2.6) + u * 18).toFixed(1)})" d="M0-6q6 8 0 9q-6-1 0-9z" fill="#bfe0ff" ${I} stroke-width="1.500" opacity="${(1 - u * 0.7).toFixed(2)}"/>`;
+          }).join("");
+        case "stars":
+          return [0, 1, 2].map((i) => {
+            const w = t * 5 + i * 2.1;
+            return `<path transform="translate(${(x + Math.cos(w) * 26).toFixed(1)} ${(y - 32 + Math.sin(w) * 7).toFixed(1)})" d="M0-6l1.800 4 4.200.4-3.200 2.800 1 4.200L0 3.200l-3.800 2.200 1-4.200L-6-1.600l4.200-.4z" fill="#F2B84B" ${I} stroke-width="1.400"/>`;
+          }).join("");
+        case "sparkle":
+          return [[-30, -20], [32, -26], [27, 14]].map(([a, b], i) => {
+            const s = Math.abs(Math.sin(t * 5 + i * 1.2));
+            return `<path transform="translate(${x + a} ${y + b}) scale(${s.toFixed(2)})" d="M0-10q1.500 8.500 10 10q-8.500 1.500-10 10q-1.500-8.500-10-10q8.500-1.500 10-10z" fill="#F2B84B" ${I} stroke-width="1.800"/>`;
+          }).join("");
+        case "breath":
+          return [0, 1, 2].map((i) => `<path d="M${x + d * (20 + i * 9 + t * 14)} ${y + 14 + (i - 1) * 6}q${d * 5}-3 ${d * 10} 0" fill="none" ${I} stroke-width="2"/>`).join("");
+        case "impact": {
+          const [a, b] = spot, r = 12 + Math.min(1, t * 6) * 12;
+          return t > 0.4 ? "" : [0, 45, 90, 135, 180, 225, 270, 315].map((g) => `<path d="M${(a + Math.cos(g * DEG) * r).toFixed(1)} ${(b + Math.sin(g * DEG) * r).toFixed(1)}L${(a + Math.cos(g * DEG) * (r + 9)).toFixed(1)} ${(b + Math.sin(g * DEG) * (r + 9)).toFixed(1)}" ${I} stroke-width="2.600"/>`).join("");
+        }
+        case "puff": {
+          const [a, b] = spot;
+          return [-1, 0, 1].map((i) => `<circle cx="${a + i * (14 + t * 22)}" cy="${b - Math.abs(i) * 3 - t * 8}" r="${(6 + t * 5).toFixed(1)}" fill="#fff" ${I} stroke-width="1.800" opacity="${Math.max(0, 1 - t).toFixed(2)}"/>`).join("");
+        }
+        case "confetti":
+          return Array.from({ length: 16 }, (_, i) => {
+            const u = Math.min(1, t * 1.1), g = i * 137 % 360, r = (30 + i * 29 % 52) * Math.min(1, t * 4);
+            return `<rect x="-3" y="-2" width="6" height="4" transform="translate(${(x + Math.cos(g * DEG) * r).toFixed(1)} ${(y - 26 - Math.abs(Math.sin(g * DEG)) * r * 0.7 + u * u * 74).toFixed(1)}) rotate(${((t * 260 + i * 50) % 360).toFixed(0)})" fill="${["#F2B84B", "#D9563F", "#3E7BFA", "#3E9B6E"][i % 4]}" stroke="#000" stroke-width="1" opacity="${(1 - Math.max(0, u - 0.7) * 2.5).toFixed(2)}"/>`;
+          }).join("");
+        default:
+          return [-1, 1].map((i) => `<path d="M${x + i * 32} ${y - 14}q${i * 5} 6 0 12t0 12" fill="none" ${I} stroke-width="2"/>`).join("");
+      }
+    }
+    /** A close-up of what is written, so that a joke on paper can be read. */
+    card(i, T, W, H) {
+      const k = curve(clamp((T - i.t0) / 0.22, 0, 1), 1) * clamp((i.t1 - T) / 0.12, 0, 1), dark = i.kind === "laptop", w = Math.min(W * 0.82, 296), h = i.text.length > 13 ? 92 : 70, size = i.text.length > 13 ? 19 : 22;
+      const body = i.kind === "notebook" ? `<path d="M${-w / 2 + 20} ${-h / 2}V${h / 2}" stroke="#D9563F" stroke-width="1.500"/>${[-16, 0, 16].map((y) => `<circle cx="${-w / 2 + 10}" cy="${y * 1.3}" r="3" fill="#000"/>`).join("")}` : i.kind === "banner" ? `<path d="M${-w / 2} ${-h / 2 - 8}V${h / 2 + 8}M${w / 2} ${-h / 2 - 8}V${h / 2 + 8}" stroke="#000" stroke-width="7" stroke-linecap="round"/>` : "";
+      return `<g transform="translate(${W / 2} ${H - (i.text.length > 13 ? 54 : 44)}) scale(${k.toFixed(3)}) rotate(${i.kind === "paper" || i.kind === "notebook" ? -2.5 : 0})"><rect x="${-w / 2 + 5}" y="${-h / 2 + 6}" width="${w}" height="${h}" rx="8" opacity=".14"/><rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" rx="8" fill="${dark ? "#111" : "#fff"}" stroke="#000" stroke-width="3"/>${body}<g fill="${dark ? "#fff" : "#000"}" transform="translate(${i.kind === "notebook" ? 8 : 0} 0)">${lines(i.text, 13, size)}</g></g>`;
+    }
+    /** For tests: whether every step found its verb, its thing and its place. */
+    get problems() {
+      return [...new Set(this.missing)];
+    }
+  };
+  var CAST = Object.fromEntries(PARTNERS.map((p) => [p, esc(p)]));
+  return __toCommonJS(stdin_exports);
+})();
+
+</script>
+<script>
+{
+const DATA = [{"partners": ["rhea", "juno"], "user": "小学老师，爱开玩笑，反应快，练完喜欢说两句，会接梗。", "scenes": [{"when": "第 1 周，周二", "kind": "before", "mood": null, "beats": [{"who": "juno", "form": "act", "stage": "跑到深蹲架前拉直彩带，一剪剪成两截，半截掉地", "say": "赛季颁奖典礼第一次彩排：剪彩！成功。掉地上那截是纪念品。", "thought": "三个点子：1）跑到深蹲架前把彩带拉直，一剪剪成两截，一截掉地上，宣布剪彩成功、另一半是纪念品；2）把横幅拖到深蹲架底下，举起来发现举反了，字朝自己；3）爬梯子要给深蹲架揭幕，梯子被自己踩得挪了位置。选1：动作一眼看得懂，剪断、掉落都是实打实的画面，而且刚好给赛季第一天办个开场，与 trainings 无关，不碰数字。", "steps": [{"who": "juno", "do": "run", "to": "rack", "how": "fast", "face": "happy"}, {"who": "juno", "do": "straighten", "obj": "ribbon", "how": "big", "hold": 0.6}, {"who": "juno", "do": "cut", "to": "ribbon", "face": "focus", "fx": "impact"}, {"who": "ribbon_piece", "do": "fall", "to": "floor", "together": true}, {"who": "juno", "do": "open_arms", "face": "proud", "fx": "sparkle", "hold": 1.2}, {"who": "juno", "do": "point", "to": "floor", "face": "proud"}, {"who": "juno", "do": "say", "to": "user"}]}]}, {"when": "第 1 周，周二", "kind": "training", "mood": null, "beats": [{"who": "rhea", "form": "act", "stage": "把水壶挪到你水壶旁并齐，瞥你一眼，赶紧挪回去，背手站直", "thought": "三个点子：一，把自己的水壶挪到用户水壶旁边并齐，发现你在看，赶紧挪回原位，背手站直；二，站在深蹲架旁悄悄把自己的配重片挪到刚好和你一样；三，拿水平尺量自己的水壶，垫硬币垫到平。挑第一个：并齐、被撞见、撤回，三步都看得见，输在\"被发现\"，符合她随时在偷比又死不承认。", "steps": [{"who": "rhea", "do": "walk", "to": "bench", "how": "fast"}, {"who": "rhea", "do": "pick_up", "obj": "water"}, {"who": "rhea", "do": "put_down", "to": "bench", "obj": "water", "how": "slow", "hold": 0.8}, {"who": "rhea", "do": "look", "to": "user", "how": "peek", "face": "suspicious"}, {"who": "rhea", "do": "pick_up", "obj": "water"}, {"who": "rhea", "do": "put_down", "to": "bench", "obj": "water", "how": "fast", "face": "deadpan"}]}, {"who": "juno", "form": "act", "stage": "单脚踩上跳箱举着奖杯往下蹲，腿一软一屁股坐回箱子上，奖杯还举得笔直", "thought": "三个点子：1）把奖杯摆在跳箱上，自己单腿搭上去做保加利亚分腿蹲，腿抖得奖杯跟着晃；2）举着奖杯走红毯，走到一半被杠铃片绊一下，稳稳站定把奖杯举高；3）单脚踩跳箱蹲下，腿一软坐回箱子上，奖杯还举得笔直，冲用户方向晃一下。挑3：不用说一个字，一看就懂\"颁奖典礼彩排到分腿蹲这环又出岔子\"，而且她倒了奖杯还举着，正好是那种出了岔子立刻装成设计好的样子。", "steps": [{"who": "juno", "do": "run", "to": "box"}, {"who": "juno", "do": "climb", "to": "box", "face": "proud"}, {"who": "juno", "do": "raise", "obj": "trophy", "how": "big", "face": "proud", "fx": "sparkle"}, {"who": "juno", "do": "lift_foot", "face": "focus", "hold": 0.5}, {"who": "juno", "do": "crouch", "how": "stuck", "face": "strain", "fx": "sweat", "hold": 0.5}, {"who": "juno", "do": "fall", "how": "back", "face": "shock", "fx": "impact"}]}]}, {"when": "第 1 周，周二", "kind": "after", "mood": null, "beats": [{"who": "juno", "form": "act", "stage": "奖杯放跳箱上盖毛巾，扯毛巾带倒奖杯，滚到垫子上，扑过去压住", "say": "第二次彩排：揭幕！罗马尼亚硬拉三组一次没掉奖。奖杯自己先滚下台，也是设计。", "thought": "1) 把奖杯放跳箱上，毛巾盖上，猛扯毛巾，奖杯被带下跳箱滚到垫子上，我扑过去压住它，喊“接住了”。2) 把奖杯藏进储物柜，拉门喊揭幕，门一开奖杯自己滚出来。3) 用横幅遮住奖杯，一拉横幅，横幅展开直接写着奖名，奖杯还在后面没露出来。挑1：动作大、意外清楚，毛巾一扯把奖杯带下去，滚到垫子上，一眼就懂；奖杯掉下来只算这一次。", "steps": [{"who": "juno", "do": "walk", "to": "box", "how": "fast", "face": "proud"}, {"who": "juno", "do": "stack", "to": "trophy", "obj": "towel", "how": "slow", "hold": 0.7}, {"who": "juno", "do": "pull", "obj": "towel", "how": "fast", "face": "shock", "fx": "exclaim"}, {"who": "trophy", "do": "roll", "to": "mat", "how": "fast", "together": true}, {"who": "juno", "do": "jump", "to": "mat", "how": "big", "face": "strain", "fx": "puff"}, {"who": "juno", "do": "press_down", "obj": "trophy", "face": "proud", "fx": "sparkle", "hold": 2}, {"who": "juno", "do": "say", "to": "user"}]}, {"who": "user", "form": "type", "say": "奖杯比我先练完，还滚得挺远"}, {"who": "rhea", "form": "act", "stage": "背手走过去，弯腰把奖杯摆回跳箱正中，退两步抱臂站定，眼睛盯着你一动不动", "say": "摆正了。我盯着，看它还敢滚。", "thought": "想三个：一，她走过去把奖杯摆回跳箱正中，退后抱臂盯住用户眼睛，说\"我盯得比它稳\"。二，她把水平尺架在奖杯旁边量它站得平不平，什么都不说，放回去背手站直。三，她走过去用脚把奖杯推到垫子正中央，然后蹲一下马上站起来装作没蹲。挑一：奖杯是朱诺的梗，不好抢；水平尺低调但读不出在比什么。一最有她的味道：嘴上说在盯奖杯，其实是暗中较劲，而且一句话就完了。", "steps": [{"who": "rhea", "do": "walk", "to": "box", "how": "slow", "face": "calm"}, {"who": "rhea", "do": "bow", "to": "box", "how": "small", "hold": 1.2}, {"who": "rhea", "do": "straighten", "to": "box", "obj": "trophy", "face": "focus"}, {"who": "rhea", "do": "step_back", "how": "small", "times": 2}, {"who": "rhea", "do": "cross_arms", "face": "deadpan", "hold": 0.5}, {"who": "rhea", "do": "stare", "to": "user", "face": "deadpan", "hold": 2}, {"who": "rhea", "do": "say", "to": "user"}]}, {"who": "juno", "form": "act", "stage": "搬杠铃片平放在垫子中间当领奖台，跑回跳箱跳上去站定，张开双臂", "say": "第三次彩排：落地仪式。稳稳落上台，零事故。我有点不习惯。", "thought": "三个点子：1）敲锣宣布落地仪式，锣滚走，追着满场跑——又出事故又换新道具；2）把杠铃片平放在垫上当领奖台，从跳箱跳上去稳稳站住，真的零事故，反而站台上发愣；3）披横幅当红毯从地上滚过去——又是摔倒那套，而且横幅第一次用就搞坏可惜。选2：前两次彩排全出岔子，这次偏偏平安落地，零事故本身最好笑——不习惯的人是我。", "steps": [{"who": "juno", "do": "walk", "to": "mat", "obj": "plate", "how": "fast", "face": "focus"}, {"who": "juno", "do": "put_down", "to": "mat", "obj": "plate", "face": "focus", "hold": 0.5}, {"who": "juno", "do": "run", "to": "box", "face": "proud"}, {"who": "juno", "do": "jump", "to": "box", "how": "big", "times": 1}, {"who": "juno", "do": "open_arms", "to": "user", "how": "big", "face": "proud", "fx": "sparkle", "hold": 1.2}, {"who": "juno", "do": "wait", "face": "suspicious", "fx": "question", "hold": 1.5}, {"who": "juno", "do": "say", "to": "user"}]}, {"who": "coach", "form": "say", "say": "下肢全按计划打满，一次没掉，开季第一场就立住了。周四上肢，卧推从 25 公斤起，别急着加。", "board": "周四 卧推 25 公斤", "steps": [{"who": "coach", "do": "write", "to": "board", "text": "周四 卧推 25 公斤"}, {"who": "coach", "do": "say", "to": "user"}]}]}, {"when": "第 1 周，周四", "kind": "before", "mood": null, "beats": [{"who": "juno", "form": "act", "stage": "把奖杯放上腿举机踏板，躺下蹬起来，奖杯缓缓升到顶", "say": "第四次彩排：颁奖！奖杯从台下升上来。第一场三组一次没掉奖，颁给你。", "thought": "点子一：奖杯放腿举机踏板上，躺下蹬起来，奖杯像升降台一样从下面升上来，颁给用户。点子二：把奖杯塞进储物柜，开门让它\"出场\"。点子三：奖杯搁哑铃架最高层，踩着凳子转圈揭晓。挑点子一：奖杯走上来这个环节保住了，而且腿举机升奖杯画面远看就看得懂，升起来本身就是庆典的样子。", "steps": [{"who": "juno", "do": "run", "to": "legpress", "face": "happy", "fx": "puff"}, {"who": "juno", "do": "stomp", "obj": "legpress", "how": "big", "face": "proud"}, {"who": "juno", "do": "lift_foot", "face": "proud", "hold": 0.6}, {"who": "juno", "do": "lie", "to": "legpress", "how": "back", "face": "focus", "hold": 0.4}, {"who": "juno", "do": "train", "obj": "leg_press", "how": "slow", "face": "strain", "fx": "sweat", "times": 3}, {"who": "juno", "do": "wait", "face": "happy", "fx": "sparkle", "hold": 1.2}, {"who": "juno", "do": "say", "to": "user"}]}]}, {"when": "第 1 周，周四", "kind": "training", "mood": null, "beats": [{"who": "rhea", "form": "act", "stage": "走到自己水壶边把它立稳，退后半步，按下秒表盯着水壶；你头一动，立刻把秒表背到身后站直", "thought": "三个方向：一是给水壶计时，露出破绽；二是和另一个器械较劲露馅；三是纯偷看。第一种最好笑，因为秒表一亮就暴露\"我在比水壶\"，还有被抓包的慌张。", "steps": [{"who": "rhea", "do": "walk", "to": "water", "how": "fast"}, {"who": "rhea", "do": "straighten", "obj": "water", "face": "focus", "fx": "impact"}, {"who": "rhea", "do": "step_back", "how": "small"}, {"who": "rhea", "do": "hold", "obj": "stopwatch", "face": "calm", "hold": 1.5}, {"who": "rhea", "do": "look", "to": "user", "face": "shock"}, {"who": "rhea", "do": "hide", "obj": "stopwatch", "face": "deadpan", "hold": 1.2}]}, {"who": "juno", "form": "act", "stage": "跑去抓起横幅撑开举过头顶，鞠躬太急滑倒，整个人被横幅盖住，布底下伸出一只手接着挥", "thought": "三个点子：一、谢幕——抓起横幅撑开举过头顶深深鞠躬，滑倒被横幅整个人盖住，布底下伸出一只手继续挥，事故跟环节一起走，画面大且一眼懂。二、合影——把奖杯放凳子上自己挤过去比姿势，凳子翻；但奖杯出岔子第三次了，腻。三、奏乐——举哑铃片敲锣，一下响得像开炮；太吵，用户戴耳机在练，不合适。挑一：这版不是奖杯出事，换了个环节也换了事故，横幅盖住人只露一只手的画面远处就看得清，不用说话也好笑。", "steps": [{"who": "juno", "do": "run", "to": "banner", "how": "fast"}, {"who": "juno", "do": "pick_up", "obj": "banner"}, {"who": "juno", "do": "raise", "to": "self", "obj": "banner", "how": "big", "face": "proud", "fx": "sparkle", "hold": 0.8}, {"who": "juno", "do": "bow", "to": "user", "how": "big", "face": "happy"}, {"who": "juno", "do": "fall", "how": "face_down", "fx": "impact"}, {"who": "juno", "do": "wave", "to": "user", "face": "happy", "hold": 1.5}]}]}, {"when": "第 1 周，周四", "kind": "after", "mood": null, "beats": [{"who": "juno", "form": "ask_user", "stage": "跑去把横幅抖开铺在垫子上，退两步张开双臂", "say": "第五环节：定名！提名写横幅上。你挑一个，我照着念。", "options": ["卧推二十五公斤全勤奖", "卧推三组一个不落奖", "卧推三组顺利奖"], "thought": "三个点子：1）把横幅抖开铺在垫子上当提名纸，让用户自己定名，奖名必须长；2）把奖杯塞给用户，让她自己举着上台，省得我又摔；3）拿喇叭喊\"定名环节\"，硬逼出名字。挑1：颁奖典礼的环节就该让主角落笔，用户点一下就把奖名定下来，光落在用户身上；而且这回我一个人不出岔子，意外是奖名比我还长。", "steps": [{"who": "juno", "do": "run", "to": "mat", "face": "happy"}, {"who": "juno", "do": "hold", "obj": "banner", "face": "focus"}, {"who": "juno", "do": "unroll", "to": "mat", "obj": "banner", "how": "big", "text": "第五环节 定名"}, {"who": "banner", "do": "cover", "to": "juno", "fx": "impact"}, {"who": "juno", "do": "wait", "hold": 0.7}, {"who": "juno", "do": "take_off", "obj": "banner", "face": "deadpan"}, {"who": "juno", "do": "say", "to": "user"}]}, {"who": "user", "form": "tap", "say": "卧推三组顺利奖"}, {"who": "rhea", "form": "act", "stage": "走过去把你的水壶立正摆稳，退半步抱臂站定", "say": "水壶比完了。我赢，你没报名。", "thought": "三个点子：一，她偷偷拿秒表量自己水壶放稳用了多久，再走过去把用户的也摆正，面无表情宣布自己赢；二，她走到横幅边，无声地把\"卧推三组顺利奖\"这个名字用手指划掉，换成自己写的名字，然后被抓包装没事；三，她假装顺手把用户水壶立稳，其实是把她上午偷偷比的那场\"谁水壶先放稳\"的比试补完，宣布结果。挑第三个：观众要的是偷偷比、被发现装没事，还有损用户一件具体小事——用户根本不知道自己在比赛里。损得短，笑点在她", "steps": [{"who": "rhea", "do": "walk", "to": "center", "how": "fast", "face": "focus"}, {"who": "rhea", "do": "pick_up", "obj": "water", "face": "focus"}, {"who": "rhea", "do": "put_down", "to": "center", "obj": "water", "face": "focus", "hold": 0.5}, {"who": "rhea", "do": "step_back", "face": "calm", "hold": 0.5}, {"who": "rhea", "do": "cross_arms", "face": "proud", "hold": 1.5}, {"who": "rhea", "do": "look", "to": "user", "how": "up", "face": "proud", "fx": "sparkle", "hold": 1.8}, {"who": "rhea", "do": "say", "to": "user"}]}, {"who": "juno", "form": "act", "stage": "把横幅另两个名字折进去举过头顶，折角弹开，整条哗地铺到地上", "say": "定了！折进去那两个名字自己弹出来，非要跟着领奖。", "thought": "三个点子：1) 把另外两个名字折进去举起来，折角弹开，整条横幅哗啦铺到地上，落选的名字也\"到场\"了——岔子现成，还能装成是设计；2) 用彩带把名字\"封\"起来，剪刀下去横幅被剪成两截——剪彩第一场已经用过纪念品的梗；3) 把横幅当绶带系在奖杯上，奖杯被布埋起来——太小，看不清。挑1：折痕罢工正好把用户选出的名字和没选的对比勾出来，事故当场就能圆成\"另两位自己来领奖\"。", "steps": [{"who": "juno", "do": "walk", "to": "center", "face": "focus"}, {"who": "juno", "do": "fold", "obj": "banner", "how": "big", "face": "focus"}, {"who": "juno", "do": "raise", "obj": "banner", "how": "big", "face": "proud", "fx": "exclaim", "hold": 0.8}, {"who": "banner", "do": "fly", "to": "floor", "how": "big", "fx": "impact", "text": "冠军：朱诺"}, {"who": "juno", "do": "look", "to": "floor", "face": "shock", "fx": "sweat"}, {"who": "juno", "do": "hands_on_hips", "face": "deadpan", "hold": 1}, {"who": "juno", "do": "say", "to": "user"}]}, {"who": "coach", "form": "say", "say": "名字定了，就颁这个。卧推三组一次没掉，后面两项最后少一次，不用补；周六全身换动作，练完再说。", "board": "周六 全身：高位下拉 27.5 公斤", "steps": [{"who": "coach", "do": "write", "to": "board", "text": "周六 全身：高位下拉 27.5 公斤"}, {"who": "coach", "do": "say", "to": "user"}]}]}, {"when": "第 1 周，周六", "kind": "before", "mood": null, "beats": [{"who": "rhea", "form": "act", "stage": "走到跳箱前举起秒表，停一下，揣回兜里，抱臂站定", "say": "秒表今天放假。", "thought": "一，掏出秒表摆到跳箱上，摆完自己又拿起来揣兜里，抱臂站定——想偷着比的人当场被自己拦下，一句话不用说也看得懂。二，拿水平尺去量跳箱平不平，一本正经地量完走开——纯属找事，跟今天新动作没关系，笑点薄。三，走过去把用户的水壶挪到跳箱正中间，退半步抱臂——又是水壶，昨天连用四次，腻了。挑一：她自己要走的那步自己收了，动作把\"今天不比\"演完，比说出来更她。秒表刚用过，正好是收尾。", "steps": [{"who": "rhea", "do": "walk", "to": "box", "how": "fast", "face": "calm"}, {"who": "rhea", "do": "raise", "to": "user", "obj": "stopwatch", "face": "deadpan", "hold": 1.2}, {"who": "rhea", "do": "stuff", "to": "self", "obj": "stopwatch", "how": "fast"}, {"who": "rhea", "do": "cross_arms", "face": "deadpan", "hold": 1}, {"who": "rhea", "do": "say", "to": "user"}]}, {"who": "juno", "form": "act", "stage": "跑到中间松手放气球，气球撞天花板弹回，转身追着它跑", "say": "第六环节：放飞！气球上去转一圈就回来了，说上面太矮，还是台下热闹。", "thought": "三个点子：1）用气球做\"放飞环节\"，气球撞天花板弹回来，我追着它满场跑；2）拿喇叭宣布红毯环节，结果喇叭没电只有哼一声；3）敲锣奏乐，锣槌飞进跳箱，我趴地上找。选1：鼓捣奖杯摔倒、拟人物件都刚用过，气球这次是新的，而且\"上去看了一眼就下来\"和芮雅那句\"放假\"不是一个路子，气氛也开得起来；新动作第一天，吵一下就行，不示范。", "steps": [{"who": "juno", "do": "run", "to": "center", "how": "fast", "face": "happy"}, {"who": "juno", "do": "hold", "obj": "balloon", "face": "proud", "fx": "sparkle", "hold": 1}, {"who": "juno", "do": "drop", "obj": "balloon", "how": "big"}, {"who": "balloon", "do": "fly", "to": "away", "how": "up", "together": true}, {"who": "balloon", "do": "bounce", "to": "center", "fx": "impact", "hold": 0.8}, {"who": "juno", "do": "spin", "face": "shock", "fx": "exclaim"}, {"who": "juno", "do": "say", "to": "user"}]}]}, {"when": "第 1 周，周六", "kind": "training", "mood": null, "beats": [{"who": "juno", "form": "act", "stage": "跑到跳箱前把奖杯放上去，毛巾垫在下面，猛一抽，奖杯原地没动", "thought": "三个点子：一、把奖杯放跳箱顶，用毛巾垫在下面一抽，想让奖杯自己滑下来，结果奖杯原地不动，毛巾空了。二、把奖杯塞进跳箱和深蹲架之间夹住，自己跑开假装不存在。三、抱着奖杯在垫子上跑一圈当红毯，跑到一半被毛巾绊倒。挑一：奖杯自己走上来这个环节今天翻车，翻得看得见——毛巾抽走了奖杯没动，我叉腰点头假装是设计。不解释，不说话，用户瞥到会笑。", "steps": [{"who": "juno", "do": "run", "to": "box", "how": "fast", "face": "happy"}, {"who": "juno", "do": "put_down", "to": "box", "obj": "towel", "how": "big"}, {"who": "juno", "do": "put_down", "to": "towel", "obj": "trophy", "face": "proud", "hold": 0.5}, {"who": "juno", "do": "wait", "face": "focus", "fx": "breath", "hold": 0.7}, {"who": "juno", "do": "pull", "obj": "towel", "how": "fast", "fx": "impact", "times": 1}, {"who": "juno", "do": "stare", "to": "trophy", "face": "deadpan", "fx": "question", "hold": 1.8}]}]}, {"when": "第 1 周，周六", "kind": "after", "mood": null, "beats": [{"who": "rhea", "form": "act", "stage": "走到你面前站定，挡住手机的光，抱臂不动，你抬头她先扭头", "say": "腿举一次没掉。我数着呢。", "thought": "三个方向：1）走过去挡住手机的光，什么也不说，等用户抬头就先扭头走开——纯动作，憋着不说，但没损也没内容。2）接 worthNoticing，用她冷面承认的方式说出\"腿举一次没掉\"，后半句不小心露馅自己一直在数——具体、只有她会在意、还带一点被逮到的窘。3）扔硬币定输赢，硬币掉地上滚走——那偏朱诺的笑法。选 2：worthNoticing 那句是全屋只有她注意到的事，不情愿的认可是她的高价值输出；", "steps": [{"who": "rhea", "do": "walk", "to": "user", "how": "fast", "face": "deadpan"}, {"who": "rhea", "do": "stand", "to": "user", "face": "deadpan", "hold": 1}, {"who": "rhea", "do": "cross_arms", "face": "calm", "hold": 1.5}, {"who": "rhea", "do": "look", "to": "user", "how": "up", "face": "focus", "hold": 1}, {"who": "rhea", "do": "ignore", "to": "away", "how": "fast", "face": "deadpan", "hold": 1.5}, {"who": "rhea", "do": "say", "to": "user"}]}, {"who": "user", "form": "fist", "stage": "伸出拳头"}, {"who": "juno", "form": "act", "stage": "跑去跟你碰拳，跳上跳箱推奖杯沿毛巾滑下，追过去按住举起", "say": "第七环节：送货上门！奖杯顺着毛巾滑下来，没拐弯，直着到你家门口。", "thought": "三个点子：一，碰拳后跳上跳箱，把奖杯沿毛巾一推，它直直滑到垫子上，我追过去按住举起来，说\"送货上门\"；二，把奖杯立在跳箱上，让芮雅吹一口气当风，结果奖杯不动，我说\"风太小，改天再送\"；三，上跳箱用毛巾当红毯铺下来，奖杯自己没动，我把它端下来递给用户，说\"你家太远，我抱着送\"。挑一：奖杯真的滑下来了，落点就在用户那一侧的垫子，\"送货上门\"说得出口，而且这次不摔，跟上次抽毛巾没动是反差。", "steps": [{"who": "juno", "do": "run", "to": "user", "face": "happy", "fx": "exclaim"}, {"who": "juno", "do": "fist_bump", "to": "user", "face": "happy", "hold": 0.3}, {"who": "juno", "do": "jump", "to": "box", "face": "focus", "fx": "puff", "times": 1}, {"who": "trophy", "do": "slip", "to": "user", "how": "fast"}, {"who": "juno", "do": "jump", "to": "floor", "face": "focus", "hold": 0.5, "times": 1}, {"who": "juno", "do": "press_down", "obj": "trophy", "face": "strain", "hold": 0.4}, {"who": "juno", "do": "say", "to": "user"}]}, {"who": "rhea", "form": "ask_user", "stage": "走到你旁边站定，抱臂，下巴抬起来等你", "say": "下周比谁先眨眼。当面问，报名吗？", "options": ["报，我报名", "不报", "不眨眼算数吗"], "thought": "三个点子：一，走过去把水平尺架在水壶上，说\"下次比这个\"，再问报名——但水壶和尺子叠一堆，观众只看得到她在摆东西。二，直接问用户比谁先眨眼，赌注是自己的，画面对比强。三，用秒表问\"下周比谁憋得久\"，但秒表刚宣布放假，自打嘴巴太明显。挑二：不偷着比了，当面摊牌，比的东西离谱到自己都好笑，正好是这赛季心里那件事往前一步。", "steps": [{"who": "rhea", "do": "walk", "to": "user", "how": "fast", "hold": 0.4}, {"who": "rhea", "do": "cross_arms", "face": "suspicious", "hold": 0.3}, {"who": "rhea", "do": "look", "to": "user", "how": "up", "face": "proud"}, {"who": "rhea", "do": "wait", "face": "deadpan", "hold": 2.5}, {"who": "rhea", "do": "say", "to": "user"}]}, {"who": "coach", "form": "say", "say": "腿举三组一次没掉，这项稳了。高位下拉第二组掉一次，卧推是最后一组掉一次，都只差一口气，中间那组收着点。", "board": "周二 下肢：深蹲 37.5 公斤", "steps": [{"who": "coach", "do": "write", "to": "board", "text": "周二 下肢：深蹲 37.5 公斤"}, {"who": "coach", "do": "say", "to": "user"}]}]}, {"when": "第 1 周，周日", "kind": "rest", "mood": null, "beats": []}]}, {"partners": ["milo", "kai"], "user": "产品经理，三十岁上下，说话简短，有点冷幽默，不太主动聊天，但会点按钮。", "scenes": [{"when": "第 1 周，周一", "kind": "before", "mood": null, "beats": [{"who": "milo", "form": "act", "stage": "走到你面前双脚并拢鞠躬，把本子举起来给你看", "say": "我是米洛。我在写《健身房生存手册》，想请你当审稿人。", "thought": "三个点子：1）先走过去鞠躬自我介绍，亮出本子请他当审稿人——第一次见面，把\"我需要你\"摆明；2）问用户一句\"你第一次来，别人说过哪句话你还没听懂\"，收集素材——但今天还没发生什么，问行话太早；3）跟教练确认今天该怎么练——教练已经私下说过，没必要。选1，第一次见面，礼貌地把自己介绍完，把审稿人的事正式开口。", "steps": [{"who": "milo", "do": "walk", "to": "user", "how": "small"}, {"who": "milo", "do": "stand", "face": "calm"}, {"who": "milo", "do": "bow", "to": "user", "how": "small", "hold": 1.5}, {"who": "milo", "do": "stand", "face": "calm"}, {"who": "milo", "do": "show", "to": "user", "obj": "notebook", "face": "proud", "hold": 1.5, "text": "健身房生存手册"}, {"who": "milo", "do": "look", "to": "user", "how": "up", "hold": 1}, {"who": "milo", "do": "say", "to": "user"}]}, {"who": "kai", "form": "act", "stage": "单膝跪低，伸手在米洛的本子上敲两下，把手收回，坐直等翻页", "say": "我审。先审讲放下哑铃那页。", "thought": "三个点子：一，不接本子，单膝跪低，伸出一根手指在米洛的本子上敲两下，敲完把手收回、坐直等他翻页；二，双手把本子举得老高看，看不见，把本子退回米洛，然后比出手掌往下的动作表示“放下哑铃”；三，接过本子放在长凳上，用哑铃片压住本子，表示这是审稿台。挑第一个：接本子翻页观众看不见，但“敲本子点页、坐直等翻页”一个画面就懂，谁看都知道阿凯在要那一页，而且是他那种郑重的慢。", "steps": [{"who": "kai", "do": "kneel", "to": "notebook", "how": "slow", "hold": 1}, {"who": "kai", "do": "knock", "to": "notebook", "face": "deadpan", "hold": 0.5, "times": 2}, {"who": "kai", "do": "hands_behind", "hold": 0.8}, {"who": "kai", "do": "stand", "how": "slow", "face": "calm", "hold": 1.2}, {"who": "kai", "do": "stare", "to": "notebook", "face": "calm", "hold": 2}, {"who": "kai", "do": "say", "to": "user"}]}]}, {"when": "第 1 周，周一", "kind": "training", "mood": null, "beats": []}, {"when": "第 1 周，周一", "kind": "after", "mood": null, "beats": [{"who": "milo", "form": "ask_user", "stage": "挪到你旁边坐下，把本子摊开举到你面前", "say": "手册要添一条：三组次数一次都没掉，你心里在数什么？", "options": ["嘴里默数", "心里数着", "没数，凭感觉"], "thought": "三个点子：1）问用户最后一下在坚持什么（上次就是这个，被划掉）；2）问用户练的时候心里在默数哪一组的第几个——手册有条讲\"数不清组数\"的，这个能直接写成一条；3）问用户坐地上喘气的时候在想什么，太散。挑2：题面里用户三组次数一次没掉，这事只有米洛注意到了，他认真想知道怎么做到，既能当手册素材，也把用户当攻略。", "steps": [{"who": "milo", "do": "walk", "to": "user", "how": "slow", "face": "focus"}, {"who": "milo", "do": "sit", "to": "user", "how": "small"}, {"who": "milo", "do": "hold", "to": "self", "obj": "notebook"}, {"who": "milo", "do": "flip", "obj": "notebook", "hold": 0.6}, {"who": "milo", "do": "show", "to": "user", "obj": "notebook", "face": "focus", "hold": 1.5, "text": "手册 三组没掉 你在数什么？"}, {"who": "milo", "do": "say", "to": "user"}]}, {"who": "user", "form": "tap", "say": "嘴里默数"}, {"who": "milo", "form": "act", "stage": "从哑铃架取一只哑铃举到肩旁，嘴动着往下推，推到一半停在半空转向你", "say": "我照做了，嘴动着不出声。然后就不知道到第几下了。", "thought": "一，把本子合上，用嘴含着铅笔做肩推——太碎，看不出在干嘛。二，拿哑铃照着做，嘴巴动着不出声，做到一半分不清第几下了，回头问用户。三，拿鸡蛋立在哑铃上数——离谱，和\"数\"没关系，太绕。挑第二个：它把用户给的方法原样照做一遍，自己撞出问题，正好是手册下一条的来源，也真的在练器械，看得懂。", "steps": [{"who": "milo", "do": "walk", "to": "dumbbell_rack"}, {"who": "milo", "do": "pick_up", "obj": "dumbbell"}, {"who": "milo", "do": "raise", "to": "self", "obj": "dumbbell", "face": "focus", "hold": 0.5}, {"who": "milo", "do": "train", "obj": "press", "how": "slow", "face": "focus", "fx": "breath", "times": 1}, {"who": "milo", "do": "train", "obj": "press", "how": "stuck", "face": "strain", "fx": "sweat", "hold": 1}, {"who": "milo", "do": "turn", "to": "user", "face": "suspicious", "fx": "question", "hold": 1.2}, {"who": "milo", "do": "say", "to": "user"}]}, {"who": "kai", "form": "act", "stage": "跪下把哑铃举到肩旁，慢慢往下放，嘴里数到三才放到底，停住", "say": "我数三秒。数的是放下的三秒。次数，会自己来。", "thought": "三个点子：一，接过米洛悬着的哑铃，慢慢放到底，嘴里数三秒，说\"我数三秒，数的是放\"。二，对米洛说\"停在半空的，不算\"，再把手里的哑铃慢慢放到底。三，对用户说\"你三组没掉\"——但用户刚被米洛问过，接这个容易变复述。选一：它正好回应米洛\"不知道到第几下了\"，我的答案就是只数放下的三秒，次数自己会来，也是我自己练的那套。", "steps": [{"who": "kai", "do": "kneel", "face": "calm", "hold": 0.5}, {"who": "kai", "do": "train", "obj": "curl", "how": "slow", "face": "focus", "hold": 1, "times": 1}, {"who": "kai", "do": "conduct", "face": "deadpan", "hold": 0.6, "times": 3}, {"who": "kai", "do": "lower", "to": "floor", "obj": "dumbbell", "how": "slow", "face": "calm", "hold": 1.5}, {"who": "kai", "do": "wait", "face": "calm", "hold": 2}, {"who": "kai", "do": "say", "to": "user"}]}, {"who": "coach", "form": "say", "say": "三个动作都做满了，组组没掉。数次数是给自己节奏，丢的时候学阿凯：数下放的三秒，次数自己会归位。", "steps": [{"who": "coach", "do": "hands_behind"}, {"who": "coach", "do": "say", "to": "user"}]}]}, {"when": "第 1 周，周三", "kind": "before", "mood": null, "beats": [{"who": "milo", "form": "bet", "stage": "走到跳箱前拍两下箱面，举起本子给你看，又指指跳箱", "say": "今天深蹲三组做满，我就站跳箱上把手册念三遍。", "on": "今天深蹲3组都做满8次", "forfeit": "站上跳箱，把手册新添的一页大声念三遍再鞠躬", "thought": "三个点子：一、不立约了，自己走到深蹲架前照着阿凯的法子慢慢下放，嘴里默数三秒，做完问你手册这条对不对——安全但没劲，而且你还没开始练，我抢在前面演会挡你。二、赌深蹲做满，输了我趴在垫子上把手册顶在背上——好笑但和我的事（背手册）不搭，而且趴在垫子上背字本子会掉。三、赌深蹲三组都做满，做满了我就站上跳箱，把手册新添的那一页大声念三遍再鞠躬——观众一眼看得懂：人站上箱子、举着本子、出声念三遍、鞠躬。 ", "steps": [{"who": "milo", "do": "walk", "to": "box", "how": "small"}, {"who": "milo", "do": "look", "to": "self", "face": "focus"}, {"who": "milo", "do": "knock", "to": "box", "obj": "box", "how": "small", "face": "focus", "times": 2}, {"who": "milo", "do": "raise", "to": "user", "obj": "notebook", "face": "proud", "hold": 1.2, "text": "今日深蹲 3 组 全满"}, {"who": "milo", "do": "point", "to": "box", "face": "calm"}, {"who": "milo", "do": "wait", "face": "focus", "fx": "question", "hold": 1}, {"who": "milo", "do": "say", "to": "user"}]}, {"who": "user", "form": "tap", "say": "一言为定"}]}, {"when": "第 1 周，周三", "kind": "training", "mood": null, "beats": [{"who": "kai", "form": "act", "stage": "背对着米洛，双手捧哑铃极慢下放到一半，停住，数完三秒才落到地上", "thought": "三个点子：一、把节拍器搁在地上，手搁上去，跟着拍子做硬拉下放，节拍器摆得看得见。二、整个人转过身背对米洛，面朝墙做慢下放——用整个身体躲开那半拍，喜剧来自\"躲\"，画面大。三、捧着一颗小石子放到半空停住再放回罐子——太细，观众照样看不懂。挑二：转身是大幅动作，远处一眼看得懂\"他在躲谁\"，而且真在练硬拉，正合教练说的站旁边做慢做标准。不说话。", "steps": [{"who": "kai", "do": "sit", "to": "floor", "face": "calm"}, {"who": "kai", "do": "turn", "to": "away", "face": "deadpan"}, {"who": "kai", "do": "hold", "obj": "dumbbell", "face": "focus", "hold": 0.5}, {"who": "kai", "do": "lower", "obj": "dumbbell", "how": "stuck", "face": "strain", "fx": "sweat", "hold": 1.5}, {"who": "kai", "do": "count", "face": "focus", "times": 3}, {"who": "kai", "do": "drop", "obj": "dumbbell", "face": "calm", "fx": "impact"}]}]}, {"when": "第 1 周，周三", "kind": "after", "mood": null, "beats": [{"who": "milo", "form": "act", "stage": "走到哑铃架取一只哑铃，慢慢下放数三秒，放下后站直看你", "say": "阿凯的法子我试了。三秒数得很准，次数一个没数到。", "thought": "三个点子：1) 走到哑铃架拿一只哑铃，照着阿凯的法子数三秒慢放下，放下后站直抬头看你，报告结果。2) 站到镜子前，边数三秒边向自己鞠躬，看镜子里的自己数没数对——太绕。3) 拿尺子量本子长度，把\"三秒\"写成\"三厘米\"——好笑但和今天的进度没关系。选1：昨天答应过要自己试一遍，今天真的试了，有结果可以来汇报，用户能看见整个动作。", "steps": [{"who": "milo", "do": "walk", "to": "dumbbell_rack"}, {"who": "milo", "do": "bow", "to": "dumbbell_rack", "how": "small"}, {"who": "milo", "do": "pick_up", "to": "floor", "obj": "dumbbell", "face": "focus"}, {"who": "milo", "do": "train", "obj": "press", "how": "slow", "face": "strain", "fx": "sweat", "hold": 3, "times": 1}, {"who": "milo", "do": "put_down", "to": "floor", "obj": "dumbbell"}, {"who": "milo", "do": "stand", "face": "deadpan", "fx": "question", "hold": 1.5}, {"who": "milo", "do": "say", "to": "user"}]}, {"who": "kai", "form": "act", "stage": "从哑铃架取一只哑铃，双手捧到膝前慢慢下放，到一半停住，摇头，又捧回来", "say": "我数三秒，就数不了次数。两件，不一起做。", "thought": "三个方向：一是站起来自己重新放一次，放到一半停住，承认\"我数三秒，就数不了次数\"，诚实又不抢米洛的手册；二是只用动作：慢慢放一个哑铃，别人数他的，不看他、不说话，纯喜剧分镜；三是用节拍器给米洛示范\"三秒里嘴是空的\"，但节拍器刚用过，重复。挑第一个：我不编别人做了什么，只说我自己的，正好也接上我\"一个人放\"的计划。", "steps": [{"who": "kai", "do": "kneel", "to": "dumbbell_rack", "face": "calm", "hold": 0.5}, {"who": "kai", "do": "pick_up", "obj": "dumbbell", "how": "slow", "hold": 0.6}, {"who": "kai", "do": "hold", "obj": "dumbbell", "face": "focus", "hold": 1}, {"who": "kai", "do": "lower", "to": "floor", "obj": "dumbbell", "how": "stuck", "fx": "sweat", "hold": 1.2}, {"who": "kai", "do": "shake_head", "face": "deadpan", "hold": 0.8}, {"who": "kai", "do": "hold", "to": "self", "obj": "dumbbell", "face": "calm", "hold": 0.8}, {"who": "kai", "do": "say", "to": "user"}]}, {"who": "milo", "form": "ask_user", "stage": "取哑铃慢慢数三秒下放，停在半空不敢起来，抬头看你", "say": "手册写着\"次数不用数\"。可我数完三秒，不知道该不该起来。", "options": ["数完三秒算一下", "照计划做完就停", "次数还是得数"], "thought": "三个点子：一，站到跳箱上把改过的一页举给全场看——但跳箱是赌约输了才上去的，赌约作废了，不该用。二，把本子摊在地上，趴下去把整页读一遍再爬起来——还是低头弄纸，跟上次一样的毛病。三，照手册真做一遍\"只数三秒不数次数\"：数完三秒停在半空，不知道该不该做这一下，抬头问你。第三那个最好笑也最真——他说\"次数不用数\"，那停下来靠什么，这是他自己逻辑里真的一个洞，而且全身演得出来，远看就是他卡在半路。", "steps": [{"who": "milo", "do": "walk", "to": "dumbbell_rack"}, {"who": "milo", "do": "turn", "to": "dumbbell_rack"}, {"who": "milo", "do": "count", "to": "user", "times": 3}, {"who": "milo", "do": "hold", "obj": "dumbbell", "how": "slow", "face": "focus", "fx": "sweat", "hold": 2}, {"who": "milo", "do": "tremble", "face": "strain", "fx": "sweat", "hold": 1}, {"who": "milo", "do": "look", "to": "user", "how": "up"}, {"who": "milo", "do": "say", "to": "user"}]}, {"who": "user", "form": "tap", "say": "照计划做完就停"}, {"who": "milo", "form": "act", "stage": "把本子摊在长凳上，划掉一行，写上新的一条，举起来转向你", "say": "划掉了\"次数不用数\"。新的一条：照计划做完就停。这样写，新手能看懂吗？", "thought": "三个点子：一，把本子摊在长凳上划掉\"次数不用数\"那行，认真写上新的一条，举起来转给用户看，问一句像不像样。二，把本子和笔一起递到用户手里请他亲笔改这一条——但这是让用户做我的活，不妙。三，走到白板前把旧条目擦掉写新的，站到一边端详。选一：手册是我夹着的东西，当面改一条，用户看得见我照他的话改了；划掉旧字本身就是一个看得见的动作，比在白板上写更像我的事。划掉一行是改一个字，不是新花样，做一次就够。", "steps": [{"who": "milo", "do": "sit", "to": "bench", "how": "small"}, {"who": "milo", "do": "put_down", "to": "bench", "obj": "notebook"}, {"who": "milo", "do": "lean", "to": "bench", "face": "focus"}, {"who": "milo", "do": "write", "obj": "notebook", "face": "focus", "text": "✗ 次数不用数"}, {"who": "milo", "do": "write", "obj": "notebook", "face": "focus", "text": "照计划做完就停"}, {"who": "milo", "do": "show", "to": "user", "obj": "notebook", "face": "suspicious", "fx": "question", "hold": 1.5, "text": "照计划做完就停"}, {"who": "milo", "do": "say", "to": "user"}]}, {"who": "kai", "form": "act", "stage": "把本子合上压在长凳上，取哑铃慢慢下放三下，第三下落地就起身，把哑铃放回架子", "say": "我看不懂字。我照着做完，停了。这就证明看得懂。", "thought": "一：拿过本子合上压在长凳上，照新的一条做一遍：三下下放，做完就把哑铃放回架子，站直——用身体回答\"看得懂\"。二：把本子翻到背面举起照灯，说字太多我看不懂，我只认一条。三：把本子递给米洛，摇头说我看不懂字，别问我。挑一：先说一句关于\"看懂\"的话，再用做出来停手来证明——它接住了米洛\"新手看得懂吗\"，也点了他的老毛病（做完不停）。", "steps": [{"who": "kai", "do": "close", "to": "bench", "obj": "notebook", "how": "slow", "face": "deadpan"}, {"who": "kai", "do": "press_down", "to": "bench", "obj": "notebook", "face": "calm", "hold": 1.2}, {"who": "kai", "do": "pick_up", "to": "bench", "obj": "dumbbell", "how": "slow", "face": "focus"}, {"who": "kai", "do": "train", "obj": "curl", "how": "slow", "face": "strain", "hold": 0.8, "times": 3}, {"who": "kai", "do": "put_down", "to": "dumbbell_rack", "obj": "dumbbell", "how": "slow", "face": "calm", "fx": "impact", "hold": 1.0}, {"who": "kai", "do": "hands_on_hips", "face": "deadpan", "hold": 1.5}, {"who": "kai", "do": "say", "to": "user"}]}, {"who": "coach", "form": "say", "say": "看得懂，米洛这条写得对：三秒只管下放那一段，组数和次数到了就收，不靠数秒决定起不起。", "steps": [{"who": "coach", "do": "hands_behind"}, {"who": "coach", "do": "say", "to": "user"}]}]}, {"when": "第 1 周，周五", "kind": "before", "mood": null, "beats": [{"who": "kai", "form": "bet", "stage": "在哑铃架前跪好，闭眼把哑铃放到底，歪头听，再捡起来", "say": "今天这一放，我闭上眼。你卧推三组都做满，我闭眼放十遍；一遍没听准，从头来。", "on": "今天哑铃卧推3组都做满8次", "forfeit": "闭眼放十遍，一遍没听准就从头来", "thought": "三个点子：一，闭着眼放哑铃，只听落地那一声——正好接上我昨天说的\"只听哑铃自己落地\"，赌注是我自己吃瘪（没听准就从头来），只有我会这么干。二，赌用户卧推，输了我趴地上耳朵贴地听——画面更荒，但趴地上听哑铃落地有点抢戏，而且观众会问\"贴地能听见什么\"。三，赌用户卧推，输了我把玻璃罐里的石子全倒出来重新数——太像撒气，不像我。选一：动线清楚（闭眼→放→歪头听→捡起来），一句就懂，而且只赌在用户自己的计", "steps": [{"who": "kai", "do": "kneel", "to": "dumbbell_rack", "how": "slow", "face": "calm", "hold": 0.5}, {"who": "kai", "do": "look", "to": "dumbbell_rack", "face": "calm"}, {"who": "kai", "do": "pick_up", "obj": "dumbbell", "how": "slow"}, {"who": "kai", "do": "lower", "to": "floor", "obj": "dumbbell", "how": "slow", "face": "shut", "hold": 1.5}, {"who": "kai", "do": "wait", "face": "focus", "hold": 1}, {"who": "kai", "do": "shake_head", "how": "small", "face": "deadpan", "fx": "question"}, {"who": "kai", "do": "say", "to": "user"}]}, {"who": "user", "form": "tap", "say": "一言为定"}]}, {"when": "第 1 周，周五", "kind": "training", "mood": null, "beats": [{"who": "kai", "form": "act", "stage": "走到哑铃架前，把毛巾折了三折蒙住眼睛，靠着架子坐下，两只手摊在膝上，头不动", "thought": "三个点子：一、走到哑铃架前取下哑铃，捧到卧推凳旁放正，再退回垫子边坐下等。二、把毛巾折好蒙住眼睛，靠哑铃架坐着，两手摊在膝上。三、把玻璃罐挪到哑铃架旁边摆着。选二：闭眼放十遍是答应下的，蒙上毛巾坐着等，你瞥一眼就明白——我不是光说，我是已经准备好了，而且不用出声，不抢他的组。三太像米洛记本子那路数。", "steps": [{"who": "kai", "do": "walk", "to": "dumbbell_rack", "how": "slow"}, {"who": "kai", "do": "pick_up", "obj": "towel", "face": "calm"}, {"who": "kai", "do": "fold", "obj": "towel", "how": "slow"}, {"who": "kai", "do": "fold", "obj": "towel", "how": "slow"}, {"who": "kai", "do": "wear", "to": "face", "obj": "towel", "face": "shut"}, {"who": "kai", "do": "sit", "to": "dumbbell_rack", "face": "calm", "hold": 2}]}]}, {"when": "第 1 周，周五", "kind": "after", "mood": null, "beats": [{"who": "milo", "form": "act", "stage": "走到你旁边坐下，翻开本子，把第三条那一页朝你摊开，双手递过去", "say": "这条今天第一个用上的人是你。能签在这行下面吗？", "thought": "三个点子：一、坐下翻本子请用户在手写条下面签名当\"第一个用过它的人\"。二、把本子垫在膝盖上认真问用户\"照计划做完就停\"是不是应该印得更大点。三、站起来跑去把本子压在跳箱上，郑重地把笔放好，回来坐下说\"签个名吧\"。挑第一个：不用喊，稳，而且真的需要用户动手，正好把第三条从\"纸上写的\"变成\"有人用过\"。", "steps": [{"who": "milo", "do": "walk", "to": "user", "how": "small", "fx": "puff", "hold": 0.3}, {"who": "milo", "do": "sit", "to": "user", "face": "calm"}, {"who": "milo", "do": "flip", "to": "user", "obj": "notebook", "face": "focus"}, {"who": "milo", "do": "stare", "to": "notebook", "face": "focus", "hold": 0.8}, {"who": "milo", "do": "give", "to": "user", "obj": "notebook", "how": "slow", "face": "happy", "fx": "question", "hold": 1.5}, {"who": "milo", "do": "say", "to": "user"}]}, {"who": "kai", "form": "act", "stage": "单膝跪在长凳边，双手把哑铃放到本子角上压平，退开", "say": "我不写字，我压纸。你签。", "thought": "三个点子：一是照旧用哑铃底沿压出圆印，刚才已经被否，纸上印留不留看得见，太虚。二是他也伸手指在纸角按一下，做\"印\"，但手印同样看不见，还是堵在同一条路上。三是换个用处：本子摊开递过来，纸角会翘、会翻，他就把哑铃慢慢放上去压住那一角，自己跪着不动，让用户来写。挑第三个：一样的哑铃、一样的慢，但这一次纸真的被压平了，签的人看得见自己笔底下是稳的——正合他\"我不写字，我替写字的人把纸压住\"的意思。不抢米", "steps": [{"who": "kai", "do": "kneel", "to": "bench", "how": "slow", "face": "calm"}, {"who": "kai", "do": "pick_up", "obj": "dumbbell", "face": "focus"}, {"who": "kai", "do": "lower", "to": "notebook", "obj": "dumbbell", "how": "stuck", "face": "suspicious", "hold": 1.2}, {"who": "kai", "do": "shake_head", "face": "deadpan", "hold": 0.6}, {"who": "kai", "do": "press_down", "to": "notebook", "obj": "dumbbell", "how": "slow", "face": "calm", "hold": 1}, {"who": "kai", "do": "shrug", "to": "user", "face": "deadpan", "hold": 1.2}, {"who": "kai", "do": "say", "to": "user"}]}, {"who": "milo", "form": "ask_user", "stage": "跪着把本子摊在长凳上，翻到第三条，抬头看你", "say": "本子我摊好了。可是我没有笔。用哪一种签？", "options": ["用我的笔", "我念你写", "按个手印"], "thought": "一：什么也不说，跪着把本子摊在地上翻到第三条，用手指点了点空行，抬头看你——安静，符合教练说的稳一点，但用户刚拿手机，可能没注意地上。二：发现没有笔，问你怎么签：用我的笔 / 我念你写 / 按手印——是真的缺东西，签名的题也顺下去，有点一本正经的认真。三：把本子举到镜子前，让镜子里的本子对着手机拍一张当签名——绕，演不出，也看不懂。选二：没有笔是我真发现的，一本正经问怎么签名，正好把审稿人签字这件", "steps": [{"who": "milo", "do": "walk", "to": "bench"}, {"who": "milo", "do": "kneel", "to": "bench"}, {"who": "milo", "do": "put_down", "to": "bench", "obj": "notebook", "how": "slow"}, {"who": "milo", "do": "flip", "obj": "notebook", "face": "focus", "times": 2}, {"who": "milo", "do": "look", "to": "user", "face": "calm", "hold": 0.6}, {"who": "milo", "do": "shrug", "face": "suspicious", "fx": "question", "hold": 1.2}, {"who": "milo", "do": "say", "to": "user"}]}, {"who": "user", "form": "tap", "say": "用我的笔"}, {"who": "milo", "form": "act", "stage": "跪在长凳前接过笔，低头一笔一画在签名行写\"用我的笔\"，写完把本子转向你", "say": "签名行上，我写了\"用我的笔\"。这样写，是审稿人的意思吗？", "thought": "三个点子：一，把\"用我的笔\"当成名字，认真写在签名行，抬头问这样签对不对。二，笔尖按不出字，认真试半天，最后说笔不出水，还回去。三，签名前先在纸上练自己的名字，练三遍才抬头问能不能签。选一：字面理解错是米洛的笑法，写出来的东西一本正经，用户看了会笑，也接得上话。", "steps": [{"who": "milo", "do": "bow", "to": "bench", "how": "small", "hold": 0.4}, {"who": "milo", "do": "kneel", "to": "bench"}, {"who": "milo", "do": "take", "to": "bench", "obj": "pen", "how": "slow"}, {"who": "milo", "do": "write", "obj": "notebook", "how": "slow", "face": "focus", "hold": 1.5, "text": "用我的笔"}, {"who": "milo", "do": "show", "to": "user", "obj": "notebook", "text": "用我的笔"}, {"who": "milo", "do": "look", "to": "user", "how": "up", "fx": "question", "hold": 1.2}, {"who": "milo", "do": "say", "to": "user"}]}]}, {"when": "第 1 周，周日", "kind": "rest", "mood": null, "beats": []}]}, {"partners": ["noa", "milo"], "user": "程序员，内向，刚开始在家练，容易觉得自己练得不够，回复很短。", "scenes": [{"when": "第 1 周，周一", "kind": "before", "mood": null, "beats": [{"who": "noa", "form": "act", "stage": "走到哑铃架拿起一只10公斤的，端详半天，放到你脚边，再跷着腿坐回长凳", "say": "哑铃我审过了，合格。什么时候用，你定。", "thought": "三个点子：1）抱电脑坐下敲表，再抬头看哑铃、合上电脑——跟被否的差不多，还是\"收起办公\"的老画面。2）走到哑铃架拿起一只10公斤的，像审批一样端详，再放到用户脚边，说\"我批了，什么时候用你定\"——把职场流程安在器械上，画面清楚，还把决定权交给用户，不催。3）坐长凳上抱着坐垫等用户先开口，纯哑巴——太被动，看不出是谁。挑2：门槛由我摆好，日子由你定，第一天正好。", "steps": [{"who": "noa", "do": "walk", "to": "dumbbell_rack", "how": "tired", "face": "sleepy", "fx": "sweat"}, {"who": "noa", "do": "pick_up", "to": "self", "obj": "dumbbell", "face": "focus", "hold": 0.6}, {"who": "noa", "do": "show", "to": "user", "obj": "dumbbell", "how": "slow", "face": "suspicious", "fx": "question", "hold": 1.5}, {"who": "noa", "do": "put_down", "to": "user", "obj": "dumbbell", "how": "slow", "face": "deadpan", "hold": 0.6}, {"who": "noa", "do": "thumbs_up", "to": "dumbbell", "face": "proud", "fx": "confetti"}, {"who": "noa", "do": "walk", "to": "bench", "how": "tired", "face": "happy"}, {"who": "noa", "do": "say", "to": "user"}]}, {"who": "milo", "form": "act", "stage": "捧起哑铃摆回架子正位，退一步，掏出本子写下，合上夹回胳膊下", "say": "记下来了：哑铃要先审过才合格。我的那只还没审。", "thought": "三个方向：一，他把哑铃摆回原处，掏出本子记下\"使用时间由我定\"这种排班式的正经事，认真到荒唐；二，他当场开始给自己那只不存在的哑铃做审查，一件荒谬的手续；三，他把哑铃摆正，问诺亚审查的标准是什么，把\"审\"当真的流程接下。挑一：接诺亚的\"我审过了\"，但他推出的是\"既然要审，手册该写\"这个歪结论，笑点落在他的逻辑上；而且他说完就写，不抢用户的动作，不设赌，不催。", "steps": [{"who": "milo", "do": "pick_up", "obj": "dumbbell", "how": "slow"}, {"who": "milo", "do": "put_down", "to": "dumbbell_rack", "obj": "dumbbell", "how": "slow", "face": "focus", "hold": 0.5}, {"who": "milo", "do": "straighten", "obj": "dumbbell", "hold": 0.3}, {"who": "milo", "do": "step_back", "how": "small"}, {"who": "milo", "do": "write", "obj": "notebook", "how": "slow", "text": "先审过才合格"}, {"who": "milo", "do": "close", "obj": "notebook"}, {"who": "milo", "do": "say", "to": "user"}]}]}, {"when": "第 1 周，周一", "kind": "training", "mood": null, "beats": [{"who": "noa", "form": "act", "stage": "抱着电脑当高脚杯深蹲，蹲到底，把电脑搁在大腿上敲两下才站起来", "thought": "三个点子：1）抱着电脑当高脚杯深蹲，蹲到底把电脑搁在大腿上敲两下再站起来——办公和练混在一起，一眼就懂我是谁；2）把电脑合上当哑铃做地板卧推，推起来电脑盖自己翻开——差点好笑但动作复杂；3）抄起哑铃当手机贴着耳朵\"开会\"走路——靠猜，不够清楚。选1：别人一看就知道这人蹲着还在干活，用户瞥一眼会笑，也知道有人在旁边一起扛。", "steps": [{"who": "noa", "do": "walk", "to": "mirror", "how": "tired", "face": "sleepy"}, {"who": "noa", "do": "hug", "obj": "laptop", "face": "focus"}, {"who": "noa", "do": "train", "obj": "goblet_squat", "how": "slow", "face": "strain", "fx": "sweat", "hold": 1, "times": 1}, {"who": "noa", "do": "type", "obj": "laptop", "how": "slow", "times": 2, "text": "收到"}, {"who": "noa", "do": "get_up", "how": "tired", "face": "deadpan"}, {"who": "noa", "do": "wait", "face": "deadpan", "fx": "breath", "hold": 1}]}, {"who": "milo", "form": "act", "stage": "把6公斤哑铃放上领奖台最高格，自己站上矮一格，笔直立正", "thought": "一、把6公斤哑铃放上领奖台最高格，自己爬上去站旁边一格立正——\"我自己审过它了，它领奖\"。画面清楚又傻。二、走到镜子前对着镜子里的自己鞠躬，像在给自己发合格证，不够一目了然。三、把哑铃举到耳边听一会儿再点头，观众看不出在干嘛。选一：领奖台是房间里的现成东西，动作大，一瞥就懂，而且不是刚做过的搬哑铃。", "steps": [{"who": "milo", "do": "bow", "to": "podium", "how": "small", "hold": 0.6}, {"who": "milo", "do": "hold", "obj": "dumbbell"}, {"who": "milo", "do": "lean", "to": "podium", "face": "focus", "hold": 0.5}, {"who": "milo", "do": "raise", "obj": "dumbbell", "hold": 0.6}, {"who": "milo", "do": "stand", "to": "podium", "face": "proud", "fx": "note", "hold": 1.0}, {"who": "milo", "do": "look", "to": "podium", "how": "up", "face": "deadpan", "hold": 1.2}]}]}, {"when": "第 1 周，周一", "kind": "after", "mood": null, "beats": [{"who": "milo", "form": "act", "stage": "走过去在你旁边坐下，把本子推到你手边，欠了欠身", "say": "你今天三组都做完了。手册第一条，你能审一下吗？", "thought": "点子一：走过去坐下，把本子推到用户手边，请他审第一条。点子二：走过去坐在旁边，把本子合上夹好，只说一句\"你今天三组都做完了\"。点子三：走过去斜靠着墙坐下，把本子举过头顶，示意记下这一课。挑点子一：教练说夸一句就收、别起哄，那么把\"审稿\"这件事放到本子上，比多说客套话更像我自己；动作也简单，坐下递本子，看得见。但夸就一句，审稿只问一句，不加别的。", "steps": [{"who": "milo", "do": "walk", "to": "user", "face": "focus", "hold": 0.2}, {"who": "milo", "do": "sit", "hold": 0.3}, {"who": "milo", "do": "nudge", "to": "user", "obj": "notebook", "how": "small", "fx": "sparkle", "hold": 0.6}, {"who": "milo", "do": "bow", "to": "user", "how": "small", "hold": 1.5}, {"who": "milo", "do": "say", "to": "user"}]}, {"who": "noa", "form": "act", "stage": "走过去拿过本子，撕张便签贴上去写上已阅，推给你", "say": "紧急流程我先抢跑了一步：已阅。终审还是你说了算。", "thought": "点子一：拿过米洛的本子，撕张便签写\"已阅\"贴上去，把自己当第一批走紧急流程的审批人，然后让用户来终审——审批梗只有我有，且贴便签的身体动作看得清。点子二：掏出计算器，噼里啪啦算\"审这一条要走几天流程\"，算完把计算器举给用户看——好笑但没事情发生。点子三：把本子压在哑铃下面，说\"先放进待审队列\"——有动作但太像推脱，也没把用户放回主角。挑点子一：审批这摊是我最熟的，我先违规抢跑，再乖乖把终审交回给用", "steps": [{"who": "noa", "do": "walk", "to": "bench", "how": "tired", "face": "sleepy"}, {"who": "noa", "do": "take", "to": "self", "obj": "notebook"}, {"who": "noa", "do": "peel", "to": "notebook", "obj": "sticky"}, {"who": "noa", "do": "stick", "to": "notebook", "obj": "sticky"}, {"who": "noa", "do": "write", "obj": "sticky", "face": "focus", "text": "已阅"}, {"who": "noa", "do": "push", "to": "user", "obj": "notebook", "how": "slow", "face": "deadpan", "fx": "puff", "hold": 1.5}, {"who": "noa", "do": "say", "to": "user"}]}, {"who": "coach", "form": "say", "say": "批了，不用再盖一个章。三组收尾都差一个，说明重量选得刚好；周三下肢按计划走。", "board": "周三 硬拉 14 公斤", "steps": [{"who": "coach", "do": "write", "to": "board", "text": "周三 硬拉 14 公斤"}, {"who": "coach", "do": "say", "to": "user"}]}]}, {"when": "第 1 周，周三", "kind": "before", "mood": null, "beats": [{"who": "milo", "form": "bet", "stage": "走到哑铃架取下14公斤哑铃，放上长凳立好，退半步站直", "say": "今天本子不上手。硬拉三组做满，我就把第一条念给这只哑铃听。", "on": "今天哑铃罗马尼亚硬拉3组都做满10次", "forfeit": "把第一条念给哑铃听，念完鞠一躬", "thought": "三个点子：一、走到哑铃架取下14公斤那只放到长凳上立好，跟它说这条赌约让它当证人；二、把本子放到领奖台最高格，明说今天不碰；三、搬张凳子坐到镜子前，跟镜子里的我约好。挑第一个：哑铃是今天要用的东西，把赌注拴在它身上，念第一条给它听这个画面一目了然，也符合米洛较真到跟器械说话的劲儿。", "steps": [{"who": "milo", "do": "walk", "to": "dumbbell_rack"}, {"who": "milo", "do": "bow", "to": "dumbbell_rack", "how": "small", "face": "calm"}, {"who": "milo", "do": "stare", "obj": "dumbbell", "face": "focus", "hold": 1}, {"who": "milo", "do": "lift_foot", "obj": "dumbbell", "face": "strain", "fx": "sweat", "hold": 0.5}, {"who": "milo", "do": "hold", "obj": "dumbbell", "hold": 0.6}, {"who": "milo", "do": "stand", "to": "bench"}, {"who": "milo", "do": "say", "to": "user"}]}, {"who": "user", "form": "tap", "say": "一言为定"}]}, {"when": "第 1 周，周三", "kind": "training", "mood": null, "beats": [{"who": "milo", "form": "act", "stage": "拿起8公斤哑铃跟着做硬拉，晃了一下，稳住，朝长凳上那只14公斤抬下巴", "thought": "缩短到30字内，保留核心：一起做、自己晃了一下、朝14公斤那只抬下巴（约定还没到，不念）。", "steps": [{"who": "milo", "do": "walk", "to": "dumbbell_rack", "face": "focus"}, {"who": "milo", "do": "pick_up", "to": "floor", "obj": "plate"}, {"who": "milo", "do": "train", "obj": "deadlift", "how": "slow", "face": "focus", "times": 1}, {"who": "milo", "do": "tremble", "how": "shaky", "face": "strain", "fx": "sweat", "hold": 1}, {"who": "milo", "do": "stand", "face": "calm", "hold": 1}, {"who": "milo", "do": "look", "to": "bench", "how": "up", "face": "suspicious", "hold": 1.5}]}]}, {"when": "第 1 周，周三", "kind": "after", "mood": null, "beats": [{"who": "milo", "form": "act", "stage": "到长凳前捧本子念第一条，朝哑铃深鞠一躬，起身晃了晃", "say": "第一条：哑铃要审过才合格。念完了，它听着。", "thought": "三十字以内：走到长凳前捧起本子念第一条，念完朝哑铃鞠躬，起身晃一下。笑点在鞠躬对象和那一下晃。", "steps": [{"who": "milo", "do": "walk", "to": "bench", "face": "calm"}, {"who": "milo", "do": "hold", "obj": "notebook", "face": "focus", "hold": 1.5}, {"who": "milo", "do": "say", "to": "dumbbell", "how": "small", "face": "calm"}, {"who": "milo", "do": "bow", "to": "dumbbell", "how": "big", "face": "calm", "hold": 1.5}, {"who": "milo", "do": "close", "obj": "notebook", "face": "calm"}, {"who": "milo", "do": "sway", "how": "shaky", "face": "shock", "fx": "exclaim"}]}, {"who": "coach", "form": "say", "say": "米洛认账了，这账清了。你硬拉三组做满，周六就按计划往上走；推举最后差一个，不用补，下次再来。", "board": "周六 高脚杯深蹲 12 公斤", "steps": [{"who": "coach", "do": "write", "to": "board", "text": "周六 高脚杯深蹲 12 公斤"}, {"who": "coach", "do": "say", "to": "user"}]}]}, {"when": "第 1 周，周六", "kind": "before", "mood": null, "beats": [{"who": "noa", "form": "ask_coach", "stage": "抱着计算器走到白板前按了几下，转身把屏幕举给教练看，空着的手递过去一支笔", "say": "教练，我这份少练计划单就一行：做一组也算数。您签个码，我报告就能交了。", "steps": [{"who": "noa", "do": "walk", "to": "board", "obj": "calculator", "how": "tired", "face": "sleepy"}, {"who": "noa", "do": "tap_keys", "to": "board", "text": "1组就算数"}, {"who": "noa", "do": "turn", "to": "user", "how": "fast", "face": "focus"}, {"who": "noa", "do": "show", "to": "user", "obj": "calculator", "face": "proud"}, {"who": "noa", "do": "give", "to": "user", "obj": "pen", "face": "happy", "together": true}, {"who": "noa", "do": "wait", "face": "happy", "fx": "sparkle", "hold": 1.5}, {"who": "noa", "do": "say", "to": "user"}]}, {"who": "coach", "form": "say", "say": "诺亚，这个码我不签，一组也算数就没人练了。今天重量不动，能做几组算几组；什么时候开始你来定。", "board": "居家全身 12/10/10 公斤", "steps": [{"who": "coach", "do": "write", "to": "board", "text": "居家全身 12/10/10 公斤"}, {"who": "coach", "do": "say", "to": "user"}]}, {"who": "milo", "form": "ask_user", "stage": "走到你面前把本子翻到第一页推给你，退一步双脚并拢站直", "say": "手册第一条，你能审吗？哑铃要审过才合格，站得住吗？", "options": ["站得住", "哑铃不用审吧", "改一个字"], "thought": "三个点子：一，走过去把本子翻到第一页推给你，直接问第一条站不站得住——这是昨天就定好的事，问用户这个方式这赛季还没用过。二，抱起哑铃当审稿官一起念第一条给用户听——和前天念给哑铃听重复了，作废。三，立约赌今天高脚杯深蹲——教练私下说别急着立约，不干。挑第一个：答应过要问的，正好今天兑现，还让用户当终审。", "steps": [{"who": "milo", "do": "walk", "to": "user", "how": "slow", "face": "calm"}, {"who": "milo", "do": "hold", "obj": "notebook", "hold": 0.5}, {"who": "milo", "do": "flip", "obj": "notebook", "face": "focus"}, {"who": "milo", "do": "push", "to": "user", "obj": "notebook", "how": "slow", "hold": 1}, {"who": "milo", "do": "step_back", "face": "calm"}, {"who": "milo", "do": "stand", "face": "proud", "fx": "sparkle", "hold": 1.5}, {"who": "milo", "do": "say", "to": "user"}]}, {"who": "user", "form": "tap", "say": "站得住"}]}, {"when": "第 1 周，周六", "kind": "training", "mood": null, "beats": [{"who": "milo", "form": "act", "stage": "捧着本子走到领奖台，端端正正把它放上最高那层，退后站直，抬手做个\"请\"的手势", "thought": "点子一：走到镜子前把本子举起来，让镜子里那本也过一遍审，歪逻辑成立但得猜。点子二：把本子按在哑铃上，让哑铃\"签字\"，和昨天念给哑铃重复。点子三：捧本子走到领奖台，端端正正放上去，退后站直，抬手做个\"请\"的手势——第一条审过了，就该上台，一看就懂，领奖台还没用过，动作大、远处看得清。选三，最郑重也最错位。", "steps": [{"who": "milo", "do": "walk", "to": "podium", "face": "calm"}, {"who": "milo", "do": "bow", "to": "podium", "how": "small", "hold": 0.6}, {"who": "milo", "do": "hold", "obj": "notebook"}, {"who": "milo", "do": "put_down", "to": "podium", "obj": "notebook", "how": "slow"}, {"who": "milo", "do": "straighten", "obj": "notebook"}, {"who": "milo", "do": "step_back", "how": "small"}]}]}, {"when": "第 1 周，周六", "kind": "after", "mood": null, "beats": [{"who": "noa", "form": "bet", "stage": "走到白板前写下“周一”两个大字，画个圈，抱着电脑坐回地上", "say": "周一反向弓步两组做满，我给弓步写周报，站镜子前念完。签不签，你定。", "on": "周一反向弓步2组都做满10次", "forfeit": "给反向弓步写份周报，站镜子前念完", "thought": "点子一：立约——周一反向弓步两组做满，我就给反向弓步写周报，站镜子前念完。职场那套用在训练上，是我独有的，赌注空着也是空着，第一次立。点子二：抱计算器躺地上按，算这周省了多少力气，结果越按越多。好笑但没把用户拉进来，而且我上次刚按过计算器。点子三：戴着耳麦趴地上写报告，写着写着做起了平板。好笑，但用户刚拿起手机，这时候该有件他自己能接的事。挑点子一：立约是这赛季第一次，用户点一下就能接，周报念给镜", "steps": [{"who": "noa", "do": "walk", "to": "board", "how": "tired", "face": "sleepy", "fx": "puff"}, {"who": "noa", "do": "write", "to": "board", "how": "slow", "face": "focus", "text": "周一"}, {"who": "noa", "do": "hold", "obj": "pen", "face": "strain", "hold": 0.3}, {"who": "noa", "do": "write", "to": "board", "how": "shaky", "face": "focus", "text": "○"}, {"who": "noa", "do": "walk", "to": "floor", "how": "tired"}, {"who": "noa", "do": "sit", "to": "floor", "obj": "cushion", "face": "sad", "fx": "breath", "hold": 1}, {"who": "noa", "do": "say", "to": "user"}]}, {"who": "user", "form": "tap", "say": "一言为定"}, {"who": "noa", "form": "act", "stage": "抱着电脑走到镜子前，把屏幕对镜面亮一下，走回垫子坐下打开", "say": "合同给镜子备案了。周报标题我先写好，正文周一现编。", "thought": "点子一：对镜子念合同（不是周报），合上电脑说\"周报正文周一现编\"——动作和话对得上，观众不用猜。点子二：抱电脑去白板前，在\"周一\"旁边写上\"周报工时：周一晚9点\"，坐下拿计算器算工时，算出要加班的分钟数——还是老梗\"加班\"，稍重复。点子三：把电脑递给用户，说\"合同你保管，我这边只留一份口头版\"——有点糊，用户未必想接。挑点子一：立约当场就成立，正经备案、标题先写好、正文空着，是职场那套撞上训练，闹", "steps": [{"who": "noa", "do": "walk", "to": "mirror", "how": "tired", "fx": "breath"}, {"who": "noa", "do": "hold", "to": "mirror", "obj": "laptop", "how": "slow", "face": "calm", "hold": 1.6}, {"who": "noa", "do": "turn", "to": "self"}, {"who": "noa", "do": "walk", "to": "mat", "how": "tired"}, {"who": "noa", "do": "sit", "to": "mat"}, {"who": "noa", "do": "type", "obj": "laptop", "face": "focus", "fx": "bulb", "text": "周报：待定"}, {"who": "noa", "do": "say", "to": "user"}]}, {"who": "milo", "form": "act", "stage": "走到镜子前翻开本子亮给镜面看，合上，转身站直", "say": "第二条：答应的事，要留一份给镜子看。我也照做了。", "thought": "三个点子：1）学诺亚的备案法，把本子亮给镜子看，写第二条\"答应的事要留一份给镜子\"——是我按字面意思学来的逻辑，也接住了别人的梗但用自己的方式。2）问用户\"我第二条该写什么\"，太泛，手册该是我自己试出来的。3）把本子从领奖台捧下来念第一条给用户听，但已经审过了，重复。选1：今天亲眼看见契约要给镜子备案，我认真把它当规矩记进手册，还照做了一遍，好笑在我是真把它当流程。", "steps": [{"who": "milo", "do": "walk", "to": "mirror", "how": "small"}, {"who": "milo", "do": "turn", "to": "mirror", "face": "focus"}, {"who": "milo", "do": "flip", "obj": "notebook"}, {"who": "milo", "do": "show", "to": "mirror", "obj": "notebook", "face": "focus", "hold": 1.5, "text": "答应的事留一份"}, {"who": "milo", "do": "close", "obj": "notebook"}, {"who": "milo", "do": "turn", "to": "user", "face": "calm", "hold": 0.8}, {"who": "milo", "do": "say", "to": "user"}]}, {"who": "coach", "form": "say", "say": "约我没意见。周一反向弓步 7 公斤，前脚全掌踩稳，两组做满；周报是诺亚自己的活。", "board": "周一 反向弓步 7 公斤 2组", "steps": [{"who": "coach", "do": "write", "to": "board", "text": "周一 反向弓步 7 公斤 2组"}, {"who": "coach", "do": "say", "to": "user"}]}]}, {"when": "第 1 周，周日", "kind": "rest", "mood": null, "beats": []}]}];
+const NAME = {milo:'米洛',rhea:'芮雅',juno:'朱诺',kai:'阿凯',noa:'诺亚',coach:'教练'};
+const KIND = {before:'练前',training:'训练中，谁都不说话',after:'练完',rest:'休息日',missed:'没来的第二天'};
+const MOOD = {quiet:'，用户今天很累',short:'，只有 25 分钟',good:'，用户状态很好'};
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = id => document.getElementById(id);
+let on = 0, clips = [];
+
+function message(b, next, partners, board){
+  if (b.who === 'user') return b.form === 'tap' ? '' : `<div class="m you"><p>${esc(b.say || '碰个拳')}</p></div>`;
+  const picked = next && next.who === 'user' && next.form === 'tap' ? next.say : '';
+  const options = b.form === 'bet' ? ['一言为定','这次算了'] : b.options || [];
+  let clip = '';
+  if (b.steps && b.steps.length) { clips.push({cast: [b.who], steps: b.steps, board: b.steps.some(s => s.to === 'board') ? board : undefined}); clip = `<button class="clip" data-c="${clips.length - 1}" aria-label="重播：${esc(b.stage || NAME[b.who])}"><svg viewBox="0 0 390 290"></svg></button>`; }
+  return `<div class="m">${Squad.portrait(b.who, 'calm')}<div><div class="n">${NAME[b.who]}<small>AI</small></div>${clip}`
+    + (b.say ? `<p class="say">${esc(b.say)}</p>` : '')
+    + (b.form === 'bet' ? `<div class="bet"><b>你做到：${esc(b.on)}</b>${NAME[b.who]}就：${esc(b.forfeit)}</div>` : '')
+    + (options.length ? `<div class="o">${options.map(o => `<span class="${o === picked ? 'on' : ''}">${esc(o)}</span>`).join('')}</div>` : '')
+    + (b.stage || b.thought ? `<div class="th">${b.stage ? `<p>本来想演：${esc(b.stage)}</p>` : ''}${b.thought ? `<p>心里想：${esc(b.thought)}</p>` : ''}</div>` : '') + '</div></div>';
+}
+
+function show(){
+  const g = DATA[on]; clips = [];
+  $('bar').innerHTML = DATA.map((d, i) => `<button class="pill" data-g="${i}" aria-pressed="${i === on}">${d.partners.map(p => Squad.portrait(p, 'calm')).join('')}${d.partners.map(p => NAME[p]).join('、')}</button>`).join('');
+  let day = '', board = '', h = `<p class="none" style="margin-top:18px">模拟用户：${esc(g.user)}</p>`;
+  for (const s of g.scenes) {
+    if (s.when !== day) { day = s.when; h += `<h2 class="day">${esc(day)}</h2>`; }
+    h += `<div class="kind">${KIND[s.kind]}${MOOD[s.mood] || ''}</div>`;
+    if (!s.beats.length) h += '<p class="none">没有人出声。</p>';
+    s.beats.forEach((b, i) => { h += message(b, s.beats[i + 1], g.partners, board); if (b.board) board = b.board; });
+  }
+  $('list').innerHTML = h + '<footer>人物、动作和道具都是原创绘制。</footer>';
+  document.querySelectorAll('.clip').forEach(c => { draw(c, Infinity); watch.observe(c); });
+}
+
+const made = new Map(), playing = new Map();
+function clip(c){ const k = on + '/' + c.dataset.c; if (!made.has(k)) made.set(k, new Squad.Clip(clips[+c.dataset.c])); return made.get(k); }
+function draw(c, t){ c.firstElementChild.innerHTML = clip(c).render(t).replace(/glass/g, 'glass' + c.dataset.c); }
+function play(c){ if (still) return; if (!playing.size) requestAnimationFrame(tick); playing.set(c, performance.now()); }
+function tick(now){
+  for (const [c, t0] of playing) { const t = Math.max(0, (now - t0) / 1000); if (!c.isConnected || t > clip(c).duration) { playing.delete(c); if (c.isConnected) draw(c, Infinity); } else draw(c, t); }
+  if (playing.size) requestAnimationFrame(tick);
+}
+const watch = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting && !e.target.dataset.seen) { e.target.dataset.seen = 1; play(e.target); } }), {threshold: .6});
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.g) { on = +b.dataset.g; show(); scrollTo(0, 0); }
+  else if (b.id === 'behind') { document.body.classList.toggle('behind'); b.setAttribute('aria-pressed', document.body.classList.contains('behind')); }
+  else if (b.dataset.c) play(b);
+});
+show();
+}
+</script></body></html>

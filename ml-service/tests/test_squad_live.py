@@ -227,3 +227,11 @@ def test_somebody_who_reads_english_is_never_sent_chinese():
     assert [(b['say'], b['stage']) for b in r['beats']] == [('Red carpet is down.', '铺毛巾')]
     coach = Models(coach=[call('say', text='先热身。'), call('say', text='Warm up first.')])
     assert coach.step(body(room=[said('how do I warm up')], lang='en'))['beats'][0]['say'] == 'Warm up first.'
+
+
+def test_one_step_the_rig_cannot_play_does_not_cost_the_whole_scene():
+    steps = [{'who': 'juno', 'do': 'run', 'to': 'ribbon'}, {'who': 'juno', 'do': 'cut', 'to': 'ribbon'}, {'who': 'juno', 'do': 'pick_up', 'obj': 'the half'}]
+    never_learns = lambda *_: call('perform', idea='', steps=steps)
+    made, missing = squad_stage.direct({'who': 'juno', 'stage': '剪彩', 'say': ''}, never_learns, lambda *_: {'ok': True})
+    assert [s['do'] for s in made] == ['run', 'cut'] and missing is None
+    assert squad_stage.playable([{'who': 'juno', 'do': 'teleport'}, steps[0]], 'juno') is None  # only walking there is no scene

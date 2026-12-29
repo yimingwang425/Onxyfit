@@ -20,6 +20,7 @@ export const PROPS: Record<string, PropArt> = {
   calculator: { foot: 12, art: `<rect x="-10" y="-14" width="20" height="27" rx="3" fill="#333" ${S} stroke-width="2.200"/><rect x="-7" y="-11" width="14" height="7" fill="#cfe3d8"/><path d="M-6 0h2M-1 0h2M4 0h2M-6 4.500h2M-1 4.500h2M4 4.500h2M-6 9h2M-1 9h2M4 9h2" stroke="#fff" stroke-width="2.600"/>` },
   level: { foot: 5, art: `<rect x="-28" y="-6" width="56" height="12" rx="2" fill="#F2B84B" ${S} stroke-width="2.200"/><rect x="-10" y="-3.500" width="20" height="7" rx="3.500" fill="#d7f0b8" ${S} stroke-width="1.500"/><circle cx="2" r="2.400" fill="#fff" ${S} stroke-width="1.200"/>` },
   scissors: { foot: 8, art: `<path d="M-6 8L6-14M6 8L-6-14" ${S} stroke-width="3"/><g fill="#D9563F" ${S} stroke-width="2"><circle cx="-8" cy="11" r="6"/><circle cx="8" cy="11" r="6"/></g><circle cx="-8" cy="11" r="2.500" fill="#fff"/><circle cx="8" cy="11" r="2.500" fill="#fff"/>` },
+  ribbon_piece: { foot: 6, art: `<path d="M-22-3q8-9 16-2t16 0 14-3v9q-6 5-14 3t-16 0-16 2z" fill="#D9563F" ${S} stroke-width="2"/>` },
   handle: { foot: 34, art: `<path d="M-14 0H14" ${S} stroke-width="5"/>` },
   pen: { foot: 2, art: `<path d="M-1 3L7-13" ${S} stroke-width="4.500"/><path d="M0 1L7-13" stroke="#F2B84B" stroke-width="1.800"/>` },
   paper: { foot: 10, art: `<path d="M-10-13H10V13H-10z" fill="#fff" ${S} stroke-width="2.200"/><path d="M-6-7H6M-6-2H6M-6 3H2" ${S} stroke-width="1.400"/>` },

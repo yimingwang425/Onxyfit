@@ -23,7 +23,7 @@ interface PropKey { t0: number; t1: number; by?: Actor; grip?: Grip; pos?: V3; a
 
 const PARTNERS = Object.keys(LOOKS);
 /** Small enough to come out of a pocket when it is first needed. */
-const POCKET = ['notebook', 'pen', 'paper', 'coin', 'key', 'phone', 'tape', 'medal', 'sunglasses', 'paper_hat', 'stopwatch', 'flower', 'ruler', 'sticky', 'egg', 'charger', 'umbrella', 'tube', 'pebble', 'calculator', 'level', 'scissors'];
+const POCKET = ['notebook', 'pen', 'paper', 'coin', 'key', 'phone', 'tape', 'medal', 'sunglasses', 'paper_hat', 'stopwatch', 'flower', 'ruler', 'sticky', 'egg', 'charger', 'umbrella', 'tube', 'pebble', 'calculator', 'level', 'scissors', 'ribbon_piece'];
 const HEAVY = ['dumbbell', 'kettlebell'], SMALL = ['trophy', 'medal', 'water', 'cup', 'coin', 'egg', 'notebook', 'laptop', 'jar', 'metronome', 'flower', 'stopwatch', 'calculator'];
 const WEIGHTS = ['barbell', 'barbell_back', 'dumbbells', 'pulley'];
 /** What a pair of hands that hold something big can go on doing; for anything else it is put down first. */

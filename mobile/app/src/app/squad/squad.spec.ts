@@ -243,5 +243,32 @@ describe('Squad', () => {
       const clip = new Clip({ cast: ['milo'], steps: [{ who: 'milo', do: 'sit' }, { who: 'milo', do: 'bow', to: 'user' }, { who: 'milo', do: 'say', to: 'user' }] }) as unknown as { actors: { pose: { hip: number } }[] };
       expect(clip.actors[0].pose.hip).toBeLessThan(30);
     });
+
+    type Open = { length: number; actors: { pose: typeof STAND }[]; bodyAt(a: unknown, t: number): { body: ReturnType<typeof solve> }; propAt(n: string, t: number): { pos: number[] } };
+    const open = (steps: Step[], who: CharacterId = 'juno') => new Clip({ cast: [who], steps }) as unknown as Open;
+
+    it('jumps up on to a box and stays there, and lands on the floor otherwise', () => {
+      expect(open([{ who: 'juno', do: 'jump', to: 'box' }, { who: 'juno', do: 'open_arms', to: 'user' }]).actors[0].pose.y).toBe(40);
+      expect(open([{ who: 'juno', do: 'jump', times: 2 }]).actors[0].pose.y).toBe(0);
+    });
+
+    it('moves the plate of the leg press, and what stands on it, with the feet', () => {
+      const clip = open([{ who: 'juno', do: 'put_down', obj: 'trophy', to: 'legpress' }, { who: 'juno', do: 'lie', to: 'legpress' }, { who: 'juno', do: 'train', obj: 'leg_press', times: 2 }, { who: 'juno', do: 'open_arms' }, { who: 'juno', do: 'say', to: 'user' }]);
+      const height = Array.from({ length: 120 }, (_, i) => clip.propAt('trophy', clip.length * (.5 + i / 240)).pos[1]);
+      expect(Math.max(...height) - Math.min(...height)).toBeGreaterThan(18);
+      const { body } = clip.bodyAt(clip.actors[0], clip.length); // still in the seat, in profile, knees above the line from hip to foot
+      expect(Math.abs(Math.sin(clip.actors[0].pose.yaw * Math.PI / 180))).toBeGreaterThan(.9);
+      expect(clip.actors[0].pose.pitch).toBeLessThan(-20);
+      for (const leg of [body.legL, body.legR]) expect(leg[1][1]).toBeGreaterThan((leg[0][1] + leg[2][1]) / 2);
+    });
+
+    it('starts the legs under the shirt when somebody stands, walks or lowers themselves in front of us', () => {
+      for (const k of everyone) for (const yaw of [-35, 0, 35]) for (const pose of [{}, { hip: 60, back: 6 }, { footL: [12, 14, 16], footR: [-12, 4, -10] }] as Partial<typeof STAND>[]) {
+        const parts = drawBody(k, solve({ ...STAND, yaw, ...pose }, LOOKS[k]), 'calm').sort((p, q) => p.z - q.z).map(p => p.svg);
+        const shirt = parts.findIndex(q => q.includes(`<polygon`) && q.includes(LOOKS[k].top)), legs = parts.map((q, i) => /^<polyline[^>]*stroke="#fff"[^>]*linejoin/.test(q) ? i : -1).filter(i => i >= 0);
+        expect(legs.length).withContext(k).toBe(2);
+        for (const i of legs) expect(i).withContext(`${k} ${yaw}`).toBeLessThan(shirt);
+      }
+    });
   });
 });

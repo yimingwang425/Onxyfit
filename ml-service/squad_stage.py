@@ -12,7 +12,7 @@ The vocabulary below must match mobile/app/src/app/squad/stage.ts and props.ts; 
 import json
 
 VERBS = {
-    '走位': {'walk': '走到 to', 'run': '跑到 to', 'tiptoe': '踮着脚溜到 to', 'turn': '转身面向 to', 'spin': '原地转圈', 'jump': '跳（times 次）', 'climb': '爬上 to（箱子、凳子、长凳、梯子、秤、领奖台、跑步机）', 'step_down': '从高处下来', 'step_back': '退后半步', 'jog': '原地跑，to=treadmill 就在跑步机上跑，跑 hold 秒', 'stomp': '抬脚踩 obj 或地面', 'lift_foot': '抬起一只脚，单脚站着晃，停 hold 秒'},
+    '走位': {'walk': '走到 to', 'run': '跑到 to', 'tiptoe': '踮着脚溜到 to', 'turn': '转身面向 to', 'spin': '原地转圈', 'jump': '跳（times 次）；to 是跳箱、凳子、领奖台就跳上去，是别处就跳到那里', 'climb': '爬上 to（箱子、凳子、长凳、梯子、秤、领奖台、跑步机）', 'step_down': '从高处下来', 'step_back': '退后半步', 'jog': '原地跑，to=treadmill 就在跑步机上跑，跑 hold 秒', 'stomp': '抬脚踩 obj 或地面', 'lift_foot': '抬起一只脚，单脚站着晃，停 hold 秒'},
     '姿势': {'stand': '站好', 'get_up': '从地上爬起来', 'pop_up': '猛地弹起来', 'sit': '坐下，to 是凳子或长凳，不写就坐地上；obj 是垫在屁股底下的东西', 'lie': '躺下，to 是 bench 就躺在凳上；how=face_down 是趴着', 'crouch': '蹲下（to 旁边）', 'kneel': '单膝跪地', 'slide_kneel': '冲过去跪地滑行到 to 面前', 'lean': '斜靠着 to'},
     '全身': {'bow': '弯腰鞠躬。对着 to；how=small 欠身，big 弯到底', 'stretch': '伸懒腰', 'dance': '跳舞', 'sway': '左右摇晃', 'tremble': '撑不住发抖', 'sigh': '叹气垂头', 'pant': '撑着膝盖喘气', 'fall': '向前扑倒，how=back 是向后坐倒', 'collapse': '腿一软坐到地上', 'sleep': '睡着'},
     '头和手': {'nod': '点头', 'shake_head': '摇头', 'look': '只转头看 to；how=up 抬头', 'peek': '探身子偷看 to，再假装没看', 'stare': '凑近盯住 to 一动不动，停 hold 秒', 'blink': '重重眨眼（times 下）', 'ignore': '扭过头假装没事', 'wave': '挥手', 'beckon': '招手叫人过来', 'point': '指着 to', 'open_arms': '张开双臂亮相', 'conduct': '一只手打拍子（times 下）', 'cross_arms': '抱臂', 'hands_on_hips': '叉腰', 'hands_behind': '背着手', 'facepalm': '捂脸', 'cover_eyes': '双手捂眼，how=peek 留条缝', 'cover_mouth': '捂嘴', 'clap': '鼓掌（times 下）', 'high_five': '和 to 击掌', 'fist_bump': '和 to 碰拳', 'salute': '敬礼', 'flex': '秀肌肉', 'cheer': '举起双臂欢呼', 'shrug': '摊手', 'think': '托着下巴想', 'scratch_head': '挠头', 'count': '伸出手指数数，数到 times', 'whisper': '凑近 to 说悄悄话', 'thumbs_up': '竖大拇指', 'clasp': '双手合十', 'tie_laces': '蹲下系鞋带', 'say': '对着 to 说话', 'shout': '大喊（obj 可以是喇叭）', 'knock': '敲或拍 to', 'blow': '吹气'},
@@ -27,7 +27,7 @@ THINGS = {'notebook': '本子', 'pen': '笔', 'paper': '纸', 'trophy': '奖杯'
           'headset': '耳麦', 'chicken_hat': '公鸡帽', 'paper_hat': '纸帽子',
           'umbrella': '伞', 'ruler': '尺子', 'sign': '举牌（show 时 text 是牌上的字）', 'bag': '健身包', 'charger': '充电宝', 'cup': '咖啡杯', 'sticky': '便签', 'egg': '鸡蛋', 'kettlebell': '壶铃', 'ball': '瑜伽球（能坐）', 'tube': '纸筒', 'gong': '锣',
           'jar': '装着石子的玻璃罐', 'pebble': '小石子', 'calculator': '计算器', 'level': '水平尺', 'scissors': '剪刀', 'ribbon_piece': '剪下来的一截彩带'}
-PLACES = {'mirror': '镜子', 'board': '白板', 'bench': '长凳', 'stool': '凳子', 'box': '跳箱', 'door': '门', 'rack': '深蹲架', 'machine': '高位下拉机', 'legpress': '腿举机', 'rower': '坐姿划船机', 'ladder': '梯子', 'ribbon': '拉好的彩带（等人来剪）', 'scale': '体重秤', 'mat': '垫子', 'carpet': '红毯', 'dumbbell_rack': '哑铃架', 'podium': '领奖台', 'treadmill': '跑步机', 'locker': '储物柜', 'clock': '墙上的钟'}
+PLACES = {'mirror': '镜子', 'board': '白板', 'bench': '长凳', 'stool': '凳子', 'box': '跳箱', 'door': '门', 'rack': '深蹲架', 'machine': '高位下拉机', 'legpress': '腿举机（踏板随腿动；place 到 legpress 的东西在踏板顶上，人练腿举时跟着升降）', 'rower': '坐姿划船机', 'ladder': '梯子', 'ribbon': '拉好的彩带（等人来剪）', 'scale': '体重秤', 'mat': '垫子', 'carpet': '红毯', 'dumbbell_rack': '哑铃架', 'podium': '领奖台', 'treadmill': '跑步机', 'locker': '储物柜', 'clock': '墙上的钟'}
 HAPPENS = {'roll': '滚走', 'slip': '滑走', 'fall': '倒下或掉下来', 'hit': '砸到 to 的头', 'break': '断开（奖杯）', 'fly': '飞走', 'float': '慢慢飘走', 'bounce': '弹走', 'swing': '摆动', 'spin': '原地转个不停（硬币）', 'cover': '落下来，把 to 整个罩住（横幅、毛巾）', 'shake': '抖动', 'tick': '滴答响', 'stop': '停住（text 是上面的字，比如秒表）'}
 POINTS = {'user': '屏幕外的你', 'self': '自己胸口', 'left': '左边', 'right': '右边', 'center': '中间', 'floor': '地上', 'face': '自己的脸', 'away': '背对大家'}
 HOWS = {'slow': '慢', 'fast': '快', 'big': '幅度大', 'small': '幅度小', 'shaky': '发抖', 'stuck': '卡住', 'sneaky': '偷偷', 'tired': '拖着脚', 'peek': '留条缝', 'back': '向后', 'face_down': '脸朝下', 'up': '朝上'}
@@ -155,15 +155,24 @@ def clean(steps):
     return out
 
 
+HIGH = ('box', 'stool', 'bench', 'podium')  # what a jump can land on
+
+
 def narrate(steps):
     """The steps as somebody watching would tell them."""
     every = {**NAMES, **THINGS, **PLACES, **LIFTS, **POINTS}
     zh = lambda k: every.get(k, k).split('（')[0]
-    lines = []
+    lines, sled = [], None
     for s in steps:
         verb = (DOES if s['who'] in NAMES else HAPPENS).get(s['do'], s['do']).split('，')[0].split('（')[0].split('。')[0].split('；')[0]
         for key in ('to', 'obj'):
             verb = verb.replace(f' {key} ', zh(s[key]) if s.get(key) else '').replace(f' {key}', zh(s[key]) if s.get(key) else '').replace(f'{key} ', zh(s[key]) if s.get(key) else '')
+        if s['do'] == 'jump' and s.get('to') in HIGH:
+            verb = f"跳上{zh(s['to'])}，站在上面"
+        if s.get('to') == 'legpress' and s['do'] in ('put_down', 'place', 'stack') and s.get('obj'):
+            verb, sled = f"把{zh(s['obj'])}放在腿举机的踏板顶上", zh(s['obj'])
+        elif s['do'] == 'train' and s.get('obj') == 'leg_press' and sled:
+            verb = f'腿举，{sled}在踏板上，先跟着降下来，再被慢慢蹬起来，升到最高处停住'
         rest = [f"对着{zh(s['to'])}"] if s.get('to') and zh(s['to']) not in verb else []
         rest += [zh(s['obj'])] if s.get('obj') and zh(s['obj']) not in verb else []
         rest += [HOWS[s['how']]] if s.get('how') else []

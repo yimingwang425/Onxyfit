@@ -170,3 +170,11 @@ def test_a_promise_put_off_twice_is_shown_as_promised():
 def test_nobody_dates_a_session_by_yesterday():
     assert squad.problems('kai', '昨天的规矩还算数。', {}, ())
     assert not squad.problems('kai', '上次的规矩还算数。', {}, ())
+
+
+def test_the_watcher_is_told_what_a_jump_and_the_leg_press_really_show():
+    import squad_stage
+    told = squad_stage.narrate([{'who': 'juno', 'do': 'jump', 'to': 'box'}, {'who': 'juno', 'do': 'jump', 'to': 'mat'},
+                                {'who': 'juno', 'do': 'put_down', 'obj': 'trophy', 'to': 'legpress'}, {'who': 'juno', 'do': 'train', 'obj': 'leg_press'}]).split('\n')
+    assert '跳上跳箱' in told[0] and '跳上' not in told[1]
+    assert '踏板' in told[2] and '奖杯' in told[3] and '升到最高' in told[3]

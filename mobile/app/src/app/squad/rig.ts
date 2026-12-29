@@ -43,7 +43,7 @@ export interface Pose {
   headYaw: number; headPitch: number; headRoll: number;
   footL: V3; footR: V3; handL: V3; handR: V3;
   knees: number;         // 0 knees point ahead, 1 out to the sides
-  heel: number;
+  heel: number;          // 1 up on the toes, -1 toes up, soles against something in front
 }
 
 export const STAND: Pose = {
@@ -97,8 +97,10 @@ export function solve(p: Pose, look: Look): Body {
   const armL = [sL, ...reach(sL, p.handL, UPPER, FORE, pole(1))] as [V3, V3, V3];
   const armR = [sR, ...reach(sR, p.handR, UPPER, FORE, pole(-1))] as [V3, V3, V3];
   const hL: V3 = add(f.hip, [8, -2, 0]), hR: V3 = add(f.hip, [-8, -2, 0]);
-  const legL = [hL, ...reach(hL, p.footL, THIGH, SHIN, [.12 + p.knees, .1, 1 - p.knees * .7])] as [V3, V3, V3];
-  const legR = [hR, ...reach(hR, p.footR, THIGH, SHIN, [-.12 - p.knees, .1, 1 - p.knees * .7])] as [V3, V3, V3];
+  // Knees point ahead; with the feet out in front they point up, never down through the seat
+  const kneeUp = (h: V3, q: V3) => .1 + Math.max(0, unit(sub(q, h))[2]) * 1.8 * Math.max(0, 1 - p.knees);
+  const legL = [hL, ...reach(hL, p.footL, THIGH, SHIN, [.12 + p.knees, kneeUp(hL, p.footL), 1 - p.knees * .7])] as [V3, V3, V3];
+  const legR = [hR, ...reach(hR, p.footR, THIGH, SHIN, [-.12 - p.knees, kneeUp(hR, p.footR), 1 - p.knees * .7])] as [V3, V3, V3];
   // The head: its own turn on top of the torso's
   const hy = p.headYaw * DEG, hp = p.headPitch * DEG, hr = p.headRoll * DEG;
   const fw0 = add([f.fwd[0] * Math.cos(hy), f.fwd[1] * Math.cos(hy), f.fwd[2] * Math.cos(hy)], f.left, Math.sin(hy));
@@ -106,7 +108,7 @@ export function solve(p: Pose, look: Look): Body {
   let headUp = unit(add([f.up[0] * Math.cos(hp), f.up[1] * Math.cos(hp), f.up[2] * Math.cos(hp)], fw0, Math.sin(hp)));
   headUp = unit(add(headUp, f.left, Math.tan(hr)));
   const head = add(add(neck, f.up, 7), headUp, NECK - 7);
-  const toe = (k: V3, a: V3): V3 => add(a, unit([(k[0] - a[0]) * .35, p.heel ? -.5 : 0, 1]), 9);
+  const toe = (k: V3, a: V3): V3 => add(a, unit([(k[0] - a[0]) * .35, p.heel > 0 ? -.5 : -2.4 * p.heel, 1]), 9);
   const world = (q: V3): V3 => place(q, p, look), way = (q: V3): V3 => turn(q, p);
   const all = <T extends V3[]>(xs: T) => xs.map(world) as T;
   const toeL = world(toe(legL[1], legL[2])), toeR = world(toe(legR[1], legR[2]));
@@ -264,8 +266,12 @@ export function drawBody(k: CharacterId, b: Body, face: Face, o: { blink?: boole
     parts.push({ z: z + (z > mid ? 9 : -9), svg: poly(j, 13 * s, '#000') + poly([j[0], j[1]], 8 * s, look.top) + poly([j[1], j[2]], 8 * s, '#fff') + `<circle cx="${n1(j[2][0])}" cy="${n1(project(j[2])[1])}" r="${n1(5.200 * s)}" fill="#fff" ${INK} stroke-width="2.400" data-h="${id}"/>` });
   };
   const leg = (j: [V3, V3, V3], toe: V3) => {
-    const ankle = add(j[2], [0, 0, 0]), body = poly(j, 14.500 * s, '#000') + (look.shorts ? poly([mix3(j[0], j[1], .72), j[1], j[2]], 9 * s, '#fff') : '');
-    parts.push({ z: zOf(...j) - 1, svg: body + poly([ankle, toe], 12 * s, '#000') + poly([ankle, toe], 7 * s, look.shoe) });
+    // A thin white edge keeps one dark leg apart from the other
+    const edge = `<polyline points="${[mix3(j[0], j[1], .4), j[1], j[2]].map(at2).join(' ')}" fill="none" stroke="#fff" stroke-width="${n1(18.500 * s)}" stroke-linejoin="round"/>`;
+    const ankle = j[2], body = edge + poly(j, 14.500 * s, '#000') + (look.shorts ? poly([mix3(j[0], j[1], .72), j[1], j[2]], 9 * s, '#fff') : '');
+    // A leg that hangs from the hip starts under the shirt; only a raised thigh comes in front of it
+    const z = zOf(...j) - 1, hangs = project(j[1])[1] > project(j[0])[1] + 6;
+    parts.push({ z: hangs ? Math.min(z, mid - 3 + (z - mid) * .02) : z, svg: body + poly([ankle, toe], 12 * s, '#000') + poly([ankle, toe], 7 * s, look.shoe) });
   };
   leg(b.legL, b.toeL); leg(b.legR, b.toeR);
   // The torso is whatever two rings, one at the hips and one at the shoulders, cover from here

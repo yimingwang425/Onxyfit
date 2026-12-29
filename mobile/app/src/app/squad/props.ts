@@ -71,6 +71,9 @@ export interface SetArt { art: (flip: number, text?: string) => string; reach: n
 const wrap = (t: string, n: number) => t.length <= n ? [t] : t.length <= n * 2 ? [t.slice(0, Math.ceil(t.length / 2)), t.slice(Math.ceil(t.length / 2))] : [t.slice(0, n), t.slice(n, n * 2)];
 export const lines = (t: string, n: number, size: number, y = 0) => { const r = wrap(t, n); return r.map((x, i) => `<text x="0" y="${(y + (i - (r.length - 1) / 2) * size * 1.35 + size * .35).toFixed(1)}" text-anchor="middle" font-size="${size}" font-weight="700">${esc(x)}</text>`).join(''); };
 
+/** The part of the leg press that moves, drawn from the soles of the feet; it runs up a rail of 43 degrees and has a shelf on top. */
+export const SLED = { shelf: [12, 28] as [number, number], art: `<path d="M21.500 7L-9.500-27H30L36-6z" fill="#c9c9c9" ${S} stroke-width="2.600"/><path d="M21.500 7L-9.500-27" ${S} stroke-width="7"/><circle cx="17" cy="-14" r="8.500" fill="#6b6b6b" ${S} stroke-width="2.200"/><circle cx="17" cy="-14" r="2.800" fill="#fff"/>` };
+
 export const SET: Record<string, SetArt> = {
   mirror: { reach: 112, wide: 40, art: f => `<g transform="scale(${f} 1)"><path d="M-16 4L18-10V-176L-16-160z" fill="#e9f2f8" ${S} stroke-width="4"/></g>` },
   board: { reach: 0, back: true, wide: 130, art: (_f, t) => `<rect x="-66" y="-176" width="132" height="66" rx="4" fill="#fff" ${S} stroke-width="2.600"/>${t ? `<g transform="translate(0 -143)">${lines(t, 10, 13)}</g>` : ''}` },
@@ -80,7 +83,7 @@ export const SET: Record<string, SetArt> = {
   door: { reach: 66, wide: 50, art: f => `<g transform="scale(${f} 1)"><path d="M-18 4L16-10V-168L-18-154z" fill="#d9d2c5" ${S} stroke-width="3.400"/><circle cx="-10" cy="-76" r="3.500"/></g>` },
   rack: { reach: 0, back: true, wide: 130, art: () => `<path d="M-52 0V-130M52 0V-130M-62 0h20M42 0h20" ${S} stroke-width="6"/><path d="M-84-108H84" ${S} stroke-width="5"/>${[-76, -68, 68, 76].map(x => `<path d="M${x}-${x % 2 ? 126 : 130}V-86" ${S} stroke-width="7"/>`).join('')}` },
   machine: { reach: 0, back: true, wide: 130, art: (_f, t) => `<path d="M50 0V-206H-6M36 0h28" fill="none" ${S} stroke-width="6"/>${t === 'busy' ? '' : `<path d="M0-206v30" stroke="#000" stroke-width="2"/><path d="M-36-168q36-16 72 0" fill="none" ${S} stroke-width="5"/>`}${[0, 1, 2, 3, 4].map(i => `<rect x="39" y="${-60 + i * 11}" width="22" height="9" fill="${i < 2 ? '#fff' : '#999'}" ${S} stroke-width="1.800"/>`).join('')}` },
-  legpress: { reach: 0, wide: 130, art: f => `<g transform="scale(${f} 1)"><path d="M-54 0h118M-46 0L-62-58M48 0V-96" fill="none" ${S} stroke-width="6"/><path d="M-56-20h40" ${S} stroke-width="10"/></g>` },
+  legpress: { reach: 0, wide: 164, art: f => `<g transform="scale(${f} 1)"><path d="M-58 0H78M-46 0L-62-58M14-2V-32M70-2V-85" fill="none" ${S} stroke-width="6"/><path d="M14-32L70-85" ${S} stroke-width="5"/><path d="M-56-20h40" ${S} stroke-width="10"/></g>` },
   scale: { reach: 0, wide: 50, top: 9, art: () => `<path d="M-24-9H24L27 0H-27z" fill="#fff" ${S} stroke-width="2.600"/><path d="M-8-5H8" ${S} stroke-width="2"/>` },
   mat: { reach: 0, wide: 150, art: () => `<path d="M-74-8H66L74 8H-66z" fill="#cfe3d8" ${S} stroke-width="2.400"/>` },
   carpet: { reach: 0, wide: 170, art: () => `<path d="M-86-8H78L86 8H-78z" fill="#D9563F" ${S} stroke-width="2.400"/>` },

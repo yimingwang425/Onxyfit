@@ -6,7 +6,7 @@
 import { add, CharacterId, DEG, drawBody, Face, LOOKS, Look, mix, onTorso, Part, Pose, project, solve, STAND, V3, Wear } from './rig';
 import { esc, lines, PROPS, SET } from './props';
 
-export type Fx = 'sweat' | 'sparkle' | 'puff' | 'impact' | 'question' | 'exclaim' | 'zzz' | 'stars' | 'note' | 'breath' | 'bulb' | 'shake';
+export type Fx = 'sweat' | 'sparkle' | 'puff' | 'impact' | 'question' | 'exclaim' | 'zzz' | 'stars' | 'note' | 'breath' | 'bulb' | 'shake' | 'confetti';
 export interface Step {
   who: string; do: string; to?: string; obj?: string; how?: string; hold?: number; times?: number; text?: string;
   face?: Face; fx?: Fx; together?: boolean;
@@ -19,15 +19,15 @@ type Extra = (u: number, t: number, p: Pose) => void;
 interface Seg { t0: number; t1: number; from: Pose; to: Pose; ease: number; extra?: Extra }
 interface Mark<T> { t0: number; t1: number; v: T }
 type Grip = 'L' | 'R' | 'both' | 'worn' | 'head' | 'foot' | 'under';
-interface PropKey { t0: number; t1: number; by?: Actor; grip?: Grip; pos?: V3; arc?: number; turns?: number; rot?: number; hidden?: boolean; bounce?: number; wobble?: number; broken?: boolean; swing?: boolean; waist?: boolean }
+interface PropKey { t0: number; t1: number; by?: Actor; grip?: Grip; pos?: V3; arc?: number; turns?: number; rot?: number; hidden?: boolean; bounce?: number; wobble?: number; broken?: boolean; swing?: boolean; waist?: boolean; spin?: boolean; drape?: boolean }
 
 const PARTNERS = Object.keys(LOOKS);
 /** Small enough to come out of a pocket when it is first needed. */
-const POCKET = ['notebook', 'pen', 'paper', 'coin', 'key', 'phone', 'tape', 'medal', 'sunglasses', 'paper_hat', 'stopwatch', 'flower', 'ruler', 'sticky', 'egg', 'charger', 'umbrella', 'tube'];
+const POCKET = ['notebook', 'pen', 'paper', 'coin', 'key', 'phone', 'tape', 'medal', 'sunglasses', 'paper_hat', 'stopwatch', 'flower', 'ruler', 'sticky', 'egg', 'charger', 'umbrella', 'tube', 'pebble', 'calculator', 'level', 'scissors'];
 const WEIGHTS = ['barbell', 'barbell_back', 'dumbbells', 'pulley'];
 /** What a pair of hands that hold something big can go on doing; for anything else it is put down first. */
 const ONE_THING = ['walk', 'run', 'tiptoe', 'turn', 'step_back', 'stomp', 'jog', 'spin', 'jump', 'climb', 'step_down', 'stand', 'get_up', 'pop_up', 'sit', 'lie', 'crouch', 'kneel', 'bow', 'nod', 'shake_head', 'look', 'peek', 'ignore', 'sway', 'tremble', 'sigh', 'sleep', 'wait', 'stay', 'freeze', 'dance', 'say', 'blow', 'read', 'cheer'];
-const WITH_IT = ['put_down', 'place', 'hold', 'hug', 'show', 'raise', 'give', 'throw', 'toss', 'drop', 'wear', 'put_on', 'balance', 'fall', 'trip', 'type', 'unroll', 'write', 'take', 'pick_up', 'train', 'flip', 'hide', 'shout'];
+const WITH_IT = ['put_down', 'place', 'hold', 'hug', 'show', 'raise', 'give', 'throw', 'toss', 'drop', 'wear', 'put_on', 'balance', 'fall', 'trip', 'type', 'unroll', 'write', 'take', 'pick_up', 'train', 'flip', 'hide', 'shout', 'close', 'lower', 'measure'];
 const clone = (p: Pose): Pose => ({ ...p, footL: [...p.footL], footR: [...p.footR], handL: [...p.handL], handR: [...p.handR] });
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 
@@ -136,6 +136,7 @@ export class Clip {
   private box: [number, number] = [0, 0];
   private tall = 232;
   private signs: Record<string, string> = {};
+  private cutAt = Infinity;
 
   constructor(scene: Scene) {
     const seen = scene.steps.flatMap(s => [s.who, s.to]).filter((n): n is string => !!n && PARTNERS.includes(n));
@@ -196,6 +197,8 @@ export class Clip {
     this.fetch(a, name, grip);
   }
 
+  /** Books and laptops are opened again before they are read or written in. */
+  private open(name: string, t: number): void { if (['notebook', 'laptop'].includes(name) && this.things[name] && this.last(name).broken) this.key(name, { ...this.last(name), t0: t, t1: t, broken: false }); }
   private let(name: string): void { for (const a of this.actors) for (const g of Object.keys(a.holding) as Grip[]) if (a.holding[g] === name) delete a.holding[g]; }
   private key(name: string, k: PropKey): void { this.things[name].keys.push(k); }
   private last(name: string): PropKey { const k = this.things[name].keys; return k[k.length - 1]; }
@@ -212,7 +215,7 @@ export class Clip {
     if (name === 'floor') return { x: a?.pose.x ?? 0, z: 30, reach: 0 };
     const other = this.actors.find(x => x.id === name);
     if (other) return { x: other.pose.x, z: other.pose.z, reach: 72 };
-    if (name === 'board') { const s = this.furnish(name, a), d = (a?.home ?? 0) > 0 ? 1 : -1; return { x: s.x + d * 84, z: -18, reach: 0, yaw: 128 }; }
+    if (name === 'board') { const s = this.furnish(name, a), d = (a?.home ?? 0) > 0 ? 1 : -1; return { x: s.x + d * 98, z: -18, reach: 0, yaw: 128 }; }
     if (SET[name]) { const s = this.furnish(name, a); return { x: s.x, z: s.z, reach: SET[name].reach, ...(SET[name].back ? { yaw: 180 } : {}) }; }
     if (PROPS[name]) {
       if (!this.things[name]) this.thing(name, { t0: 0, t1: 0, pos: [clamp((a?.pose.x ?? 0) + (a && a.home > 0 ? -44 : 44), -150, 150), PROPS[name].foot, 26] });
@@ -377,7 +380,15 @@ export class Clip {
           for (const g of ['L', 'R', 'both'] as Grip[]) { const n = a.holding[g]; if (n) this.land(n, a.t - .4, [a.pose.x + 78 * f, PROPS[n].foot, 18], { arc: 46, turns: 1, d: .6, bounce: 1 }); } }
         break; }
       case 'pop_up': up(); a.to(.12, { hip: 46, pitch: 18 }).to(.16, { ...a.rest(), y: 14 }).to(.12, { y: 0 }); break;
+      case 'slide_kneel': { // arrives on the knees
+        up(); this.go(a, target ?? 'center', 'fast', !!target && target !== 'user'); const d = Math.sign(Math.sin(a.pose.yaw * DEG)) || (a.home > 0 ? -1 : 1);
+        if (target === 'user') a.turnTo(0); a.to(.16, { hip: 40, footL: [11, 5, -26], footR: [-11, 5, -30], pitch: -10, hl: 'upout', hr: 'upout' }, { ease: 0 });
+        a.fx.push({ t0: a.t, t1: a.t + .7, v: 'puff' }); a.to(.5, target === 'user' ? { z: a.pose.z + 14 } : { x: a.pose.x + (Math.abs(a.pose.x) < 120 ? d * 14 : 0) }, { ease: 0 }); a.posture = 'kneel'; a.wait(.4); break; }
       // ---- arms
+      case 'open_arms': if (target) face(); else a.turnTo(0); a.to(.25, { hl: 'upout', hr: 'upout', pitch: -7, headPitch: -8 }).wait(s.hold ? .1 : .8); if (s.hold) { a.wait(clamp(s.hold, 0, 3)); s.hold = 0; } back(); break;
+      case 'stare': { if (target && target !== 'user' && !SET[target]?.back) this.go(a, target); else face(); a.to(.3, a.posture === 'stand' ? { pitch: 15, headPitch: -10, ...this.free(a) } : { headPitch: -6 }).wait(clamp(s.hold ?? 1.4, .6, 3)); s.hold = 0; break; }
+      case 'blink': for (let i = 0; i < (times || 1); i++) { a.faces.push({ t0: a.t, t1: a.t + .3, v: 'shut' }); a.to(.12, { headPitch: 12 }, { raw: true }).wait(.16).to(.12, { headPitch: 0 }, { raw: true }).wait(.2); } break;
+      case 'conduct': face(); a.to(.25, { hr: [36, 112, 22], ...(a.holding.L || a.holding.both ? {} : { hl: 'behind' }) }).act(.62 * (times || 4) * (how === 'slow' ? 1.4 : 1), (_u, t, p) => { const w = t * Math.PI * 2 / (how === 'slow' ? 1.74 : 1.24); p.handR[0] += Math.sin(w) * 15; p.handR[1] += Math.abs(Math.cos(w)) * 20 - 10; p.headPitch += Math.abs(Math.cos(w)) * 6; }); back(); break;
       case 'wave': face(); a.to(.25, { hr: [38, 116, 14] }).act(1.1, (_u, t, p) => { p.handR[0] += Math.sin(t * 13) * 11; }); back(); break;
       case 'beckon': face(); a.to(.25, { hr: 'fwdup' }).act(1, (_u, t, p) => { p.handR[1] += Math.sin(t * 12) * 9; p.handR[2] -= Math.max(0, Math.sin(t * 12)) * 10; }); back(); break;
       case 'point': if (target === 'self') { a.turnTo(0).to(.25, { hr: [9, 104, 17], headPitch: 8 }).to(.12, { hr: [9, 104, 21] }).to(.12, { hr: [9, 104, 17] }).wait(.8); break; } { const w = this.where(target, a), user = !target || target === 'user', dx = w ? w.x - a.pose.x : 0; if (target === 'board') { a.turnTo(a.pose.x > 0 ? -30 : 30).to(.25, { ...(a.pose.x > 0 ? { hr: [46, 128, 4] } : { hl: [46, 128, 4] }), headYaw: a.pose.x > 0 ? -30 : 30, headPitch: -16 }); } else { if (!user) a.turnTo(clamp(Math.sign(dx) * 62, -62, 62)); else a.turnTo(0); a.to(.22, { hr: how === 'up' ? 'up' : target === 'floor' || (target && PROPS[target]) ? 'low' : 'point' }); } a.wait(.8); break; }
@@ -404,8 +415,9 @@ export class Clip {
       case 'pick_up': if (prop) { if (!this.things[prop]) this.where(prop, a); up(); this.have(a, prop, prop === 'banner' || prop === 'laptop' || prop === 'ball' ? 'both' : 'R'); a.to(.2, { hr: 'desk' }); } break;
       case 'put_down': case 'place': if (prop) {
         this.have(a, prop, a.holding.both === prop ? 'both' : 'R'); const w = target ? this.where(target, a) : null, set = target && SET[target]; if (w && w.reach) this.go(a, target);
-        const top = set && SET[target!].top ? SET[target!].top! : 0, stand = a.posture === 'stand';
-        const p: V3 = w && target !== 'user' && target !== 'floor' ? (PARTNERS.includes(target!) ? [w.x - Math.sign(w.x - a.pose.x) * 30, 0, w.z + 22] : [w.x, 0, w.z + (top ? 2 : 8)]) : this.ahead(a, 30);
+        const top = set && SET[target!].top ? SET[target!].top! : 0, stand = a.posture === 'stand', beside = !!w && !!set && !w.reach && top > 20 && stand, d = beside ? Math.sign(w!.x - a.pose.x) || (a.home > 0 ? -1 : 1) : 0;
+        if (beside) { this.walk(a, w!.x - d * 64, 4); a.turnTo(70 * d); } // stands beside it, or their legs hide what is on it
+        const p: V3 = w && target !== 'user' && target !== 'floor' ? (PARTNERS.includes(target!) ? [w.x - Math.sign(w.x - a.pose.x) * 30, 0, w.z + 22] : [w.x - d * 26, 0, w.z + (top ? 2 : 8)]) : this.ahead(a, 30);
         if (stand && top < 20) a.to(.45 * slow, { hip: 36, back: 14, pitch: 46, hr: 'floor', hl: 'knee', knees: .3 }); else a.to(.35 * slow, { hr: top ? 'low' : 'floor' });
         a.t = this.land(prop, a.t, [p[0], PROPS[prop].foot + top, p[2]], { d: .16, rot: 0 }); if (s.do === 'place') a.to(.18, { hr: stand ? 'floor' : 'low' }); if (stand) a.to(.4, { ...a.rest(), back: 0, knees: .15, hl: 'side', hr: 'side' }); else a.to(.25, POSTURES[a.posture]?.(a) ?? {}); break; } break;
       case 'hold': case 'hug': if (prop) { const both = s.do === 'hug' || ['banner', 'laptop', 'foam_roller', 'cushion', 'plate', 'ball', 'bag'].includes(prop); this.have(a, prop, both ? 'both' : 'R'); a.to(.3, both ? { hl: s.do === 'hug' ? 'cross' : 'desk', hr: s.do === 'hug' ? 'cross' : 'desk' } : { hr: 'desk' }).wait(.4); } break;
@@ -435,10 +447,27 @@ export class Clip {
         const on = target === 'board' || obj === 'board' ? 'board' : prop === 'paper' || prop === 'banner' ? prop : prop === 'laptop' ? 'laptop' : 'notebook';
         if (on === 'board') { this.go(a, 'board', how); const d = clamp((s.text?.length ?? 6) * .13, .9, 1.8) * slow; a.to(.25, { hr: [18, 124, 40] }).act(d, (u, t, p) => { p.handR[0] += -20 + u * 40; p.handR[1] += Math.sin(t * 15) * 6; }); if (s.do === 'erase') this.board.push({ t0: a.t - d * .4, t1: 1e9, v: '' }); if (s.text) { this.board.push({ t0: a.t - d * .5, t1: 1e9, v: s.text }); this.write('board', s.text, a.t - .2); } a.turnTo(a.home > 0 ? -30 : 30); back(.25); }
         else if (on === 'laptop') this.type(a, s, slow);
-        else { this.have(a, on, 'L'); if (!a.holding.R) this.have(a, 'pen', 'R'); a.to(.3, { hl: 'desk', hr: [5, 0, 0], headPitch: 24 }); const y = a.pose.handL[1] + 4; a.to(.1, { hr: [-1, y + 3, a.pose.handL[2] + 4] }, { raw: true }).act(clamp((s.text?.length ?? 6) * .12, .9, 1.9) * slow, (u, t, p) => { p.handR[0] += Math.sin(t * 17) * 3 - 4 + ((u * 3) % 1) * 9; p.handR[1] += Math.sin(t * 23) * 2; if (extra) extra(u, t, p); }); this.write(on, s.text, a.t - .15); if (s.text) a.wait(1.7); }
+        else { this.have(a, on, 'L'); this.open(on, a.t); if (!a.holding.R) this.have(a, 'pen', 'R'); a.to(.3, { hl: 'desk', hr: [5, 0, 0], headPitch: 24 }); const y = a.pose.handL[1] + 4; a.to(.1, { hr: [-1, y + 3, a.pose.handL[2] + 4] }, { raw: true }).act(clamp((s.text?.length ?? 6) * .12, .9, 1.9) * slow, (u, t, p) => { p.handR[0] += Math.sin(t * 17) * 3 - 4 + ((u * 3) % 1) * 9; p.handR[1] += Math.sin(t * 23) * 2; if (extra) extra(u, t, p); }); this.write(on, s.text, a.t - .15); if (s.text) a.wait(1.7); }
         break; }
-      case 'read': case 'flip': { const n = prop ?? 'notebook'; this.have(a, n, n === 'laptop' ? 'both' : 'L'); a.to(.3, { hl: 'desk', hr: s.do === 'flip' ? 'desk' : a.hr, headPitch: 24 }); if (s.do === 'flip') for (let i = 0; i < (times || 2); i++) a.to(.13, { hr: [-8, 74, 32] }, { raw: true }).to(.16, { hr: 'desk' }, { raw: true }); this.write(n, s.text, a.t); a.wait(s.text ? 1.8 : 1); break; }
+      case 'read': case 'flip': { const n = prop ?? 'notebook'; this.have(a, n, n === 'laptop' ? 'both' : 'L'); this.open(n, a.t); a.to(.3, { hl: 'desk', hr: s.do === 'flip' ? 'desk' : a.hr, headPitch: 24 }); if (s.do === 'flip') for (let i = 0; i < (times || 2); i++) a.to(.13, { hr: [-8, 74, 32] }, { raw: true }).to(.16, { hr: 'desk' }, { raw: true }); this.write(n, s.text, a.t); a.wait(s.text ? 1.8 : 1); break; }
+      case 'close': { const n = prop ?? 'notebook'; this.have(a, n, n === 'laptop' ? 'both' : 'L'); a.to(.3, { hl: 'desk', hr: 'desk', headPitch: 16 }); { const [, y, z] = a.pose.handL; a.to(.2, { hl: [16, y, z], hr: [20, y + 2, z] }).to(.14, { hl: [5, y, z], hr: [5, y, z] }, { raw: true }); } this.key(n, { ...this.last(n), t0: a.t, t1: a.t, broken: true }); a.wait(.45); back(.3); break; }
+      case 'lower': { // the way down is the whole exercise
+        const n = prop ?? 'dumbbell', low = PROPS[n].foot + 4; up(); this.have(a, n, 'both'); a.turnTo(a.home > 0 ? -40 : 40).to(.5, { hl: [6, 96, 30], hr: [6, 96, 30], headPitch: 14 }).wait(.3);
+        if (how === 'stuck') { a.to(1.1 * slow, { hip: 58, back: 9, pitch: 24, hl: [6, 60, 34], hr: [6, 60, 34], headPitch: 20 }, { ease: 0 }).wait(.7); a.to(.6, { hip: 73, back: 0, pitch: a.look.slump * .7, hl: [6, 92, 30], hr: [6, 92, 30], headPitch: 4 }, { ease: 0 }); }
+        else { a.to(1.6 * slow, { hip: 36, back: 18, pitch: 50, knees: .35, hl: [6, low + 4, 36], hr: [6, low + 4, 36], headPitch: 0 }, { ease: 0, extra }); const q = this.ahead(a, 34, PROPS[n].foot); this.land(n, a.t, q, { d: .12, rot: 0 }); a.wait(.4).to(.6, { ...a.rest(), back: 0, knees: .15, hl: 'side', hr: 'side' }); }
+        break; }
+      case 'measure': { const n = prop && prop !== target ? prop : 'ruler', w = this.where(target, a); if (w && target) this.go(a, target); this.have(a, n, 'both'); const flat = !!target && (!!PROPS[target] || (SET[target]?.top ?? 99) < 60);
+        if (flat && a.posture === 'stand') a.to(.4, { hip: 48, back: 14, pitch: 40, headPitch: 6 }); const y = flat ? Math.max(20, (SET[target!]?.top ?? 16) + 14) : 110;
+        a.to(.3, { hl: [15, y, 36], hr: [15, y, 36] }).act(1.5 * slow, (u, _t, p) => { const k = Math.sin(Math.PI * 2 * u) * 16; p.handL[0] += k; p.handR[0] += k; p.headYaw += k; }); if (s.text) this.write('paper', s.text, a.t - .2); this.have(a, n, 'R'); if (a.posture === 'stand') a.to(.35, { ...a.rest(), back: 0, hl: 'side', hr: 'desk' }); break; }
+      case 'peel': if (prop) { const w = target && SET[target] ? target : 'board', q = this.where(w, a)!; if (!this.things[prop]) this.thing(prop, { t0: 0, t1: 0, pos: [w === 'board' ? q.x * .5 : q.x, SET[w].top ? SET[w].top! + 10 : w === 'board' ? 122 : 100, w === 'board' ? -49 : q.z + 3], rot: 6 }); this.go(a, w); const flat = !!SET[w].top; a.to(.25, { hr: flat ? 'low' : 'high' }).act(.6, (_u, t, p) => { p.handR[1] += Math.sin(t * 26) * 2.5; p.pitch -= 3; }); this.key(prop, { t0: a.t, t1: a.t + .1, by: a, grip: 'R' }); this.let(prop); a.holding.R = prop; a.to(.16, { hr: [24, 100, 26], pitch: -8 }, { raw: true }).wait(.3); a.turnTo(0); a.to(.3, { ...a.rest(), hr: 'desk' }); } break;
+      case 'put_in': if (prop && target) { // dropped in from above, one at a time
+        this.have(a, prop, 'R'); const mine = PROPS[target] && this.things[target] && this.last(target).by === a; if (!mine) this.go(a, target); const q = mine ? this.propAt(target, a.t).pos : PROPS[target] ? this.propAt(target, a.t).pos : [this.where(target, a)!.x, 70, 4] as V3, low = q[1] < 40;
+        if (low && a.posture === 'stand') a.to(.45 * slow, { hip: 46, back: 14, pitch: 42 }); a.to(.45 * slow, { hr: mine ? [2, a.pose.handL[1] + 38, a.pose.handL[2]] : low ? [6, 56, 38] : 'high', headPitch: 20 }).wait(.35);
+        this.land(prop, a.t, [q[0], q[1] - 2, q[2] + 1], { d: .22 }); this.key(prop, { ...this.last(prop), t0: a.t + .22, t1: a.t + .22, hidden: true }); this.key(target in this.things ? target : prop, { ...this.last(target in this.things ? target : prop), t0: a.t + .23, t1: a.t + .6, ...(target in this.things ? { wobble: 2 } : {}) }); a.wait(.7);
+        if (target in this.things) this.key(target, { ...this.last(target), t0: a.t, t1: a.t, wobble: 0 }); if (a.posture === 'stand') a.to(.4, { ...a.rest(), back: 0, hr: 'side' }); } break;
+      case 'cut': { this.have(a, prop ?? 'scissors', 'R'); if (target && SET[target]) { this.go(a, target, '', false); a.to(.3, { hr: [6, 74, 40], pitch: 14, headPitch: 10 }); } else a.to(.3, { hr: 'desk' }); a.act(.7, (_u, t, p) => { p.handR[1] += Math.abs(Math.sin(t * 13)) * 6; }); if (target === 'ribbon' || !target) { this.furnish('ribbon', a); this.cutAt = Math.min(this.cutAt, a.t); } a.wait(.3); back(); break; }
       case 'type': this.type(a, s, slow); break;
+      case 'tap_keys': { const n = prop ?? 'calculator'; this.have(a, n, 'L'); a.to(.3, { hl: 'desk', hr: 'desk', headPitch: 24 }).to(.1, { hr: [-3, a.pose.handL[1] + 9, a.pose.handL[2] + 5] }, { raw: true }).act(clamp((times || 5) * .22, .7, 1.8), (_u, t, p) => { p.handR[1] += Math.abs(Math.sin(t * 14)) * 7; }); if (s.text) { this.write('sticky', s.text, a.t); a.wait(1.7); } break; }
       case 'drink': { this.have(a, prop ?? 'water', 'R'); a.to(.4 * slow, { hr: 'mouth', headPitch: -24, pitch: -4 }); if (this.last(prop ?? 'water').grip) this.last(prop ?? 'water').swing = true; const k = prop ?? 'water'; this.key(k, { t0: a.t, t1: a.t + .1, by: a, grip: 'R', rot: 115 * (Math.sin(a.pose.yaw * DEG) < 0 ? 1 : -1) }); a.wait(clamp(s.hold ?? 1, .5, 4)); s.hold = 0; this.key(k, { t0: a.t, t1: a.t + .2, by: a, grip: 'R', rot: 0 }); a.to(.3, { hr: 'desk', headPitch: 4, pitch: a.look.slump * .7 }); break; }
       case 'wipe': { if (prop) this.have(a, prop, 'R'); else if (target !== 'face') this.have(a, 'towel', 'R'); if (!target || target === 'face') a.to(.25, { hr: 'brow' }).act(.8, (_u, t, p) => { p.handR[0] += Math.sin(t * 9) * 8; }); else { this.go(a, target); a.to(.2, { hr: PROPS[target] ? 'low' : 'high' }).act(1.2, (_u, t, p) => { p.handR[0] += Math.sin(t * 9) * 14; p.handR[1] += Math.cos(t * 9) * 7; }); if (target === 'board') this.board.push({ t0: a.t - .5, t1: 1e9, v: '' }); } back(); break; }
       case 'stick': { const n = prop ?? 'paper', w = target ?? 'board'; this.have(a, n, 'R'); this.go(a, w); a.to(.25, { hr: 'high' }); if (SET[w]) { const q = this.where(w, a)!; this.land(n, a.t, [w === 'board' ? q.x * .5 : q.x, w === 'board' ? 122 : 100, w === 'board' ? -49 : q.z + 3], { d: .1, rot: 6 }); for (let i = 0; i < 2; i++) a.to(.1, { hr: 'fwd' }, { raw: true }).to(.1, { hr: 'high' }, { raw: true }); } if (s.text) this.write(n, s.text, a.t); a.turnTo(0); back(); break; }
@@ -455,7 +484,11 @@ export class Clip {
       case 'hang': if (prop) { this.have(a, prop, 'R'); const mate = this.actors.find(x => x.id === target && x !== a); if (target) this.go(a, target); a.to(.35 * slow, { hr: 'high' });
         if (mate && PROPS[prop].worn) { this.key(prop, { t0: a.t, t1: a.t + .15, by: mate, grip: 'worn' }); this.let(prop); mate.holding.worn = prop; } else { const q = this.where(target, a) ?? { x: a.pose.x + 30, z: 0 }; this.land(prop, a.t, [q.x, SET[target ?? '']?.top ? SET[target!].top! + 14 : 98, q.z + 6], { d: .15, rot: 0 }); } a.wait(.2); back(); } break;
       case 'stuff': if (prop) { this.have(a, prop, 'R'); const w = target && target !== 'user' ? this.where(target, a) : null; if (w) { this.go(a, target); a.to(.35 * slow, { hr: PROPS[target!] ? 'low' : 'fwd', pitch: 18 }); } else a.to(.3, { hr: 'belly', hl: 'belly', headPitch: 20 }); for (let i = 0; i < 3; i++) a.to(.09, { pitch: 24 }, { raw: true }).to(.09, { pitch: 14 }, { raw: true }); this.key(prop, { ...this.last(prop), t0: a.t, t1: a.t, hidden: true }); this.let(prop); back(); } break;
-      case 'wrap': { const n = prop ?? 'towel'; this.have(a, n, 'R'); a.to(.35, { hr: 'belly', hl: 'belly', headPitch: 18 }).to(.4, { hl: 'behind', hr: 'behind' }).act(.6, (_u, t, p) => { p.handL[1] += Math.sin(t * 16) * 3; }); this.key(n, { t0: a.t - .7, t1: a.t - .7, by: a, grip: 'worn', waist: true }); this.let(n); a.holding.worn = n; back(); break; }
+      case 'wrap': { const n = prop ?? 'towel'; this.have(a, n, 'R');
+        if (n !== 'towel') { // round and round something else
+          if (target && target !== 'self') this.go(a, target); const low = !!target && (this.where(target, a)?.reach === 24 || (SET[target]?.top ?? 99) < 60); if (low && a.posture === 'stand') a.to(.35, { hip: 46, back: 14, pitch: 42 });
+          a.to(.2, { hl: low ? [12, 44, 36] : 'fwd', hr: low ? [12, 52, 36] : 'fwd', headPitch: 14 }).act(1.3 * slow, (_u, t, p) => { p.handR[0] += Math.sin(t * 9) * 16; p.handR[2] += Math.cos(t * 9) * 12; p.handR[1] += Math.sin(t * 9) * 4; }); if (a.posture === 'stand') a.to(.35, { ...a.rest(), back: 0 }); back(); break; }
+ a.to(.35, { hr: 'belly', hl: 'belly', headPitch: 18 }).to(.4, { hl: 'behind', hr: 'behind' }).act(.6, (_u, t, p) => { p.handL[1] += Math.sin(t * 16) * 3; }); this.key(n, { t0: a.t - .7, t1: a.t - .7, by: a, grip: 'worn', waist: true }); this.let(n); a.holding.worn = n; back(); break; }
       case 'tear': { const n = prop ?? 'paper'; this.have(a, n, 'L'); a.to(.25, { hl: 'desk', hr: 'desk' }); if (n === 'notebook') this.have(a, 'paper', 'R'); a.to(.25 * slow, { hr: [34, 92, 30], hl: [14, 70, 30] }).wait(.4); break; }
       case 'hide': if (prop) { this.have(a, prop, 'R'); a.to(.22, { hr: 'behind', hl: 'behind', headPitch: -6 }).wait(.7); } else { const w = this.where(target, a); if (w) this.walk(a, w.x, -24, 'sneaky'); a.turnTo(0); this.posture(a, 'crouch', .3); } break;
       case 'blow': a.to(.2, { headPitch: 10, pitch: 10, ...(a.holding.L || a.holding.R ? { hr: 'chin' } : {}) }); a.talk.push({ t0: a.t, t1: a.t + .7, v: .5 }); a.fx.push({ t0: a.t, t1: a.t + .8, v: 'breath' }); a.wait(.8); back(); break;
@@ -485,7 +518,7 @@ export class Clip {
   }
 
   private type(a: Actor, s: Step, slow: number): void {
-    this.have(a, 'laptop', 'both'); a.to(.3, a.posture === 'sit' ? { hl: [12, 30, 24], hr: [12, 30, 24], headPitch: 24 } : { hl: 'desk', hr: 'desk', headPitch: 22 });
+    this.have(a, 'laptop', 'both'); this.open('laptop', a.t); a.to(.3, a.posture === 'sit' ? { hl: [12, 30, 24], hr: [12, 30, 24], headPitch: 24 } : { hl: 'desk', hr: 'desk', headPitch: 22 });
     a.act(1.5 * slow, (_u, t, p) => { p.handL[1] += Math.max(0, Math.sin(t * 24)) * 5; p.handR[1] += Math.max(0, -Math.sin(t * 24)) * 5; }); this.write('laptop', s.text, a.t - .3); if (s.text) a.wait(1.5);
   }
 
@@ -513,6 +546,7 @@ export class Clip {
       case 'curl': stand(); bells(); a.turnTo(side * .4); rep({ hl: [20, 60, 14], hr: [20, 60, 14] }, { hl: [19, 98, 24], hr: [19, 98, 24] }); break;
       case 'pulldown': stand(); { const w = this.where('machine', a)!; this.walk(a, w.x, -8); a.turnTo(0); this.posture(a, 'seat', .4, { y: -2 }); a.to(.3, { hl: [34, 132, 10], hr: [34, 132, 10] }); bar('pulley'); rep({ hl: [30, 98, 14], hr: [30, 98, 14], pitch: -8 }, { hl: [34, 132, 10], hr: [34, 132, 10], pitch: 0 }); } break;
       case 'leg_press': stand(); { const w = this.where('legpress', a)!, f = this.spots['legpress'].flip; this.walk(a, w.x - 22 * f, 0); a.turnTo(90 * f); this.posture(a, 'seat', .4, { y: -14, pitch: -28, hl: 'hip', hr: 'hip' }); rep({ footL: [11, 52, 34], footR: [-11, 52, 34] }, { footL: [11, 62, 62], footR: [-11, 62, 62] }); } break;
+      case 'seated_row': stand(); { const w = this.where('rower', a)!, f = this.spots['rower'].flip; this.walk(a, w.x - 36 * f, 4); a.turnTo(90 * f); this.posture(a, 'seat', .4, { y: -8, footL: [11, 30, 60], footR: [-11, 30, 60], hl: 'low', hr: 'low' }); if (!this.things['handle']) this.thing('handle', { t0: 0, t1: 0, by: a, grip: 'both', hidden: true }); this.key('handle', { t0: a.t, t1: a.t, by: a, grip: 'both' }); a.holding.both = 'handle'; rep({ pitch: -10, hl: 'belly', hr: 'belly' }, { pitch: 20, hl: [9, 70, 62], hr: [9, 70, 62] }); this.key('handle', { t0: a.t, t1: a.t, by: a, grip: 'both', hidden: true }); this.let('handle'); } break;
       case 'plank': stand(); a.turnTo(side, .3).to(.6, { tilt: 80, hip: 72, y: 10, ...(this.actors.length > 1 ? { x: Math.sign(a.home || 1) * 100 } : {}), pitch: 0, headPitch: -20, hl: [16, 100, 34], hr: [16, 100, 34], footL: [8, 4, 0], footR: [-8, 4, 0] }).act(1 + reps * .4, (_u, t, p) => { if (shaky) p.y += Math.sin(t * 40) * 1.2; }); a.posture = 'prone'; break;
       default: this.missing.push(kind);
     }
@@ -541,6 +575,9 @@ export class Clip {
       case 'break': { this.thing('trophy_cup', { t0: 0, t1: 0, hidden: true, pos: now }); if (name === 'trophy') { this.last(name).broken = true; const k = this.last(name); this.key(name, { ...k, t0: t, t1: t + .01, broken: true }); this.key('trophy_cup', { t0: t, t1: t, pos: [now[0], now[1] + 14, now[2] + 2] }); return this.land('trophy_cup', t, [x + dir * 44, 6, 28], { d: .6, bounce: 1, turns: .8 * dir }); } return this.land(name, t, floor(10), { d: .35, rot: 80 }); }
       case 'fly': case 'float': this.let(name); this.key(name, { t0: t, t1: t + (s.do === 'float' ? 2 : .9), pos: [x + 34 * dir, 250, now[2]], turns: s.do === 'fly' && name !== 'balloon' ? 1 : 0, wobble: 1 }); return t + (s.do === 'float' ? 1.4 : .9);
       case 'bounce': return this.land(name, t, floor(dir * 26), { d: .8, arc: 26, bounce: 2 });
+      case 'spin': { const k = { ...this.last(name) }; this.key(name, { ...k, t0: t, t1: t + 1.7, pos: k.by ? undefined : now, spin: true, turns: 0, arc: 0 }); this.key(name, { ...k, t0: t + 1.7, t1: t + 1.7, pos: k.by ? undefined : now, spin: false, turns: 0, arc: 0 }); return t + 1.8; }
+      case 'cover': { // comes down over somebody, who is then a shape under a cloth
+        const w = this.actors.find(a => a.id === s.to) ?? holder ?? this.actors[0]; this.let(name); w.t = Math.max(w.t, t + .3); this.key(name, { t0: t, t1: t + .34, by: w, grip: 'head', drape: true }); w.holding.head = name; w.to(.15, { hip: w.pose.hip - 7, hl: 'side', hr: 'side' }).act(1, (u, tt, p) => { p.side += Math.sin(tt * 9) * 6 * (1 - u); }).to(.2, { hip: w.pose.hip + 7 }); return w.t; }
       case 'swing': case 'shake': case 'tick': case 'wobble': { const k = { ...this.last(name) }; this.key(name, { ...k, t0: t, t1: t + 1.2, pos: k.by ? undefined : now, wobble: s.do === 'shake' ? 2 : 1 }); this.key(name, { ...k, t0: t + 1.2, t1: t + 1.2, pos: k.by ? undefined : now, wobble: 0 }); return t + 1.2; }
       case 'stop': case 'stay': case 'appear': if (s.text) this.write(name, s.text, t); return t + (s.text ? 1.9 : .5);
       default: this.missing.push(s.do); return t;
@@ -602,8 +639,8 @@ export class Clip {
     for (const [n, s] of Object.entries(this.spots)) {
       const m = s.mover; let x = m ? m[0].pos![0] : s.x, rot = 0;
       if (m) for (let i = 1; i < m.length; i++) if (T >= m[i].t0) { const u = m[i].t1 > m[i].t0 ? clamp((T - m[i].t0) / (m[i].t1 - m[i].t0), 0, 1) : 1; x = mix(m[i - 1].pos![0], m[i].pos![0], u); rot = mix(m[i - 1].rot ?? 0, m[i].rot ?? 0, u * u); if (m[i].wobble && u < 1) rot += Math.sin(T * 26) * 3; }
-      const flat = ['mat', 'carpet', 'hoop'].includes(n);
-      put([x, 0, s.z], SET[n].art(s.flip, n === 'board' ? text : this.things['pulley'] ? 'busy' : undefined), flat ? -90 : s.z - (n === 'bench' || n === 'stool' || n === 'box' ? 6 : 12), rot);
+      const flat = ['mat', 'carpet', 'hoop'].includes(n), front = n === 'ribbon';
+      put([x, 0, s.z], SET[n].art(s.flip, n === 'board' ? text : n === 'ribbon' ? (T >= this.cutAt ? 'cut' : undefined) : this.things['pulley'] ? 'busy' : undefined), flat ? -90 : front ? 60 : s.z - (n === 'bench' || n === 'stool' || n === 'box' ? 6 : 12), rot);
     }
     let marks = '';
     for (const a of this.actors) {
@@ -613,16 +650,18 @@ export class Clip {
       const base = p.z; parts.push(...drawn.map(d => ({ z: base + (d.z - base) * .5, svg: d.svg })));
       const wide = Math.abs(p.tilt) > 40 ? 62 : 24; parts.push({ z: -80, svg: `<ellipse cx="${b.hip[0].toFixed(1)}" cy="${(p.z * .3 + 5).toFixed(1)}" rx="${wide}" ry="6" fill="#000" opacity=".08"/>` });
       if (this.spots['mirror']) parts.push({ z: this.spots['mirror'].z - 11, svg: this.reflect(a, p, face, worn) });
-      const v = at(a.fx, T); if (v) { const m = a.fx.filter(f => T >= f.t0 && T < f.t1).pop()!; marks += this.effect(v, project(b.head), T - m.t0, b.headFwd[0] < -.3 ? -1 : 1, project(v === 'puff' || v === 'impact' ? (Math.abs(p.tilt) > 40 || p.hip < 20 ? b.hip : b.armR[2]) : b.head)); }
+      const v = at(a.fx, T); if (v) { const m = a.fx.filter(f => T >= f.t0 && T < f.t1).pop()!; marks += this.effect(v, project(b.head), T - m.t0, b.headFwd[0] < -.3 ? -1 : 1, project(v === 'puff' || v === 'impact' ? (v === 'puff' && p.hip < 45 ? [b.hip[0], 6, b.hip[2]] as V3 : Math.abs(p.tilt) > 40 || p.hip < 20 ? b.hip : b.armR[2]) : b.head)); }
     }
     for (const n of Object.keys(this.things)) {
       const q = this.propAt(n, T); if (q.key.hidden || q.key.grip === 'worn') continue;
       if (n.startsWith('barbell') || n === 'dumbbells' || n === 'pulley') { this.weight(n, q.key, T, put); continue; }
       const art = q.key.broken && PROPS[n].broken ? PROPS[n].broken! : PROPS[n].art, base = q.key.by ? q.key.by.sample(T).z : q.pos[2];
       const said = at(this.things[n].text, T);
+      if (q.key.drape && T >= q.key.t1) { put(add(q.pos, [0, 0, 0]), `<path d="M-19 8Q0-8 19 8Q30 40 38 116Q26 108 18 117Q8 108 0 117Q-9 108-18 117Q-27 108-38 116Q-30 40-19 8z" fill="#fff" stroke="#000" stroke-width="2.600" stroke-linejoin="round"/><path d="M-14 40Q-20 76-20 100M12 36Q20 76 19 102" fill="none" stroke="#000" stroke-width="1.500" stroke-linecap="round"/>`, base + 70, 0, 1.12); continue; }
+      if (n === 'handle') { const m = this.spots['rower'], [x, y] = project(q.pos); parts.push({ z: base - 2, svg: `<path d="M${m.x + 66 * m.flip} -52L${x.toFixed(1)} ${y.toFixed(1)}" stroke="#000" stroke-width="2"/>` }); }
       const paper = n === 'sign' ? `<g transform="translate(0 -28)">${lines(this.signs[n] ?? '', 5, 10)}</g>` : n === 'banner' && said ? `<g>${lines(said, 9, 9)}</g>` : '';
       const behind = q.key.by && q.key.by.hr === 'behind' && q.key.grip === 'R';
-      put(q.pos, art + paper, q.key.by ? base + (behind ? -14 : (q.pos[2] - base) * .5 + 8) : q.pos[2] < -40 ? -50 : q.pos[2] - (q.pos[1] > 90 ? 30 : 0), q.rot, 1.12);
+      put(q.pos, q.key.spin ? `<g transform="scale(${Math.cos(T * 15).toFixed(2)} 1)">${art}</g>` : art + paper, q.key.by ? base + (behind ? -14 : (q.pos[2] - base) * .5 + 8) : q.pos[2] < -40 ? -50 : q.pos[2] - (q.pos[1] > 90 ? 30 : 0), q.rot, 1.12);
     }
     parts.sort((p, q) => p.z - q.z);
     const inset = this.insets.filter(i => T >= i.t0 && T < i.t1).pop();
@@ -667,6 +706,7 @@ export class Clip {
       case 'breath': return [0, 1, 2].map(i => `<path d="M${x + d * (20 + i * 9 + t * 14)} ${y + 14 + (i - 1) * 6}q${d * 5}-3 ${d * 10} 0" fill="none" ${I} stroke-width="2"/>`).join('');
       case 'impact': { const [a, b] = spot, r = 12 + Math.min(1, t * 6) * 12; return t > .4 ? '' : [0, 45, 90, 135, 180, 225, 270, 315].map(g => `<path d="M${(a + Math.cos(g * DEG) * r).toFixed(1)} ${(b + Math.sin(g * DEG) * r).toFixed(1)}L${(a + Math.cos(g * DEG) * (r + 9)).toFixed(1)} ${(b + Math.sin(g * DEG) * (r + 9)).toFixed(1)}" ${I} stroke-width="2.600"/>`).join(''); }
       case 'puff': { const [a, b] = spot; return [-1, 0, 1].map(i => `<circle cx="${a + i * (14 + t * 22)}" cy="${b - Math.abs(i) * 3 - t * 8}" r="${(6 + t * 5).toFixed(1)}" fill="#fff" ${I} stroke-width="1.800" opacity="${Math.max(0, 1 - t).toFixed(2)}"/>`).join(''); }
+      case 'confetti': return Array.from({ length: 16 }, (_, i) => { const u = Math.min(1, t * 1.1), g = (i * 137) % 360, r = (30 + (i * 29) % 52) * Math.min(1, t * 4); return `<rect x="-3" y="-2" width="6" height="4" transform="translate(${(x + Math.cos(g * DEG) * r).toFixed(1)} ${(y - 26 - Math.abs(Math.sin(g * DEG)) * r * .7 + u * u * 74).toFixed(1)}) rotate(${((t * 260 + i * 50) % 360).toFixed(0)})" fill="${['#F2B84B', '#D9563F', '#3E7BFA', '#3E9B6E'][i % 4]}" stroke="#000" stroke-width="1" opacity="${(1 - Math.max(0, u - .7) * 2.5).toFixed(2)}"/>`; }).join('');
       default: return [-1, 1].map(i => `<path d="M${x + i * 32} ${y - 14}q${i * 5} 6 0 12t0 12" fill="none" ${I} stroke-width="2"/>`).join('');
     }
   }

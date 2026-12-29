@@ -157,7 +157,7 @@ const HAIR: Record<CharacterId, { front: string; side: string; back: string }> =
   rhea: {
     front: '<path d="M27 44c-3-18 7-30 23-30s26 12 23 30c-3-10-8-15-14-17-10 1-24 3-32 17z"/><path d="M68 18c12-6 20 4 17 16-2 9-1 15 4 20-12-1-17-10-15-19 1-7-1-11-6-17z"/>',
     side: '<path d="M30 50c-6-20 3-36 21-36 13 0 20 7 21 19-8-2-14-5-19-5-1 9-5 16-10 20-4 3-9 5-13 2z"/><path d="M34 24c-14-8-24 2-22 16 1 11-1 18-8 23 15 1 22-9 21-20-1-8 2-12 9-19z"/>',
-    back: '<path d="M27 44c-3-18 7-30 23-30s26 12 23 30c0 7-2 12-6 16-10 4-24 4-34 0-4-4-6-9-6-16z"/><path d="M44 20c-4 14-6 34-1 52 3 9 11 9 14 0 5-18 3-38-1-52z" stroke="#fff" stroke-width="2"/>',
+    back: '<path d="M27 44c-3-18 7-30 23-30s26 12 23 30c0 7-2 12-6 16-10 4-24 4-34 0-4-4-6-9-6-16z"/><path d="M50 34c-11 6-15 30-9 52 3 9 15 9 18 0 6-22 2-46-9-52z" stroke="#fff" stroke-width="3"/><rect x="42" y="29" width="16" height="8" rx="4" fill="#D9563F" stroke="#000" stroke-width="2.200"/>',
   },
   juno: {
     front: '<circle cx="34" cy="28" r="12"/><circle cx="48" cy="20" r="13"/><circle cx="64" cy="26" r="13"/><circle cx="25" cy="42" r="10"/><circle cx="75" cy="41" r="10"/><circle cx="24" cy="55" r="7"/><circle cx="76" cy="55" r="7"/><path d="M33 40c5-8 28-9 34 0v8H33z" fill="#fff"/>',

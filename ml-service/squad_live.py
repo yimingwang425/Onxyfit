@@ -24,7 +24,7 @@ DEAL = {'zh': ['一言为定', '这次算了'], 'en': ['Deal', 'Not this time']}
 MISSED = {'zh': squad.MISSED, 'en': "No training last time, and that's fine: the plan still holds. How you pick it up again is up to you."}
 MISSED_OPTIONS = {'zh': ['下次照常', '来个短的', '这次跳过'], 'en': ['Next one as planned', 'A short one', 'Skip this one']}
 # How much of itself an agent carries from one day to the next
-KEEP = {'arrivals': 5, 'diary': 24, 'moves': 8, 'lines': 40, 'stages': 20, 'forms': 60}
+KEEP = {'arrivals': 5, 'diary': 24, 'moves': 8, 'things': 12, 'lines': 40, 'stages': 20, 'forms': 60}
 
 
 def memory_of(state):
@@ -45,6 +45,7 @@ def state_from(body):
             did, moves = squad.squad_stage.main_verbs(b['steps'], b['who']), state['partners'][b['who']]['moves']
             if did not in moves:
                 moves.append(did)
+                state['partners'][b['who']]['things'] += squad.squad_stage.things_used(b['steps'], b['who'])
     state['lang'] = 'en' if body.get('lang') == 'en' else 'zh'
     return state
 

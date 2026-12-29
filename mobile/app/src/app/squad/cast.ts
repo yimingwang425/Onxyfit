@@ -16,9 +16,9 @@ export const INTRO: Record<PartnerId, Step[]> = {
     { who: 'milo', do: 'look', to: 'user', face: 'happy' },
   ],
   kai: [
-    { who: 'kai', do: 'sit', to: 'bench' },
-    { who: 'kai', do: 'count', times: 3 },
-    { who: 'kai', do: 'nod', face: 'calm' },
+    { who: 'kai', do: 'lower', obj: 'dumbbell', how: 'stuck' },
+    { who: 'kai', do: 'shake_head', face: 'calm' },
+    { who: 'kai', do: 'put_in', obj: 'pebble', to: 'jar' },
   ],
   rhea: [
     { who: 'rhea', do: 'train', obj: 'press', times: 2, face: 'focus' },

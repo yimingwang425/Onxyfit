@@ -12,26 +12,27 @@ The vocabulary below must match mobile/app/src/app/squad/stage.ts and props.ts; 
 import json
 
 VERBS = {
-    '走位': {'walk': '走到 to', 'run': '跑到 to', 'tiptoe': '踮着脚溜到 to', 'turn': '转身面向 to', 'spin': '原地转圈', 'jump': '跳（times 次）', 'climb': '爬上 to（箱子、凳子、长凳、秤、领奖台、跑步机）', 'step_down': '从高处下来', 'step_back': '退后半步', 'jog': '原地跑，to=treadmill 就在跑步机上跑，跑 hold 秒', 'stomp': '抬脚踩 obj 或地面', 'lift_foot': '抬起一只脚，单脚站着晃，停 hold 秒'},
-    '姿势': {'stand': '站好', 'get_up': '从地上爬起来', 'pop_up': '猛地弹起来', 'sit': '坐下，to 是凳子或长凳，不写就坐地上；obj 是垫在屁股底下的东西', 'lie': '躺下，to 是 bench 就躺在凳上；how=face_down 是趴着', 'crouch': '蹲下（to 旁边）', 'kneel': '单膝跪地', 'lean': '斜靠着 to'},
+    '走位': {'walk': '走到 to', 'run': '跑到 to', 'tiptoe': '踮着脚溜到 to', 'turn': '转身面向 to', 'spin': '原地转圈', 'jump': '跳（times 次）', 'climb': '爬上 to（箱子、凳子、长凳、梯子、秤、领奖台、跑步机）', 'step_down': '从高处下来', 'step_back': '退后半步', 'jog': '原地跑，to=treadmill 就在跑步机上跑，跑 hold 秒', 'stomp': '抬脚踩 obj 或地面', 'lift_foot': '抬起一只脚，单脚站着晃，停 hold 秒'},
+    '姿势': {'stand': '站好', 'get_up': '从地上爬起来', 'pop_up': '猛地弹起来', 'sit': '坐下，to 是凳子或长凳，不写就坐地上；obj 是垫在屁股底下的东西', 'lie': '躺下，to 是 bench 就躺在凳上；how=face_down 是趴着', 'crouch': '蹲下（to 旁边）', 'kneel': '单膝跪地', 'slide_kneel': '冲过去跪地滑行到 to 面前', 'lean': '斜靠着 to'},
     '全身': {'bow': '弯腰鞠躬。对着 to；how=small 欠身，big 弯到底', 'stretch': '伸懒腰', 'dance': '跳舞', 'sway': '左右摇晃', 'tremble': '撑不住发抖', 'sigh': '叹气垂头', 'pant': '撑着膝盖喘气', 'fall': '向前扑倒，how=back 是向后坐倒', 'collapse': '腿一软坐到地上', 'sleep': '睡着'},
-    '头和手': {'nod': '点头', 'shake_head': '摇头', 'look': '只转头看 to；how=up 抬头', 'peek': '探身子偷看 to，再假装没看', 'ignore': '扭过头假装没事', 'wave': '挥手', 'beckon': '招手叫人过来', 'point': '指着 to', 'cross_arms': '抱臂', 'hands_on_hips': '叉腰', 'hands_behind': '背着手', 'facepalm': '捂脸', 'cover_eyes': '双手捂眼，how=peek 留条缝', 'cover_mouth': '捂嘴', 'clap': '鼓掌（times 下）', 'high_five': '和 to 击掌', 'fist_bump': '和 to 碰拳', 'salute': '敬礼', 'flex': '秀肌肉', 'cheer': '举起双臂欢呼', 'shrug': '摊手', 'think': '托着下巴想', 'scratch_head': '挠头', 'count': '伸出手指数数，数到 times', 'whisper': '凑近 to 说悄悄话', 'thumbs_up': '竖大拇指', 'clasp': '双手合十', 'tie_laces': '蹲下系鞋带', 'say': '对着 to 说话', 'shout': '大喊（obj 可以是喇叭）', 'knock': '敲 to', 'blow': '吹气'},
-    '用东西': {'pick_up': '从地上捡起 obj', 'put_down': '把 obj 放到 to（人的旁边、凳子上、地上）', 'hold': '拿着 obj', 'hug': '抱着 obj', 'show': '把 obj 亮给 to 看；text 是上面的字', 'raise': '把 obj 高高举起', 'give': '把 obj 递给 to', 'take': '从 to 手里拿走 obj', 'throw': '把 obj 扔向 to', 'toss': '把 obj 抛起来再接住', 'drop': '手一松，obj 掉了', 'push': '推 obj 或 to', 'pull': '拉 obj 或 to', 'nudge': '把 obj 往 to 轻轻推一点点', 'kick': '踢 obj', 'wear': '把 obj 戴上或披上', 'take_off': '摘下 obj', 'balance': '把 obj 顶在头上保持平衡', 'drink': '喝 obj', 'wipe': '用 obj 擦 to（to=face 是擦汗）', 'write': '在 obj（本子、纸）或 to=board（白板）上写 text', 'erase': '擦掉白板', 'read': '低头看 obj', 'flip': '翻 obj（本子）', 'type': '在笔记本电脑上打字，text 是屏幕上的字', 'stick': '把 obj 贴到 to 上', 'tear': '撕纸', 'straighten': '把 obj 或 to 摆正', 'press_down': '用力按住 obj 或 to', 'fold': '把 obj 对折再对折', 'stack': '把 obj 摞到 to 上', 'hang': '把 obj 挂到 to 上（to 是人就给他戴上）', 'stuff': '把 obj 塞进 to（包、柜子）或自己口袋', 'wrap': '把毛巾系在腰上当围裙', 'hide': '把 obj 藏到身后；没有 obj 就躲到 to 后面', 'unroll': '展开 obj（横幅、红毯），text 是横幅上的字'},
+    '头和手': {'nod': '点头', 'shake_head': '摇头', 'look': '只转头看 to；how=up 抬头', 'peek': '探身子偷看 to，再假装没看', 'stare': '凑近盯住 to 一动不动，停 hold 秒', 'blink': '重重眨眼（times 下）', 'ignore': '扭过头假装没事', 'wave': '挥手', 'beckon': '招手叫人过来', 'point': '指着 to', 'open_arms': '张开双臂亮相', 'conduct': '一只手打拍子（times 下）', 'cross_arms': '抱臂', 'hands_on_hips': '叉腰', 'hands_behind': '背着手', 'facepalm': '捂脸', 'cover_eyes': '双手捂眼，how=peek 留条缝', 'cover_mouth': '捂嘴', 'clap': '鼓掌（times 下）', 'high_five': '和 to 击掌', 'fist_bump': '和 to 碰拳', 'salute': '敬礼', 'flex': '秀肌肉', 'cheer': '举起双臂欢呼', 'shrug': '摊手', 'think': '托着下巴想', 'scratch_head': '挠头', 'count': '伸出手指数数，数到 times', 'whisper': '凑近 to 说悄悄话', 'thumbs_up': '竖大拇指', 'clasp': '双手合十', 'tie_laces': '蹲下系鞋带', 'say': '对着 to 说话', 'shout': '大喊（obj 可以是喇叭）', 'knock': '敲或拍 to', 'blow': '吹气'},
+    '用东西': {'pick_up': '从地上捡起 obj', 'put_down': '把 obj 放到 to（人的旁边、凳子上、地上）', 'lower': '双手把 obj 极慢地放到地上；how=stuck 是放到一半停住，又拿回来', 'put_in': '把 obj 从上面放进 to（罐子、包）', 'hold': '拿着 obj', 'hug': '抱着 obj', 'show': '把 obj 亮给 to 看；text 是上面的字', 'raise': '把 obj 高高举起', 'give': '把 obj 递给 to', 'take': '从 to 手里拿走 obj', 'throw': '把 obj 扔向 to', 'toss': '把 obj 抛起来再接住', 'drop': '手一松，obj 掉了', 'push': '推 obj 或 to', 'pull': '拉 obj 或 to', 'nudge': '把 obj 往 to 轻轻推一点点', 'kick': '踢 obj', 'wear': '把 obj 戴上或披上', 'take_off': '摘下 obj', 'balance': '把 obj 顶在头上保持平衡', 'drink': '喝 obj', 'wipe': '用 obj 擦 to（to=face 是擦汗）', 'write': '在 obj（本子、纸）或 to=board（白板）上写 text', 'erase': '擦掉白板', 'read': '低头看 obj', 'flip': '翻 obj（本子）', 'close': '合上 obj（本子、电脑）', 'tap_keys': '按计算器，text 是算出来的字', 'type': '在笔记本电脑上打字，text 是屏幕上的字', 'stick': '把 obj 贴到 to 上', 'peel': '把 obj 从 to 上撕下来', 'measure': '拿 obj（尺子、水平尺）量 to', 'tear': '撕纸', 'cut': '用剪刀剪断 to（彩带）', 'straighten': '把 obj 或 to 摆正', 'press_down': '用力按住 obj 或 to', 'fold': '把 obj 对折再对折', 'stack': '把 obj 摞到 to 上', 'hang': '把 obj 挂到 to 上（to 是人就给他戴上）', 'stuff': '把 obj 塞进 to（包、柜子）或自己口袋', 'wrap': '把毛巾系在腰上当围裙；obj 是胶带、绳子时一圈圈缠到 to 上', 'hide': '把 obj 藏到身后；没有 obj 就躲到 to 后面', 'unroll': '展开 obj（横幅、红毯），text 是横幅上的字'},
     '训练': {'train': '真的练一个动作。obj 是动作名，times 是次数；how=stuck 卡在半路发抖，shaky 发抖，slow 很慢'},
     '停': {'wait': '不动，停 hold 秒'},
 }
 LIFTS = {'squat': '深蹲', 'goblet_squat': '高脚杯深蹲', 'deadlift': '硬拉', 'rdl': '罗马尼亚硬拉', 'split_squat': '分腿蹲', 'lunge': '弓步蹲', 'bench': '卧推', 'dumbbell_bench': '哑铃卧推', 'floor_press': '地板卧推', 'row': '划船',
-         'press': '推举', 'curl': '弯举', 'pulldown': '高位下拉', 'leg_press': '腿举', 'plank': '平板支撑'}
+         'press': '推举', 'curl': '弯举', 'seated_row': '坐姿划船', 'pulldown': '高位下拉', 'leg_press': '腿举', 'plank': '平板支撑'}
 THINGS = {'notebook': '本子', 'pen': '笔', 'paper': '纸', 'trophy': '奖杯', 'medal': '奖牌', 'water': '水壶', 'dumbbell': '哑铃', 'plate': '杠铃片', 'foam_roller': '泡沫轴', 'metronome': '节拍器', 'stopwatch': '秒表', 'laptop': '笔记本电脑',
           'phone': '手机', 'megaphone': '喇叭', 'balloon': '气球', 'flower': '小花', 'coin': '硬币', 'tape': '胶带', 'key': '钥匙', 'towel': '毛巾（wear 是披在肩上）', 'banner': '横幅', 'rope': '跳绳', 'cushion': '坐垫', 'sunglasses': '墨镜',
           'headset': '耳麦', 'chicken_hat': '公鸡帽', 'paper_hat': '纸帽子',
-          'umbrella': '伞', 'ruler': '尺子', 'sign': '举牌（show 时 text 是牌上的字）', 'bag': '健身包', 'charger': '充电宝', 'cup': '咖啡杯', 'sticky': '便签', 'egg': '鸡蛋', 'kettlebell': '壶铃', 'ball': '瑜伽球（能坐）', 'tube': '纸筒', 'gong': '锣'}
-PLACES = {'mirror': '镜子', 'board': '白板', 'bench': '长凳', 'stool': '凳子', 'box': '跳箱', 'door': '门', 'rack': '深蹲架', 'machine': '高位下拉机', 'legpress': '腿举机', 'scale': '体重秤', 'mat': '垫子', 'carpet': '红毯', 'dumbbell_rack': '哑铃架', 'podium': '领奖台', 'treadmill': '跑步机', 'locker': '储物柜', 'clock': '墙上的钟'}
-HAPPENS = {'roll': '滚走', 'slip': '滑走', 'fall': '倒下或掉下来', 'hit': '砸到 to 的头', 'break': '断开（奖杯）', 'fly': '飞走', 'float': '慢慢飘走', 'bounce': '弹走', 'swing': '摆动', 'shake': '抖动', 'tick': '滴答响', 'stop': '停住（text 是上面的字，比如秒表）'}
+          'umbrella': '伞', 'ruler': '尺子', 'sign': '举牌（show 时 text 是牌上的字）', 'bag': '健身包', 'charger': '充电宝', 'cup': '咖啡杯', 'sticky': '便签', 'egg': '鸡蛋', 'kettlebell': '壶铃', 'ball': '瑜伽球（能坐）', 'tube': '纸筒', 'gong': '锣',
+          'jar': '装着石子的玻璃罐', 'pebble': '小石子', 'calculator': '计算器', 'level': '水平尺', 'scissors': '剪刀'}
+PLACES = {'mirror': '镜子', 'board': '白板', 'bench': '长凳', 'stool': '凳子', 'box': '跳箱', 'door': '门', 'rack': '深蹲架', 'machine': '高位下拉机', 'legpress': '腿举机', 'rower': '坐姿划船机', 'ladder': '梯子', 'ribbon': '拉好的彩带（等人来剪）', 'scale': '体重秤', 'mat': '垫子', 'carpet': '红毯', 'dumbbell_rack': '哑铃架', 'podium': '领奖台', 'treadmill': '跑步机', 'locker': '储物柜', 'clock': '墙上的钟'}
+HAPPENS = {'roll': '滚走', 'slip': '滑走', 'fall': '倒下或掉下来', 'hit': '砸到 to 的头', 'break': '断开（奖杯）', 'fly': '飞走', 'float': '慢慢飘走', 'bounce': '弹走', 'swing': '摆动', 'spin': '原地转个不停（硬币）', 'cover': '落下来，把 to 整个罩住（横幅、毛巾）', 'shake': '抖动', 'tick': '滴答响', 'stop': '停住（text 是上面的字，比如秒表）'}
 POINTS = {'user': '屏幕外的你', 'self': '自己胸口', 'left': '左边', 'right': '右边', 'center': '中间', 'floor': '地上', 'face': '自己的脸', 'away': '背对大家'}
 HOWS = {'slow': '慢', 'fast': '快', 'big': '幅度大', 'small': '幅度小', 'shaky': '发抖', 'stuck': '卡住', 'sneaky': '偷偷', 'tired': '拖着脚', 'peek': '留条缝', 'back': '向后', 'face_down': '脸朝下', 'up': '朝上'}
 FACES = {'calm': '平静', 'happy': '开心', 'proud': '得意', 'shock': '吓一跳', 'strain': '咬牙', 'deadpan': '面无表情', 'sleepy': '困', 'sad': '难过', 'dizzy': '晕', 'shut': '闭眼', 'suspicious': '怀疑', 'focus': '专注'}
-FXS = {'sweat': '冒汗', 'sparkle': '闪光', 'puff': '扬灰', 'impact': '砰', 'question': '问号', 'exclaim': '叹号', 'zzz': '打呼', 'stars': '眼冒金星', 'note': '音符', 'breath': '呼气', 'bulb': '灵光一闪'}
+FXS = {'sweat': '冒汗', 'sparkle': '闪光', 'puff': '扬灰', 'impact': '砰', 'question': '问号', 'exclaim': '叹号', 'zzz': '打呼', 'stars': '眼冒金星', 'note': '音符', 'breath': '呼气', 'bulb': '灵光一闪', 'confetti': '彩纸纷飞'}
 
 DOES = {verb: zh for group in VERBS.values() for verb, zh in group.items()}
 MAX_STEPS = 6
@@ -39,10 +40,10 @@ NAMES = {'milo': '米洛', 'rhea': '芮雅', 'juno': '朱诺', 'kai': '阿凯', 
 
 # How each of them moves. With the sound off and the words hidden, this is what tells them apart.
 BODY = {
-    'milo': '站得笔直，双脚并拢。动作小而郑重：先欠身打招呼再动手，凑得很近去看，做完抬头看看自己做对没有。常抱着本子。',
+    'milo': '站得笔直，双脚并拢。动作小而郑重：先欠身打招呼再动手，凑得很近去看，照着字面意思一步一步试，做完抬头看看自己做对没有。本子夹在胳膊下，试完才写。',
     'rhea': '快、准、停：一下到位，然后一动不动。大多抱臂、背着手，只动头或一只手。偷看，被发现马上扭头。从不坐下，从不多余。',
     'juno': '跑着进场，满场都是动作：跳、转圈、举高、张开双臂。每一下幅度都大。摔了立刻摆个造型。',
-    'kai': '极慢，极稳。多半坐在凳上、蹲着或跪在器械边，两只手捧着一样东西，一个动作做很久，做完停住听一听。几乎不走动，从不偷看，不看别人。',
+    'kai': '极慢，极稳。两只手捧着重的东西往下放，放到一半停住，听一听，摇头，拿回来。多半坐着或跪在器械边。几乎不走动，从不写字，从不偷看，不看别人。',
     'noa': '能坐不站，能躺不坐。弯着背，拖着脚，抱着电脑，边练边办公。先叹气，再忽然撑起来干活。',
 }
 
@@ -234,3 +235,8 @@ PLAIN = {'walk', 'turn', 'stand', 'wait', 'look', 'say', 'nod', 'hold', 'get_up'
 def main_verbs(steps, who):
     """What a scene is built on, leaving out getting there and looking about."""
     return [s['do'] + (':' + s['obj'] if s['do'] == 'train' and s.get('obj') else '') for s in steps or [] if s['who'] == who and s['do'] not in PLAIN]
+
+
+def things_used(steps, who):
+    """What a partner had in its hands in a scene, each thing once."""
+    return list(dict.fromkeys(s['obj'] for s in steps or [] if s['who'] == who and s.get('obj') in THINGS))

@@ -12,7 +12,8 @@ import { FAST_MS, SquadChatPage } from './chat.page';
 import { helpLines } from './help-card.component';
 import { SquadNoteComponent } from './note.component';
 import { SquadPage } from './squad.page';
-import { Clip } from './stage';
+import type { CharacterId } from './rig';
+import { Clip, Step } from './stage';
 import { breakDue } from './time-spent';
 
 const API = `${environment.apiUrl}/squad`;
@@ -33,6 +34,22 @@ describe('Squad', () => {
       expect(clip.duration).toBeGreaterThan(1.5);
       expect(clip.duration).toBeLessThan(9);
       for (let i = 0; i <= 10; i++) expect(clip.render((clip.duration * i) / 10)).not.toMatch(/NaN|undefined/);
+    }
+  });
+
+  it('plays the ceremony, the stones in the jar and the other things partners asked for', () => {
+    const scenes: Step[][] = [
+      [{ who: 'juno', do: 'climb', to: 'ladder' }, { who: 'juno', do: 'raise', obj: 'banner', text: '揭幕' }, { who: 'banner', do: 'cover', to: 'juno' }, { who: 'juno', do: 'open_arms', hold: 1 }],
+      [{ who: 'juno', do: 'slide_kneel', to: 'ribbon' }, { who: 'juno', do: 'cut', to: 'ribbon', obj: 'scissors' }, { who: 'juno', do: 'wrap', obj: 'tape', to: 'trophy', fx: 'confetti' }],
+      [{ who: 'kai', do: 'lower', obj: 'dumbbell', how: 'stuck' }, { who: 'kai', do: 'put_in', obj: 'pebble', to: 'jar' }, { who: 'kai', do: 'lower', obj: 'kettlebell' }, { who: 'kai', do: 'conduct', times: 3 }],
+      [{ who: 'milo', do: 'train', obj: 'seated_row', times: 2 }, { who: 'milo', do: 'write', obj: 'notebook', text: '拉窗帘' }, { who: 'milo', do: 'close', obj: 'notebook' }, { who: 'milo', do: 'read', obj: 'notebook' }],
+      [{ who: 'rhea', do: 'put_down', obj: 'coin', to: 'bench' }, { who: 'coin', do: 'spin' }, { who: 'rhea', do: 'stare', to: 'user' }, { who: 'rhea', do: 'blink' }, { who: 'rhea', do: 'measure', obj: 'level', to: 'water' }, { who: 'rhea', do: 'peel', obj: 'sticky', to: 'mirror' }],
+      [{ who: 'noa', do: 'sit' }, { who: 'noa', do: 'tap_keys', obj: 'calculator', text: '2 + 1' }, { who: 'noa', do: 'lie' }],
+    ];
+    for (const steps of scenes) {
+      const clip = new Clip({ cast: [steps[0].who as CharacterId], steps });
+      expect(clip.problems).toEqual([]);
+      for (let i = 0; i <= 20; i++) expect(clip.render((clip.duration * i) / 20)).not.toMatch(/NaN|undefined/);
     }
   });
 

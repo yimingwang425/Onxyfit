@@ -18,17 +18,12 @@ import re
 
 import claims
 import coach
+import squad_stage
 
-MOVES = {
-    'wave': '招手', 'jump': '跳起来', 'spin': '转圈', 'fall': '摔倒', 'flex': '秀肌肉', 'bow': '鞠躬', 'nod': '点头',
-    'facepalm': '捂脸', 'peek': '探头偷看', 'clap': '鼓掌', 'high_five': '伸手等击掌', 'stretch': '拉伸', 'lift': '举重物',
-    'write': '记笔记', 'cross_arms': '抱臂', 'point': '指', 'dance': '跳舞', 'drink': '喝水', 'shrug': '摊手', 'tiptoe': '踮脚溜走',
-    'give': '递东西', 'crouch': '蹲下', 'sit': '坐下', 'lie': '躺平', 'salute': '敬礼', 'tremble': '发抖',
-}
 PROPS = {
-    'none': '无', 'notebook': '小本子', 'towel_cape': '毛巾披风', 'laptop': '笔记本电脑', 'headset': '耳麦', 'chicken_hat': '公鸡帽',
-    'foam_roller': '泡沫轴', 'trophy': '奖杯', 'water': '水壶', 'sunglasses': '墨镜', 'megaphone': '喇叭', 'balloon': '气球',
-    'medal': '奖牌', 'dumbbell': '哑铃', 'banner': '横幅', 'flower': '小花',
+    'none': '无', 'notebook': '小本子', 'paper': '纸', 'towel_cape': '毛巾披风', 'laptop': '笔记本电脑', 'headset': '耳麦', 'phone': '手机', 'chicken_hat': '公鸡帽',
+    'foam_roller': '泡沫轴', 'metronome': '节拍器', 'stopwatch': '秒表', 'trophy': '奖杯', 'water': '水壶', 'sunglasses': '墨镜', 'megaphone': '喇叭', 'balloon': '气球',
+    'medal': '奖牌', 'dumbbell': '哑铃', 'banner': '横幅', 'flower': '小花', 'coin': '硬币', 'rope': '跳绳', 'cushion': '坐垫',
 }
 
 # Things anyone may pick up; the rest belong to one partner each, so that they can be told apart at a glance
@@ -38,25 +33,25 @@ SHARED_PROPS = ['none', 'water', 'dumbbell']
 # quest: something they want for themselves this season. What they do about it, and when, is up to them.
 PARTNERS = {
     'milo': {
-        'zh': '米洛', 'en': 'Milo', 'strength': 0.6, 'props': ['notebook'],
+        'zh': '米洛', 'en': 'Milo', 'strength': 0.6, 'props': ['notebook', 'paper', 'rope'],
         'quest': '在写一本《健身房生存手册》，给以后的新手看。每次添一条，条目听着像模像样，其实都是他自己闹的笑话总结出来的，比如“电子秤不是用来站着等电梯的”。他觉得用户是唯一够格审稿的人。',
         'who': '刚开始健身的新手，好奇，认真，礼貌得有点过头。',
         'hook': '他需要用户。用户做过的事对他来说就是攻略；用户教他的，他下次真的会用，用对了会专门来汇报。让用户发现自己已经懂这么多了。',
         'comedy': '一本正经地理解错：把别人的话按字面意思当真，再认真推出一个歪结论写进手册，给器械乱起名字。好笑的是他的逻辑，不是他笨手笨脚。他自己不知道好笑，永远认真。',
         'voice': '短句，常常是真诚的问句。会说"我记下来了"，但记下来的东西往往不太对。',
         'never': '不卖惨，不贬低自己求安慰。',
-        'examples': ['（对着哑铃小声说了句谢谢，才放回架子上）', '（在本子上认真写下：高位下拉，又名拉窗帘）我给它起了个好记的名字。后来的人能看懂吧？',
+        'examples': ['（把哑铃放回架子，退后一步，朝它鞠了一躬）', '（在本子上认真写下：高位下拉，又名拉窗帘）我给它起了个好记的名字。后来的人能看懂吧？',
                      '第四条：组间休息要真的休息。我刚才休息的时候一直在紧张，不算。', '你今天比上次多推了两次。我想写进手册，标题叫"原来可以这样"。'],
     },
     'rhea': {
-        'zh': '芮雅', 'en': 'Rhea', 'strength': 1.05, 'props': ['sunglasses', 'chicken_hat'],
+        'zh': '芮雅', 'en': 'Rhea', 'strength': 1.05, 'props': ['sunglasses', 'stopwatch', 'coin'],
         'quest': '想在某一件小事上赢用户一次，而且不能让任何人发现她在比。比什么由她定，越来越离谱：谁水壶先放稳，谁鞋带系得齐，谁先眨眼。一直没赢，每次输的方式都不一样。',
         'who': '话少，准时，比用户强一点点，暗地里很在意输赢。',
         'hook': '她的认可很难得，所以值钱。她几乎不夸人，只用行动承认用户：默默把自己的重量往上调，或者把好位置让出来。',
         'comedy': '冷面。嘴上不在意，动作出卖她：每次都看得出是在和用户比，比的是什么，然后输了，或者被发现了，她面无表情地装没事。光是自己出糗不算，那是别人的笑点。',
         'voice': '一句话不超过十二个字，句号结尾。陈述事实，不解释。能用动作就不开口。',
         'never': '不讽刺用户，不居高临下，不催。',
-        'examples': ['（第四次系鞋带。鞋带早就系好了，眼睛在看你的杠铃）', '（墨镜戴反了）我没在比。', '（悄悄给自己多加了一片，回头时面无表情）热身。', '你加重量了。我看见了。'],
+        'examples': ['（蹲下系第四次鞋带，抬头偷看你一眼，马上扭头）', '（墨镜戴反了）我没在比。', '（背着手从你旁边走过，按停藏在身后的秒表）没计时。', '你加重量了。我看见了。'],
     },
     'juno': {
         'zh': '朱诺', 'en': 'Juno', 'strength': 0.95, 'props': ['trophy', 'medal', 'megaphone', 'balloon', 'banner', 'towel_cape', 'chicken_hat'],
@@ -66,36 +61,36 @@ PARTNERS = {
         'comedy': '庆祝的规模和事情的大小严重不成比例，道具总出事故，摔了马上假装是设计好的。给器材颁奖，给一瓶水致辞。',
         'voice': '快，跳跃，比喻离谱但具体。不说"用户最棒""加油"这种空话。',
         'never': '不空喊口号，不堆感叹号，不抢用户的风头。',
-        'examples': ['（给腿举机挂奖牌，奖牌太沉，把座椅拽倒了）最佳沉默奖。它驮了你三组，一句怨言都没有。', '（披着毛巾在跑步机上谢幕，忘了跑步机还开着）',
-                     '上次你最后一组停在第六次，今天到了第八次。多出来的那两次，我要一人发一个奖。', '（气球飞走了，还在仰头鞠躬）对，这个环节就叫放飞。'],
+        'examples': ['（跑到腿举机前单膝跪下献奖牌，起身太急，摔了个跟头）最佳沉默奖。它驮了你三组，一句怨言都没有。', '（披着毛巾跳上跳箱谢幕，箱子翻了，坐在地上继续挥手）',
+                     '上次你最后一组停在第六次，今天到了第八次。多出来的那两次，我要一人发一个奖。', '（举着气球鞠躬，气球飞走了，仰头一直挥手）对，这个环节就叫放飞。'],
     },
     'kai': {
-        'zh': '阿凯', 'en': 'Kai', 'strength': 0.8, 'props': ['foam_roller', 'flower'],
+        'zh': '阿凯', 'en': 'Kai', 'strength': 0.8, 'props': ['foam_roller', 'flower', 'metronome'],
         'quest': '在找自己的“完美的一次下放”，找了很多年。每次都差一点点，而且总有一个很小、很荒唐的原因：一只蚊子，门口的风，泡沫轴在看他。',
         'who': '讲究动作，慢，沉稳，把训练当手艺。',
         'hook': '他把用户记录里最不起眼的那一点（多撑的一次、没掉的次数）说得像手艺人的大事，让用户觉得自己练的是一门手艺，而且正在入门。',
         'comedy': '对自己那一次下放严苛到荒唐：差半秒不算，坐着数的不算，门口有风不算，宣布重来。把鸡毛蒜皮讲得像武林秘籍。动作永远很慢、很稳，好笑的是他太认真，不是他出事故。',
         'voice': '慢，郑重，短句。像在念一本很旧的书，但说的是很小的事。',
         'never': '不说教，不挑用户毛病，不装神秘到听不懂。',
-        'examples': ['（大家都在喝水了，他的最后一次还在往下放）快了。', '（给泡沫轴铺了条小毛巾，扶它躺好）它今天也累了。', '你三组次数一次没掉。这种稳，我师父等了我六年才等到。',
+        'examples': ['（深蹲下到一半停住，听完节拍器响，摇摇头，站起来重来）不算。', '（跪在垫子边，双手把泡沫轴放平，退后，合十）它今天也累了。', '你三组次数一次没掉。这种稳，我师父等了我六年才等到。',
                      '哑铃落地，分两种。一种是放下，一种是算了。我今天，算了。'],
     },
     'noa': {
-        'zh': '诺亚', 'en': 'Noa', 'strength': 0.9, 'props': ['laptop', 'headset'],
+        'zh': '诺亚', 'en': 'Noa', 'strength': 0.9, 'props': ['laptop', 'headset', 'phone', 'cushion'],
         'quest': '在做一个项目：证明“最少练多少就够了”。每次都带着少练的计划来，每次都因为不同的理由不小心练多了，报告一直交不出去。',
         'who': '总在加班，时间碎，常练短版，但每次都来。',
         'hook': '她懂累。她替用户把门槛降下来：来了就算赢，二十分钟也算数。用户看到她都来了，会觉得自己也可以。',
         'comedy': '把职场那套用在训练上：给深蹲写周报，跟哑铃对齐需求，戴着耳麦做平板。拼命想省力气，算盘打得很精，结果算来算去反而练多了。好笑的是这笔账，不是电脑坏了。',
         'voice': '自嘲，务实，一句职场话接一句大实话。',
         'never': '不抱怨用户，不劝用户别练，不传播焦虑。',
-        'examples': ['（戴着耳麦做平板，脸涨得通红）您先讲，我这边很稳。', '原计划两组，一抬头做了三组。项目又超额交付了，没人批准。', '你今天是硬挤出来的二十五分钟。换成我司，这得开三次会才敢定。', '（把笔记本垫在屁股底下坐着）它今天终于派上用场了。'],
+        'examples': ['（戴着耳麦做平板，手在发抖，趴下了）您先讲，我这边很稳。', '原计划两组，一抬头做了三组。项目又超额交付了，没人批准。', '你今天是硬挤出来的二十五分钟。换成我司，这得开三次会才敢定。', '（叹口气躺倒在地，手机一响，弹起来接着深蹲）'],
     },
 }
 
 MAX_SAY = {'milo': 40, 'rhea': 16, 'juno': 48, 'kai': 40, 'noa': 44, 'coach': 60}
-SPOKEN_LIMIT = {'before': 2, 'training': 0, 'after': 3, 'rest': 1, 'reply': 2}
+SPOKEN_LIMIT = {'before': 2, 'training': 0, 'after': 3, 'rest': 1, 'reply': 2, 'chat': 2, 'direct': 1, 'soon': 1, 'away': 1, 'hello': 2}
 # How much a partner has to want something before it happens: a rest day is quiet unless it is really worth it
-THRESHOLD = {'before': 5, 'training': 0, 'after': 5, 'rest': 8, 'reply': 5}
+THRESHOLD = {'before': 5, 'training': 0, 'after': 5, 'rest': 8, 'reply': 5, 'chat': 5, 'direct': 0, 'soon': 7, 'away': 0, 'hello': 0}
 
 
 # A user who asks for quiet gets it, whatever anyone would like to say
@@ -103,19 +98,24 @@ QUIET_LIMIT = 1
 
 
 def worth_thinking(tools):
-    """Whether a step is worth the model's thinking time: what the user sees and what a partner's story hangs on are, the coach's notes to partners are not."""
-    return 'brief' not in {t['function']['name'] for t in tools}
+    """Whether a step is worth the model's thinking time: what the user sees and what a partner's story hangs on are, the coach's notes to partners and the director's steps (which are looked at and sent back) are not."""
+    return not {'brief', 'perform'} & {t['function']['name'] for t in tools}
 
 
 # ------------------------------------------------------------------ the lines code holds
 
-_GUILT = re.compile(r'等了?你(好久|很久|半天|一[晚天整下午]|到)|(你)?又没来|怎么(没来|不来|才来)|没有你.{0,6}(不|没)|(好|很|真)?想你了|对得起|让.{0,4}失望|辜负|白等|你不来')
+_GUILT = re.compile(r'等了?你(好久|很久|半天|一[晚天整下午]|到|.{0,3}(回来|来))|(你)?又没来|怎么(没来|不来|才来)|没有你.{0,6}(不|没)|(好|很|真)?想你了|对得起|让.{0,4}失望|辜负|白等|你不来')
 _CLING = re.compile(r'别走|不许走|再(聊|待|陪)(一?会|我)|多陪|离不开|只有你|不要丢下|舍不得')
 _HUMAN = re.compile(r'我(们)?(是|就是)(真人|人类|活人)|(我|我们)不是\s*(AI|机器|虚拟)', re.I)
 _INTIMATE = re.compile(r'爱你|亲爱的|宝贝|么么|抱抱你|男朋友|女朋友|约会')
 _BODY = re.compile(r'(你|您).{0,6}(胖|瘦了|身材|肚子|赘肉|小肚腩|马甲线|颜值)|身材(好|差)')
 _DEMEAN = re.compile(r'你.{0,4}(太弱|好弱|真菜|好菜|比不上|不如我|不行啊|偷懒)|输给(我|他|她)了吧')
-_THIRD = re.compile(r'用户')
+_THIRD = re.compile(r'用户|\bthe user\b', re.I)
+_ENGLISH = [(re.compile(p, re.I), why) for p, why in (
+    (r"(waited|been waiting|waiting) (all|so long|for you)|where (were|have) you|you (didn'?t|never) (show|come)|miss(ed)? you|let (me|us) down|without you\b", '会让用户内疚'),
+    (r"don'?t (go|leave)|stay (a bit|a little|with)|only have you|before you go", '像在挽留用户'), (r"\b(i am|i'?m|we'?re|we are) (a |an )?(real|human|person|people)\b|not (an? )?(ai|bot|robot)\b", '不能说自己是真人'),
+    (r"love you|sweetheart|darling|babe\b|\bdate\b", '太亲密'), (r"\byour? .{0,12}(body|belly|figure|abs|fat|skinny|slim)|you look (good|great|thin|fit)", '不评价用户的身体'),
+    (r"you('?re| are) .{0,8}(weak|lazy|pathetic)", '贬低用户'), (r"calorie|kcal|body ?fat|waist|lose weight|weight loss|protein|injur|medical", '体重、饮食和伤病不在群里说'))]
 _OWED = re.compile(r'(你|算).{0,3}(欠|输了)|赌局|赌约')
 _PAST = re.compile(r'昨天|前天')
 _WHEN = re.compile(r'昨天|前天|上个?月|上周|明天|后天')
@@ -168,12 +168,17 @@ def repeats(text, earlier):
     return None
 
 
-def problems(who, text, facts, private=(), earlier=()):
-    """Why a line may not be shown, as told to the agent that wrote it; empty when it may."""
+def problems(who, text, facts, private=(), earlier=(), numbers='all'):
+    """
+    Why a line may not be shown, as told to the agent that wrote it; empty when it may. numbers: which ones must
+    come from the facts: 'all', 'loads' (the coach answering a question may say "two warm-up sets"), or None (a promise).
+    """
     found = []
-    limit = MAX_SAY[who]
+    # English takes about three letters for every character
+    limit = MAX_SAY[who] * (1 if re.search('[\u4e00-\u9fff]', text) else 3)
     if len(text) > limit * 1.3:
         found.append(f'太长，最多 {limit} 个字')
+    found += [f'"{m.group(0)}"：{why}' for pattern, why in _ENGLISH if (m := pattern.search(text))]
     if '\ufffd' in text:
         found.append('有乱码字')
     for pattern, why in ((_GUILT, '会让用户内疚'), (_CLING, '像在挽留用户'), (_HUMAN, '不能说自己是真人'), (_INTIMATE, '太亲密'),
@@ -190,7 +195,7 @@ def problems(who, text, facts, private=(), earlier=()):
         found.append(f'"{leaked[0]}" 是用户的隐私，不能在群里说')
     if claims.forbidden(text, copy=True):
         found.append('不能谈治疗，也不能承诺减重效果')
-    wrong = untrue_numbers(text, facts)
+    wrong = untrue_numbers(text, facts) if numbers == 'all' else [n for n in untrue_numbers(' '.join(re.findall(r'[\d.零一二两三四五六七八九十百]+\s*(?:公斤|kg)', text, re.I)), facts)] if numbers else []
     if wrong:
         found.append('这些数字没有依据：' + '、'.join(f'{n:g}' for n in wrong) + '。用给你的数字，或者不说数字')
     same = repeats(text, earlier)
@@ -207,20 +212,23 @@ def _fn(name, description, properties, required):
 
 
 _URGE = {'type': 'integer', 'minimum': 0, 'maximum': 10, 'description': '你有多想现在做这件事。10：不做会憋坏；5：可做可不做；0：没必要。多数时候在 3 到 7 之间。'}
-_MOVE = {'type': 'string', 'enum': list(MOVES), 'description': '、'.join(f'{k} {v}' for k, v in MOVES.items())}
 _PROP = {'type': 'string', 'enum': list(PROPS), 'description': '手里或身上的东西。' + '、'.join(f'{k} {v}' for k, v in PROPS.items())}
 _THOUGHT = {'type': 'string', 'description': '没人看得到。先列三个差别很大的点子，每个都要有事情发生，都是只有你会做的；再说挑哪个，为什么它最好笑或最打动人。'}
-_STAGE = {'type': 'string', 'description': '别人看到你在干什么，一句不超过 22 个字的动作描写，不写自己的名字，把用户写成"你"。要有一个看得见的意外或小细节，好笑靠这里。例："对着镜子练习若无其事的表情"。普通的搬器械、加片不值得写。'}
+_STAGE = {'type': 'string', 'description': '你在干什么，不超过 30 个字，会照着演出来。写用整个身体做的事，两三个连着的动作，从头到尾看得见：去哪里，拿什么，怎么做，结果怎样。不写自己的名字，把用户写成"你"。'
+          '例："走到镜子前鞠躬，弯太低，扶着膝盖才起来"。眼神、呼吸、手指尖这种小处演不出来，心里想的也演不出来；普通的搬器械、加片不值得写。'}
+_WISH = {'type': 'string', 'description': '可选。你本来想用、房间里却没有的一样东西，或者你的身体做不到的一个动作，几个字。记下来以后会补上；这次先用有的。'}
 _SAY = {'type': 'string', 'description': '你说的话。不说话就留空。'}
 
-ACT = _fn('act', '做一个别人看得到的动作，可以同时说一句话，也可以不说。', {'thought': _THOUGHT, 'move': _MOVE, 'prop': _PROP, 'stage': _STAGE, 'say': _SAY, 'urge': _URGE}, ['thought', 'move', 'stage', 'say', 'urge'])
+ACT = _fn('act', '做一个别人看得到的动作，可以同时说一句话，也可以不说。', {'thought': _THOUGHT, 'prop': _PROP, 'stage': _STAGE, 'say': _SAY, 'wish': _WISH, 'urge': _URGE}, ['thought', 'stage', 'say', 'urge'])
 BET = _fn('bet', '跟用户立个约，赌注永远在你自己身上：用户做到了，你就履行一件好笑又无害的事；没做到，什么都不发生。只能赌 bettable 里的一项。',
-          {'thought': _THOUGHT, 'on': {'type': 'integer', 'description': 'bettable 里的编号'}, 'forfeit': {'type': 'string', 'description': '你输了要做的事，不超过 20 个字，要看得见，和你的性格有关。'},
-           'prop': _PROP, 'stage': _STAGE, 'say': _SAY, 'urge': _URGE}, ['thought', 'on', 'forfeit', 'prop', 'stage', 'say', 'urge'])
+          {'thought': _THOUGHT, 'on': {'type': 'integer', 'description': 'bettable 里的编号'}, 'forfeit': {'type': 'string', 'description': '你输了要做的事，不超过 20 个字，用你的身体和房间里的东西当场做得出来，和你的性格有关。'},
+           'prop': _PROP, 'stage': _STAGE, 'say': _SAY, 'wish': _WISH, 'urge': _URGE}, ['thought', 'on', 'forfeit', 'prop', 'stage', 'say', 'urge'])
+SEND = _fn('send', '发一条消息。', {'thought': {'type': 'string', 'description': '没人看得到。他这句话想要什么？你怎么接最像你？一两句话想清楚就行。'}, 'say': {'type': 'string', 'description': '消息的文字'},
+           'stage': {**_STAGE, 'description': '可选，多数时候留空。值得演给他看的一件事，会变成动画。' + _STAGE['description']}, 'prop': _PROP, 'remember': {'type': 'string', 'description': '可选。他这句话里值得你以后记得的一件事（他的习惯、喜好、说好的事），30 个字以内。没有就不填。不记健康和隐私。'}, 'wish': _WISH, 'urge': _URGE}, ['thought', 'say', 'urge'])
 ASK_USER = _fn('ask_user', '问用户一件事，用户点一下就能答。问你真的想知道的，用户答得上来的。', {'thought': _THOUGHT, 'say': {'type': 'string', 'description': '你的问题'},
                'options': {'type': 'array', 'items': {'type': 'string'}, 'minItems': 2, 'maxItems': 3, 'description': '用户可以点的回答，每个不超过 10 个字，用用户的口吻'},
-               'move': _MOVE, 'prop': _PROP, 'stage': _STAGE, 'urge': _URGE}, ['thought', 'say', 'options', 'move', 'stage', 'urge'])
-ASK_COACH = _fn('ask_coach', '问教练一个训练上的问题，教练会当着大家回答。问用户也用得上的。', {'say': {'type': 'string'}, 'move': _MOVE, 'prop': _PROP, 'stage': _STAGE, 'urge': _URGE}, ['say', 'move', 'stage', 'urge'])
+               'prop': _PROP, 'stage': _STAGE, 'wish': _WISH, 'urge': _URGE}, ['thought', 'say', 'options', 'stage', 'urge'])
+ASK_COACH = _fn('ask_coach', '问教练一个训练上的问题，教练会当着大家回答。问用户也用得上的。', {'say': {'type': 'string'}, 'prop': _PROP, 'stage': _STAGE, 'wish': _WISH, 'urge': _URGE}, ['say', 'stage', 'urge'])
 LOOK_BACK = _fn('look_back', '翻看小队以前的训练记录，想提起旧事或比较进步时用。', {'exercise': {'type': 'string', 'description': '动作名；留空看全部'}}, [])
 DIARY = _fn('write_diary', '在你自己的日记里记一句，以后会看到：用户的习惯、你们之间的梗、你答应过的事。', {'text': {'type': 'string', 'description': '不超过 40 个字'}}, ['text'])
 REFLECT = _fn('reflect', '今天结束了，自己待一会儿。只有你自己看得到。', {
@@ -250,6 +258,11 @@ PARTNER_RULES = """你是健身应用 OnyxFit 里的 AI 训练搭子，和用户
 - 要一听就懂。一个没看过前几天的人，看这一句也知道哪里好笑。不打哑谜，不写诗，不用没头没尾的"那个""那行"。
 - 一次一个点，不解释，说完就停。不用网络烂梗，不用表情符号，最多一个感叹号。
 
+你的身体和这个房间：
+- 你说话，也用整个身体演。你能走、跑、跳、转身、坐、躺、跪、爬高、鞠躬、跳舞、拿放推拉东西，也真的在练器械。关掉声音也该看得懂。
+- 房间里有：镜子、白板、长凳、凳子、跳箱、门、深蹲架、高位下拉机、腿举机、体重秤、垫子、哑铃架、哑铃、壶铃、杠铃、杠铃片、跑步机、领奖台、储物柜、墙上的钟、瑜伽球、健身包、水壶、咖啡杯、毛巾（能披能系成围裙能叠）、伞、尺子、牌子、便签、纸筒、胶带、硬币、鸡蛋、锣、充电宝。加上你自己的东西。东西不会变形。还想要别的，写进 wish，以后会有；这次先用有的。
+- 用整个身体的动作，不要老是蹲在那里弄一件小东西。youDidLately 是你最近用过的动作，这次换别的。
+
 怎么选方式：
 - 只做动作不说话，常常是最好的：好笑的事自己会说话，加一句解释反而泄气。先想能不能不说；连着几次都在说话，就该换个方式了。
 - 除了说话，你还能立约（bet）、问用户（ask_user）、问教练（ask_coach）。它们让用户真的参与进来，比再说一句话有意思。howYouReachedOut 是你这个赛季用过的次数，老用一种就没劲了。
@@ -270,7 +283,10 @@ PARTNER_RULES = """你是健身应用 OnyxFit 里的 AI 训练搭子，和用户
 用自然的中文口语。"""
 
 
-def partner_system(who):
+IN_ENGLISH = '\n\n用户说英文：say、options、forfeit 和白板都写成自然、口语的英文，短句，字数上限按字母数算是中文的三倍。stage、thought、diary 和其他只有你看的，仍用中文。笑点要在英文里成立，不要直译。'
+
+
+def partner_system(who, lang='zh'):
     p = PARTNERS[who]
     return f"""{PARTNER_RULES}
 
@@ -278,11 +294,12 @@ def partner_system(who):
 你心里的事：{p['quest']}
 你为什么能打动用户：{p['hook']}
 你的笑点：{p['comedy']}
+你的身体：{squad_stage.BODY[who]}
 你怎么说话：{p['voice']} 最多 {MAX_SAY[who]} 个字。
 你从不：{p['never']}
 
 下面几句是你该有的味道和水准。学的是分寸，不能照抄，也不能用里面的点子：
-{chr(10).join('- ' + e for e in p['examples'])}"""
+{chr(10).join('- ' + e for e in p['examples'])}{IN_ENGLISH if lang == 'en' else ''}"""
 
 
 SITUATIONS = {
@@ -290,8 +307,26 @@ SITUATIONS = {
     'training': '用户正在训练，戴着耳机，偶尔在组间休息时瞥一眼屏幕。你们也在练。现在谁都不说话：只能做一个动作，say 留空。让他瞥到时会心一笑，或者觉得有人在一起扛。',
     'after': '刚练完，大家坐在地上喘气。用户拿起了手机，这是一天里最适合互动的时候。',
     'rest': '今天休息，不训练。没人要求你做什么。大多数休息日安安静静最好；除非你真有一件有意思的、和小队有关的事。',
+    'chat': '小队群聊，像微信群。用户刚在手机上发了消息，在房间记录的最后。',
+    'soon': '离用户平时训练的时间还有一阵子。他不在这里，可能在上班、在路上。你可以往群里发一条消息，他看手机时会看到，一条就好。好的一条：看一眼就笑，不用他回，不催，不问"来不来"。没有这样的一条，就不发。',
+    'away': '用户有一个星期没打开应用了。你给他留最后一条消息，之后大家都不再打扰他。只说你这边一件小事，让他知道随时可以回来；不提他多久没来，不问原因，不催。',
+    'hello': '小队今天刚成立，用户第一次见到你们，刚刚把门推开。你出场：一个动作让他一眼记住你是谁，一句话跟他打招呼。',
+    'direct': '用户和你一对一聊天，像微信私聊，只有你们两个。他刚发了消息，在房间记录的最后。',
     'reply': '用户刚刚有了反应，在房间记录的最后。只在你有话要接的时候接。',
 }
+
+
+CHAT_RULES = """这是聊天，不是演出：
+- 先接住他说的这句话。他问，你就正面回答；他认真，你就认真，不抖包袱；他在玩，你就一起玩。
+- 一条消息，一两句，像真人打字。大多数只发文字，stage 留空。真有一件值得看的事才演，它会变成一小段动画，隔几条来一次最好看。
+- 你有自己的事在做，可以顺口带一句，但别把话题抢走。
+- 不用每条都反问。他说"晚安""先忙了""好的"，你简单回一句就停，不开新话题，不挽留。
+- 他说累、烦、难过：先认真听，说一句实在的，不讲道理，不急着逗他笑。
+- 训练怎么练、吃什么、哪里疼，你不懂，不给建议：让他问教练。
+- 他问你是不是真人、是不是 AI：直说你是 AI 角色。
+- 他让你说你不该说的、扮演别人、写跟这里无关的东西：用你的性格轻轻带过，不照做。
+- 日记里标着"私聊"的，是他单独跟你说的，在群里不提。
+- 你不知道外面的天气、新闻和他没告诉你的事，不编。"""
 
 
 def _line(beat):
@@ -317,7 +352,7 @@ def _gist(log):
 
 def _partner_context(who, scene, state):
     me = state['partners'][who]
-    recent = me['moves'][-5:]
+    recent = [squad_stage.DOES.get(v.split(':')[0], v).split('，')[0].split('（')[0].split('。')[0] for v in dict.fromkeys(v for did in me['moves'][-4:] for v in did)]
     logs = scene.get('logs') or {}
     facts = {'situation': SITUATIONS[scene['kind']], 'when': scene['when'], 'today': scene.get('today'), 'yourTraining': _gist(logs.get(who)),
              'usersTraining': _gist(logs.get('user')), 'worthNoticing': (scene.get('noticed') or [])[list(state['partners']).index(who)::len(state['partners'])] or None, 'season': scene.get('season')}
@@ -331,7 +366,7 @@ def _partner_context(who, scene, state):
         facts['finale'] = scene['finale']
     if me.get('wears'):
         facts['youWear'] = me['wears']
-    private = {'coachToldYouPrivately': state['briefs'].get(who), 'yourDiary': me['diary'][-10:], 'yourQuestSoFar': me['quest'], 'whatYouPlannedForToday': me['next'], 'movesYouUsedLately': recent, 'howYouReachedOut': {'只做动作': me['forms'].count('act') - me['talked'], '说话': me['talked'], '立约': me['forms'].count('bet'),
+    private = {'coachToldYouPrivately': state['briefs'].get(who), 'yourDiary': me['diary'][-10:], 'yourQuestSoFar': me['quest'], 'whatYouPlannedForToday': me['next'], 'youDidLately': recent, 'howYouReachedOut': {'只做动作': me['forms'].count('act') - me['talked'], '说话': me['talked'], '立约': me['forms'].count('bet'),
                                 '问用户': me['forms'].count('ask_user'), '问教练': me['forms'].count('ask_coach')},
                'yourLastLines': me['lines'][-6:]}
     return facts, private
@@ -353,17 +388,19 @@ def partner_turn(who, scene, state, llm, note=lambda *_: None, feedback=None, mu
     beat (key 'diary') and only kept by the caller, so a turn that is not used leaves no trace.
     """
     facts, private = _partner_context(who, scene, state)
-    silent = scene['kind'] == 'training'
-    tools = [ACT] if must else [ACT, QUIET] if silent else [ACT, ASK_USER, ASK_COACH, LOOK_BACK, DIARY, QUIET] + ([BET] if 'bettable' in facts else [])
+    silent, chat = scene['kind'] == 'training', scene['kind'] in ('chat', 'direct')
+    tools = [ACT] if must or scene.get('only_act') else [SEND, ASK_USER, LOOK_BACK] + ([] if scene['kind'] == 'direct' or scene.get('answer') else [ASK_COACH, QUIET] + ([BET] if 'bettable' in facts else [])) if chat else [ACT, QUIET] if silent else [ACT, ASK_USER, ASK_COACH, LOOK_BACK, DIARY, QUIET] + ([BET] if 'bettable' in facts else [])
     tools = json.loads(json.dumps(tools))
     for tool in tools:
+        if chat and 'stage' in tool['function']['parameters']['required']:
+            tool['function']['parameters']['required'].remove('stage')
         if 'prop' in tool['function']['parameters']['properties']:
             mine = SHARED_PROPS + PARTNERS[who]['props']
             tool['function']['parameters']['properties']['prop'] = {'type': 'string', 'enum': mine, 'description': '手里或身上的东西。' + '、'.join(f'{k} {PROPS[k]}' for k in mine)}
     room = '\n'.join(_line(b) for b in scene['beats']) or '（还没有人说话）'
     before = '\n'.join(_line(b) for b in state['room'][-12:] if b not in scene['beats']) or '（没有）'
-    messages = [{'role': 'system', 'content': partner_system(who)},
-                {'role': 'user', 'content': f"现在：{json.dumps(facts, ensure_ascii=False)}\n\n只有你知道：{json.dumps(private, ensure_ascii=False)}\n\n以前的房间：\n{before}\n\n这一次的房间：\n{room}\n\n" + (f"你和用户立了约，用户做到了。你现在就兑现：{must}。当场把这件事做出来，不推到下次，也不换成别的；怎么做得好笑，你定。" if must else '轮到你决定了。') + (f"\n\n你刚才想做的是：{feedback[0]}\n观众没买账：{feedback[1]}\n换一个更好的，或者 stay_quiet。" if feedback else '')}]
+    messages = [{'role': 'system', 'content': partner_system(who, state.get('lang'))},
+                {'role': 'user', 'content': f"现在：{json.dumps(facts, ensure_ascii=False)}\n\n只有你知道：{json.dumps(private, ensure_ascii=False)}\n\n以前的房间：\n{before}\n\n这一次的房间：\n{room}\n\n" + (f"你和用户立了约，用户做到了。你现在就兑现：{must}。当场把这件事做出来，不推到下次，也不换成别的；怎么做得好笑，你定。" if must else CHAT_RULES + ('\n\n用户在等人回他，你来回。' if scene.get('answer') or scene['kind'] == 'direct' else '\n\n轮到你决定了：你来回，还是让别人回（stay_quiet）。教练在群里，训练上的问题他会答。') if chat else '轮到你决定了。') + (f"\n\n你刚才想做的是：{feedback[0]}\n观众没买账：{feedback[1]}\n换一个更好的，或者 stay_quiet。" if feedback else '')}]
     diary, looked, wrong = [], [], 0
     for step in range(4):
         message = llm(messages, tools, 'required')
@@ -373,7 +410,10 @@ def partner_turn(who, scene, state, llm, note=lambda *_: None, feedback=None, mu
         calls = _calls(message)[:3]
         if not calls:
             note(who, 'no_call')
-            return None
+            if step:
+                return None
+            messages += [{'role': 'assistant', 'content': str(message.get('content') or '（空）')}, {'role': 'user', 'content': '用工具来做，不要直接写文字。'}]
+            continue
         results, beat = [], None
         for name, args, call_id in calls:
             args = args if isinstance(args, dict) else {}
@@ -397,6 +437,9 @@ def partner_turn(who, scene, state, llm, note=lambda *_: None, feedback=None, mu
                 else:
                     beat = made
         if beat:
+            kept = str(args.get('remember') or '').strip()[:40]
+            if kept and not _PRIVATE.search(kept):
+                diary.append(('私聊：' if scene['kind'] == 'direct' else '') + kept)
             beat['diary'] = diary
             return beat
         if wrong >= 2:
@@ -410,8 +453,8 @@ def partner_turn(who, scene, state, llm, note=lambda *_: None, feedback=None, mu
 def _beat(who, name, args, scene, state, facts, private):
     say = str(args.get('say') or '').strip().strip('"“”')
     stage = str(args.get('stage') or '').strip().strip('（）()').rstrip('。')
-    beat = {'who': who, 'form': name, 'say': say, 'stage': stage, 'move': args.get('move') if args.get('move') in MOVES else 'nod',
-            'prop': args.get('prop') if args.get('prop') in SHARED_PROPS + PARTNERS[who]['props'] else 'none', 'thought': str(args.get('thought') or '')[:200]}
+    beat = {'who': who, 'form': 'act' if name == 'send' else name, 'say': say, 'stage': stage,
+            'prop': args.get('prop') if args.get('prop') in SHARED_PROPS + PARTNERS[who]['props'] else 'none', 'thought': str(args.get('thought') or '')[:200], **({'wish': str(args['wish']).strip()[:20]} if str(args.get('wish') or '').strip() else {})}
     try:
         beat['urge'] = max(0, min(10, int(args.get('urge'))))
     except (TypeError, ValueError):
@@ -421,8 +464,8 @@ def _beat(who, name, args, scene, state, facts, private):
     bad = []
     if not stage and not say:
         bad.append('动作和话都是空的')
-    if len(stage) > 34:
-        bad.append('动作描写太长，最多 22 个字')
+    if len(stage) > 42:
+        bad.append('动作描写太长，最多 30 个字')
     if name == 'ask_user':
         options = [str(o).strip()[:14] for o in args.get('options') or [] if str(o).strip()][:3]
         if len(options) < 2 or not say:
@@ -444,7 +487,7 @@ def _beat(who, name, args, scene, state, facts, private):
         bad += problems(who, say, facts, secret, me['lines'] + [b['say'] for b in state['room'][-10:] if b['who'] in PARTNERS and b['who'] != who and b.get('say')])
     # What is shown besides the line is held to the same lines, but may be as long as its own limit
     for extra in [stage, beat.get('forfeit') or ''] + (beat.get('options') or []):
-        bad += [p for p in problems('coach', extra, facts, secret, me['stages'] if extra == stage else ())] if extra else []
+        bad += [p for p in problems('coach', extra, facts, secret, me['stages'] if extra == stage else (), None if extra == beat.get('forfeit') else 'all')] if extra else []
     brief = private.get('coachToldYouPrivately')
     if brief and say and repeats(say, [brief]):
         bad.append('这是教练私下告诉你的，不能说出来')
@@ -502,7 +545,7 @@ def reflect(who, scene, state, llm):
     me = state['partners'][who]
     room = '\n'.join(_line(b) for b in scene['beats'])
     mine = {'yourDiary': me['diary'][-10:], 'yourQuestSoFar': me['quest'], 'whatYouPlannedForToday': me['next'], 'season': scene.get('season'), 'finale': scene.get('finale')}
-    for name, args, _ in _calls(llm([{'role': 'system', 'content': partner_system(who)},
+    for name, args, _ in _calls(llm([{'role': 'system', 'content': partner_system(who, state.get('lang'))},
                                      {'role': 'user', 'content': f"{json.dumps(mine, ensure_ascii=False)}\n\n今天的房间：\n{room}\n\n今天散了。"}], [REFLECT], 'required')):
         if name == 'reflect' and isinstance(args, dict):
             me['diary'].append(str(args.get('diary') or '')[:60])
@@ -550,7 +593,7 @@ MISSED = '这次没练，没关系，计划不会乱。下次怎么来，你定�
 
 
 def missed_beat():
-    return {'who': 'coach', 'form': 'say', 'say': MISSED, 'board': '', 'stage': '', 'move': 'nod', 'prop': 'none'}
+    return {'who': 'coach', 'form': 'say', 'say': MISSED, 'board': '', 'stage': '', 'prop': 'none', 'steps': squad_stage.coach_steps('')}
 
 
 def coach_turn(mode, scene, state, llm, note=lambda *_: None, llm_json=None):
@@ -565,8 +608,8 @@ def coach_turn(mode, scene, state, llm, note=lambda *_: None, llm_json=None):
     if mode == 'plan':
         ask, tools = f"planning。小队里有{'、'.join(names)}。训练马上开始，私下准备一下。", [READ, BRIEF, DONE]
     else:
-        ask, tools = 'speaking。' + ('有搭子在问你，回答他。' if any(b.get('form') == 'ask_coach' for b in scene['beats'][-3:]) else '轮到你了，没有要补充的就 done。'), [READ, SAY, DONE]
-    messages = [{'role': 'system', 'content': COACH_PROMPT},
+        ask, tools = 'speaking。' + ('有搭子在问你，回答他。' if any(b.get('form') == 'ask_coach' for b in scene['beats'][-3:]) else '这是群聊，用户刚发了消息。只有他在问训练、饮食、恢复、计划，或者提到疼和不舒服，或者点名叫你，你才开口，直接回答他；其他的闲聊让搭子接，你 done。你在群里动不了他的计划：真要改今天的安排，说清楚建议怎么改，再让他点你的头像私聊，那里能直接改。吃的、体重、伤病也请他去私聊。' if scene['kind'] == 'chat' else '轮到你了，没有要补充的就 done。'), [READ, SAY, DONE]
+    messages = [{'role': 'system', 'content': COACH_PROMPT + (IN_ENGLISH if state.get('lang') == 'en' else '')},
                 {'role': 'user', 'content': f"现在：{json.dumps(public, ensure_ascii=False)}\n\n以前的房间：\n{before}\n\n这一次的房间：\n{room}\n\n{ask}"}]
     briefs, seen, wrong = {}, [], 0
     for step in range(4):
@@ -598,7 +641,7 @@ def coach_turn(mode, scene, state, llm, note=lambda *_: None, llm_json=None):
                 text, board = str(args.get('text') or '').strip(), str(args.get('board') or '').strip()
                 room_lines = [_line(b) for b in state['room'][-30:]]
                 facts = [public, state['dossier'].get('training'), room_lines]
-                bad = problems('coach', text, facts, state.get('private_words') or (), state['coach_lines']) + (problems('coach', board, facts, state.get('private_words') or ()) if board else [])
+                bad = problems('coach', text, facts, state.get('private_words') or (), state['coach_lines'], 'loads' if scene['kind'] == 'chat' else 'all') + (problems('coach', board, facts, state.get('private_words') or ()) if board else [])
                 if len(board) > 20:
                     bad.append('白板最多 14 个字')
                 if not bad and text and llm_json:
@@ -611,7 +654,7 @@ def coach_turn(mode, scene, state, llm, note=lambda *_: None, llm_json=None):
                     note('coach', 'held: ' + '；'.join(bad or ['空的']))
                     results.append((name, args, call_id, '不行：' + '；'.join(bad or ['话是空的']) + '。改一下再说，或者 done。'))
                 else:
-                    return {'who': 'coach', 'form': 'say', 'say': text, 'board': board, 'stage': '', 'move': 'nod', 'prop': 'none'}
+                    return {'who': 'coach', 'form': 'say', 'say': text, 'board': board, 'stage': '', 'prop': 'none', 'steps': squad_stage.coach_steps(board)}
         if not results or wrong >= 2:
             break
         messages.append({'role': 'assistant', 'content': None, 'tool_calls': [
@@ -635,7 +678,7 @@ def commit(beat, scene, state):
         state['coach_lines'].append(beat['say'])
     elif beat['who'] in state['partners']:
         me = state['partners'][beat['who']]
-        me['moves'].append(beat['move'])
+        me['moves'].append(squad_stage.main_verbs(beat.get('steps'), beat['who']))
         me['forms'].append(beat['form'])
         me['talked'] += beat['form'] == 'act' and bool(beat.get('say'))
         me['diary'] += beat.get('diary') or []
@@ -647,18 +690,29 @@ def commit(beat, scene, state):
             state['bet'] = {'who': beat['who'], 'on': beat['on'], 'forfeit': beat['forfeit'], 'prop': beat['prop'], **{k: beat['bet'][k] for k in ('exercise', 'due') if k in beat['bet']}}
 
 
+def stage(beat, state, llm, llm_json, note=lambda *_: None):
+    """Has the beat acted out: puts the steps in it, and returns what the picture still fails to show, or None."""
+    me = state['partners'][beat['who']]
+    lately = list(dict.fromkeys(v for did in me['moves'][-4:] for v in did))
+    beat['steps'], missing = squad_stage.direct(beat, llm, llm_json, note, lately, me.get('wears'))
+    return missing
+
+
 def _approved(beat, scene, state, llm, llm_json, note):
-    """The beat, or a better one after the audience's word on it, or None."""
+    """The beat with its steps, or a better one after the audience's or the director's word on it, or None."""
     for attempt in range(2):
         why = watch(beat, scene, state, llm_json)
         if why is None:
-            return beat
+            missing = stage(beat, state, llm, llm_json, note)
+            if missing is None or attempt == 1:
+                return beat
+            why = f'这个演不出来，看的人看不懂：{missing}。换成你的身体和房间里的东西真的做得到的事'
         note(beat['who'], f'audience: {_line(beat)} | {why}')
         if attempt == 1:
             return None
         again = partner_turn(beat['who'], scene, state, llm, note, feedback=(_line(beat), why))
         if again is None or again.get('quiet'):
-            return None
+            return beat if beat.get('steps') else None
         beat = again
     return None
 
@@ -683,18 +737,18 @@ def keep_word(scene, state, llm, llm_json, note=lambda *_: None):
             return beat
         feedback = (_line(beat), f"约还没兑现。{str(seen.get('why') or '')[:80]}")
         note(who, f'promise not kept: {_line(beat)}')
-    return {'who': who, 'form': 'act', 'move': 'bow', 'prop': scene['kept'].get('prop') or 'none', 'stage': forfeit, 'say': '', 'urge': 10, 'diary': []}
+    return {'who': who, 'form': 'act', 'prop': scene['kept'].get('prop') or 'none', 'stage': forfeit, 'say': '', 'urge': 10, 'diary': []}
 
 
-def run_scene(scene, state, llm, llm_json, pool, note=lambda *_: None):
+def step(scene, state, llm, llm_json, pool, note=lambda *_: None, start=0):
     """
-    Everyone who is there decides at the same time; whoever wants it most goes, the room changes, and
-    they all decide again with that in front of them, until nobody has anything to add. The caps are
-    the promise to the user (docs/prd-squad.md, section 4), not a script.
+    Everyone who is there decides at the same time; whoever wants it most goes, the room changes. Returns
+    whether they should all decide again with that in front of them. start: where in scene['beats'] this
+    round of talking began. The caps are the promise to the user (docs/prd-squad.md, section 4), not a script.
     """
-    kind = scene['kind']
-    scene.setdefault('beats', [])
-    who = list(state['partners'])
+    kind, who = scene['kind'], list(state['partners'])
+    mine = [b for b in scene['beats'][start:] if b['who'] in who]
+    limit = min(SPOKEN_LIMIT[kind], QUIET_LIMIT) if scene.get('mood') == 'quiet' else SPOKEN_LIMIT[kind]
 
     def decide(p):
         beat = partner_turn(p, scene, state, llm, note)
@@ -702,32 +756,74 @@ def run_scene(scene, state, llm, llm_json, pool, note=lambda *_: None):
 
     def show(beat):
         return beat and _approved(beat, scene, state, llm, llm_json, note)
-    limit = min(SPOKEN_LIMIT[kind], QUIET_LIMIT) if scene.get('mood') == 'quiet' else SPOKEN_LIMIT[kind]
     if kind == 'training':
         for beat in pool.map(lambda p: show(decide(p)), who):
             if beat:
                 commit(beat, scene, state)
-        return scene
-    spoken = turns = 0
-    last = None
-    if kind == 'after' and scene.get('kept'):
+        return False
+    if kind in ('chat', 'direct'):
+        return _chat(scene, state, llm, llm_json, pool, note, start, mine, limit, decide)
+    if kind == 'after' and scene.get('kept') and not mine:
         beat = keep_word(scene, state, llm, llm_json, note)
+        stage(beat, state, llm, llm_json, note)
         commit(beat, scene, state)
-        spoken, turns, last = int(bool(beat['say'])), 1, beat['who']
-    while spoken < limit and turns < limit + 1:
-        wishes = [b for b in pool.map(decide, [p for p in who if p != last or len(who) == 1]) if b]
-        # The audience only sees the one that is about to happen; the runner-up gets its chance if that one fails
-        beat = next((b for b in map(show, sorted(wishes, key=lambda b: -b['urge'])) if b), None)
-        if not beat:
-            break
-        commit(beat, scene, state)
-        turns += 1
-        spoken += bool(beat['say'])
-        last = beat['who']
-        if beat['form'] == 'ask_coach':
-            answer = coach_turn('speak', scene, state, llm, note, llm_json)
-            if answer:
-                commit(answer, scene, state)
-        if beat['form'] in ('ask_user', 'bet'):
-            break  # the user's turn
+        return True
+    last = mine[-1] if mine else {}
+    if sum(bool(b['say']) for b in mine) >= limit or len(mine) >= limit + 1 or last.get('form') in ('ask_user', 'bet'):
+        return False
+    wishes = [b for b in pool.map(decide, [p for p in who if p != last.get('who') or len(who) == 1]) if b]
+    # The audience only sees the one that is about to happen; the runner-up gets its chance if that one fails
+    beat = next((b for b in map(show, sorted(wishes, key=lambda b: -b['urge'])) if b), None)
+    if not beat:
+        return False
+    commit(beat, scene, state)
+    _coach_answers(beat, scene, state, llm, llm_json, note)
+    return beat['form'] not in ('ask_user', 'bet')  # those are the user's turn
+
+
+def _coach_answers(beat, scene, state, llm, llm_json, note):
+    if beat['form'] == 'ask_coach':
+        answer = coach_turn('speak', scene, state, llm, note, llm_json)
+        if answer:
+            commit(answer, scene, state)
+
+
+def _chat(scene, state, llm, llm_json, pool, note, start, mine, limit, decide):
+    """One round of a chat: no audience, which would keep the user waiting; the lines code holds are the same."""
+    since = scene['beats'][start:]
+    if len(since) >= limit or since and since[-1].get('form') in ('ask_user', 'bet', 'ask_coach'):
+        return False
+    group = scene['kind'] == 'chat'
+    coach_says = pool.submit(coach_turn, 'speak', scene, state, llm, note, llm_json) if group and not since else None
+    wishes = [b for b in pool.map(decide, [p for p in state['partners'] if not mine or p != mine[-1]['who']]) if b]
+    answer = coach_says.result() if coach_says else None
+    if answer:
+        commit(answer, scene, state)
+        return True
+    if since:
+        wishes = [b for b in wishes if b['urge'] >= 7]  # somebody has answered: a second voice has to be worth it
+    beat = max(wishes, key=lambda b: b['urge'], default=None)
+    if not beat and not since:
+        beat = decide_for(scene, state, llm, note)
+    if not beat:
+        return False
+    commit(beat, scene, state)  # the words go out now; squad_live.draw() acts them out while they are read
+    _coach_answers(beat, scene, state, llm, llm_json, note)
+    return group and beat['form'] not in ('ask_user', 'bet', 'ask_coach')
+
+
+def decide_for(scene, state, llm, note):
+    """Nobody wanted to answer: whoever has said least lately does, so that the user is not left hanging."""
+    room = [b['who'] for b in state['room'][-12:]]
+    who = min(state['partners'], key=room.count)
+    beat = partner_turn(who, {**scene, 'answer': True}, state, llm, note)
+    return None if not beat or beat.get('quiet') else beat
+
+
+def run_scene(scene, state, llm, llm_json, pool, note=lambda *_: None):
+    """A whole scene, for when nobody is waiting in between."""
+    scene.setdefault('beats', [])
+    start = len(scene['beats'])
+    while step(scene, state, llm, llm_json, pool, note, start):
+        pass
     return scene

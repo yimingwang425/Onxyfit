@@ -213,3 +213,20 @@ def test_a_failed_translation_leaves_the_meals_in_english(monkeypatch):
     assert service.add_chinese([meal], 10) == 0 and meal == {'name': 'Bean Bowl', 'recipe': ['Mix']}
     monkeypatch.setattr(service, 'chat_completion', lambda *a, **k: 'not json')
     assert service.add_chinese([meal], 10) == 0 and 'name_zh' not in meal
+
+
+def test_blank_lines_from_a_queue_do_not_hold_a_call_for_ever(monkeypatch):
+    class Queued(service.requests.Response):
+        def close(self):
+            pass
+
+        def iter_content(self, _size):
+            for _ in range(50):
+                now[0] += 1
+                yield b'\n'
+
+    now = [0.0]
+    monkeypatch.setattr(service.time, 'monotonic', lambda: now[0])
+    with pytest.raises(service.requests.exceptions.ReadTimeout):
+        service.within(10, Queued())
+    assert now[0] < 13

@@ -22,7 +22,7 @@ def call(name, **args):
 
 
 def act(say='', stage='把奖杯挂在哑铃架上', urge=7, **more):
-    return call('act', thought='', move='clap', prop='trophy', stage=stage, say=say, urge=urge, **more)
+    return call('act', thought='', prop='trophy', stage=stage, say=say, urge=urge, **more)
 
 
 def llm(*answers):

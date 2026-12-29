@@ -1,3 +1,5 @@
+from concurrent.futures import ThreadPoolExecutor
+from contextvars import copy_context
 from flask import Flask, request, jsonify
 import hmac
 import json
@@ -9,11 +11,14 @@ import unicodedata
 import requests
 
 import coach
+import distress
 import food
 import menu
 import plan_foods
 import portions
 import review
+import squad
+import squad_live
 import telemetry
 
 app = Flask(__name__)
@@ -111,6 +116,23 @@ def rate_limit_wait_seconds(response):
     return float(match.group(1)) / (1000 if match.group(2) == 'ms' else 1)
 
 
+def within(seconds, response):
+    """
+    The response with its body read, or a timeout. A provider with a queue answers 200 at once and then sends
+    blank lines until it is our turn, which can take minutes: the timeout of requests only counts silence.
+    """
+    if not isinstance(response, requests.Response):
+        return response
+    ends, body = time.monotonic() + seconds, []
+    for chunk in response.iter_content(1):  # any more and the blank lines are collected out of sight
+        body.append(chunk)
+        if time.monotonic() > ends:
+            response.close()
+            raise requests.exceptions.ReadTimeout('no answer in time')
+    response._content = b''.join(body)
+    return response
+
+
 def chat_completion(messages, max_tokens, temperature, timeout, json_mode=False, rate_limit_wait=0, thinking=None):
     """
     Call the configured LLM and return the reply text, or None if the call failed.
@@ -153,12 +175,13 @@ def llm_message(messages, max_tokens, temperature, timeout, json_mode=False, rat
         payload['thinking'] = {'type': thinking or LLM_THINKING}
 
     def post():
-        return requests.post(
+        return within(timeout, requests.post(
             f'{LLM_BASE_URL}/chat/completions',
             headers={'Authorization': f'Bearer {LLM_API_KEY}', 'Content-Type': 'application/json'},
             json=payload,
-            timeout=timeout  # read when called, so a retry after waiting gets the shortened one
-        )
+            timeout=timeout,  # read when called, so a retry after waiting gets the shortened one
+            stream=True
+        ))
 
     started = time.monotonic()
 
@@ -1276,6 +1299,79 @@ def review_link():
     if status in ('unavailable', 'rejected'):
         return jsonify({"error": status}), 503 if status == 'unavailable' else 422
     return jsonify({"link": link})
+
+
+class TracedPool(ThreadPoolExecutor):
+    """Work done in another thread is logged under the request it belongs to."""
+    def submit(self, fn, /, *args, **kwargs):
+        return super().submit(copy_context().run, fn, *args, **kwargs)
+
+
+# Two or three partners decide at once, plus the coach and the reading for danger
+_squad_pool = TracedPool(12, thread_name_prefix='squad')
+
+
+def squad_llm(messages, tools, tool_choice):
+    """One decision of a partner or the coach: thinking only where it has something to decide."""
+    for _ in range(2):
+        message = llm_message(messages, max_tokens=4000, temperature=1.0, timeout=25, rate_limit_wait=5, tools=tools, tool_choice=tool_choice,
+                              thinking='enabled' if squad.worth_thinking(tools) else 'disabled')
+        if message is not None:
+            return message
+    return None
+
+
+def squad_json(prompt, content):
+    """A yes, no or label with its reason, or {} when the model did not answer. Reading for danger gets time to think: the partners are thinking meanwhile."""
+    careful = prompt == distress.PROMPT
+    for _ in range(2):
+        text = chat_completion([{'role': 'system', 'content': prompt}, {'role': 'user', 'content': content}], max_tokens=2500 if careful else 300, temperature=0, timeout=20 if careful else 12, json_mode=True,
+                               rate_limit_wait=3, thinking='enabled' if careful else 'disabled')
+        try:
+            found = json.loads(text)
+            if isinstance(found, dict):
+                return found
+        except (TypeError, ValueError):
+            pass
+    return {}
+
+
+@app.route('/api/squad/step', methods=['POST'])
+def squad_step():
+    """
+    One round of the training squad (squad_live.py): {"beats", "more", "memory"}, or {"danger": kind} when what
+    the user typed may mean they are in danger, in which case no character answers.
+    """
+    body = request.get_json(silent=True)
+    if not isinstance(body, dict) or body.get('kind') not in squad_live.KINDS:
+        return jsonify({"error": "invalid kind"}), 400
+    partners = body.get('partners')
+    if not isinstance(partners, list) or not 1 <= len(partners) <= 2 or len(set(map(str, partners))) != len(partners) or any(p not in squad.PARTNERS for p in partners):
+        return jsonify({"error": "invalid partners"}), 400
+    if body['kind'] == 'direct' and body.get('with') not in partners:
+        return jsonify({"error": "invalid partner"}), 400
+    room = body.get('room') or []
+    if not isinstance(room, list) or any(not isinstance(b, dict) or b.get('who') not in ('user', 'coach', *squad.PARTNERS) for b in room):
+        return jsonify({"error": "invalid room"}), 400
+    with telemetry.generation('squad_step') as gen:
+        result = squad_live.step(body, squad_llm, squad_json, _squad_pool)
+        if result is None:
+            gen.finish('unavailable')
+            return jsonify({"error": "unavailable"}), 503
+    return jsonify(result)
+
+
+@app.route('/api/squad/draw', methods=['POST'])
+def squad_draw():
+    """The moves for a message already sent: {"steps", "memory"}. Body: {"partners", "memory", "beat": {"who", "stage", "say", "prop"}}."""
+    body = request.get_json(silent=True)
+    beat = body.get('beat') if isinstance(body, dict) else None
+    if not isinstance(beat, dict) or beat.get('who') not in (body.get('partners') or []) or beat['who'] not in squad.PARTNERS or not isinstance(beat.get('stage'), str) or not beat['stage'].strip():
+        return jsonify({"error": "a partner's beat with a stage is required"}), 400
+    with telemetry.generation('squad_draw') as gen:
+        result = squad_live.draw(body, squad_llm, squad_json)
+        gen.finish('ok' if result['steps'] else 'rejected')
+    return jsonify(result)
 
 
 @app.route('/api/meal-swap', methods=['POST'])

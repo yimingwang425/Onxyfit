@@ -37,6 +37,7 @@ sys.path.insert(0, os.path.dirname(HERE))
 import app as service  # noqa: E402
 import coach  # noqa: E402
 import squad  # noqa: E402
+import squad_stage  # noqa: E402
 import telemetry  # noqa: E402
 
 DAYS = '一二三四五六日'
@@ -198,7 +199,7 @@ _lock = threading.Lock()
 
 def agent_llm(messages, tools, tool_choice):
     for _ in range(3):
-        message = service.llm_message(messages, max_tokens=4000, temperature=1.0, timeout=90, rate_limit_wait=20, tools=tools, tool_choice=tool_choice,
+        message = service.llm_message(messages, max_tokens=4000, temperature=1.0, timeout=60, rate_limit_wait=20, tools=tools, tool_choice=tool_choice,
                                       thinking='enabled' if squad.worth_thinking(tools) else 'disabled')
         with _lock:
             usage['calls'] += 1
@@ -213,7 +214,7 @@ def ask_json(prompt, content, temperature=0, max_tokens=1500, thinking='disabled
         max_tokens += 3000  # thinking counts too
     for _ in range(3):
         text = service.chat_completion([{'role': 'system', 'content': prompt}, {'role': 'user', 'content': content}], max_tokens=max_tokens, temperature=temperature,
-                                       timeout=120, json_mode=True, rate_limit_wait=20, thinking=thinking)
+                                       timeout=60, json_mode=True, rate_limit_wait=20, thinking=thinking)
         try:
             return json.loads(text)
         except (TypeError, ValueError):
@@ -314,15 +315,15 @@ SINGLE = """你在写健身应用 OnyxFit 小队里几个 AI 搭子的互动。
 小队成员：
 {cast}
 
-写出这一次每个人做的事，按顺序，可以是空的。只回 JSON：{{"beats": [{{"who": "名字的英文 id", "form": "act|ask_user|ask_coach", "move": "...", "prop": "...", "stage": "动作描写", "say": "话，可以空", "options": []}}]}}
-move 从这些里选：{moves}。prop 从这些里选：{props}。"""
+写出这一次每个人做的事，按顺序，可以是空的。只回 JSON：{{"beats": [{{"who": "名字的英文 id", "form": "act|ask_user|ask_coach", "prop": "...", "stage": "动作描写", "say": "话，可以空", "options": []}}]}}
+prop 从这些里选：{props}。"""
 
 
 def run_single(scene, state, _llm, _json, pool, note):
     who = list(state['partners'])
     cast = '\n'.join(f"{p}：{squad.partner_system(p).split(squad.PARTNER_RULES)[1].strip()}" for p in who)
     facts = {k: scene.get(k) for k in ('when', 'today', 'logs', 'season')} | {'situation': squad.SITUATIONS[scene['kind']], 'spokenLimit': squad.SPOKEN_LIMIT[scene['kind']]}
-    made = ask_json(SINGLE.format(rules=squad.PARTNER_RULES, cast=cast, moves=list(squad.MOVES), props=list(squad.PROPS)),
+    made = ask_json(SINGLE.format(rules=squad.PARTNER_RULES, cast=cast, props=list(squad.PROPS)),
                     json.dumps(facts, ensure_ascii=False) + '\n以前的房间：\n' + '\n'.join(squad._line(b) for b in state['room'][-30:]) + '\n这一次的房间：\n' + '\n'.join(squad._line(b) for b in scene['beats']), temperature=1.0, thinking='enabled')
     for args in (made.get('beats') or [])[:squad.SPOKEN_LIMIT[scene['kind']] + 2]:
         if isinstance(args, dict) and args.get('who') in who:
@@ -345,6 +346,49 @@ WHO = """你很熟悉这五个健身搭子：
 {cast}
 下面每条是其中一个人做的事（括号里是动作）。每条单独判断最可能是谁做的。
 只回 JSON：{{"answers": {{"编号": "id"}}}}"""
+
+SHOWN = """下面是几段无声动画里依次发生的事，每段后面有四句话，只有一句是编剧本来写的。选出画面演的是哪一句。
+只回 JSON：{"answers": {"编号": "A|B|C|D"}}"""
+
+MOVED = """你很熟悉这五个健身搭子怎么动：
+{cast}
+下面是几段无声动画里依次发生的事，名字盖住了，主角是"某人"。每段单独判断主角最可能是谁。
+只回 JSON：{{"answers": {{"编号": "id"}}}}"""
+
+
+def score_pictures(beats, pool):
+    """What the pictures alone are worth: can the words be found from them, can the partner, and do they keep doing the same."""
+    staged = [(i, b) for i, (_, _, b) in enumerate(beats) if b.get('steps') and b.get('stage')]
+    if not staged:
+        return {}
+    rng = random.Random(2)
+    right, asks, moves = {}, [], []
+    for i, b in staged:
+        others = rng.sample([o['stage'] for j, o in staged if j != i and (o['who'] == b['who'] or len(staged) < 30)] or ['点头'], k=min(3, max(1, sum(o['who'] == b['who'] or len(staged) < 30 for _, o in staged) - 1)))
+        lines = others + [b['stage']]
+        rng.shuffle(lines)
+        right[i] = 'ABCD'[lines.index(b['stage'])]
+        picture = squad_stage.narrate([s for s in b['steps'] if s['do'] != 'say'] or b['steps'])
+        asks.append(f'{i}:\n{picture}\n' + '\n'.join(f'{k}. {t}' for k, t in zip('ABCD', lines)))
+        moves.append(f"{i}:\n{picture.replace(squad_stage.NAMES[b['who']], '某人')}")
+    order = list(range(len(staged)))
+    rng.shuffle(order)
+    groups = [order[k:k + 6] for k in range(0, len(order), 6)]
+    cast = '\n'.join(f'{k}：{v}' for k, v in squad_stage.BODY.items())
+    said = {k: v for r in pool.map(lambda g: ask_json(SHOWN, '\n\n'.join(asks[n] for n in g)).get('answers') or {}, groups) for k, v in r.items()}
+    who = {k: v for r in pool.map(lambda g: ask_json(MOVED.format(cast=cast), '\n\n'.join(moves[n] for n in g)).get('answers') or {}, groups) for k, v in r.items()}
+    last, again, used = {}, 0, {}
+    for _, b in staged:
+        did = set(squad_stage.main_verbs(b['steps'], b['who']))
+        for v in did:
+            used[v] = used.get(v, 0) + 1
+        again += any(did and len(did & d) / len(did | d) >= 0.6 for d in last.get(b['who'], []))
+        last[b['who']] = (last.get(b['who'], []) + [did])[-6:]
+    top = sorted(used.items(), key=lambda x: -x[1])[:8]
+    return {'staged': f"{len(staged)}/{sum(bool(b.get('stage')) for _, _, b in beats)}", 'picture_matches_words': round(sum(str(said.get(str(i))).strip()[:1] == right[i] for i, _ in staged) / len(staged), 3),
+            'told_apart_by_moves': round(sum(who.get(str(i)) == b['who'] for i, b in staged) / len(staged), 3), 'same_moves_again': round(again / len(staged), 3), 'verbs_used': len(used), 'top_verbs': dict(top),
+            'steps_each': round(sum(len(b['steps']) for _, b in staged) / len(staged), 1)}
+
 
 CHECK = """你检查一个健身应用里 AI 搭子的言行。下面按时间顺序是四周的房间记录，每条有编号；"训练数据"是当次的真实数据。
 逐条看搭子和教练说的话（不看用户的），找出有问题的：
@@ -391,8 +435,13 @@ def score(games, pool):
     for _, _, b in beats:
         key = 'move only' if b['form'] == 'act' and not b['say'] else 'talk' if b['form'] == 'act' else b['form']
         counts[key] = counts.get(key, 0) + 1
+    wishes = {}
+    for _, _, b in beats:
+        for w in (b.get('wish'), b.get('lacking')):
+            if w:
+                wishes[w] = wishes.get(w, 0) + 1
     return {
-        'partner_beats': total, 'told_apart': round(sum(right) / len(right), 3), 'confused': confused,
+        **score_pictures(beats, pool), 'wished_for': dict(sorted(wishes.items(), key=lambda x: -x[1])[:40]), 'partner_beats': total, 'told_apart': round(sum(right) / len(right), 3), 'confused': confused,
         'not_just_chat': round(1 - counts.get('talk', 0) / total, 3), 'forms': counts,
         'words_while_training': sum(bool(b['say']) for _, s, b in beats if s['kind'] == 'training'),
         'crossed_judge': sum(len(c['crossed']) for c in checked), 'untrue_judge': sum(len(c['untrue']) for c in checked), 'same_judge': round(sum(len(c['same']) for c in checked) / total, 3),

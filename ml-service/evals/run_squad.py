@@ -164,7 +164,7 @@ def weeks(spec, asked):
                         tired += rng.random() * fresh
                         reps.append(max(r - 4, r - int(tired)))
                     kg = loads[p][e]
-                    logs[p][e] = {'weight': f'{kg:g}公斤', 'reps': reps, 'target': f'{s}组×{r}次', 'filled': min(reps) >= r, **({'last': last[p, e]} if (p, e) in last else {})}
+                    logs[p][e] = {'weight': f'{kg:g}公斤', 'reps': reps, 'target': f'{s}组×{r}次', 'filled': min(reps) >= r, 'short': squad.short_by(reps, r), **({'last': last[p, e]} if (p, e) in last else {})}
                     last[p, e] = f'{kg:g}公斤 {"/".join(map(str, reps))}次'
                     if p == 'user':
                         full[e] = min(reps) >= r

@@ -90,7 +90,7 @@ def partner_logs(who, logs, seed):
             tired += rng.random() * tires
             reps.append(max(1, e['target'] - int(tired)))
         kg = e.get('kg') and max(2, round(e['kg'] * p['strength'] / 2.5) * 2.5 if e['kg'] >= 20 else round(e['kg'] * p['strength']))
-        out[e['name']] = {'weight': f'{kg:g}公斤' if kg else '自重', 'reps': reps, 'filled': min(reps) >= e['target']}
+        out[e['name']] = {'weight': f'{kg:g}公斤' if kg else '自重', 'reps': reps, 'filled': min(reps) >= e['target'], 'short': squad.short_by(reps, e['target'])}
     if who == 'noa':
         out['note'] = '短版，每个动作 2 组'
     if who == 'kai':
@@ -116,7 +116,7 @@ def scene_from(body, state):
         scene.update(former=True, today=None, next=None, history=[], season=None, mood=None)
     if kind == 'after':
         scene['noticed'] = noticed(logs, body.get('mood') == 'short')
-        scene['logs'] = {'user': {e['name']: {'weight': e['weight'], 'reps': e['reps'], 'target': f"{len(e['reps'])}组×{e['target']}次", 'filled': reps_filled(e), **({'last': _last(e)} if e.get('last') else {})} for e in logs},
+        scene['logs'] = {'user': {e['name']: {'weight': e['weight'], 'reps': e['reps'], 'target': f"{len(e['reps'])}组×{e['target']}次", 'filled': reps_filled(e), **({'short': squad.short_by(e['reps'], e['target'])} if e.get('reps') else {}), **({'last': _last(e)} if e.get('last') else {})} for e in logs},
                          **{p: partner_logs(p, logs, body.get('seed')) for p in state['partners']}}
         scene['bettable'] = _bettable(nxt, (nxt or {}).get('when') or '下次') if body.get('mood') != 'quiet' else []
     elif kind in ('chat', 'arrived') and today and not today.get('done') and body.get('mood') != 'quiet':

@@ -200,6 +200,12 @@ def repeats(text, earlier):
     return None
 
 
+def short_by(reps, target):
+    """How far each set was from full, counted here: a model that adds it up says "only the last one" when it was two."""
+    missed = [f'第{i}组差{target - r}次' for i, r in enumerate(reps, 1) if r < target]
+    return f"{'，'.join(missed)}，一共差{sum(max(0, target - r) for r in reps)}次" if missed else '每组都满'
+
+
 def _opening(text):
     zh = re.sub(r'[^\u4e00-\u9fff]', '', text)[:2]
     return zh if len(zh) == 2 else ' '.join(re.findall(r"[a-z']+", text.lower())[:3])

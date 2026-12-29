@@ -710,6 +710,12 @@ bar 50%), by moves 87%, pictures match 98%, lines crossed 0, wrong facts 1, the 
 **missed**: four lines by Milo with the same opening; such a line is now sent back once). These users were tuned on,
 and scoring the same text twice differs by about 5 points.
 
+A further week with one squad (Noa and Milo, 19 beats, scored twice) gave 89% by words, 53% not just chat, no
+repeated joke, though the new check never fired, and only 42% and 53% by moves: this pair moves too much alike. The
+coach again said "only the last rep" when two were missed, so the shortfall of every set is now counted in code and
+handed to the agents. The fact check then held two such lines 12 times out of 12 (0 of 12 before) and two true lines
+never. No full week has been run since that change.
+
 ## Gaps this does not close yet
 
 - Meal *quality* (taste, variety, whether it can really be made in the time) has no offline metric.

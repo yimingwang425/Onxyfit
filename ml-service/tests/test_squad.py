@@ -193,3 +193,8 @@ def test_a_line_that_starts_like_the_last_ones_is_said_another_way_once():
     assert squad.partner_turn('juno', scene(), st, ask)['say'] == '垫子底下也找过了，感觉不在。' and '套话' in str(ask.sent[1][0])
     assert squad.partner_turn('juno', scene(), st, llm(act('都说找感觉。不在这儿。'), act('都说收操。收到包里了。')))['say'].startswith('都说')
     assert squad.same_opening('I packed my shoulders.', ['I packed my bag.']) and not squad.same_opening('I tried it.', ['I packed my bag.'])
+
+
+def test_what_was_missed_is_counted_for_the_agents():
+    assert squad.short_by([10, 9, 9], 10) == '第2组差1次，第3组差1次，一共差2次'
+    assert squad.short_by([10, 11, 10], 10) == '每组都满'

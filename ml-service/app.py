@@ -111,16 +111,16 @@ def rate_limit_wait_seconds(response):
     return float(match.group(1)) / (1000 if match.group(2) == 'ms' else 1)
 
 
-def chat_completion(messages, max_tokens, temperature, timeout, json_mode=False, rate_limit_wait=0):
+def chat_completion(messages, max_tokens, temperature, timeout, json_mode=False, rate_limit_wait=0, thinking=None):
     """
     Call the configured LLM and return the reply text, or None if the call failed.
     See llm_message() for the parameters.
     """
-    message = llm_message(messages, max_tokens, temperature, timeout, json_mode=json_mode, rate_limit_wait=rate_limit_wait)
+    message = llm_message(messages, max_tokens, temperature, timeout, json_mode=json_mode, rate_limit_wait=rate_limit_wait, thinking=thinking)
     return answer_text(message) if message is not None else None
 
 
-def llm_message(messages, max_tokens, temperature, timeout, json_mode=False, rate_limit_wait=0, tools=None, tool_choice=None):
+def llm_message(messages, max_tokens, temperature, timeout, json_mode=False, rate_limit_wait=0, tools=None, tool_choice=None, thinking=None):
     """
     Call the configured LLM and return its message (a dict with "content" and, when tools were
     offered, "tool_calls"), or None if the call failed or the model gave neither text nor a call.
@@ -128,7 +128,8 @@ def llm_message(messages, max_tokens, temperature, timeout, json_mode=False, rat
     max_tokens has to leave room for a reasoning model's thinking as well as its answer.
 
     rate_limit_wait: if the provider answers 429 and asks for a wait of at most this many seconds,
-    wait and try once more instead of failing. Providers with a tokens-per-minute cap do this
+    wait and try once more instead of failing. thinking: "enabled" or "disabled" for this call only,
+    where the provider can switch it. Providers with a tokens-per-minute cap do this
     routinely, and the wait they name is usually short.
     """
     global _send_reasoning_effort, _send_thinking, last_call_rate_limited
@@ -146,10 +147,10 @@ def llm_message(messages, max_tokens, temperature, timeout, json_mode=False, rat
         payload['tools'] = tools
         if tool_choice:
             payload['tool_choice'] = tool_choice
-    if _send_reasoning_effort:
+    if _send_reasoning_effort and thinking != 'disabled' or thinking == 'enabled' and LLM_REASONING_EFFORT:
         payload['reasoning_effort'] = LLM_REASONING_EFFORT
     if _send_thinking:
-        payload['thinking'] = {'type': LLM_THINKING}
+        payload['thinking'] = {'type': thinking or LLM_THINKING}
 
     def post():
         return requests.post(

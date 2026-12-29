@@ -128,3 +128,23 @@ def test_the_room_never_goes_past_its_cap():
         return act(say=names[i % len(names)], stage='')
     beats = play('after', ask, lambda *_: {'ok': True})
     assert sum(bool(b['say']) for b in beats) == squad.SPOKEN_LIMIT['after']
+
+
+def test_the_coach_never_says_the_user_owes_a_bet():
+    for line in ('最后一组差一个，赌局算你欠着。', '这次算你输了。'):
+        assert squad._OWED.search(line)
+    assert not squad._OWED.search('诺亚输了，去给哑铃开会吧。')
+
+
+def test_the_missed_day_fallback_is_a_line_the_coach_may_say():
+    beat = squad.missed_beat()
+    assert not squad.problems('coach', beat['say'], {}, ())
+
+
+def test_only_what_is_shown_gets_thinking_time():
+    assert squad.worth_thinking([squad.SAY]) and squad.worth_thinking([squad.REFLECT])
+    assert not squad.worth_thinking([squad.READ, squad.BRIEF, squad.DONE])
+
+
+def test_a_broken_character_is_never_shown():
+    assert squad.problems('juno', '锤子\ufffd的一声', {}, ())

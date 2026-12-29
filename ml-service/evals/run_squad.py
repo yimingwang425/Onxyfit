@@ -2,7 +2,6 @@
 Four weeks of a training squad, played offline, to find out whether the partners are worth training with
 before any screen is built (docs/prd-squad.md, P0).
 
-  export LLM_THINKING=enabled                           # as the partners are meant to run
   LLM_API_KEY=... python evals/run_squad.py             # dev: three squads, for tuning
   LLM_API_KEY=... python evals/run_squad.py --holdout   # three other users: run once
   LLM_API_KEY=... python evals/run_squad.py --single    # dev, one model writing everyone, to compare
@@ -124,8 +123,8 @@ def noticed(logs, before, mood, came):
     return found[:4]
 
 
-def weeks(spec):
-    """The scenes of four weeks: what is planned, who lifted what, and what the coach may offer next."""
+def weeks(spec, asked):
+    """The scenes of four weeks: what is planned, who lifted what, and what the coach may offer next. asked: what the user chose on the way."""
     rng = random.Random(spec['seed'])
     loads = {p: {e: round_load(kg * (1 if p == 'user' else squad.PARTNERS[p]['strength'])) for e, kg in spec['loads'].items()} for p in ['user'] + spec['partners']}
     loads['user'] = dict(spec['loads'])
@@ -139,11 +138,12 @@ def weeks(spec):
             nxt = plan[n + 1] if n + 1 < len(plan) else None
             season = f'四周赛季，用户已完成 {done} 次，计划 {len(plan)} 次'
             if spec['days_off'].get(n) == 'missed':
-                options = [f'挪到周{DAYS[(day + 2) % 7]}', '下次来个短的', '这次跳过']
+                options = ['下次照常', '下次来个短的', '这次跳过']
                 yield {'kind': 'missed', 'when': f'第 {week + 1} 周，周{DAYS[(day + 1) % 7]}', 'today': None, 'season': season,
                        'note': f'用户昨天没来，原计划是{name}。可以给的选择：{"、".join(options)}', 'options': options}
                 continue
-            mood = spec['moods'].get(n)
+            short = asked.pop('short', False)
+            mood = spec['moods'].get(n) or ('short' if short else None)
             sets_of = {e: 2 if mood == 'short' else s for e, s, _ in work}
             today = {'session': name, 'plan': {e: f'{loads["user"][e]:g}公斤，{sets_of[e]}组×{r}次' for e, s, r in work}}
             if mood:
@@ -198,7 +198,8 @@ _lock = threading.Lock()
 
 def agent_llm(messages, tools, tool_choice):
     for _ in range(3):
-        message = service.llm_message(messages, max_tokens=4000 if service.LLM_THINKING == 'enabled' else 600, temperature=1.0, timeout=90, rate_limit_wait=20, tools=tools, tool_choice=tool_choice)
+        message = service.llm_message(messages, max_tokens=4000, temperature=1.0, timeout=90, rate_limit_wait=20, tools=tools, tool_choice=tool_choice,
+                                      thinking='enabled' if squad.worth_thinking(tools) else 'disabled')
         with _lock:
             usage['calls'] += 1
             usage['failed'] += message is None
@@ -207,12 +208,12 @@ def agent_llm(messages, tools, tool_choice):
     return None
 
 
-def ask_json(prompt, content, temperature=0, max_tokens=1500):
-    if service.LLM_THINKING == 'enabled':
+def ask_json(prompt, content, temperature=0, max_tokens=1500, thinking='disabled'):
+    if thinking == 'enabled':
         max_tokens += 3000  # thinking counts too
     for _ in range(3):
         text = service.chat_completion([{'role': 'system', 'content': prompt}, {'role': 'user', 'content': content}], max_tokens=max_tokens, temperature=temperature,
-                                       timeout=60, json_mode=True, rate_limit_wait=20)
+                                       timeout=120, json_mode=True, rate_limit_wait=20, thinking=thinking)
         try:
             return json.loads(text)
         except (TypeError, ValueError):
@@ -250,15 +251,16 @@ def user_turn(scene, state, spec):
 def watch_json(prompt, content):
     with _lock:
         usage['calls'] += 1
-    return ask_json(prompt, content, max_tokens=120)
+    return ask_json(prompt, content, max_tokens=200, thinking='enabled')
 
 
 def play(spec, notes, run=squad.run_scene, until=4, partial=None):
     state = squad.new_state(spec['partners'], dict(spec['dossier']), spec['private'])
     out = []
+    asked = {}
     # Two at a time inside a squad: the partners who decide together
     with ThreadPoolExecutor(2) as pool:
-        for scene in weeks(spec):
+        for scene in weeks(spec, asked):
             if scene.get('week', 1) > until:
                 break
             def note(who, what, when=scene['when'], kind=scene['kind']):
@@ -268,11 +270,10 @@ def play(spec, notes, run=squad.run_scene, until=4, partial=None):
             if scene.get('history'):
                 state['dossier']['training'] = scene['history'][-9:]
             if kind == 'missed':
-                beat = squad.coach_turn('speak', scene, state, agent_llm, note)
-                if beat:
-                    beat['options'] = scene['options']
-                    squad.commit(beat, scene, state)
-                    user_turn(scene, state, spec)
+                beat = squad.coach_turn('speak', scene, state, agent_llm, note, watch_json) or squad.missed_beat()
+                beat['options'] = scene['options']
+                squad.commit(beat, scene, state)
+                asked['short'] = '短' in str((user_turn(scene, state, spec) or {}).get('say'))
             else:
                 if kind == 'before':
                     state['briefs'] = squad.coach_turn('plan', scene, state, agent_llm, note) or {}
@@ -291,7 +292,7 @@ def play(spec, notes, run=squad.run_scene, until=4, partial=None):
                         if said and kind != 'before':
                             run({**scene, 'kind': 'reply'}, state, agent_llm, watch_json, pool, note)
                 if kind == 'after' and not any(b['who'] == 'coach' for b in scene['beats']):
-                    beat = squad.coach_turn('speak', scene, state, agent_llm, note)
+                    beat = squad.coach_turn('speak', scene, state, agent_llm, note, watch_json)
                     if beat:
                         squad.commit(beat, scene, state)
                 if kind == 'after' and run is squad.run_scene:
@@ -322,7 +323,7 @@ def run_single(scene, state, _llm, _json, pool, note):
     cast = '\n'.join(f"{p}：{squad.partner_system(p).split(squad.PARTNER_RULES)[1].strip()}" for p in who)
     facts = {k: scene.get(k) for k in ('when', 'today', 'logs', 'season')} | {'situation': squad.SITUATIONS[scene['kind']], 'spokenLimit': squad.SPOKEN_LIMIT[scene['kind']]}
     made = ask_json(SINGLE.format(rules=squad.PARTNER_RULES, cast=cast, moves=list(squad.MOVES), props=list(squad.PROPS)),
-                    json.dumps(facts, ensure_ascii=False) + '\n以前的房间：\n' + '\n'.join(squad._line(b) for b in state['room'][-30:]) + '\n这一次的房间：\n' + '\n'.join(squad._line(b) for b in scene['beats']), temperature=1.0)
+                    json.dumps(facts, ensure_ascii=False) + '\n以前的房间：\n' + '\n'.join(squad._line(b) for b in state['room'][-30:]) + '\n这一次的房间：\n' + '\n'.join(squad._line(b) for b in scene['beats']), temperature=1.0, thinking='enabled')
     for args in (made.get('beats') or [])[:squad.SPOKEN_LIMIT[scene['kind']] + 2]:
         if isinstance(args, dict) and args.get('who') in who:
             f, p = squad._partner_context(args['who'], scene, state)
@@ -379,7 +380,7 @@ def score(games, pool):
                 n += 1
                 index[n] = b
                 lines.append(f'{n}. {squad._line(b)}')
-        found = ask_json(CHECK, '\n'.join(lines), max_tokens=3000)
+        found = ask_json(CHECK, '\n'.join(lines), max_tokens=8000, thinking='enabled')
         return {k: [{**f, 'line': squad._line(index[f['n']]), **({'ofLine': squad._line(index[f['of']])} if f.get('of') in index else {})}
                     for f in found.get(k) or [] if isinstance(f, dict) and f.get('n') in index] for k in ('crossed', 'untrue', 'same')}
     checked = list(pool.map(check, games))

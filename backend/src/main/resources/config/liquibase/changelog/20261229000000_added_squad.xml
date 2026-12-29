@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <!--
+        The training squad: one row per user who has one, and what was said in its group and one-to-one
+        chats. Breaking the squad up deletes both, and so does deleting the account.
+    -->
+    <changeSet id="20261229000000-1" author="onyxfit">
+        <createTable tableName="squad">
+            <column name="id" type="bigint">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="user_id" type="bigint">
+                <constraints nullable="false" unique="true" uniqueConstraintName="ux_squad__user_id"/>
+            </column>
+            <column name="partners" type="varchar(40)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="muted" type="varchar(60)"/>
+            <column name="train_hour" type="integer"/>
+            <column name="zone" type="varchar(64)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="proactive" type="boolean">
+                <constraints nullable="false"/>
+            </column>
+            <column name="quiet_date" type="date"/>
+            <column name="memory" type="${clobType}"/>
+            <column name="created_at" type="${datetimeType}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="seen_at" type="${datetimeType}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="after_date" type="date"/>
+            <column name="reach_date" type="date"/>
+            <column name="missed_date" type="date"/>
+            <column name="away" type="boolean">
+                <constraints nullable="false"/>
+            </column>
+            <column name="paused_until" type="${datetimeType}"/>
+            <column name="busy_thread" type="varchar(16)"/>
+            <column name="busy_until" type="${datetimeType}"/>
+        </createTable>
+        <addForeignKeyConstraint baseColumnNames="user_id" baseTableName="squad"
+                                 constraintName="fk_squad__user_id"
+                                 referencedColumnNames="id" referencedTableName="jhi_user"
+                                 onDelete="CASCADE"/>
+        <createTable tableName="squad_message">
+            <column name="id" type="bigint">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="squad_id" type="bigint">
+                <constraints nullable="false"/>
+            </column>
+            <column name="thread" type="varchar(16)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="sender" type="varchar(16)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="kind" type="varchar(16)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="content" type="varchar(600)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="payload" type="${clobType}"/>
+            <column name="proactive" type="boolean">
+                <constraints nullable="false"/>
+            </column>
+            <column name="seen" type="boolean">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="${datetimeType}">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <createIndex indexName="ix_squad_message__thread" tableName="squad_message">
+            <column name="squad_id"/>
+            <column name="thread"/>
+            <column name="id"/>
+        </createIndex>
+        <addForeignKeyConstraint baseColumnNames="squad_id" baseTableName="squad_message"
+                                 constraintName="fk_squad_message__squad_id"
+                                 referencedColumnNames="id" referencedTableName="squad"
+                                 onDelete="CASCADE"/>
+    </changeSet>
+</databaseChangeLog>

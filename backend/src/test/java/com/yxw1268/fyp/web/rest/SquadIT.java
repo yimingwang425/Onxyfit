@@ -1,0 +1,373 @@
+package com.yxw1268.fyp.web.rest;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.yxw1268.fyp.IntegrationTest;
+import com.yxw1268.fyp.domain.Squad;
+import com.yxw1268.fyp.domain.User;
+import com.yxw1268.fyp.domain.UserProfile;
+import com.yxw1268.fyp.domain.enumeration.ActivityLevel;
+import com.yxw1268.fyp.domain.enumeration.DietPref;
+import com.yxw1268.fyp.domain.enumeration.Goal;
+import com.yxw1268.fyp.domain.enumeration.MetabolicProfile;
+import com.yxw1268.fyp.repository.SquadMessageRepository;
+import com.yxw1268.fyp.repository.SquadRepository;
+import com.yxw1268.fyp.repository.UserProfileRepository;
+import com.yxw1268.fyp.repository.UserRepository;
+import com.yxw1268.fyp.repository.WorkoutSetRepository;
+import com.yxw1268.fyp.security.AuthoritiesConstants;
+import com.yxw1268.fyp.service.DataExportService;
+import com.yxw1268.fyp.service.MlServiceClient;
+import com.yxw1268.fyp.service.UserService;
+import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.CountDownLatch;
+import org.apache.commons.lang3.RandomStringUtils;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.http.MediaType;
+import org.springframework.test.context.TestPropertySource;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.test.web.servlet.request.RequestPostProcessor;
+import org.springframework.transaction.support.TransactionTemplate;
+
+/** The training squad's chats, with the agents replaced by scripted rounds. */
+@AutoConfigureMockMvc
+@IntegrationTest
+@TestPropertySource(properties = "app.squad.pro-messages-per-day=5")
+class SquadIT {
+
+    private static final Map<String, Object> SILENCE = Map.of("beats", List.of(), "more", false, "memory", Map.of());
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @Autowired
+    private ObjectMapper om;
+
+    @Autowired
+    private UserRepository userRepository;
+
+    @Autowired
+    private UserProfileRepository profiles;
+
+    @Autowired
+    private SquadRepository squads;
+
+    @Autowired
+    private SquadMessageRepository messages;
+
+    @Autowired
+    private WorkoutSetRepository sets;
+
+    @Autowired
+    private UserService userService;
+
+    @Autowired
+    private DataExportService export;
+
+    @Autowired
+    private TransactionTemplate tx;
+
+    @MockBean
+    private MlServiceClient ml;
+
+    private final List<String> logins = new ArrayList<>();
+    /** Every body sent to the agents, copied as it was then. */
+    private final List<JsonNode> sent = new CopyOnWriteArrayList<>();
+    private final List<Object> rounds = new CopyOnWriteArrayList<>();
+
+    @BeforeEach
+    void agents() {
+        when(ml.squadStep(any(), any(), anyString())).thenAnswer(call -> {
+            sent.add(om.valueToTree(call.getArgument(1)));
+            Object next = rounds.isEmpty() ? SILENCE : rounds.remove(0);
+            if (next instanceof RuntimeException e) throw e;
+            return next;
+        });
+        when(ml.squadDraw(any(), any(), anyString())).thenReturn(Map.of("steps", List.of(Map.of("who", "juno", "do", "bow")), "memory", Map.of("drawn", true)));
+    }
+
+    @AfterEach
+    void cleanup() {
+        logins.forEach(login -> {
+            settle(login);
+            tx.executeWithoutResult(s -> profiles.findOneByUserLogin(login).ifPresent(p -> sets.deleteAllByProfileId(p.getId())));
+            profiles.findOneByUserLogin(login).ifPresent(profiles::delete);
+            userService.deleteUser(login);
+        });
+    }
+
+    private String newUser(Integer age, boolean consent) {
+        String email = RandomStringUtils.randomAlphabetic(10).toLowerCase() + "@example.com";
+        User u = new User();
+        u.setLogin(email);
+        u.setEmail(email);
+        u.setPassword(RandomStringUtils.randomAlphanumeric(60));
+        u.setActivated(true);
+        u.setLangKey("en");
+        u = userRepository.saveAndFlush(u);
+        UserProfile p = new UserProfile()
+            .age(age)
+            .heightCm(new BigDecimal(170))
+            .weightKg(new BigDecimal(70))
+            .activityLevel(ActivityLevel.MODERATE)
+            .goal(Goal.LOSE)
+            .dietPref(DietPref.BALANCED)
+            .metabolicProfile(MetabolicProfile.PROFILE_1)
+            .createdAt(Instant.now());
+        if (consent) p.setAiConsentAt(Instant.now());
+        p.setUser(u);
+        profiles.saveAndFlush(p);
+        logins.add(email);
+        return email;
+    }
+
+    private static RequestPostProcessor as(String login) {
+        return user(login).authorities(() -> AuthoritiesConstants.USER);
+    }
+
+    private ResultActions send(org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder request, String login, Object body) throws Exception {
+        return mockMvc.perform(request.with(as(login)).contentType(MediaType.APPLICATION_JSON).content(om.writeValueAsBytes(body)));
+    }
+
+    private JsonNode read(ResultActions r) throws Exception {
+        return om.readTree(r.andExpect(status().isOk()).andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8));
+    }
+
+    private JsonNode chat(String login, String thread) throws Exception {
+        return read(mockMvc.perform(get("/api/squad/threads/" + thread).with(as(login))));
+    }
+
+    private Squad settle(String login) {
+        for (int i = 0; i < 200; i++) {
+            Squad s = squads.findOneByUserLogin(login).orElse(null);
+            if (s == null || s.getBusyThread() == null && i > 3) return s;
+            try {
+                Thread.sleep(25);
+            } catch (InterruptedException e) {
+                throw new IllegalStateException(e);
+            }
+        }
+        throw new AssertionError("still talking");
+    }
+
+    private String withSquad() throws Exception {
+        String login = newUser(30, true);
+        read(send(post("/api/squad"), login, Map.of("partners", List.of("juno", "kai"), "zone", "Asia/Shanghai", "trainHour", 19)));
+        settle(login);
+        sent.clear();
+        return login;
+    }
+
+    private static Map<String, Object> beat(String who, String say, String... more) {
+        Map<String, Object> b = new HashMap<>(Map.of("who", who, "form", "act", "say", say));
+        for (int i = 0; i < more.length; i += 2) b.put(more[i], more[i + 1]);
+        return b;
+    }
+
+    private static Map<String, Object> round(boolean more, Object... beats) {
+        return Map.of("beats", List.of(beats), "more", more, "memory", Map.of("round", beats.length));
+    }
+
+    @Test
+    void adultsWhoAgreedToAiMayHaveOneAndItGreetsThem() throws Exception {
+        Map<String, Object> juno = Map.of("partners", List.of("juno"), "zone", "Asia/Shanghai");
+        send(post("/api/squad"), newUser(17, true), juno).andExpect(status().isForbidden());
+        assertThat(send(post("/api/squad"), newUser(30, false), juno).andReturn().getResponse().getStatus()).isBetween(400, 499);
+        verify(ml, never()).squadStep(any(), any(), anyString());
+
+        String login = newUser(30, true);
+        mockMvc.perform(get("/api/squad").with(as(login))).andExpect(status().isNoContent());
+        for (List<String> bad : List.of(List.<String>of(), List.of("milo", "kai", "noa"), List.of("coach"))) {
+            send(post("/api/squad"), login, Map.of("partners", bad)).andExpect(status().isBadRequest());
+        }
+        rounds.add(round(true, beat("juno", "Ta-da!")));
+        rounds.add(round(false, beat("kai", "Hm.")));
+        read(send(post("/api/squad"), login, Map.of("partners", List.of("juno", "kai"), "zone", "nowhere")));
+        settle(login);
+        assertThat(sent).allMatch(b -> "hello".equals(b.get("kind").asText()));
+        assertThat(sent.get(1).get("since").asInt()).isEqualTo(1);
+        JsonNode view = read(mockMvc.perform(get("/api/squad").with(as(login))));
+        assertThat(view.get("threads").get(0).get("unread").asInt()).isEqualTo(2);
+        assertThat(chat(login, "group").get("messages")).extracting(m -> m.get("text").asText()).containsExactly("Ta-da!", "Hm.");
+        assertThat(read(mockMvc.perform(get("/api/squad/unread").with(as(login)))).get("unread").asInt()).isZero();
+        send(post("/api/squad"), login, juno).andExpect(status().isConflict());
+    }
+
+    @Test
+    void answersArriveOneByOneWithThePictureAfterTheWords() throws Exception {
+        String login = withSquad();
+        rounds.add(round(true, beat("juno", "Watch this.", "stage", "对着镜子鞠躬")));
+        rounds.add(round(false, beat("kai", "Seen better.")));
+        JsonNode first = read(send(post("/api/squad/threads/group"), login, Map.of("text", " hi team ")));
+        assertThat(first.get("messages").get(0).get("text").asText()).isEqualTo("hi team");
+        settle(login);
+        JsonNode chat = chat(login, "group");
+        assertThat(chat.get("messages")).extracting(m -> m.get("who").asText()).containsExactly("user", "juno", "kai");
+        assertThat(chat.get("messages").get(0).get("read").asBoolean()).isTrue();
+        JsonNode juno = chat.get("messages").get(1).get("payload");
+        assertThat(juno.get("steps").get(0).get("do").asText()).isEqualTo("bow");
+        assertThat(juno.has("drawing")).isFalse();
+        assertThat(sent.get(0).get("room")).extracting(m -> m.get("say").asText()).containsExactly("hi team");
+        assertThat(sent.get(0).get("since").asInt()).isEqualTo(1);
+        assertThat(sent.get(1).get("since").asInt()).isEqualTo(2);
+        assertThat(sent.get(1).get("memory").get("drawn").asBoolean()).isTrue();
+    }
+
+    @Test
+    void aPrivateChatIsWithOnePartnerAndKeepsToItself() throws Exception {
+        String login = withSquad();
+        rounds.add(round(false, beat("kai", "Mm.")));
+        send(post("/api/squad/threads/kai"), login, Map.of("text", "between us")).andExpect(status().isOk());
+        settle(login);
+        assertThat(sent.get(0).get("kind").asText()).isEqualTo("direct");
+        assertThat(sent.get(0).get("with").asText()).isEqualTo("kai");
+        send(post("/api/squad/threads/group"), login, Map.of("text", "hello all")).andExpect(status().isOk());
+        settle(login);
+        assertThat(sent.get(1).get("room").toString()).doesNotContain("between us");
+        send(post("/api/squad/threads/milo"), login, Map.of("text", "hi")).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void aMessageThatMeansDangerGetsTheCardAndNeverReachesThePartnersAgain() throws Exception {
+        String login = withSquad();
+        rounds.add(Map.of("danger", "self_harm"));
+        send(post("/api/squad/threads/group"), login, Map.of("text", "i wish i would not wake up")).andExpect(status().isOk());
+        Squad s = settle(login);
+        JsonNode chat = chat(login, "group");
+        assertThat(chat.get("messages")).extracting(m -> m.get("who").asText()).containsExactly("user", "app");
+        assertThat(chat.get("messages").get(1).get("payload").get("danger").asText()).isEqualTo("self_harm");
+        assertThat(s.getPausedUntil()).isAfter(Instant.now());
+        assertThat(squads.findReachable(Instant.now())).noneMatch(x -> x.getId().equals(s.getId()));
+        send(post("/api/squad/threads/group"), login, Map.of("text", "ok, back to squats")).andExpect(status().isOk());
+        settle(login);
+        assertThat(sent.get(1).get("room").toString()).doesNotContain("wake up").contains("squats");
+    }
+
+    @Test
+    void whenNobodyCanBeReachedTheMessageWaitsForARetry() throws Exception {
+        String login = withSquad();
+        rounds.add(new IllegalStateException("down"));
+        send(post("/api/squad/threads/group"), login, Map.of("text", "anyone?")).andExpect(status().isOk());
+        settle(login);
+        Thread.sleep(4100);
+        assertThat(chat(login, "group").get("stuck").asBoolean()).isTrue();
+        rounds.add(round(false, beat("juno", "Me!")));
+        send(post("/api/squad/threads/group/retry"), login, Map.of()).andExpect(status().isOk());
+        settle(login);
+        JsonNode chat = chat(login, "group");
+        assertThat(chat.get("stuck").asBoolean()).isFalse();
+        assertThat(chat.get("messages")).extracting(m -> m.get("who").asText()).containsExactly("user", "juno");
+    }
+
+    @Test
+    void whatIsWrittenWhileTheyTalkIsAnsweredInTheSameConversation() throws Exception {
+        String login = withSquad();
+        CountDownLatch thinking = new CountDownLatch(1);
+        CountDownLatch written = new CountDownLatch(1);
+        when(ml.squadStep(any(), any(), anyString())).thenAnswer(call -> {
+            sent.add(om.valueToTree(call.getArgument(1)));
+            if (sent.size() == 1) {
+                thinking.countDown();
+                written.await();
+            }
+            return round(false, beat("juno", "answer " + sent.size()));
+        });
+        sent.clear(); // setting this up counts as a call
+        send(post("/api/squad/threads/group"), login, Map.of("text", "one")).andExpect(status().isOk());
+        thinking.await();
+        assertThat(chat(login, "group").get("typing").asBoolean()).isTrue();
+        send(post("/api/squad/threads/group"), login, Map.of("text", "two")).andExpect(status().isOk());
+        written.countDown();
+        settle(login);
+        assertThat(sent).hasSize(2);
+        assertThat(sent.get(1).get("room")).extracting(m -> m.get("say").asText()).containsExactly("one", "answer 1", "two");
+        assertThat(messages.findBySquadIdAndSenderAndSeenFalseOrderByIdAsc(settle(login).getId(), "user")).isEmpty();
+    }
+
+    @Test
+    void anOptionCanBeTappedOnceAndOnlyIfItWasOffered() throws Exception {
+        String login = withSquad();
+        Map<String, Object> bet = new HashMap<>(beat("juno", "Bet?"));
+        bet.put("form", "bet");
+        bet.put("options", List.of("Deal", "Not this time"));
+        bet.put("bet", Map.of("on", "x", "forfeit", "y"));
+        rounds.add(round(false, bet));
+        send(post("/api/squad/threads/group"), login, Map.of("text", "hi")).andExpect(status().isOk());
+        settle(login);
+        long id = chat(login, "group").get("messages").get(1).get("id").asLong();
+        send(post("/api/squad/threads/group"), login, Map.of("text", "Whatever", "reply", id)).andExpect(status().isConflict());
+        send(post("/api/squad/threads/group"), login, Map.of("text", "Deal", "reply", id)).andExpect(status().isOk());
+        settle(login);
+        send(post("/api/squad/threads/group"), login, Map.of("text", "Deal", "reply", id)).andExpect(status().isConflict());
+        assertThat(chat(login, "group").get("messages").get(1).get("payload").get("chosen").asText()).isEqualTo("Deal");
+        JsonNode room = sent.get(sent.size() - 1).get("room");
+        assertThat(room.get(room.size() - 1).get("form").asText()).isEqualTo("tap");
+    }
+
+    @Test
+    void messagesADayAreLimited() throws Exception {
+        String login = withSquad();
+        for (int i = 0; i < 5; i++) send(post("/api/squad/threads/group"), login, Map.of("text", "m" + i)).andExpect(status().isOk());
+        send(post("/api/squad/threads/group"), login, Map.of("text", "one more")).andExpect(status().isTooManyRequests());
+        send(post("/api/squad/threads/group"), login, Map.of("text", "x".repeat(301))).andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void settingsLeavingAndExport() throws Exception {
+        String login = withSquad();
+        String other = withSquad();
+        send(post("/api/squad/threads/group"), login, Map.of("text", "remember me")).andExpect(status().isOk());
+        settle(login);
+        JsonNode v = read(send(put("/api/squad"), login, Map.of("muted", List.of("kai", "milo"), "proactive", false, "quietToday", true, "trainHour", -1)));
+        assertThat(v.get("muted")).extracting(JsonNode::asText).containsExactly("kai");
+        assertThat(v.get("proactive").asBoolean()).isFalse();
+        assertThat(v.get("quietToday").asBoolean()).isTrue();
+        assertThat(v.get("trainHour").isNull()).isTrue();
+        assertThat(om.valueToTree(export.export(login)).get("SquadMessage").toString()).contains("remember me");
+        assertThat(om.valueToTree(export.export(other)).toString()).doesNotContain("remember me");
+        assertThat(read(mockMvc.perform(delete("/api/squad/threads/group").with(as(login)))).get("messages")).isEmpty();
+        mockMvc.perform(delete("/api/squad").with(as(login))).andExpect(status().isNoContent());
+        mockMvc.perform(get("/api/squad").with(as(login))).andExpect(status().isNoContent());
+        assertThat(squads.findOneByUserLogin(other)).isPresent();
+    }
+
+    @Test
+    void trainingIsTalkedOverOnceADayWithWhatWasReallyLifted() throws Exception {
+        String login = withSquad();
+        assertThat(read(send(post("/api/squad/after"), login, Map.of())).get("talking").asBoolean()).isFalse();
+        String today = java.time.LocalDate.now(java.time.ZoneId.of("Asia/Shanghai")).toString();
+        for (int i = 1; i <= 2; i++) {
+            send(post("/api/training/sets"), login, Map.of("localDate", today, "exerciseId", "goblet_squat", "setIndex", i, "weightKg", 12, "reps", 10)).andExpect(status().isOk());
+        }
+        rounds.add(round(false, beat("juno", "And the prize goes to…")));
+        assertThat(read(send(post("/api/squad/after"), login, Map.of())).get("talking").asBoolean()).isTrue();
+        settle(login);
+        assertThat(sent.get(0).get("kind").asText()).isEqualTo("after");
+        assertThat(sent.get(0).get("logs").get(0).get("reps").toString()).isEqualTo("[10,10]");
+        assertThat(sent.get(0).get("logs").get(0).get("weight").asText()).isEqualTo("12 kg");
+        assertThat(read(send(post("/api/squad/after"), login, Map.of())).get("talking").asBoolean()).isFalse();
+    }
+}

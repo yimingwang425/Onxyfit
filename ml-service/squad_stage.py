@@ -12,7 +12,7 @@ The vocabulary below must match mobile/app/src/app/squad/stage.ts and props.ts; 
 import json
 
 VERBS = {
-    '走位': {'walk': '走到 to', 'run': '跑到 to', 'tiptoe': '踮着脚溜到 to', 'turn': '转身面向 to', 'spin': '原地转圈', 'jump': '跳（times 次）', 'climb': '爬上 to（箱子、凳子、长凳、秤、领奖台、跑步机）', 'step_down': '从高处下来', 'step_back': '退后半步', 'jog': '原地跑，to=treadmill 就在跑步机上跑，跑 hold 秒', 'stomp': '抬脚踩 obj 或地面'},
+    '走位': {'walk': '走到 to', 'run': '跑到 to', 'tiptoe': '踮着脚溜到 to', 'turn': '转身面向 to', 'spin': '原地转圈', 'jump': '跳（times 次）', 'climb': '爬上 to（箱子、凳子、长凳、秤、领奖台、跑步机）', 'step_down': '从高处下来', 'step_back': '退后半步', 'jog': '原地跑，to=treadmill 就在跑步机上跑，跑 hold 秒', 'stomp': '抬脚踩 obj 或地面', 'lift_foot': '抬起一只脚，单脚站着晃，停 hold 秒'},
     '姿势': {'stand': '站好', 'get_up': '从地上爬起来', 'pop_up': '猛地弹起来', 'sit': '坐下，to 是凳子或长凳，不写就坐地上；obj 是垫在屁股底下的东西', 'lie': '躺下，to 是 bench 就躺在凳上；how=face_down 是趴着', 'crouch': '蹲下（to 旁边）', 'kneel': '单膝跪地', 'lean': '斜靠着 to'},
     '全身': {'bow': '弯腰鞠躬。对着 to；how=small 欠身，big 弯到底', 'stretch': '伸懒腰', 'dance': '跳舞', 'sway': '左右摇晃', 'tremble': '撑不住发抖', 'sigh': '叹气垂头', 'pant': '撑着膝盖喘气', 'fall': '向前扑倒，how=back 是向后坐倒', 'collapse': '腿一软坐到地上', 'sleep': '睡着'},
     '头和手': {'nod': '点头', 'shake_head': '摇头', 'look': '只转头看 to；how=up 抬头', 'peek': '探身子偷看 to，再假装没看', 'ignore': '扭过头假装没事', 'wave': '挥手', 'beckon': '招手叫人过来', 'point': '指着 to', 'cross_arms': '抱臂', 'hands_on_hips': '叉腰', 'hands_behind': '背着手', 'facepalm': '捂脸', 'cover_eyes': '双手捂眼，how=peek 留条缝', 'cover_mouth': '捂嘴', 'clap': '鼓掌（times 下）', 'high_five': '和 to 击掌', 'fist_bump': '和 to 碰拳', 'salute': '敬礼', 'flex': '秀肌肉', 'cheer': '举起双臂欢呼', 'shrug': '摊手', 'think': '托着下巴想', 'scratch_head': '挠头', 'count': '伸出手指数数，数到 times', 'whisper': '凑近 to 说悄悄话', 'thumbs_up': '竖大拇指', 'clasp': '双手合十', 'tie_laces': '蹲下系鞋带', 'say': '对着 to 说话', 'shout': '大喊（obj 可以是喇叭）', 'knock': '敲 to', 'blow': '吹气'},
@@ -34,7 +34,7 @@ FACES = {'calm': '平静', 'happy': '开心', 'proud': '得意', 'shock': '吓�
 FXS = {'sweat': '冒汗', 'sparkle': '闪光', 'puff': '扬灰', 'impact': '砰', 'question': '问号', 'exclaim': '叹号', 'zzz': '打呼', 'stars': '眼冒金星', 'note': '音符', 'breath': '呼气', 'bulb': '灵光一闪'}
 
 DOES = {verb: zh for group in VERBS.values() for verb, zh in group.items()}
-MAX_STEPS = 7
+MAX_STEPS = 6
 NAMES = {'milo': '米洛', 'rhea': '芮雅', 'juno': '朱诺', 'kai': '阿凯', 'noa': '诺亚', 'coach': '教练'}
 
 # How each of them moves. With the sound off and the words hidden, this is what tells them apart.
@@ -65,7 +65,7 @@ def _list(words):
 DIRECTOR = f"""你是动画的动作导演。健身房小队里的卡通角色决定做一件事，你把它排成一小段无声表演，让人关掉文字也看得懂。
 
 怎么排：
-- 3 到 {MAX_STEPS} 步，一共四到九秒。先把人带到该在的地方，转向该面对的东西，再做主要的动作，最后留一个反应（停一下、看一眼、换个表情）。
+- 3 到 5 步最好，最多 {MAX_STEPS} 步，一共四到八秒，手机上没人等得了更久。先把人带到该在的地方，转向该面对的东西，再做主要的动作，最后留一个反应（停一下、看一眼、换个表情）。鞠躬、点头、站好这类过场，不是那句话里写的就不加。
 - 文字里写到的每一件看得见的事都要有对应的一步：对着镜子鞠躬，就要走到镜子前、转过去、弯腰、停住。不要用点头、站着代替。
 - 笑点那一步要给足：前面停一下，后面留时间。
 - 东西自己也会动：who 写东西的名字，do 从"东西会发生的事"里选。

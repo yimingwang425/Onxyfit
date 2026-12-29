@@ -11,6 +11,8 @@ import com.yxw1268.fyp.domain.FoodLog;
 import com.yxw1268.fyp.domain.Plan;
 import com.yxw1268.fyp.domain.ProgressLog;
 import com.yxw1268.fyp.domain.ReviewReminder;
+import com.yxw1268.fyp.domain.Squad;
+import com.yxw1268.fyp.domain.SquadMessage;
 import com.yxw1268.fyp.domain.Subscription;
 import com.yxw1268.fyp.domain.SupportMessage;
 import com.yxw1268.fyp.domain.SupportThread;
@@ -56,7 +58,10 @@ public class DataExportService {
         // when the review last asked the model; the note it found is exported as the coach's note
         "linkKey",
         "linkNoteId",
-        "askedCount"
+        "askedCount",
+        // who is typing right now
+        "busyThread",
+        "busyUntil"
     );
 
     private final EntityManager em;
@@ -85,6 +90,8 @@ public class DataExportService {
         m.put(AgentToken.class, "e.user.login");
         m.put(SupportThread.class, "e.user.login");
         m.put(SupportMessage.class, "e.thread.user.login");
+        m.put(Squad.class, "e.user.login");
+        m.put(SquadMessage.class, "e.squad.user.login");
         return m;
     }
 

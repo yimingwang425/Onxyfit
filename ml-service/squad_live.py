@@ -172,13 +172,14 @@ def step(body, llm, llm_json, pool, note=lambda *_: None):
         only = {**state, 'partners': {who: state['partners'][who]}}
         more = squad.step(scene, only, llm, llm_json, pool, note, start)
     elif kind == 'hello':
-        met = [b['who'] for b in beats]
-        who = next((p for p in state['partners'] if p not in met), None)
+        # somebody who has been here before does not make an entrance again when the other place changes hands
+        new = [p for p, me in state['partners'].items() if not me['stages'] and not me['lines']]
+        who = next(iter(new), None)
         beat = squad.partner_turn(who, {**scene, 'only_act': True}, state, llm, note) if who else None
         if beat:
             squad.stage(beat, state, llm, llm_json, note)
             squad.commit(beat, scene, state)
-        more = bool(beat) and len(met) + 1 < len(state['partners'])
+        more = bool(beat) and len(new) > 1
     elif kind == 'after':
         if not beats:
             settle(scene, state, body.get('logs') or [])
@@ -190,7 +191,8 @@ def step(body, llm, llm_json, pool, note=lambda *_: None):
                     squad.commit(beat, scene, state)
             list(pool.map(lambda p: squad.reflect(p, scene, state, llm), state['partners']))
     else:
-        more = squad.step(scene, state, llm, llm_json, pool, note, start)
+        allowed = {p: me for p, me in state['partners'].items() if p not in (body.get('muted') or ())}
+        more = squad.step(scene, {**state, 'partners': allowed}, llm, llm_json, pool, note, start) if allowed else False
 
     if danger:
         found = danger.result()

@@ -35,6 +35,9 @@ public class MlServiceClient {
     // A photo can take a retry of a 40 s model call
     private final RestTemplate foodTemplate = restTemplate(10_000, 90_000);
 
+    // Several agents think in one round, and may be sent back once
+    private final RestTemplate squadTemplate = restTemplate(10_000, 90_000);
+
     private final String baseUrl;
     private final String token;
 
@@ -88,6 +91,19 @@ public class MlServiceClient {
     /** Which of the coach's notes explains a pattern of the weekly review: {"link": {"note", "pattern"} or null}. */
     public Map<String, Object> reviewLink(AiConsent consent, Map<String, Object> request) {
         return post(quickTemplate, "/api/review/link", request);
+    }
+
+    /**
+     * One round of the training squad: {"beats", "more", "memory"}, or {"danger"} when what the user wrote
+     * may mean they are in danger, in which case nobody answers in character.
+     */
+    public Map<String, Object> squadStep(AiConsent consent, Map<String, Object> request, String traceId) {
+        return post(squadTemplate, "/api/squad/step", request, traceId);
+    }
+
+    /** The moves that act out a message already sent: {"steps", "memory"}. */
+    public Map<String, Object> squadDraw(AiConsent consent, Map<String, Object> request, String traceId) {
+        return post(squadTemplate, "/api/squad/draw", request, traceId);
     }
 
     /** Ask for one meal to replace another. */

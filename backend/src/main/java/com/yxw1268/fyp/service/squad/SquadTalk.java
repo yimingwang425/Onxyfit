@@ -1,0 +1,280 @@
+package com.yxw1268.fyp.service.squad;
+
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.yxw1268.fyp.domain.Squad;
+import com.yxw1268.fyp.domain.SquadMessage;
+import com.yxw1268.fyp.domain.UserProfile;
+import com.yxw1268.fyp.repository.SquadMessageRepository;
+import com.yxw1268.fyp.repository.SquadRepository;
+import com.yxw1268.fyp.repository.UserProfileRepository;
+import com.yxw1268.fyp.service.AiConsent;
+import com.yxw1268.fyp.service.MlServiceClient;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.scheduling.annotation.Async;
+import org.springframework.stereotype.Component;
+
+/**
+ * The squad talking: asks the agents for one round at a time and puts each message in the chat as it comes,
+ * so the app can show them one after another. One conversation at a time per squad; what the user writes
+ * meanwhile is picked up before the turn is given back. Runs outside the request that started it.
+ */
+@Component
+public class SquadTalk {
+
+    public static final String GROUP = "group";
+    public static final String USER = "user";
+    public static final String APP = "app";
+    /** What a user wrote that the partners must never see again: the safety card answered it. */
+    public static final String HELD = "held";
+    public static final String DANGER = "danger";
+
+    private static final Logger LOG = LoggerFactory.getLogger(SquadTalk.class);
+    private static final Duration TURN = Duration.ofMinutes(3);
+    /** Nobody writes first for this long after a message that got the safety card. */
+    static final Duration PAUSE_AFTER_DANGER = Duration.ofDays(7);
+    private static final int MAX_ROUNDS = 6;
+    private static final int MAX_EXCHANGES = 5;
+    private static final int ROOM = 30;
+
+    private final SquadRepository squads;
+    private final SquadMessageRepository messages;
+    private final UserProfileRepository profiles;
+    private final SquadFacts facts;
+    private final MlServiceClient ml;
+    private final ObjectMapper json;
+
+    public SquadTalk(
+        SquadRepository squads,
+        SquadMessageRepository messages,
+        UserProfileRepository profiles,
+        SquadFacts facts,
+        MlServiceClient ml,
+        ObjectMapper json
+    ) {
+        this.squads = squads;
+        this.messages = messages;
+        this.profiles = profiles;
+        this.facts = facts;
+        this.ml = ml;
+        this.json = json;
+    }
+
+    /**
+     * @param kind hello, soon, after, rest, missed or away; null to only answer what the user wrote
+     * @param proactive nobody asked for it: it counts against how often the squad may write first
+     */
+    @Async(SquadExecutor.NAME)
+    public void start(Long squadId, String login, String kind, boolean proactive) {
+        String thread = GROUP;
+        for (int i = 0; i < MAX_EXCHANGES; i++) {
+            if (squads.claim(squadId, thread, Instant.now(), Instant.now().plus(TURN)) == 0) return; // whoever is talking will see it
+            boolean spoke;
+            try {
+                if (kind != null) {
+                    speak(squadId, login, GROUP, kind, proactive, List.of());
+                    kind = null;
+                }
+                spoke = answer(squadId, login);
+            } catch (RuntimeException e) {
+                LOG.warn("Squad {} could not talk: {}", squadId, e.getMessage());
+                return;
+            } finally {
+                squads.release(squadId);
+            }
+            // something written between the last look and giving the turn back would otherwise wait for ever
+            if (!spoke || unanswered(squadId).isEmpty()) return;
+        }
+    }
+
+    private List<SquadMessage> unanswered(Long squadId) {
+        return messages.findBySquadIdAndSenderAndSeenFalseOrderByIdAsc(squadId, USER);
+    }
+
+    /** Answers everything the user wrote; false when the agents could not be reached. */
+    private boolean answer(Long squadId, String login) {
+        for (int i = 0; i < MAX_EXCHANGES; i++) {
+            List<SquadMessage> waiting = unanswered(squadId);
+            if (waiting.isEmpty()) return true;
+            String thread = waiting.get(0).getThread();
+            List<SquadMessage> here = waiting.stream().filter(m -> m.getThread().equals(thread)).toList();
+            if (!speak(squadId, login, thread, GROUP.equals(thread) ? "chat" : "direct", false, here)) return false;
+        }
+        return true;
+    }
+
+    private boolean speak(Long squadId, String login, String thread, String kind, boolean proactive, List<SquadMessage> asked) {
+        UserProfile profile = profiles.findOneByUserLogin(login).orElse(null);
+        Optional<AiConsent> consent = AiConsent.of(profile);
+        Squad squad = squads.findById(squadId).orElse(null);
+        if (squad == null || consent.isEmpty()) return false;
+        Map<String, Object> body = new LinkedHashMap<>(facts.of(squad, profile, SquadFacts.local(squad, Instant.now())));
+        body.put("kind", kind);
+        body.put("partners", list(squad.getPartners()));
+        body.put("muted", proactive ? list(squad.getMuted()) : List.of());
+        if ("direct".equals(kind)) body.put("with", thread);
+        List<Map<String, Object>> room = room(squadId, thread, asked);
+        int since = asked.size();
+        asked.forEach(m -> room.add(line(m)));
+        String memory = squad.getMemory();
+        String trace = UUID.randomUUID().toString();
+        List<SquadMessage> unread = new ArrayList<>(asked);
+        boolean more = true;
+        for (int round = 0; round < MAX_ROUNDS && more; round++) {
+            squads.keepTurn(squadId, thread, Instant.now().plus(TURN));
+            body.put("room", room);
+            body.put("since", since);
+            body.put("memory", parse(memory));
+            Map<String, Object> said = ml.squadStep(consent.orElseThrow(), body, trace);
+            if (said.get("danger") instanceof String danger) {
+                hold(squadId, thread, unread, danger);
+                return true;
+            }
+            if (!(said.get("beats") instanceof List<?> beats)) return round > 0;
+            // read by the squad: from here the user sees that it arrived
+            unread.forEach(m -> m.setSeen(true));
+            messages.saveAll(unread);
+            unread.clear();
+            memory = write(said.get("memory"));
+            squads.remember(squadId, memory);
+            for (Object raw : beats) {
+                if (!(raw instanceof Map<?, ?> beat)) continue;
+                SquadMessage m = save(squadId, thread, beat, proactive);
+                room.add(line(m));
+                since++;
+                if (beat.get("stage") != null && beat.get("steps") == null) {
+                    memory = draw(squadId, consent.orElseThrow(), body, memory, m, beat, trace);
+                }
+            }
+            more = Boolean.TRUE.equals(said.get("more"));
+            // the user went on writing: that is part of this conversation
+            List<SquadMessage> added = asked.isEmpty() ? List.of() : unanswered(squadId).stream().filter(m -> m.getThread().equals(thread)).toList();
+            if (!added.isEmpty()) {
+                unread.addAll(added);
+                added.forEach(m -> room.add(line(m)));
+                since += added.size();
+                more = true;
+            }
+        }
+        return true;
+    }
+
+    /** The words are already on the phone; this adds the picture. Without it the message stays as it is. */
+    private String draw(Long squadId, AiConsent consent, Map<String, Object> body, String memory, SquadMessage m, Map<?, ?> beat, String trace) {
+        try {
+            Map<String, Object> drawn = ml.squadDraw(consent, Map.of("partners", body.get("partners"), "memory", parse(memory), "beat", beat), trace);
+            Map<String, Object> payload = parse(m.getPayload());
+            payload.remove("drawing");
+            if (drawn.get("steps") instanceof List<?> steps && !steps.isEmpty()) payload.put("steps", steps);
+            m.setPayload(write(payload));
+            messages.save(m);
+            String after = write(drawn.get("memory"));
+            squads.remember(squadId, after);
+            return after;
+        } catch (RuntimeException e) {
+            LOG.info("Squad picture left out: {}", e.getMessage());
+            Map<String, Object> payload = parse(m.getPayload());
+            payload.remove("drawing");
+            m.setPayload(write(payload));
+            messages.save(m);
+            return memory;
+        }
+    }
+
+    /** Fixed words answer, chosen by the app from the kind: no character, and nothing a model wrote. */
+    private void hold(Long squadId, String thread, List<SquadMessage> written, String danger) {
+        written.forEach(m -> {
+            m.setKind(HELD);
+            m.setSeen(true);
+        });
+        messages.saveAll(written);
+        SquadMessage card = fresh(squadId, thread, APP, DANGER, "");
+        card.setPayload(write(Map.of("danger", danger)));
+        messages.save(card);
+        squads.pause(squadId, Instant.now().plus(PAUSE_AFTER_DANGER));
+        LOG.info("Squad {} showed the safety card", squadId); // which kind stays out of the log
+    }
+
+    private SquadMessage save(Long squadId, String thread, Map<?, ?> beat, boolean proactive) {
+        SquadMessage m = fresh(squadId, thread, String.valueOf(beat.get("who")), String.valueOf(beat.get("form")), text(beat.get("say"), 600));
+        m.setProactive(proactive);
+        Map<String, Object> payload = new LinkedHashMap<>();
+        for (String key : List.of("stage", "prop", "steps", "options", "board", "bet")) {
+            if (beat.get(key) != null) payload.put(key, beat.get(key));
+        }
+        if (beat.get("stage") != null && beat.get("steps") == null) payload.put("drawing", true);
+        m.setPayload(payload.isEmpty() ? null : write(payload));
+        return messages.save(m);
+    }
+
+    SquadMessage fresh(Long squadId, String thread, String sender, String kind, String content) {
+        SquadMessage m = new SquadMessage();
+        m.setSquad(squads.getReferenceById(squadId));
+        m.setThread(thread);
+        m.setSender(sender);
+        m.setKind(kind);
+        m.setContent(content);
+        m.setCreatedAt(Instant.now());
+        return m;
+    }
+
+    /** What was said before, without what the safety card answered and without what is about to be asked. */
+    private List<Map<String, Object>> room(Long squadId, String thread, List<SquadMessage> asked) {
+        List<SquadMessage> recent = new ArrayList<>(messages.findBySquadIdAndThreadOrderByIdDesc(squadId, thread, PageRequest.of(0, ROOM)));
+        Collections.reverse(recent);
+        List<Long> skip = asked.stream().map(SquadMessage::getId).toList();
+        return new ArrayList<>(
+            recent.stream().filter(m -> !skip.contains(m.getId()) && !APP.equals(m.getSender()) && !HELD.equals(m.getKind())).map(this::line).toList()
+        );
+    }
+
+    private Map<String, Object> line(SquadMessage m) {
+        Map<String, Object> b = new LinkedHashMap<>();
+        b.put("who", m.getSender());
+        b.put("form", m.getKind());
+        b.put("say", m.getContent());
+        Map<String, Object> payload = parse(m.getPayload());
+        for (String key : List.of("stage", "prop", "options")) {
+            if (payload.get(key) != null) b.put(key, payload.get(key));
+        }
+        return b;
+    }
+
+    static List<String> list(String csv) {
+        return csv == null || csv.isBlank() ? List.of() : Arrays.asList(csv.split(","));
+    }
+
+    private static String text(Object value, int max) {
+        String s = value == null ? "" : String.valueOf(value);
+        return s.length() <= max ? s : s.substring(0, max);
+    }
+
+    @SuppressWarnings("unchecked")
+    Map<String, Object> parse(String s) {
+        try {
+            return s == null ? new LinkedHashMap<>() : json.readValue(s, LinkedHashMap.class);
+        } catch (JsonProcessingException e) {
+            return new LinkedHashMap<>();
+        }
+    }
+
+    String write(Object value) {
+        try {
+            return json.writeValueAsString(value == null ? Map.of() : value);
+        } catch (JsonProcessingException e) {
+            return "{}";
+        }
+    }
+}

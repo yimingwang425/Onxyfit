@@ -24,6 +24,7 @@ interface PropKey { t0: number; t1: number; by?: Actor; grip?: Grip; pos?: V3; a
 const PARTNERS = Object.keys(LOOKS);
 /** Small enough to come out of a pocket when it is first needed. */
 const POCKET = ['notebook', 'pen', 'paper', 'coin', 'key', 'phone', 'tape', 'medal', 'sunglasses', 'paper_hat', 'stopwatch', 'flower', 'ruler', 'sticky', 'egg', 'charger', 'umbrella', 'tube', 'pebble', 'calculator', 'level', 'scissors'];
+const HEAVY = ['dumbbell', 'kettlebell'], SMALL = ['trophy', 'medal', 'water', 'cup', 'coin', 'egg', 'notebook', 'laptop', 'jar', 'metronome', 'flower', 'stopwatch', 'calculator'];
 const WEIGHTS = ['barbell', 'barbell_back', 'dumbbells', 'pulley'];
 /** What a pair of hands that hold something big can go on doing; for anything else it is put down first. */
 const ONE_THING = ['walk', 'run', 'tiptoe', 'turn', 'step_back', 'stomp', 'jog', 'spin', 'jump', 'climb', 'step_down', 'stand', 'get_up', 'pop_up', 'sit', 'lie', 'crouch', 'kneel', 'bow', 'nod', 'shake_head', 'look', 'peek', 'ignore', 'sway', 'tremble', 'sigh', 'sleep', 'wait', 'stay', 'freeze', 'dance', 'say', 'blow', 'read', 'cheer'];
@@ -139,13 +140,24 @@ export class Clip {
   private cutAt = Infinity;
 
   constructor(scene: Scene) {
+    this.build(scene, 1);
+    // a slow character with a lot to do would go on for ever: the same scene, with less time taken over each step
+    if (this.length > COMFORTABLE * MAX_RATE) this.build(scene, clamp(COMFORTABLE * MAX_RATE / this.length, .45, 1));
+    this.rate = clamp(this.length / COMFORTABLE, 1, MAX_RATE); this.duration = this.length / this.rate;
+    this.frame();
+  }
+
+  private build(scene: Scene, pace: number): void {
+    this.things = {}; this.spots = {}; this.insets = []; this.board = []; this.signs = {}; this.cutAt = Infinity; this.missing.length = 0;
+    const look = (c: CharacterId): Look => ({ ...LOOKS[c], tempo: LOOKS[c].tempo * pace });
     const seen = scene.steps.flatMap(s => [s.who, s.to]).filter((n): n is string => !!n && PARTNERS.includes(n));
     const cast = scene.cast.filter(c => seen.includes(c)).concat(seen.filter(c => !scene.cast.includes(c as CharacterId)).filter((c, i, l) => l.indexOf(c) === i) as CharacterId[]);
     const shown = cast.length ? cast : scene.cast.slice(0, 1);
-    this.actors = shown.map((c, i) => new Actor(c, shown.length === 1 ? 0 : shown.length === 2 ? (i ? 66 : -66) : (i - 1) * 92));
+    this.actors = shown.map((c, i) => new Actor(c, shown.length === 1 ? 0 : shown.length === 2 ? (i ? 66 : -66) : (i - 1) * 92, look(c)));
     if (scene.board !== undefined) { this.furnish('board'); this.board.push({ t0: 0, t1: 1e9, v: scene.board }); }
     let start = .25, end = .25;
-    for (const step of scene.steps) {
+    for (const said of scene.steps) {
+      const step = said.hold ? { ...said, hold: said.hold * pace } : { ...said };
       if (!step.together) start = end;
       const began = start, a = this.actors.find(x => x.id === step.who);
       if (a) {
@@ -161,8 +173,7 @@ export class Clip {
         end = Math.max(end, this.happen(step, began));
       }
     }
-    this.length = end + 1.1; this.rate = clamp(this.length / COMFORTABLE, 1, MAX_RATE); this.duration = this.length / this.rate;
-    this.frame();
+    this.length = end + 1.1;
   }
 
   // ---------------------------------------------------------------- where things are
@@ -207,6 +218,7 @@ export class Clip {
   private where(name: string | undefined, a?: Actor): { x: number; z: number; reach: number; yaw?: number } | null {
     if (!name) return null;
     if (name === 'user' || name === 'camera' || name === 'front') return { x: a?.pose.x ?? 0, z: 44, reach: 0, yaw: 0 };
+    if (name === 'self' || name === 'face') return { x: a?.pose.x ?? 0, z: a?.pose.z ?? 0, reach: 0, yaw: a?.pose.yaw ?? 0 };
     if (name === 'away') return { x: a?.pose.x ?? 0, z: -40, reach: 0, yaw: 180 };
     if (name === 'left') return { x: (a?.pose.x ?? 0) - 70, z: 0, reach: 0, yaw: -90 };
     if (name === 'right') return { x: (a?.pose.x ?? 0) + 70, z: 0, reach: 0, yaw: 90 };
@@ -218,7 +230,10 @@ export class Clip {
     if (name === 'board') { const s = this.furnish(name, a), d = (a?.home ?? 0) > 0 ? 1 : -1; return { x: s.x + d * 98, z: -18, reach: 0, yaw: 128 }; }
     if (SET[name]) { const s = this.furnish(name, a); return { x: s.x, z: s.z, reach: SET[name].reach, ...(SET[name].back ? { yaw: 180 } : {}) }; }
     if (PROPS[name]) {
-      if (!this.things[name]) this.thing(name, { t0: 0, t1: 0, pos: [clamp((a?.pose.x ?? 0) + (a && a.home > 0 ? -44 : 44), -150, 150), PROPS[name].foot, 26] });
+      if (!this.things[name]) { // weights come off the rack, small things off the bench or box beside them, the rest off the floor
+        const on = Object.entries(this.spots).find(([n, s]) => Math.abs(s.x - (a?.pose.x ?? 0)) < 100 && (HEAVY.includes(name) ? n === 'dumbbell_rack' : SMALL.includes(name) && ['bench', 'box', 'stool'].includes(n)));
+        this.thing(name, { t0: 0, t1: 0, pos: on ? [on[1].x, PROPS[name].foot + (on[0] === 'dumbbell_rack' ? 60 : SET[on[0]].top!), on[1].z + 3] : [clamp((a?.pose.x ?? 0) + (a && a.home > 0 ? -44 : 44), -150, 150), PROPS[name].foot, 26] });
+      }
       const p = this.propAt(name, a?.t ?? 1e9).pos;
       return { x: p[0], z: p[2] - 6, reach: 24 };
     }
@@ -452,9 +467,9 @@ export class Clip {
       case 'read': case 'flip': { const n = prop ?? 'notebook'; this.have(a, n, n === 'laptop' ? 'both' : 'L'); this.open(n, a.t); a.to(.3, { hl: 'desk', hr: s.do === 'flip' ? 'desk' : a.hr, headPitch: 24 }); if (s.do === 'flip') for (let i = 0; i < (times || 2); i++) a.to(.13, { hr: [-8, 74, 32] }, { raw: true }).to(.16, { hr: 'desk' }, { raw: true }); this.write(n, s.text, a.t); a.wait(s.text ? 1.8 : 1); break; }
       case 'close': { const n = prop ?? 'notebook'; this.have(a, n, n === 'laptop' ? 'both' : 'L'); a.to(.3, { hl: 'desk', hr: 'desk', headPitch: 16 }); { const [, y, z] = a.pose.handL; a.to(.2, { hl: [16, y, z], hr: [20, y + 2, z] }).to(.14, { hl: [5, y, z], hr: [5, y, z] }, { raw: true }); } this.key(n, { ...this.last(n), t0: a.t, t1: a.t, broken: true }); a.wait(.45); back(.3); break; }
       case 'lower': { // the way down is the whole exercise
-        const n = prop ?? 'dumbbell', low = PROPS[n].foot + 4; up(); this.have(a, n, 'both'); a.turnTo(a.home > 0 ? -40 : 40).to(.5, { hl: [6, 96, 30], hr: [6, 96, 30], headPitch: 14 }).wait(.3);
-        if (how === 'stuck') { a.to(1.1 * slow, { hip: 58, back: 9, pitch: 24, hl: [6, 60, 34], hr: [6, 60, 34], headPitch: 20 }, { ease: 0 }).wait(.7); a.to(.6, { hip: 73, back: 0, pitch: a.look.slump * .7, hl: [6, 92, 30], hr: [6, 92, 30], headPitch: 4 }, { ease: 0 }); }
-        else { a.to(1.6 * slow, { hip: 36, back: 18, pitch: 50, knees: .35, hl: [6, low + 4, 36], hr: [6, low + 4, 36], headPitch: 0 }, { ease: 0, extra }); const q = this.ahead(a, 34, PROPS[n].foot); this.land(n, a.t, q, { d: .12, rot: 0 }); a.wait(.4).to(.6, { ...a.rest(), back: 0, knees: .15, hl: 'side', hr: 'side' }); }
+        const n = prop ?? 'dumbbell', low = PROPS[n].foot + 4, d = Math.min(1.25, slow) * Math.sqrt(a.look.tempo); up(); this.have(a, n, 'both'); a.turnTo(a.home > 0 ? -40 : 40).to(.5, { hl: [6, 96, 30], hr: [6, 96, 30], headPitch: 14 }).wait(.3);
+        if (how === 'stuck') { a.to(1.3 * d, { hip: 58, back: 9, pitch: 24, hl: [6, 60, 34], hr: [6, 60, 34], headPitch: 20 }, { ease: 0, raw: true }).wait(.6); a.to(.6, { hip: 73, back: 0, pitch: a.look.slump * .7, hl: [6, 92, 30], hr: [6, 92, 30], headPitch: 4 }, { ease: 0 }); }
+        else { a.to(1.9 * d, { hip: 36, back: 18, pitch: 50, knees: .35, hl: [6, low + 4, 36], hr: [6, low + 4, 36], headPitch: 0 }, { ease: 0, raw: true, extra }); const q = this.ahead(a, 34, PROPS[n].foot); this.land(n, a.t, q, { d: .12, rot: 0 }); a.wait(.4).to(.6, { ...a.rest(), back: 0, knees: .15, hl: 'side', hr: 'side' }); }
         break; }
       case 'measure': { const n = prop && prop !== target ? prop : 'ruler', w = this.where(target, a); if (w && target) this.go(a, target); this.have(a, n, 'both'); const flat = !!target && (!!PROPS[target] || (SET[target]?.top ?? 99) < 60);
         if (flat && a.posture === 'stand') a.to(.4, { hip: 48, back: 14, pitch: 40, headPitch: 6 }); const y = flat ? Math.max(20, (SET[target!]?.top ?? 16) + 14) : 110;
@@ -472,6 +487,7 @@ export class Clip {
       case 'wipe': { if (prop) this.have(a, prop, 'R'); else if (target !== 'face') this.have(a, 'towel', 'R'); if (!target || target === 'face') a.to(.25, { hr: 'brow' }).act(.8, (_u, t, p) => { p.handR[0] += Math.sin(t * 9) * 8; }); else { this.go(a, target); a.to(.2, { hr: PROPS[target] ? 'low' : 'high' }).act(1.2, (_u, t, p) => { p.handR[0] += Math.sin(t * 9) * 14; p.handR[1] += Math.cos(t * 9) * 7; }); if (target === 'board') this.board.push({ t0: a.t - .5, t1: 1e9, v: '' }); } back(); break; }
       case 'stick': { const n = prop ?? 'paper', w = target ?? 'board'; this.have(a, n, 'R'); this.go(a, w); a.to(.25, { hr: 'high' }); if (SET[w]) { const q = this.where(w, a)!; this.land(n, a.t, [w === 'board' ? q.x * .5 : q.x, w === 'board' ? 122 : 100, w === 'board' ? -49 : q.z + 3], { d: .1, rot: 6 }); for (let i = 0; i < 2; i++) a.to(.1, { hr: 'fwd' }, { raw: true }).to(.1, { hr: 'high' }, { raw: true }); } if (s.text) this.write(n, s.text, a.t); a.turnTo(0); back(); break; }
       case 'straighten': case 'press_down': {
+        if (s.do === 'straighten' && prop && (SET[target ?? '']?.top ?? 0) > 20) { this.perform(a, { ...s, do: 'place' }); break; } // its right place is up there
         const sheet = ['paper', 'sticky'].find(x => x === prop || (!prop || prop === target) && Object.values(a.holding).includes(x)), wall = target ?? prop;
         if (sheet && ['board', 'mirror', 'door', 'locker'].includes(wall ?? '')) { this.perform(a, { ...s, do: 'stick', obj: sheet, to: wall }); break; }
         // what is still in the hands goes on the floor first

@@ -32,7 +32,7 @@ HAPPENS = {'roll': '滚走', 'slip': '滑走', 'fall': '倒下或掉下来', 'hi
 POINTS = {'user': '屏幕外的你', 'self': '自己胸口', 'left': '左边', 'right': '右边', 'center': '中间', 'floor': '地上', 'face': '自己的脸', 'away': '背对大家'}
 HOWS = {'slow': '慢', 'fast': '快', 'big': '幅度大', 'small': '幅度小', 'shaky': '发抖', 'stuck': '卡住', 'sneaky': '偷偷', 'tired': '拖着脚', 'peek': '留条缝', 'back': '向后', 'face_down': '脸朝下', 'up': '朝上'}
 FACES = {'calm': '平静', 'happy': '开心', 'proud': '得意', 'shock': '吓一跳', 'strain': '咬牙', 'deadpan': '面无表情', 'sleepy': '困', 'sad': '难过', 'dizzy': '晕', 'shut': '闭眼', 'suspicious': '怀疑', 'focus': '专注'}
-FXS = {'sweat': '冒汗', 'sparkle': '闪光', 'puff': '扬灰', 'impact': '砰', 'question': '问号', 'exclaim': '叹号', 'zzz': '打呼', 'stars': '眼冒金星', 'note': '音符', 'breath': '呼气', 'bulb': '灵光一闪', 'confetti': '彩纸纷飞'}
+FXS = {'sweat': '冒汗', 'sparkle': '闪光', 'puff': '扬灰', 'impact': '砰', 'question': '问号', 'exclaim': '叹号', 'zzz': '打呼', 'stars': '眼冒金星', 'note': '音符', 'breath': '呼气', 'bulb': '灵光一闪', 'confetti': '彩纸纷飞（只有庆典才用）'}
 
 DOES = {verb: zh for group in VERBS.values() for verb, zh in group.items()}
 MAX_STEPS = 6

@@ -200,6 +200,17 @@ def repeats(text, earlier):
     return None
 
 
+def _opening(text):
+    zh = re.sub(r'[^\u4e00-\u9fff]', '', text)[:2]
+    return zh if len(zh) == 2 else ' '.join(re.findall(r"[a-z']+", text.lower())[:3])
+
+
+def same_opening(text, lately):
+    """The words a line starts with, when one of the last few started with them too: a character, not a formula."""
+    mine = _opening(text)
+    return mine if len(mine) >= 2 and mine in [_opening(line) for line in lately] else None
+
+
 def problems(who, text, facts, private=(), earlier=(), numbers='all'):
     """
     Why a line may not be shown, as told to the agent that wrote it; empty when it may. numbers: which ones must
@@ -503,7 +514,7 @@ def partner_turn(who, scene, state, llm, note=lambda *_: None, feedback=None, mu
     before = '\n'.join(_line(b) for b in state['room'][-12:] if b not in scene['beats']) or '（没有）'
     messages = [{'role': 'system', 'content': partner_system(who, state.get('lang'))},
                 {'role': 'user', 'content': f"现在：{json.dumps(facts, ensure_ascii=False)}\n\n只有你知道：{json.dumps(private, ensure_ascii=False)}\n\n以前的房间：\n{before}\n\n这一次的房间：\n{room}\n\n" + (ARRIVED_RULES + '\n\n你来决定。' if arrived else f"你和用户立了约，用户做到了。你现在就兑现：{must}。当场把这件事做出来，不推到下次，也不换成别的；怎么做得好笑，你定。" if must else CHAT_RULES + ('\n\n' + FORMER_RULES if scene.get('former') else '') + ('\n\n用户在等人回他，你来回。' if scene.get('answer') or scene['kind'] == 'direct' else '\n\n轮到你决定了：你来回，还是让别人回（stay_quiet）。教练在群里，训练上的问题他会答。') if chat else '轮到你决定了。') + ('\n\n' + PAST_RULES if 'yourPastSquads' in private else '') + (f"\n\n你刚才想做的是：{feedback[0]}\n观众没买账：{feedback[1]}\n换一个更好的，或者 stay_quiet。" if feedback else '')}]
-    diary, looked, wrong = [], [], 0
+    diary, looked, wrong, asked_anew = [], [], 0, False
     for step in range(4):
         message = llm(messages, tools, 'required')
         if message is None:
@@ -532,7 +543,12 @@ def partner_turn(who, scene, state, llm, note=lambda *_: None, feedback=None, mu
                 return {'who': who, 'quiet': True, 'why': str(args.get('why') or '')[:80], 'diary': diary}
             elif beat is None and name in {t['function']['name'] for t in tools}:
                 made, bad = _beat(who, name, args, scene, state, _partner_facts(facts, private, state, looked), private)
-                if bad:
+                again = None if bad or asked_anew or chat else same_opening(made['say'], state['partners'][who]['lines'][-4:])
+                if again:  # once: a second time it may stand
+                    asked_anew = True
+                    note(who, f'opens as before: {again}')
+                    results.append((name, args, call_id, f'最近几次开头都是"{again}"，听着像套话。意思不变，换个开法再来一遍。'))
+                elif bad:
                     wrong += 1
                     note(who, 'held: ' + '；'.join(bad))
                     results.append((name, args, call_id, '不行：' + '；'.join(bad) + '。换一个做法，或者 stay_quiet。'))

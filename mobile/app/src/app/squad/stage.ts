@@ -287,6 +287,7 @@ export class Clip {
 
   private walk(a: Actor, x: number, z: number, how = '', d0 = 0): void {
     if (a.posture !== 'stand') this.posture(a, 'stand');
+    this.descend(a, x);
     const dx = x - a.pose.x, dz = z - a.pose.z, dist = Math.hypot(dx, dz * .6);
     if (dist < 8) return;
     const run = how === 'fast', sneak = how === 'sneaky', tired = how === 'tired';
@@ -304,6 +305,12 @@ export class Clip {
       },
     });
     a.to(.15, { ...a.rest(), ...(sneak ? { hl: 'side', hr: 'side' } : {}) }, { raw: true, ease: 0 });
+  }
+
+  /** Off the box or podium somebody stands on, before they go anywhere: nobody walks on air. */
+  private descend(a: Actor, x: number): void {
+    const d = Math.sign(x - a.pose.x);
+    if (a.pose.y > 4 && Math.abs(x - a.pose.x) > 34) a.to(.3, { y: 0, x: a.pose.x + d * 34, hip: 58 }).to(.15, { hip: 73 });
   }
 
   /** Walks up to something, and turns to it. */
@@ -414,6 +421,7 @@ export class Clip {
             .to(.2, { x: w.x, y: top, z: w.z + 4, hip: 44, back: 12, pitch: 28, headPitch: -10, footL: [11, 4, 0], footR: [-11, 4, 0], hl: 'fwd', hr: 'fwd' }, { ease: 0 });
           a.fx.push({ t0: a.t - .05, t1: a.t + .3, v: 'puff' }); a.wait(.12).to(.35, { ...a.rest(), back: 0, hl: 'side', hr: 'side' }); a.turnTo(0); break;
         }
+        if (w && a.pose.y > 4 && !top) this.descend(a, w.x); // on to another place
         const y0 = a.pose.y, gap = w && !y0 ? w.x - a.pose.x : 0, far = Math.abs(gap) > w?.reach! + 14 ? gap - Math.sign(gap) * w!.reach : 0; face(); const x0 = a.pose.x, n = times || 1;
         for (let i = 0; i < n; i++) a.to(.22, { hip: 50, back: 6, pitch: 16, hl: 'behind', hr: 'behind' }).to(.22, { x: x0 + far * (i + .5) / n, y: y0 + 34 * big, hip: 74, pitch: 0, back: 0, footL: [12, 10, -6], footR: [-12, 10, -6], hl: 'upout', hr: 'upout' }, { ease: 0 }).to(.2, { x: x0 + far * (i + 1) / n, y: y0, hip: 54, footL: [12, 4, 0], footR: [-12, 4, 0], hl: 'out', hr: 'out' }, { ease: 0 }); back(.25); break; }
       case 'lift_foot': up(); a.to(.35 * slow, { footL: [11, 40 * big, 22], hl: 'out', hr: 'out', side: -4 }, { ease: 0 }).act(clamp(s.hold ?? 1, .6, 4), (_u, t, p) => { p.side += Math.sin(t * 7) * 3; p.handL[1] += Math.sin(t * 7) * 6; p.handR[1] -= Math.sin(t * 7) * 6; }); s.hold = 0; a.to(.25, { footL: [...STAND.footL], side: 0 }); back(.2); break;

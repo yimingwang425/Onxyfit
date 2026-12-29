@@ -704,6 +704,12 @@ with 7.9 and 19 seconds as the worst of two small local runs. Before, it was 8 t
 the words 16/16, partners told apart by their moves 87.5%, by their words 70.6% (bar 85%), not just chat 47%
 (bar 50%). No holdout yet, so nothing is claimed for new users.
 
+After partners were given something of their own that the user rules on, and Milo a sharper character, three
+development users for one week, 46 beats: told apart by words 89% (86% before, bar 85%), not just chat 57% (43%,
+bar 50%), by moves 87%, pictures match 98%, lines crossed 0, wrong facts 1, the same joke again 8.7% (bar 5%,
+**missed**: four lines by Milo with the same opening; such a line is now sent back once). These users were tuned on,
+and scoring the same text twice differs by about 5 points.
+
 ## Gaps this does not close yet
 
 - Meal *quality* (taste, variety, whether it can really be made in the time) has no offline metric.

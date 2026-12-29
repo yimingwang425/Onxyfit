@@ -184,3 +184,12 @@ def test_the_watcher_is_told_what_was_never_put_down():
     up = [{'who': 'milo', 'do': 'hold', 'obj': 'dumbbell'}, {'who': 'milo', 'do': 'stand', 'to': 'podium'}]
     assert squad_stage.narrate(up).endswith('2. 米洛站到领奖台上\n结束时：哑铃还拿在米洛手里')
     assert '结束时' not in squad_stage.narrate([up[0], {'who': 'milo', 'do': 'put_down', 'obj': 'dumbbell', 'to': 'podium'}])
+
+
+def test_a_line_that_starts_like_the_last_ones_is_said_another_way_once():
+    st = state()
+    st['partners']['juno']['lines'] = ['都说撸铁。我撸过了。']
+    ask = llm(act('都说找感觉。不在这儿。'), act('垫子底下也找过了，感觉不在。'))
+    assert squad.partner_turn('juno', scene(), st, ask)['say'] == '垫子底下也找过了，感觉不在。' and '套话' in str(ask.sent[1][0])
+    assert squad.partner_turn('juno', scene(), st, llm(act('都说找感觉。不在这儿。'), act('都说收操。收到包里了。')))['say'].startswith('都说')
+    assert squad.same_opening('I packed my shoulders.', ['I packed my bag.']) and not squad.same_opening('I tried it.', ['I packed my bag.'])

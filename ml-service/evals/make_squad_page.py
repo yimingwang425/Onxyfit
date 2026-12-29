@@ -9,7 +9,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 APP = os.path.join(HERE, '..', '..', 'mobile', 'app')
-KEEP = ('who', 'form', 'stage', 'say', 'options', 'on', 'forfeit', 'board', 'thought', 'steps')
+KEEP = ('who', 'form', 'stage', 'say', 'options', 'on', 'forfeit', 'keep', 'board', 'thought', 'steps')
 
 
 def player():

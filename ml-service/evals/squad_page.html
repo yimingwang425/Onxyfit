@@ -27,7 +27,7 @@ button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .do{color:var(--dim);font-size:14px;margin-top:6px}
 .o{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.o span{border:1px solid var(--line);border-radius:99px;padding:5px 12px;font-size:14px}.o .on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .you{justify-content:flex-end}.you p{background:var(--ink);color:var(--bg);border-radius:18px;padding:9px 14px}
-.bet{border:1.5px solid var(--ink);border-radius:14px;padding:10px 12px;margin-top:8px;font-size:15px;max-width:440px}.bet b{display:block}
+.bet{border:1.5px solid var(--ink);border-radius:14px;padding:10px 12px;margin-top:8px;font-size:15px;max-width:440px}.bet b{display:block}.keep{font-weight:600}.keep b{font-size:13px;color:var(--dim);margin-bottom:3px}
 .th{display:none;margin-top:8px;font-size:14px;color:var(--dim);border-top:1px solid var(--line);padding-top:6px;max-width:440px}.behind .th{display:block}
 .none{color:var(--dim);font-size:15px}
 footer{padding:30px 0 60px;color:var(--dim);font-size:14px}
@@ -41,6 +41,7 @@ footer{padding:30px 0 60px;color:var(--dim);font-size:14px}
 <script>
 {
 const DATA = /*DATA*/;
+const KEEPS = {milo:'《健身房生存手册》',rhea:'“没在记”的比分',juno:'奖架',kai:'石子罐',noa:'《最少练多少就够》报告'};
 const NAME = {milo:'米洛',rhea:'芮雅',juno:'朱诺',kai:'阿凯',noa:'诺亚',coach:'教练'};
 const KIND = {before:'练前',training:'训练中，谁都不说话',after:'练完',rest:'休息日',missed:'没来的第二天'};
 const MOOD = {quiet:'，用户今天很累',short:'，只有 25 分钟',good:'，用户状态很好'};
@@ -58,6 +59,7 @@ function message(b, next, partners, board){
   return `<div class="m">${Squad.portrait(b.who, 'calm')}<div><div class="n">${NAME[b.who]}<small>AI</small></div>${clip}`
     + (b.say ? `<p class="say">${esc(b.say)}</p>` : '')
     + (b.form === 'bet' ? `<div class="bet"><b>你做到：${esc(b.on)}</b>${NAME[b.who]}就：${esc(b.forfeit)}</div>` : '')
+    + (b.keep ? `<div class="bet keep"><b>${KEEPS[b.who]}</b>${esc(b.keep)}</div>` : '')
     + (options.length ? `<div class="o">${options.map(o => `<span class="${o === picked ? 'on' : ''}">${esc(o)}</span>`).join('')}</div>` : '')
     + (b.stage || b.thought ? `<div class="th">${b.stage ? `<p>本来想演：${esc(b.stage)}</p>` : ''}${b.thought ? `<p>心里想：${esc(b.thought)}</p>` : ''}</div>` : '') + '</div></div>';
 }

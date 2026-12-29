@@ -121,6 +121,7 @@ Evals against a real model are run by hand before a prompt or model change; see 
 | [Measuring the AI](docs/ai-quality.md): evals, telemetry, results, known gaps | English |
 | [Coach PRD](docs/prd-coach.md) | Chinese |
 | [Food logging PRD](docs/prd-food-log.md) | English |
+| [Training squad PRD](docs/prd-squad.md) (proposal, not built) | Chinese |
 | [Ordering PRD](docs/prd-order.md) · [Content rules, privacy and licences](docs/compliance.md) | Chinese |
 | [Training engine](docs/training-engine.md) · [Energy model](docs/energy-model.md) · [Weekly review](docs/weekly-review.md) · [Form guidance and diet–training coupling](docs/form-and-coupling.md) | Chinese |
 | [Subscription](docs/billing.md) · [MCP server](docs/mcp.md) · [Deployment](docs/deployment.md) | Chinese |

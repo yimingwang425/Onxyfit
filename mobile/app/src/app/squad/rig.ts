@@ -91,8 +91,11 @@ export interface Body {
 export function solve(p: Pose, look: Look): Body {
   const f = torsoOf(p), neck = add(f.hip, f.up, TORSO), w = 17 * look.wide;
   const sL = add(add(neck, f.left, w), f.up, -5), sR = add(add(neck, f.left, -w), f.up, -5);
-  const armL = [sL, ...reach(sL, p.handL, UPPER, FORE, [.55, -.55, -.75])] as [V3, V3, V3];
-  const armR = [sR, ...reach(sR, p.handR, UPPER, FORE, [-.55, -.55, -.75])] as [V3, V3, V3];
+  // Elbows point out, down and a little back, as seen from the chest. A hand reaching the opposite way would make
+  // the elbow flip over, so this direction is one that no hand goes against (it used to be the way to the mouth).
+  const pole = (s: number): V3 => add(add(add([0, 0, 0], f.left, .75 * s), f.up, -.6), f.fwd, -.28);
+  const armL = [sL, ...reach(sL, p.handL, UPPER, FORE, pole(1))] as [V3, V3, V3];
+  const armR = [sR, ...reach(sR, p.handR, UPPER, FORE, pole(-1))] as [V3, V3, V3];
   const hL: V3 = add(f.hip, [8, -2, 0]), hR: V3 = add(f.hip, [-8, -2, 0]);
   const legL = [hL, ...reach(hL, p.footL, THIGH, SHIN, [.12 + p.knees, .1, 1 - p.knees * .7])] as [V3, V3, V3];
   const legR = [hR, ...reach(hR, p.footR, THIGH, SHIN, [-.12 - p.knees, .1, 1 - p.knees * .7])] as [V3, V3, V3];
@@ -148,26 +151,28 @@ function hull(points: [number, number][]): [number, number][] {
 const INK = 'stroke="#000" stroke-linejoin="round" stroke-linecap="round"';
 
 /** Head art on a 100 x 100 card, centred on 50, 47. Side views look right. */
-const HAIR: Record<CharacterId, { front: string; side: string; back: string }> = {
+const HAIR: Record<CharacterId, { front: string; side: string; back: string; beard?: string; tail?: string }> = {
   milo: {
     front: '<path d="M27 40c-2-16 8-25 24-25s25 9 22 24c-3-6-8-9-12-10-3 4-9 5-14 4 1-1 2-3 2-4-8 1-16 4-22 11z"/>',
     side: '<path d="M30 52c-7-20 1-37 21-37 13 0 21 7 21 17-6 0-9-3-11-4-3 5-9 6-13 5 0 6-2 9-5 12-2-2-6-1-6 2 0 3 2 4 3 5-3 3-7 4-10 0z"/>',
-    back: '<path d="M27 44c-3-18 7-29 23-29s26 11 23 29c0 9-3 16-6 21-5 3-29 3-34 0-3-5-6-12-6-21z"/>',
+    back: '<path d="M27 44c-3-18 7-29 23-29s26 11 23 29c0 7-2 12-5 16-5 4-9 1-12 4-4-3-8-3-12 0-3-3-7 0-12-4-3-4-5-9-5-16z"/><path d="M50 24c-6 1-9 5-9 10M54 25c5 2 7 6 6 11" fill="none" stroke="#fff" stroke-width="1.600" stroke-linecap="round"/>',
   },
   rhea: {
-    front: '<path d="M27 44c-3-18 7-30 23-30s26 12 23 30c-3-10-8-15-14-17-10 1-24 3-32 17z"/><path d="M68 18c12-6 20 4 17 16-2 9-1 15 4 20-12-1-17-10-15-19 1-7-1-11-6-17z"/>',
+    front: '<path d="M27 44c-3-18 7-30 23-30s26 12 23 30c-3-10-8-15-14-17-10 1-24 3-32 17z"/>',
+    tail: '<path d="M66 20c14-9 22 2 19 14-2 9-1 15 4 20-12-1-17-10-15-19 1-7-1-11-8-15z"/>',
     side: '<path d="M30 50c-6-20 3-36 21-36 13 0 20 7 21 19-8-2-14-5-19-5-1 9-5 16-10 20-4 3-9 5-13 2z"/><path d="M34 24c-14-8-24 2-22 16 1 11-1 18-8 23 15 1 22-9 21-20-1-8 2-12 9-19z"/>',
     back: '<path d="M27 44c-3-18 7-30 23-30s26 12 23 30c0 7-2 12-6 16-10 4-24 4-34 0-4-4-6-9-6-16z"/><path d="M50 34c-11 6-15 30-9 52 3 9 15 9 18 0 6-22 2-46-9-52z" stroke="#fff" stroke-width="3"/><rect x="42" y="29" width="16" height="8" rx="4" fill="#D9563F" stroke="#000" stroke-width="2.200"/>',
   },
   juno: {
     front: '<circle cx="34" cy="28" r="12"/><circle cx="48" cy="20" r="13"/><circle cx="64" cy="26" r="13"/><circle cx="25" cy="42" r="10"/><circle cx="75" cy="41" r="10"/><circle cx="24" cy="55" r="7"/><circle cx="76" cy="55" r="7"/><path d="M33 40c5-8 28-9 34 0v8H33z" fill="#fff"/>',
     side: '<circle cx="34" cy="26" r="13"/><circle cx="50" cy="19" r="13"/><circle cx="64" cy="24" r="10"/><circle cx="26" cy="41" r="13"/><circle cx="31" cy="56" r="11"/><circle cx="42" cy="38" r="11"/>',
-    back: '<circle cx="34" cy="28" r="13"/><circle cx="50" cy="21" r="14"/><circle cx="66" cy="28" r="13"/><circle cx="26" cy="43" r="12"/><circle cx="74" cy="43" r="12"/><circle cx="30" cy="58" r="11"/><circle cx="70" cy="58" r="11"/><circle cx="50" cy="60" r="14"/><circle cx="50" cy="42" r="20"/>',
+    back: '<circle cx="34" cy="28" r="13"/><circle cx="50" cy="21" r="14"/><circle cx="66" cy="28" r="13"/><circle cx="26" cy="43" r="12"/><circle cx="74" cy="43" r="12"/><circle cx="30" cy="58" r="11"/><circle cx="70" cy="58" r="11"/><circle cx="50" cy="60" r="14"/><circle cx="50" cy="42" r="20"/><path d="M34 30q5-7 11-3M54 22q8-2 11 5M30 46q3-7 10-5M48 40q7-6 13 0M66 48q6-3 9 3M40 58q6-6 12-1M58 62q6-4 10 0" fill="none" stroke="#fff" stroke-width="1.600" stroke-linecap="round"/>',
   },
   kai: {
-    front: '<path d="M29 38c0-14 9-22 21-22s21 8 21 22c-2-5-4-7-6-8-9 2-21 2-30 0-2 1-4 3-6 8z"/><path d="M29 52c1 16 10 24 21 24s20-8 21-24c-3 6-6 7-9 6-7-4-17-4-24 0-3 1-6 0-9-6z"/>',
+    front: '<path d="M29 38c0-14 9-22 21-22s21 8 21 22c-2-5-4-7-6-8-9 2-21 2-30 0-2 1-4 3-6 8z"/>',
+    beard: '<path d="M29 52c1 16 10 24 21 24s20-8 21-24c-3 6-6 7-9 6-7-4-17-4-24 0-3 1-6 0-9-6z"/>',
     side: '<path d="M31 48c-5-19 3-32 20-32 12 0 19 6 20 15-9 1-17 0-22-2 0 7-3 10-6 12-1 6-6 9-12 7z"/><path d="M45 50c1 5 5 8 11 7 5-1 11-1 15 0 1 11-6 20-16 20-9 0-13-12-10-27z"/>',
-    back: '<path d="M28 46c-3-19 7-30 22-30s25 11 22 30c-1 5-3 8-5 10-9 3-25 3-34 0-2-2-4-5-5-10z"/>',
+    back: '<path d="M28 46c-3-19 7-30 22-30s25 11 22 30c-1 5-3 8-5 10-9 3-25 3-34 0-2-2-4-5-5-10z"/><path d="M44 26q-6 3-8 9M52 58v3M46 57v3M58 57v3" fill="none" stroke="#fff" stroke-width="1.400" stroke-linecap="round"/>',
   },
   noa: {
     front: '<path d="M25 72c-5-20-6-58 25-58s30 38 25 58c-3 1-6 1-8 0 4-14 4-28-1-37-8 0-18-3-24-9-5 8-11 14-10 28 0 7 1 13 2 18-3 1-6 1-9 0z"/>',
@@ -177,7 +182,7 @@ const HAIR: Record<CharacterId, { front: string; side: string; back: string }> =
   coach: {
     front: '<path d="M27 36c0-14 10-21 23-21s23 7 23 21z"/><path d="M24 37q26-8 52 0" fill="none" stroke="#000" stroke-width="5" stroke-linecap="round"/>',
     side: '<path d="M29 37c0-14 9-22 22-22s21 8 21 20z"/><path d="M64 32h20c3 0 3 6 0 6H62z"/>',
-    back: '<path d="M27 40c-1-16 9-25 23-25s24 9 23 25z"/><path d="M30 44c0 6 2 10 5 13h30c3-3 5-7 5-13z"/>',
+    back: '<path d="M29 40h42c0 9-2 14-5 18-9 3-23 3-32 0-3-4-5-9-5-18z"/><path d="M26 43c-2-18 9-28 24-28s26 10 24 28q-24 5-48 0z"/><path d="M50 16v13M27 38q10 2 14 2M73 38q-10 2-14 2M41 41c0-13 18-13 18 0" fill="none" stroke="#fff" stroke-width="1.800" stroke-linecap="round"/>',
   },
 };
 
@@ -205,20 +210,24 @@ const mouth = (k: CharacterId, x: number, y: number, face: Face, open: number, s
   return `<path transform="translate(${x} ${y}) scale(${s} 1)" d="${MOUTHS[kind]}" fill="${/z$/.test(MOUTHS[kind]) || kind === 'strain' ? '#fff' : 'none'}" stroke="${kind === 'strain' || kind === 'happy' || kind === 'shock' ? '#000' : light}" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/>`;
 };
 
-export type Wear = 'sunglasses' | 'chicken_hat' | 'headset' | 'towel_head' | 'paper_hat';
+/** A white edge under dark hair, so that it does not melt into dark clothes, legs or iron behind it. */
+const halo = (k: CharacterId, view: 'front' | 'side' | 'back', as = (art: string) => art) => `<g stroke="#fff" stroke-width="4.500" stroke-linejoin="round">${as(HAIR[k][view].replace(/ (fill|stroke|stroke-width|stroke-linecap)="[^"]*"/g, ''))}</g>`;
+
+export type Wear = 'sunglasses' | 'blindfold' | 'chicken_hat' | 'headset' | 'towel_head' | 'paper_hat';
 const HEN = '<path d="M36 16c-6-8 2-14 6-9 1-9 11-9 11 0 6-6 13 0 7 9z" fill="#D9563F" stroke="#000" stroke-width="2"/><path d="M26 32c2-22 46-22 48 0z" fill="#fff" stroke="#000" stroke-width="2.400"/>';
+const BLIND = { front: '<path d="M29 38q21-6 42 0v13q-21 6-42 0z" fill="#fff" stroke="#000" stroke-width="2.400" stroke-linejoin="round"/><path d="M31 47q19 5 38 0" fill="none" stroke="#3E7BFA" stroke-width="2"/>', side: '<path d="M30 40q20-3 44-1l2 11q-24 4-45 2z" fill="#fff" stroke="#000" stroke-width="2.400" stroke-linejoin="round"/><path d="M31 48q22 2 44-1" fill="none" stroke="#3E7BFA" stroke-width="2"/><path d="M31 46l-13 8 4 6 11-9z" fill="#fff" stroke="#000" stroke-width="2.200" stroke-linejoin="round"/>' };
 const PAPER = '<path d="M22 30L50 2l28 28q-28-8-56 0z" fill="#fff" stroke="#000" stroke-width="2.400" stroke-linejoin="round"/><path d="M50 2L44 26" stroke="#000" stroke-width="1.600"/>';
 
-export function headArt(k: CharacterId, view: 'front' | 'side' | 'back', face: Face, o: { dx?: number; dy?: number; blink?: boolean; open?: number; wear?: Wear[] } = {}): string {
+export function headArt(k: CharacterId, view: 'front' | 'side' | 'back', face: Face, o: { dx?: number; dy?: number; bow?: number; blink?: boolean; open?: number; wear?: Wear[] } = {}): string {
   const dx = o.dx ?? 0, dy = o.dy ?? 0, wear = o.wear ?? [], hat = wear.includes('chicken_hat'), blink = !!o.blink, open = o.open ?? 0;
-  const over = (hat ? HEN : '') + (wear.includes('paper_hat') ? PAPER : '');
+  const over = (wear.includes('blindfold') ? view === 'side' ? BLIND.side : BLIND.front : '') + (hat ? HEN : '') + (wear.includes('paper_hat') ? PAPER : '');
   if (view === 'back') {
-    return `<path d="M30 42c0-14 8-22 20-22s20 8 20 22c0 20-8 31-20 31S30 62 30 42z" fill="#fff" ${INK} stroke-width="2.600"/>${HAIR[k].back}${over}`
+    return halo(k, 'back') + (k === 'noa' || k === 'juno' ? '' : `<ellipse cx="29" cy="48" rx="4" ry="6" fill="#fff" ${INK} stroke-width="2.200"/><ellipse cx="71" cy="48" rx="4" ry="6" fill="#fff" ${INK} stroke-width="2.200"/>`) + `<path d="M30 42c0-14 8-22 20-22s20 8 20 22c0 20-8 31-20 31S30 62 30 42z" fill="#fff" ${INK} stroke-width="2.600"/>${HAIR[k].back}${over}`
       + (wear.includes('headset') ? '<path d="M27 46c-4-40 50-40 46 0" fill="none" stroke="#000" stroke-width="3.500"/>' : '')
       + (wear.includes('towel_head') ? '<path d="M24 40c-2-34 54-34 52 0l2 28H22z" fill="#fff" stroke="#000" stroke-width="2.400" stroke-linejoin="round"/>' : '');
   }
   if (view === 'side') {
-    return `<path d="M32 44c0-15 8-24 20-24 11 0 18 7 19 17l1 5 5 7c1 2-1 3-4 3l0 5c0 3 0 5-1 7-1 6-8 8-16 8-14 0-24-11-24-28z" fill="#fff" ${INK} stroke-width="2.600"/>`
+    return (hat ? '' : halo(k, 'side')) + `<path d="M32 44c0-15 8-24 20-24 11 0 18 7 19 17l1 5 5 7c1 2-1 3-4 3l0 5c0 3 0 5-1 7-1 6-8 8-16 8-14 0-24-11-24-28z" fill="#fff" ${INK} stroke-width="2.600"/>`
       + (hat ? '' : HAIR[k].side) + `<path d="M41 45c-4-3-8 1-6 6 1 3 4 4 6 2" fill="#fff" ${INK} stroke-width="2"/>`
       + eye(63, 45, face, blink, -1) + brow(63, 45, face, 1) + mouth(k, 66, 61, face, open, .6)
       + (k === 'milo' ? '<g fill="none" stroke="#000" stroke-width="2.400"><circle cx="63" cy="45" r="6.500"/><path d="M56 44L41 47"/></g>' : '')
@@ -226,12 +235,14 @@ export function headArt(k: CharacterId, view: 'front' | 'side' | 'back', face: F
       + (wear.includes('headset') ? '<path d="M44 46c-8-38 18-38 8 0" fill="none" stroke="#000" stroke-width="3.500"/><rect x="37" y="42" width="14" height="16" rx="7" fill="#8A6BD1" stroke="#000" stroke-width="2"/><path d="M46 57q8 10 22 8" fill="none" stroke="#000" stroke-width="2.200"/>' : '')
       + (wear.includes('towel_head') ? '<path d="M28 60c-10-46 46-56 48-26-14 2-22 2-24 34z" fill="#fff" stroke="#000" stroke-width="2.400" stroke-linejoin="round"/>' : '');
   }
-  const ex = 8.5 * (1 - Math.abs(dx) / 40);
-  return `<path d="M30 42c0-14 8-22 20-22s20 8 20 22c0 20-8 33-20 33S30 62 30 42z" fill="#fff" ${INK} stroke-width="2.600"/>${hat ? '' : HAIR[k].front}`
+  const ex = 8.5 * (1 - Math.abs(dx) / 40), bow = o.bow ?? 0, swing = Math.min(1, Math.max(-1, 1 - dx / 3)), tail = HAIR[k].tail;
+  // Looking down shows more of the crown and brings the face lower; it never takes the face away
+  const brim = k === 'coach' ? ` translate(${n1(dx * .35)} 0)` : '', crown = (art: string) => `<g transform="translate(0 14) scale(1 ${(1 + bow * (bow > 0 ? .42 : .22)).toFixed(3)}) translate(0 -14)${brim}">${art}</g>`;
+  return (hat ? '' : halo(k, 'front', crown)) + (tail ? `<g transform="translate(50 0) scale(${swing.toFixed(3)} 1) translate(-50 0)">${tail}</g>` : '') + `<path d="M30 42c0-14 8-22 20-22s20 8 20 22c0 20-8 33-20 33S30 62 30 42z" fill="#fff" ${INK} stroke-width="2.600"/>${!hat && k === 'juno' ? crown(HAIR[k].front) : ''}`
     + `<g transform="translate(${n1(dx)} ${n1(dy)})">${eye(50 - ex, 46, face, blink, -1)}${eye(50 + ex, 46, face, blink, 1)}${brow(50 - ex, 46, face, -1)}${brow(50 + ex, 46, face, 1)}`
-    + `<path d="M${50 + dx * .15} 48l${dx > 3 ? 2.500 : -2} 6h${dx > 3 ? -3 : 3}" fill="none" ${INK} stroke-width="1.800"/>${mouth(k, 50, 61, face, open)}`
+    + `<path d="M${50 + dx * .15} 48l${dx > 3 ? 2.500 : -2} 6h${dx > 3 ? -3 : 3}" fill="none" ${INK} stroke-width="1.800"/>${HAIR[k].beard ? `<g transform="translate(${n1(-dx * .6)} ${n1(-dy * .5)})">${HAIR[k].beard}</g>` : ''}${mouth(k, 50, 61, face, open)}`
     + (k === 'milo' ? `<g fill="none" stroke="#000" stroke-width="2.400"><circle cx="${50 - ex - .5}" cy="46" r="6.500"/><circle cx="${50 + ex + .5}" cy="46" r="6.500"/><path d="M47.500 45h5"/></g>` : '')
-    + (wear.includes('sunglasses') ? '<path d="M31 41h38v4c0 6-14 7-17 0h-4c-3 7-17 6-17 0z" fill="#000"/>' : '') + '</g>' + over
+    + (wear.includes('sunglasses') ? '<path d="M31 41h38v4c0 6-14 7-17 0h-4c-3 7-17 6-17 0z" fill="#000"/>' : '') + '</g>' + (hat || k === 'juno' ? '' : crown(HAIR[k].front)) + over
     + (wear.includes('headset') ? '<path d="M28 46c-4-40 48-40 44 0" fill="none" stroke="#000" stroke-width="3.500"/><rect x="22" y="42" width="8" height="14" rx="4" fill="#8A6BD1" stroke="#000" stroke-width="2"/><rect x="70" y="42" width="8" height="14" rx="4" fill="#8A6BD1" stroke="#000" stroke-width="2"/><path d="M27 56c2 10 8 12 14 12" fill="none" stroke="#000" stroke-width="2.200"/>' : '')
     + (wear.includes('towel_head') ? '<path d="M24 72c-6-66 58-66 52 0l-9-2c4-40-38-40-34 0z" fill="#fff" stroke="#000" stroke-width="2.400" stroke-linejoin="round"/>' : '');
 }
@@ -277,13 +288,18 @@ export function drawBody(k: CharacterId, b: Body, face: Face, o: { blink?: boole
   }
   // Which side of the head is towards us follows from its ear, so a head bent to the floor is still a profile
   const f = b.headFwd, h = b.headUp, ear = h[0] * f[1] - h[1] * f[0];
-  const view = Math.abs(ear) > .62 ? 'side' : f[2] < -.3 || f[1] < -.8 ? 'back' : 'front', flip = view === 'side' && ear > 0 ? -1 : 1;
-  const [ux, uy] = [b.headUp[0], -b.headUp[1] + b.headUp[2] * VIEW.depth], show = Math.hypot(ux, uy);
-  const angle = show > .3 ? Math.atan2(ux, -uy) / DEG : 0;
+  // Bending down towards us shows the crown over a lowered face; only a head that is turned away shows its back
+  const away = f[2] < -.3 ? h[2] < .5 : f[2] < .3 && h[2] < -.5 && f[1] < 0;
+  const view = Math.abs(ear) > .62 ? 'side' : away ? 'back' : 'front', flip = view === 'side' && ear > 0 ? -1 : 1;
+  // With the crown towards us "up" on the card is away from the chin, so the head does not spin as it passes
+  const ux = h[0] - h[2] * f[0], uy = -h[1] + h[2] * VIEW.depth + h[2] * f[1], angle = Math.hypot(ux, uy) > .12 ? Math.atan2(ux, -uy) / DEG : 0;
+  const ca = Math.cos(angle * DEG), sa = Math.sin(angle * DEG), px = f[0] * ca - f[1] * sa, py = -f[0] * sa - f[1] * ca;
   const [hx, hy] = project(b.head), scale = .84 * s;
   const neck = poly([add(b.neck, b.up, -3 * s), mix3(b.neck, b.head, .5)], 13 * s, '#000') + poly([add(b.neck, b.up, -3 * s), mix3(b.neck, b.head, .5)], 8 * s, '#fff');
-  parts.push({ z: mid + (b.up[2] > .3 ? 14 : 3), svg: neck });
-  parts.push({ z: mid + (b.up[2] > .3 ? 16 : b.up[2] < -.3 ? -6 : 5), svg: `<g transform="translate(${n1(hx)} ${n1(hy)}) rotate(${n1(angle)}) scale(${n1(scale * flip * 100)}e-2 ${n1(scale * 100)}e-2) translate(-50 -47)">${headArt(k, view, face, { ...o, dx: view === 'front' ? f[0] * 15 : 0, dy: view === 'front' ? -f[1] * 13 : 0 })}</g>` });
+  // The neck always goes just under the head: leaning back, it used to be drawn over the face
+  const over = mid + (b.up[2] > .3 ? 16 : b.up[2] < -.3 ? -6 : 5);
+  parts.push({ z: over - 1, svg: neck });
+  parts.push({ z: over, svg: `<g transform="translate(${n1(hx)} ${n1(hy)}) rotate(${n1(angle)}) scale(${n1(scale * flip * 100)}e-2 ${n1(scale * 100)}e-2) translate(-50 -47)">${headArt(k, view, face, { ...o, dx: view === 'front' ? px * 15 : 0, dy: view === 'front' ? Math.max(-9, Math.min(12, py * 13)) : 0, bow: view === 'front' ? Math.max(-1, Math.min(1, py)) * Math.min(1, Math.abs(py) * 1.2) : 0 })}</g>` });
   arm(b.armL, 'l'); arm(b.armR, 'r');
   return parts;
 }

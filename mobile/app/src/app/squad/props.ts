@@ -10,14 +10,16 @@ export interface PropArt {
   worn?: 'sunglasses' | 'chicken_hat' | 'headset' | 'towel_head' | 'paper_hat' | 'cape' | 'medal' | 'apron';
 }
 
-const plate = (r: number) => `<circle r="${r}" fill="#333" ${S} stroke-width="2.400"/><circle r="${r * .55}" fill="none" stroke="#fff" stroke-width="1.600"/><circle r="3" fill="#fff"/>`;
+/** Iron is grey with a white edge: black on black hair and black trousers was only a blob. */
+export const BELL = `<path d="M-14-8V8M14-8V8M-20-4v8M20-4v8M-13 0H13" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round"/><path d="M-13 0H13" ${S} stroke-width="5"/><path d="M-20-4v8M20-4v8" ${S} stroke-width="6"/><path d="M-14-8V8M14-8V8" ${S} stroke-width="9.500"/><path d="M-14-8V8M14-8V8" stroke="#6b6b6b" stroke-width="5" stroke-linecap="round"/><path d="M-6-.6H6" stroke="#bbb" stroke-width="1.600" stroke-linecap="round"/>`;
+const plate = (r: number) => `<circle r="${r + 2.6}" fill="#fff"/><circle r="${r}" fill="#6b6b6b" ${S} stroke-width="2.400"/><circle r="${r * .55}" fill="none" stroke="#fff" stroke-width="1.600"/><circle r="3" fill="#fff"/>`;
 
 export const PROPS: Record<string, PropArt> = {
   notebook: { foot: 8, art: `<path d="M0 9L-15 5V-13L0-9L15-13V5z" fill="#fff" ${S} stroke-width="2.400"/><path d="M0-9V9M-11-7l7 2M-11-2l7 2M4-5l7-2M4 0l7-2" fill="none" ${S} stroke-width="1.400"/>`,
     broken: `<path d="M-9-13H10V10H-9z" fill="#F2B84B" ${S} stroke-width="2.400"/><path d="M-5-13V10M-1-6H6" ${S} stroke-width="1.600"/>` },
   jar: { foot: 15, art: `<path d="M-12-15H12v5q5 3 5 8v13q0 5-5 5h-24q-5 0-5-5v-13q0-5 5-8z" fill="#eef6fb" ${S} stroke-width="2.400"/><path d="M-13-16H13" ${S} stroke-width="5"/>${[[-9, 11], [-2, 12], [6, 11], [11, 8], [-6, 5], [2, 5], [8, 2], [-10, 2]].map(([x, y], i) => `<ellipse cx="${x}" cy="${y}" rx="4.500" ry="3.500" fill="${i % 3 ? '#8f8f8f' : '#c9c9c9'}" ${S} stroke-width="1.200"/>`).join('')}` },
   pebble: { foot: 5, round: true, art: `<path d="M-7 1q0-7 8-6 7 1 6 6-1 4-7 4t-7-4z" fill="#8f8f8f" ${S} stroke-width="2"/>` },
-  calculator: { foot: 12, art: `<rect x="-10" y="-14" width="20" height="27" rx="3" fill="#333" ${S} stroke-width="2.200"/><rect x="-7" y="-11" width="14" height="7" fill="#cfe3d8"/><path d="M-6 0h2M-1 0h2M4 0h2M-6 4.500h2M-1 4.500h2M4 4.500h2M-6 9h2M-1 9h2M4 9h2" stroke="#fff" stroke-width="2.600"/>` },
+  calculator: { foot: 12, art: `<rect x="-10" y="-14" width="20" height="27" rx="3" fill="#6b6b6b" ${S} stroke-width="2.200"/><rect x="-7" y="-11" width="14" height="7" fill="#cfe3d8"/><path d="M-6 0h2M-1 0h2M4 0h2M-6 4.500h2M-1 4.500h2M4 4.500h2M-6 9h2M-1 9h2M4 9h2" stroke="#fff" stroke-width="2.600"/>` },
   level: { foot: 5, art: `<rect x="-28" y="-6" width="56" height="12" rx="2" fill="#F2B84B" ${S} stroke-width="2.200"/><rect x="-10" y="-3.500" width="20" height="7" rx="3.500" fill="#d7f0b8" ${S} stroke-width="1.500"/><circle cx="2" r="2.400" fill="#fff" ${S} stroke-width="1.200"/>` },
   scissors: { foot: 8, art: `<path d="M-6 8L6-14M6 8L-6-14" ${S} stroke-width="3"/><g fill="#D9563F" ${S} stroke-width="2"><circle cx="-8" cy="11" r="6"/><circle cx="8" cy="11" r="6"/></g><circle cx="-8" cy="11" r="2.500" fill="#fff"/><circle cx="8" cy="11" r="2.500" fill="#fff"/>` },
   ribbon_piece: { foot: 6, art: `<path d="M-22-3q8-9 16-2t16 0 14-3v9q-6 5-14 3t-16 0-16 2z" fill="#D9563F" ${S} stroke-width="2"/>` },
@@ -29,7 +31,7 @@ export const PROPS: Record<string, PropArt> = {
   trophy_cup: { foot: 6, round: true, art: `<g transform="translate(0 13)"><path d="M-11-30H11v11c0 14-22 14-22 0z" fill="#F2B84B" ${S} stroke-width="2.400"/><path d="M-11-27c-11-2-9 11 1 11M11-27c11-2 9 11-1 11M0-9v5" fill="none" ${S} stroke-width="2.400"/></g>` },
   medal: { foot: 6, worn: 'medal', art: `<path d="M-7-18L0-3L7-18" fill="none" stroke="#D9563F" stroke-width="4"/><circle cy="3" r="8" fill="#F2B84B" ${S} stroke-width="2.400"/><circle cy="3" r="3.500" fill="none" stroke="#000" stroke-width="1.300"/>` },
   water: { foot: 13, art: `<rect x="-7" y="-14" width="14" height="27" rx="4" fill="#bfe0ff" ${S} stroke-width="2.400"/><path d="M-5-20H5v6H-5z" ${S} stroke-width="1.500"/><path d="M-3-6v12" stroke="#fff" stroke-width="2.500" stroke-linecap="round"/>` },
-  dumbbell: { foot: 8, round: true, art: `<path d="M-13 0H13" ${S} stroke-width="5"/><path d="M-14-8V8M14-8V8" ${S} stroke-width="8"/><path d="M-20-4v8M20-4v8" ${S} stroke-width="5"/>` },
+  dumbbell: { foot: 8, round: true, art: BELL },
   plate: { foot: 17, round: true, art: plate(17) },
   foam_roller: { foot: 9, round: true, art: `<rect x="-24" y="-9" width="48" height="18" rx="9" fill="#9ed3b8" ${S} stroke-width="2.400"/><ellipse cx="16" rx="5" ry="6" fill="#fff" ${S} stroke-width="1.800"/><path d="M-14-5v10M-5-5v10" stroke="#000" stroke-width="1.300"/>` },
   metronome: { foot: 3, art: `<path d="M-8-26H8L13 3H-13z" fill="#d9a066" ${S} stroke-width="2.400"/><path d="M-9-4H9" ${S} stroke-width="1.600"/><path d="M0-5L6-32" ${S} stroke-width="2"/><circle cx="4" cy="-22" r="2.800"/>` },
@@ -49,12 +51,12 @@ export const PROPS: Record<string, PropArt> = {
   umbrella: { foot: 10, art: `<path d="M0 12V-52" ${S} stroke-width="3"/><path d="M0 12q0 7 6 5" fill="none" ${S} stroke-width="3"/><path d="M-36-46c4-34 68-34 72 0-7-6-12-6-18 0-6-6-12-6-18 0-6-6-12-6-18 0-6-6-11-6-18 0z" fill="#F2B84B" ${S} stroke-width="2.400"/>` },
   ruler: { foot: 4, art: `<path d="M-26-5H26V5H-26z" fill="#e8c98f" ${S} stroke-width="2.200"/><path d="M-19-5v5M-12-5v3M-5-5v5M2-5v3M9-5v5M16-5v3" stroke="#000" stroke-width="1.300"/>` },
   sign: { foot: 30, art: `<path d="M0 30V-12" ${S} stroke-width="4"/><path d="M-30-44H30V-12H-30z" fill="#fff" ${S} stroke-width="2.600"/>` },
-  bag: { foot: 15, art: `<path d="M-14-13c0-16 28-16 28 0" fill="none" ${S} stroke-width="3"/><path d="M-28-13H28l3 28H-31z" fill="#333" ${S} stroke-width="2.400"/><path d="M-22-4H22" stroke="#fff" stroke-width="2"/>` },
+  bag: { foot: 15, art: `<path d="M-14-13c0-16 28-16 28 0" fill="none" ${S} stroke-width="3"/><path d="M-28-13H28l3 28H-31z" fill="#6b6b6b" ${S} stroke-width="2.400"/><path d="M-22-4H22" stroke="#fff" stroke-width="2"/>` },
   charger: { foot: 6, art: `<rect x="-7" y="-12" width="14" height="19" rx="3" fill="#fff" ${S} stroke-width="2.200"/><path d="M1-9l-4 7h5l-3 6" fill="none" stroke="#F2B84B" stroke-width="2.200" stroke-linejoin="round"/><path d="M0 7q0 9 12 7" fill="none" ${S} stroke-width="1.800"/>` },
   cup: { foot: 9, art: `<path d="M-8-11H8L6 9H-6z" fill="#fff" ${S} stroke-width="2.300"/><path d="M-7-4H7L6 3H-6z" fill="#c98b4b"/><path d="M-9-11H9" ${S} stroke-width="4"/>` },
   sticky: { foot: 8, art: `<path d="M-9-9H9V4L4 9H-9z" fill="#F2D94B" ${S} stroke-width="2"/><path d="M-5-3H5M-5 2H1" ${S} stroke-width="1.400"/>` },
   egg: { foot: 7, round: true, art: `<path d="M0-9c6 0 8 8 8 11s-4 6-8 6-8-3-8-6 2-11 8-11z" fill="#fff" ${S} stroke-width="2.200"/>` },
-  kettlebell: { foot: 24, art: `<path d="M-8 6c-6-16 22-16 16 0" fill="none" ${S} stroke-width="5"/><circle cy="13" r="12" fill="#333" ${S} stroke-width="2.400"/>` },
+  kettlebell: { foot: 24, art: `<circle cy="13" r="15" fill="#fff"/><path d="M-8 6c-6-16 22-16 16 0" fill="none" stroke="#fff" stroke-width="10"/><path d="M-8 6c-6-16 22-16 16 0" fill="none" ${S} stroke-width="5"/><circle cy="13" r="12" fill="#6b6b6b" ${S} stroke-width="2.400"/><path d="M-6 9q2-4 6-4" fill="none" stroke="#bbb" stroke-width="1.800"/>` },
   ball: { foot: 28, round: true, art: `<circle r="28" fill="#c9b8ef" ${S} stroke-width="2.600"/><path d="M-24-10q24 12 48 0M-26 8q26 12 52 0" fill="none" stroke="#000" stroke-width="1.300"/>` },
   tube: { foot: 5, round: true, art: `<path d="M-20-5H18V5H-20z" fill="#fff" ${S} stroke-width="2.200"/><ellipse cx="18" rx="3" ry="5" fill="#ddd" ${S} stroke-width="1.800"/>` },
   gong: { foot: 14, art: `<path d="M-20-14H20" ${S} stroke-width="3"/><circle cy="4" r="16" fill="#F2B84B" ${S} stroke-width="2.600"/><circle cy="4" r="6" fill="none" stroke="#000" stroke-width="1.500"/>` },

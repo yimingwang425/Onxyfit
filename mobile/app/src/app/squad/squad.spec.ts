@@ -12,7 +12,7 @@ import { FAST_MS, SquadChatPage } from './chat.page';
 import { helpLines } from './help-card.component';
 import { SquadNoteComponent } from './note.component';
 import { SquadPage } from './squad.page';
-import type { CharacterId } from './rig';
+import { CharacterId, drawBody, headArt, LOOKS, solve, STAND } from './rig';
 import { Clip, Step } from './stage';
 import { breakDue } from './time-spent';
 
@@ -198,6 +198,50 @@ describe('Squad', () => {
       expect(f.nativeElement.querySelector('app-squad-help a')).toBeTruthy();
       expect(f.nativeElement.querySelector('.said')).toBeNull();
       f.componentInstance.ionViewWillLeave();
+    });
+  });
+
+  describe('the drawing', () => {
+    const everyone = Object.keys(LOOKS) as CharacterId[];
+    const shown = (k: CharacterId, pose: Partial<typeof STAND>) => drawBody(k, solve({ ...STAND, ...pose }, LOOKS[k]), 'calm').map(p => p.svg).join('');
+    // What only the back of a head has: its hair, and no eyes or mouth
+    const back = (k: CharacterId) => headArt(k, 'back', 'calm');
+
+    it('keeps the face in view however deep somebody bends towards us', () => {
+      for (const k of everyone) for (const yaw of [-40, 0, 40]) for (let pitch = 0; pitch <= 100; pitch += 10) for (const headPitch of [-20, 0, 25]) expect(shown(k, { yaw, pitch, headPitch, hip: 50, back: 14 })).withContext(`${k} ${yaw} ${pitch} ${headPitch}`).not.toContain(back(k));
+    });
+
+    it('shows the back of the head only when somebody is turned away', () => {
+      for (const k of everyone) { expect(shown(k, { yaw: 180 })).toContain(back(k)); expect(shown(k, { yaw: 100 })).not.toContain(back(k)); }
+    });
+
+    it('puts the head over the neck when somebody leans back', () => {
+      for (const k of everyone) {
+        const parts = drawBody(k, solve({ ...STAND, pitch: -30 }, LOOKS[k]), 'calm').sort((p, q) => p.z - q.z), head = parts.findIndex(p => p.svg.includes('translate(-50 -47)'));
+        expect(parts[head - 1].svg).toContain('stroke="#fff"');
+        expect(parts[head - 1].svg).toContain('<polyline');
+      }
+    });
+
+    it('never flips an elbow or makes a hand vanish and reappear', () => {
+      const acts: Step[][] = [
+        [{ who: 'x', do: 'sit' }, { who: 'x', do: 'read', obj: 'notebook' }], [{ who: 'x', do: 'pick_up', obj: 'dumbbell' }, { who: 'x', do: 'put_down', obj: 'dumbbell' }],
+        [{ who: 'x', do: 'drink', obj: 'water' }], [{ who: 'x', do: 'cover_eyes' }], [{ who: 'x', do: 'conduct' }], [{ who: 'x', do: 'raise', obj: 'trophy' }], [{ who: 'x', do: 'train', obj: 'press', times: 2 }],
+      ] as unknown as Step[][];
+      for (const k of everyone) for (const steps of acts) {
+        const clip = new Clip({ cast: [k], steps: steps.map(s => ({ ...s, who: k })) }) as unknown as { length: number; rate: number; actors: unknown[]; bodyAt(a: unknown, t: number): { body: ReturnType<typeof solve> } };
+        let was: ReturnType<typeof solve> | undefined;
+        for (let t = 0; t < clip.length; t += clip.rate / 60) {
+          const b = clip.bodyAt(clip.actors[0], t).body, far = (p: number[], q: number[]) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
+          if (was) for (const n of ['armL', 'armR'] as const) { const hand = far(b[n][2], was[n][2]), elbow = far(b[n][1], was[n][1]); expect(hand).withContext(`${k} ${steps[0].do} hand ${t}`).toBeLessThan(42); expect(elbow).withContext(`${k} ${steps[0].do} elbow ${t}`).toBeLessThan(26); }
+          was = b;
+        }
+      }
+    });
+
+    it('lets somebody who sits bow and stay sitting, with the legs they sat down with', () => {
+      const clip = new Clip({ cast: ['milo'], steps: [{ who: 'milo', do: 'sit' }, { who: 'milo', do: 'bow', to: 'user' }, { who: 'milo', do: 'say', to: 'user' }] }) as unknown as { actors: { pose: { hip: number } }[] };
+      expect(clip.actors[0].pose.hip).toBeLessThan(30);
     });
   });
 });

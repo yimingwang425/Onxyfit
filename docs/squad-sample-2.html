@@ -144,8 +144,9 @@ var Squad = (() => {
   function solve(p, look) {
     const f = torsoOf(p), neck = add(f.hip, f.up, TORSO), w = 17 * look.wide;
     const sL = add(add(neck, f.left, w), f.up, -5), sR = add(add(neck, f.left, -w), f.up, -5);
-    const armL = [sL, ...reach(sL, p.handL, UPPER, FORE, [0.55, -0.55, -0.75])];
-    const armR = [sR, ...reach(sR, p.handR, UPPER, FORE, [-0.55, -0.55, -0.75])];
+    const pole = (s) => add(add(add([0, 0, 0], f.left, 0.75 * s), f.up, -0.6), f.fwd, -0.28);
+    const armL = [sL, ...reach(sL, p.handL, UPPER, FORE, pole(1))];
+    const armR = [sR, ...reach(sR, p.handR, UPPER, FORE, pole(-1))];
     const hL = add(f.hip, [8, -2, 0]), hR = add(f.hip, [-8, -2, 0]);
     const legL = [hL, ...reach(hL, p.footL, THIGH, SHIN, [0.12 + p.knees, 0.1, 1 - p.knees * 0.7])];
     const legR = [hR, ...reach(hR, p.footR, THIGH, SHIN, [-0.12 - p.knees, 0.1, 1 - p.knees * 0.7])];
@@ -216,22 +217,24 @@ var Squad = (() => {
     milo: {
       front: '<path d="M27 40c-2-16 8-25 24-25s25 9 22 24c-3-6-8-9-12-10-3 4-9 5-14 4 1-1 2-3 2-4-8 1-16 4-22 11z"/>',
       side: '<path d="M30 52c-7-20 1-37 21-37 13 0 21 7 21 17-6 0-9-3-11-4-3 5-9 6-13 5 0 6-2 9-5 12-2-2-6-1-6 2 0 3 2 4 3 5-3 3-7 4-10 0z"/>',
-      back: '<path d="M27 44c-3-18 7-29 23-29s26 11 23 29c0 9-3 16-6 21-5 3-29 3-34 0-3-5-6-12-6-21z"/>'
+      back: '<path d="M27 44c-3-18 7-29 23-29s26 11 23 29c0 7-2 12-5 16-5 4-9 1-12 4-4-3-8-3-12 0-3-3-7 0-12-4-3-4-5-9-5-16z"/><path d="M50 24c-6 1-9 5-9 10M54 25c5 2 7 6 6 11" fill="none" stroke="#fff" stroke-width="1.600" stroke-linecap="round"/>'
     },
     rhea: {
-      front: '<path d="M27 44c-3-18 7-30 23-30s26 12 23 30c-3-10-8-15-14-17-10 1-24 3-32 17z"/><path d="M68 18c12-6 20 4 17 16-2 9-1 15 4 20-12-1-17-10-15-19 1-7-1-11-6-17z"/>',
+      front: '<path d="M27 44c-3-18 7-30 23-30s26 12 23 30c-3-10-8-15-14-17-10 1-24 3-32 17z"/>',
+      tail: '<path d="M66 20c14-9 22 2 19 14-2 9-1 15 4 20-12-1-17-10-15-19 1-7-1-11-8-15z"/>',
       side: '<path d="M30 50c-6-20 3-36 21-36 13 0 20 7 21 19-8-2-14-5-19-5-1 9-5 16-10 20-4 3-9 5-13 2z"/><path d="M34 24c-14-8-24 2-22 16 1 11-1 18-8 23 15 1 22-9 21-20-1-8 2-12 9-19z"/>',
       back: '<path d="M27 44c-3-18 7-30 23-30s26 12 23 30c0 7-2 12-6 16-10 4-24 4-34 0-4-4-6-9-6-16z"/><path d="M50 34c-11 6-15 30-9 52 3 9 15 9 18 0 6-22 2-46-9-52z" stroke="#fff" stroke-width="3"/><rect x="42" y="29" width="16" height="8" rx="4" fill="#D9563F" stroke="#000" stroke-width="2.200"/>'
     },
     juno: {
       front: '<circle cx="34" cy="28" r="12"/><circle cx="48" cy="20" r="13"/><circle cx="64" cy="26" r="13"/><circle cx="25" cy="42" r="10"/><circle cx="75" cy="41" r="10"/><circle cx="24" cy="55" r="7"/><circle cx="76" cy="55" r="7"/><path d="M33 40c5-8 28-9 34 0v8H33z" fill="#fff"/>',
       side: '<circle cx="34" cy="26" r="13"/><circle cx="50" cy="19" r="13"/><circle cx="64" cy="24" r="10"/><circle cx="26" cy="41" r="13"/><circle cx="31" cy="56" r="11"/><circle cx="42" cy="38" r="11"/>',
-      back: '<circle cx="34" cy="28" r="13"/><circle cx="50" cy="21" r="14"/><circle cx="66" cy="28" r="13"/><circle cx="26" cy="43" r="12"/><circle cx="74" cy="43" r="12"/><circle cx="30" cy="58" r="11"/><circle cx="70" cy="58" r="11"/><circle cx="50" cy="60" r="14"/><circle cx="50" cy="42" r="20"/>'
+      back: '<circle cx="34" cy="28" r="13"/><circle cx="50" cy="21" r="14"/><circle cx="66" cy="28" r="13"/><circle cx="26" cy="43" r="12"/><circle cx="74" cy="43" r="12"/><circle cx="30" cy="58" r="11"/><circle cx="70" cy="58" r="11"/><circle cx="50" cy="60" r="14"/><circle cx="50" cy="42" r="20"/><path d="M34 30q5-7 11-3M54 22q8-2 11 5M30 46q3-7 10-5M48 40q7-6 13 0M66 48q6-3 9 3M40 58q6-6 12-1M58 62q6-4 10 0" fill="none" stroke="#fff" stroke-width="1.600" stroke-linecap="round"/>'
     },
     kai: {
-      front: '<path d="M29 38c0-14 9-22 21-22s21 8 21 22c-2-5-4-7-6-8-9 2-21 2-30 0-2 1-4 3-6 8z"/><path d="M29 52c1 16 10 24 21 24s20-8 21-24c-3 6-6 7-9 6-7-4-17-4-24 0-3 1-6 0-9-6z"/>',
+      front: '<path d="M29 38c0-14 9-22 21-22s21 8 21 22c-2-5-4-7-6-8-9 2-21 2-30 0-2 1-4 3-6 8z"/>',
+      beard: '<path d="M29 52c1 16 10 24 21 24s20-8 21-24c-3 6-6 7-9 6-7-4-17-4-24 0-3 1-6 0-9-6z"/>',
       side: '<path d="M31 48c-5-19 3-32 20-32 12 0 19 6 20 15-9 1-17 0-22-2 0 7-3 10-6 12-1 6-6 9-12 7z"/><path d="M45 50c1 5 5 8 11 7 5-1 11-1 15 0 1 11-6 20-16 20-9 0-13-12-10-27z"/>',
-      back: '<path d="M28 46c-3-19 7-30 22-30s25 11 22 30c-1 5-3 8-5 10-9 3-25 3-34 0-2-2-4-5-5-10z"/>'
+      back: '<path d="M28 46c-3-19 7-30 22-30s25 11 22 30c-1 5-3 8-5 10-9 3-25 3-34 0-2-2-4-5-5-10z"/><path d="M44 26q-6 3-8 9M52 58v3M46 57v3M58 57v3" fill="none" stroke="#fff" stroke-width="1.400" stroke-linecap="round"/>'
     },
     noa: {
       front: '<path d="M25 72c-5-20-6-58 25-58s30 38 25 58c-3 1-6 1-8 0 4-14 4-28-1-37-8 0-18-3-24-9-5 8-11 14-10 28 0 7 1 13 2 18-3 1-6 1-9 0z"/>',
@@ -241,7 +244,7 @@ var Squad = (() => {
     coach: {
       front: '<path d="M27 36c0-14 10-21 23-21s23 7 23 21z"/><path d="M24 37q26-8 52 0" fill="none" stroke="#000" stroke-width="5" stroke-linecap="round"/>',
       side: '<path d="M29 37c0-14 9-22 22-22s21 8 21 20z"/><path d="M64 32h20c3 0 3 6 0 6H62z"/>',
-      back: '<path d="M27 40c-1-16 9-25 23-25s24 9 23 25z"/><path d="M30 44c0 6 2 10 5 13h30c3-3 5-7 5-13z"/>'
+      back: '<path d="M29 40h42c0 9-2 14-5 18-9 3-23 3-32 0-3-4-5-9-5-18z"/><path d="M26 43c-2-18 9-28 24-28s26 10 24 28q-24 5-48 0z"/><path d="M50 16v13M27 38q10 2 14 2M73 38q-10 2-14 2M41 41c0-13 18-13 18 0" fill="none" stroke="#fff" stroke-width="1.800" stroke-linecap="round"/>'
     }
   };
   var eye = (x, y, face, blink, dir = 0) => {
@@ -275,19 +278,22 @@ var Squad = (() => {
     if (open > 0.25) return `<ellipse cx="${x}" cy="${y + 1}" rx="${n1(4.5 * s)}" ry="${n1(1.5 + open * 4)}" fill="#fff" stroke="${light === "#fff" ? "#000" : "#000"}" stroke-width="2.200"/>`;
     return `<path transform="translate(${x} ${y}) scale(${s} 1)" d="${MOUTHS[kind]}" fill="${/z$/.test(MOUTHS[kind]) || kind === "strain" ? "#fff" : "none"}" stroke="${kind === "strain" || kind === "happy" || kind === "shock" ? "#000" : light}" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/>`;
   };
+  var halo = (k, view, as = (art) => art) => `<g stroke="#fff" stroke-width="4.500" stroke-linejoin="round">${as(HAIR[k][view].replace(/ (fill|stroke|stroke-width|stroke-linecap)="[^"]*"/g, ""))}</g>`;
   var HEN = '<path d="M36 16c-6-8 2-14 6-9 1-9 11-9 11 0 6-6 13 0 7 9z" fill="#D9563F" stroke="#000" stroke-width="2"/><path d="M26 32c2-22 46-22 48 0z" fill="#fff" stroke="#000" stroke-width="2.400"/>';
+  var BLIND = { front: '<path d="M29 38q21-6 42 0v13q-21 6-42 0z" fill="#fff" stroke="#000" stroke-width="2.400" stroke-linejoin="round"/><path d="M31 47q19 5 38 0" fill="none" stroke="#3E7BFA" stroke-width="2"/>', side: '<path d="M30 40q20-3 44-1l2 11q-24 4-45 2z" fill="#fff" stroke="#000" stroke-width="2.400" stroke-linejoin="round"/><path d="M31 48q22 2 44-1" fill="none" stroke="#3E7BFA" stroke-width="2"/><path d="M31 46l-13 8 4 6 11-9z" fill="#fff" stroke="#000" stroke-width="2.200" stroke-linejoin="round"/>' };
   var PAPER = '<path d="M22 30L50 2l28 28q-28-8-56 0z" fill="#fff" stroke="#000" stroke-width="2.400" stroke-linejoin="round"/><path d="M50 2L44 26" stroke="#000" stroke-width="1.600"/>';
   function headArt(k, view, face, o = {}) {
     const dx = o.dx ?? 0, dy = o.dy ?? 0, wear = o.wear ?? [], hat = wear.includes("chicken_hat"), blink = !!o.blink, open = o.open ?? 0;
-    const over = (hat ? HEN : "") + (wear.includes("paper_hat") ? PAPER : "");
+    const over = (wear.includes("blindfold") ? view === "side" ? BLIND.side : BLIND.front : "") + (hat ? HEN : "") + (wear.includes("paper_hat") ? PAPER : "");
     if (view === "back") {
-      return `<path d="M30 42c0-14 8-22 20-22s20 8 20 22c0 20-8 31-20 31S30 62 30 42z" fill="#fff" ${INK} stroke-width="2.600"/>${HAIR[k].back}${over}` + (wear.includes("headset") ? '<path d="M27 46c-4-40 50-40 46 0" fill="none" stroke="#000" stroke-width="3.500"/>' : "") + (wear.includes("towel_head") ? '<path d="M24 40c-2-34 54-34 52 0l2 28H22z" fill="#fff" stroke="#000" stroke-width="2.400" stroke-linejoin="round"/>' : "");
+      return halo(k, "back") + (k === "noa" || k === "juno" ? "" : `<ellipse cx="29" cy="48" rx="4" ry="6" fill="#fff" ${INK} stroke-width="2.200"/><ellipse cx="71" cy="48" rx="4" ry="6" fill="#fff" ${INK} stroke-width="2.200"/>`) + `<path d="M30 42c0-14 8-22 20-22s20 8 20 22c0 20-8 31-20 31S30 62 30 42z" fill="#fff" ${INK} stroke-width="2.600"/>${HAIR[k].back}${over}` + (wear.includes("headset") ? '<path d="M27 46c-4-40 50-40 46 0" fill="none" stroke="#000" stroke-width="3.500"/>' : "") + (wear.includes("towel_head") ? '<path d="M24 40c-2-34 54-34 52 0l2 28H22z" fill="#fff" stroke="#000" stroke-width="2.400" stroke-linejoin="round"/>' : "");
     }
     if (view === "side") {
-      return `<path d="M32 44c0-15 8-24 20-24 11 0 18 7 19 17l1 5 5 7c1 2-1 3-4 3l0 5c0 3 0 5-1 7-1 6-8 8-16 8-14 0-24-11-24-28z" fill="#fff" ${INK} stroke-width="2.600"/>` + (hat ? "" : HAIR[k].side) + `<path d="M41 45c-4-3-8 1-6 6 1 3 4 4 6 2" fill="#fff" ${INK} stroke-width="2"/>` + eye(63, 45, face, blink, -1) + brow(63, 45, face, 1) + mouth(k, 66, 61, face, open, 0.6) + (k === "milo" ? '<g fill="none" stroke="#000" stroke-width="2.400"><circle cx="63" cy="45" r="6.500"/><path d="M56 44L41 47"/></g>' : "") + (wear.includes("sunglasses") ? '<path d="M42 41h31v4c-1 7-15 7-17 0H42z" fill="#000"/>' : "") + over + (wear.includes("headset") ? '<path d="M44 46c-8-38 18-38 8 0" fill="none" stroke="#000" stroke-width="3.500"/><rect x="37" y="42" width="14" height="16" rx="7" fill="#8A6BD1" stroke="#000" stroke-width="2"/><path d="M46 57q8 10 22 8" fill="none" stroke="#000" stroke-width="2.200"/>' : "") + (wear.includes("towel_head") ? '<path d="M28 60c-10-46 46-56 48-26-14 2-22 2-24 34z" fill="#fff" stroke="#000" stroke-width="2.400" stroke-linejoin="round"/>' : "");
+      return (hat ? "" : halo(k, "side")) + `<path d="M32 44c0-15 8-24 20-24 11 0 18 7 19 17l1 5 5 7c1 2-1 3-4 3l0 5c0 3 0 5-1 7-1 6-8 8-16 8-14 0-24-11-24-28z" fill="#fff" ${INK} stroke-width="2.600"/>` + (hat ? "" : HAIR[k].side) + `<path d="M41 45c-4-3-8 1-6 6 1 3 4 4 6 2" fill="#fff" ${INK} stroke-width="2"/>` + eye(63, 45, face, blink, -1) + brow(63, 45, face, 1) + mouth(k, 66, 61, face, open, 0.6) + (k === "milo" ? '<g fill="none" stroke="#000" stroke-width="2.400"><circle cx="63" cy="45" r="6.500"/><path d="M56 44L41 47"/></g>' : "") + (wear.includes("sunglasses") ? '<path d="M42 41h31v4c-1 7-15 7-17 0H42z" fill="#000"/>' : "") + over + (wear.includes("headset") ? '<path d="M44 46c-8-38 18-38 8 0" fill="none" stroke="#000" stroke-width="3.500"/><rect x="37" y="42" width="14" height="16" rx="7" fill="#8A6BD1" stroke="#000" stroke-width="2"/><path d="M46 57q8 10 22 8" fill="none" stroke="#000" stroke-width="2.200"/>' : "") + (wear.includes("towel_head") ? '<path d="M28 60c-10-46 46-56 48-26-14 2-22 2-24 34z" fill="#fff" stroke="#000" stroke-width="2.400" stroke-linejoin="round"/>' : "");
     }
-    const ex = 8.5 * (1 - Math.abs(dx) / 40);
-    return `<path d="M30 42c0-14 8-22 20-22s20 8 20 22c0 20-8 33-20 33S30 62 30 42z" fill="#fff" ${INK} stroke-width="2.600"/>${hat ? "" : HAIR[k].front}<g transform="translate(${n1(dx)} ${n1(dy)})">${eye(50 - ex, 46, face, blink, -1)}${eye(50 + ex, 46, face, blink, 1)}${brow(50 - ex, 46, face, -1)}${brow(50 + ex, 46, face, 1)}<path d="M${50 + dx * 0.15} 48l${dx > 3 ? 2.5 : -2} 6h${dx > 3 ? -3 : 3}" fill="none" ${INK} stroke-width="1.800"/>${mouth(k, 50, 61, face, open)}` + (k === "milo" ? `<g fill="none" stroke="#000" stroke-width="2.400"><circle cx="${50 - ex - 0.5}" cy="46" r="6.500"/><circle cx="${50 + ex + 0.5}" cy="46" r="6.500"/><path d="M47.500 45h5"/></g>` : "") + (wear.includes("sunglasses") ? '<path d="M31 41h38v4c0 6-14 7-17 0h-4c-3 7-17 6-17 0z" fill="#000"/>' : "") + "</g>" + over + (wear.includes("headset") ? '<path d="M28 46c-4-40 48-40 44 0" fill="none" stroke="#000" stroke-width="3.500"/><rect x="22" y="42" width="8" height="14" rx="4" fill="#8A6BD1" stroke="#000" stroke-width="2"/><rect x="70" y="42" width="8" height="14" rx="4" fill="#8A6BD1" stroke="#000" stroke-width="2"/><path d="M27 56c2 10 8 12 14 12" fill="none" stroke="#000" stroke-width="2.200"/>' : "") + (wear.includes("towel_head") ? '<path d="M24 72c-6-66 58-66 52 0l-9-2c4-40-38-40-34 0z" fill="#fff" stroke="#000" stroke-width="2.400" stroke-linejoin="round"/>' : "");
+    const ex = 8.5 * (1 - Math.abs(dx) / 40), bow = o.bow ?? 0, swing = Math.min(1, Math.max(-1, 1 - dx / 3)), tail = HAIR[k].tail;
+    const brim = k === "coach" ? ` translate(${n1(dx * 0.35)} 0)` : "", crown = (art) => `<g transform="translate(0 14) scale(1 ${(1 + bow * (bow > 0 ? 0.42 : 0.22)).toFixed(3)}) translate(0 -14)${brim}">${art}</g>`;
+    return (hat ? "" : halo(k, "front", crown)) + (tail ? `<g transform="translate(50 0) scale(${swing.toFixed(3)} 1) translate(-50 0)">${tail}</g>` : "") + `<path d="M30 42c0-14 8-22 20-22s20 8 20 22c0 20-8 33-20 33S30 62 30 42z" fill="#fff" ${INK} stroke-width="2.600"/>${!hat && k === "juno" ? crown(HAIR[k].front) : ""}<g transform="translate(${n1(dx)} ${n1(dy)})">${eye(50 - ex, 46, face, blink, -1)}${eye(50 + ex, 46, face, blink, 1)}${brow(50 - ex, 46, face, -1)}${brow(50 + ex, 46, face, 1)}<path d="M${50 + dx * 0.15} 48l${dx > 3 ? 2.5 : -2} 6h${dx > 3 ? -3 : 3}" fill="none" ${INK} stroke-width="1.800"/>${HAIR[k].beard ? `<g transform="translate(${n1(-dx * 0.6)} ${n1(-dy * 0.5)})">${HAIR[k].beard}</g>` : ""}${mouth(k, 50, 61, face, open)}` + (k === "milo" ? `<g fill="none" stroke="#000" stroke-width="2.400"><circle cx="${50 - ex - 0.5}" cy="46" r="6.500"/><circle cx="${50 + ex + 0.5}" cy="46" r="6.500"/><path d="M47.500 45h5"/></g>` : "") + (wear.includes("sunglasses") ? '<path d="M31 41h38v4c0 6-14 7-17 0h-4c-3 7-17 6-17 0z" fill="#000"/>' : "") + "</g>" + (hat || k === "juno" ? "" : crown(HAIR[k].front)) + over + (wear.includes("headset") ? '<path d="M28 46c-4-40 48-40 44 0" fill="none" stroke="#000" stroke-width="3.500"/><rect x="22" y="42" width="8" height="14" rx="4" fill="#8A6BD1" stroke="#000" stroke-width="2"/><rect x="70" y="42" width="8" height="14" rx="4" fill="#8A6BD1" stroke="#000" stroke-width="2"/><path d="M27 56c2 10 8 12 14 12" fill="none" stroke="#000" stroke-width="2.200"/>' : "") + (wear.includes("towel_head") ? '<path d="M24 72c-6-66 58-66 52 0l-9-2c4-40-38-40-34 0z" fill="#fff" stroke="#000" stroke-width="2.400" stroke-linejoin="round"/>' : "");
   }
   function portrait(k, face = "calm") {
     return `<svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="#f3f3f3"/><path d="M12 108c0-20 15-28 38-28s38 8 38 28z" fill="${LOOKS[k].top}" stroke="#000" stroke-width="2.600"/><path d="M42 68v14q8 7 16 0V68" fill="#fff" stroke="#000" stroke-width="2.600"/>${headArt(k, "front", face)}</svg>`;
@@ -327,13 +333,15 @@ var Squad = (() => {
       parts.push({ z: mid + 2, svg: `<path d="M${q(-9, -2, 6).map(n1).join(" ")}L${n1(mx)} ${n1(my)}L${q(9, -2, 6).map(n1).join(" ")}" fill="none" stroke="#D9563F" stroke-width="4"/><circle cx="${n1(mx)}" cy="${n1(my + 5)}" r="8" fill="#F2B84B" stroke="#000" stroke-width="2.200"/>` });
     }
     const f = b.headFwd, h = b.headUp, ear = h[0] * f[1] - h[1] * f[0];
-    const view = Math.abs(ear) > 0.62 ? "side" : f[2] < -0.3 || f[1] < -0.8 ? "back" : "front", flip = view === "side" && ear > 0 ? -1 : 1;
-    const [ux, uy] = [b.headUp[0], -b.headUp[1] + b.headUp[2] * VIEW.depth], show = Math.hypot(ux, uy);
-    const angle = show > 0.3 ? Math.atan2(ux, -uy) / DEG : 0;
+    const away = f[2] < -0.3 ? h[2] < 0.5 : f[2] < 0.3 && h[2] < -0.5 && f[1] < 0;
+    const view = Math.abs(ear) > 0.62 ? "side" : away ? "back" : "front", flip = view === "side" && ear > 0 ? -1 : 1;
+    const ux = h[0] - h[2] * f[0], uy = -h[1] + h[2] * VIEW.depth + h[2] * f[1], angle = Math.hypot(ux, uy) > 0.12 ? Math.atan2(ux, -uy) / DEG : 0;
+    const ca = Math.cos(angle * DEG), sa = Math.sin(angle * DEG), px = f[0] * ca - f[1] * sa, py = -f[0] * sa - f[1] * ca;
     const [hx, hy] = project(b.head), scale = 0.84 * s;
     const neck = poly([add(b.neck, b.up, -3 * s), mix3(b.neck, b.head, 0.5)], 13 * s, "#000") + poly([add(b.neck, b.up, -3 * s), mix3(b.neck, b.head, 0.5)], 8 * s, "#fff");
-    parts.push({ z: mid + (b.up[2] > 0.3 ? 14 : 3), svg: neck });
-    parts.push({ z: mid + (b.up[2] > 0.3 ? 16 : b.up[2] < -0.3 ? -6 : 5), svg: `<g transform="translate(${n1(hx)} ${n1(hy)}) rotate(${n1(angle)}) scale(${n1(scale * flip * 100)}e-2 ${n1(scale * 100)}e-2) translate(-50 -47)">${headArt(k, view, face, { ...o, dx: view === "front" ? f[0] * 15 : 0, dy: view === "front" ? -f[1] * 13 : 0 })}</g>` });
+    const over = mid + (b.up[2] > 0.3 ? 16 : b.up[2] < -0.3 ? -6 : 5);
+    parts.push({ z: over - 1, svg: neck });
+    parts.push({ z: over, svg: `<g transform="translate(${n1(hx)} ${n1(hy)}) rotate(${n1(angle)}) scale(${n1(scale * flip * 100)}e-2 ${n1(scale * 100)}e-2) translate(-50 -47)">${headArt(k, view, face, { ...o, dx: view === "front" ? px * 15 : 0, dy: view === "front" ? Math.max(-9, Math.min(12, py * 13)) : 0, bow: view === "front" ? Math.max(-1, Math.min(1, py)) * Math.min(1, Math.abs(py) * 1.2) : 0 })}</g>` });
     arm(b.armL, "l");
     arm(b.armR, "r");
     return parts;
@@ -342,7 +350,8 @@ var Squad = (() => {
   // props.ts
   var S = 'stroke="#000" stroke-linejoin="round" stroke-linecap="round"';
   var esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-  var plate = (r) => `<circle r="${r}" fill="#333" ${S} stroke-width="2.400"/><circle r="${r * 0.55}" fill="none" stroke="#fff" stroke-width="1.600"/><circle r="3" fill="#fff"/>`;
+  var BELL = `<path d="M-14-8V8M14-8V8M-20-4v8M20-4v8M-13 0H13" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round"/><path d="M-13 0H13" ${S} stroke-width="5"/><path d="M-20-4v8M20-4v8" ${S} stroke-width="6"/><path d="M-14-8V8M14-8V8" ${S} stroke-width="9.500"/><path d="M-14-8V8M14-8V8" stroke="#6b6b6b" stroke-width="5" stroke-linecap="round"/><path d="M-6-.6H6" stroke="#bbb" stroke-width="1.600" stroke-linecap="round"/>`;
+  var plate = (r) => `<circle r="${r + 2.6}" fill="#fff"/><circle r="${r}" fill="#6b6b6b" ${S} stroke-width="2.400"/><circle r="${r * 0.55}" fill="none" stroke="#fff" stroke-width="1.600"/><circle r="3" fill="#fff"/>`;
   var PROPS = {
     notebook: {
       foot: 8,
@@ -351,7 +360,7 @@ var Squad = (() => {
     },
     jar: { foot: 15, art: `<path d="M-12-15H12v5q5 3 5 8v13q0 5-5 5h-24q-5 0-5-5v-13q0-5 5-8z" fill="#eef6fb" ${S} stroke-width="2.400"/><path d="M-13-16H13" ${S} stroke-width="5"/>${[[-9, 11], [-2, 12], [6, 11], [11, 8], [-6, 5], [2, 5], [8, 2], [-10, 2]].map(([x, y], i) => `<ellipse cx="${x}" cy="${y}" rx="4.500" ry="3.500" fill="${i % 3 ? "#8f8f8f" : "#c9c9c9"}" ${S} stroke-width="1.200"/>`).join("")}` },
     pebble: { foot: 5, round: true, art: `<path d="M-7 1q0-7 8-6 7 1 6 6-1 4-7 4t-7-4z" fill="#8f8f8f" ${S} stroke-width="2"/>` },
-    calculator: { foot: 12, art: `<rect x="-10" y="-14" width="20" height="27" rx="3" fill="#333" ${S} stroke-width="2.200"/><rect x="-7" y="-11" width="14" height="7" fill="#cfe3d8"/><path d="M-6 0h2M-1 0h2M4 0h2M-6 4.500h2M-1 4.500h2M4 4.500h2M-6 9h2M-1 9h2M4 9h2" stroke="#fff" stroke-width="2.600"/>` },
+    calculator: { foot: 12, art: `<rect x="-10" y="-14" width="20" height="27" rx="3" fill="#6b6b6b" ${S} stroke-width="2.200"/><rect x="-7" y="-11" width="14" height="7" fill="#cfe3d8"/><path d="M-6 0h2M-1 0h2M4 0h2M-6 4.500h2M-1 4.500h2M4 4.500h2M-6 9h2M-1 9h2M4 9h2" stroke="#fff" stroke-width="2.600"/>` },
     level: { foot: 5, art: `<rect x="-28" y="-6" width="56" height="12" rx="2" fill="#F2B84B" ${S} stroke-width="2.200"/><rect x="-10" y="-3.500" width="20" height="7" rx="3.500" fill="#d7f0b8" ${S} stroke-width="1.500"/><circle cx="2" r="2.400" fill="#fff" ${S} stroke-width="1.200"/>` },
     scissors: { foot: 8, art: `<path d="M-6 8L6-14M6 8L-6-14" ${S} stroke-width="3"/><g fill="#D9563F" ${S} stroke-width="2"><circle cx="-8" cy="11" r="6"/><circle cx="8" cy="11" r="6"/></g><circle cx="-8" cy="11" r="2.500" fill="#fff"/><circle cx="8" cy="11" r="2.500" fill="#fff"/>` },
     ribbon_piece: { foot: 6, art: `<path d="M-22-3q8-9 16-2t16 0 14-3v9q-6 5-14 3t-16 0-16 2z" fill="#D9563F" ${S} stroke-width="2"/>` },
@@ -366,7 +375,7 @@ var Squad = (() => {
     trophy_cup: { foot: 6, round: true, art: `<g transform="translate(0 13)"><path d="M-11-30H11v11c0 14-22 14-22 0z" fill="#F2B84B" ${S} stroke-width="2.400"/><path d="M-11-27c-11-2-9 11 1 11M11-27c11-2 9 11-1 11M0-9v5" fill="none" ${S} stroke-width="2.400"/></g>` },
     medal: { foot: 6, worn: "medal", art: `<path d="M-7-18L0-3L7-18" fill="none" stroke="#D9563F" stroke-width="4"/><circle cy="3" r="8" fill="#F2B84B" ${S} stroke-width="2.400"/><circle cy="3" r="3.500" fill="none" stroke="#000" stroke-width="1.300"/>` },
     water: { foot: 13, art: `<rect x="-7" y="-14" width="14" height="27" rx="4" fill="#bfe0ff" ${S} stroke-width="2.400"/><path d="M-5-20H5v6H-5z" ${S} stroke-width="1.500"/><path d="M-3-6v12" stroke="#fff" stroke-width="2.500" stroke-linecap="round"/>` },
-    dumbbell: { foot: 8, round: true, art: `<path d="M-13 0H13" ${S} stroke-width="5"/><path d="M-14-8V8M14-8V8" ${S} stroke-width="8"/><path d="M-20-4v8M20-4v8" ${S} stroke-width="5"/>` },
+    dumbbell: { foot: 8, round: true, art: BELL },
     plate: { foot: 17, round: true, art: plate(17) },
     foam_roller: { foot: 9, round: true, art: `<rect x="-24" y="-9" width="48" height="18" rx="9" fill="#9ed3b8" ${S} stroke-width="2.400"/><ellipse cx="16" rx="5" ry="6" fill="#fff" ${S} stroke-width="1.800"/><path d="M-14-5v10M-5-5v10" stroke="#000" stroke-width="1.300"/>` },
     metronome: { foot: 3, art: `<path d="M-8-26H8L13 3H-13z" fill="#d9a066" ${S} stroke-width="2.400"/><path d="M-9-4H9" ${S} stroke-width="1.600"/><path d="M0-5L6-32" ${S} stroke-width="2"/><circle cx="4" cy="-22" r="2.800"/>` },
@@ -386,12 +395,12 @@ var Squad = (() => {
     umbrella: { foot: 10, art: `<path d="M0 12V-52" ${S} stroke-width="3"/><path d="M0 12q0 7 6 5" fill="none" ${S} stroke-width="3"/><path d="M-36-46c4-34 68-34 72 0-7-6-12-6-18 0-6-6-12-6-18 0-6-6-12-6-18 0-6-6-11-6-18 0z" fill="#F2B84B" ${S} stroke-width="2.400"/>` },
     ruler: { foot: 4, art: `<path d="M-26-5H26V5H-26z" fill="#e8c98f" ${S} stroke-width="2.200"/><path d="M-19-5v5M-12-5v3M-5-5v5M2-5v3M9-5v5M16-5v3" stroke="#000" stroke-width="1.300"/>` },
     sign: { foot: 30, art: `<path d="M0 30V-12" ${S} stroke-width="4"/><path d="M-30-44H30V-12H-30z" fill="#fff" ${S} stroke-width="2.600"/>` },
-    bag: { foot: 15, art: `<path d="M-14-13c0-16 28-16 28 0" fill="none" ${S} stroke-width="3"/><path d="M-28-13H28l3 28H-31z" fill="#333" ${S} stroke-width="2.400"/><path d="M-22-4H22" stroke="#fff" stroke-width="2"/>` },
+    bag: { foot: 15, art: `<path d="M-14-13c0-16 28-16 28 0" fill="none" ${S} stroke-width="3"/><path d="M-28-13H28l3 28H-31z" fill="#6b6b6b" ${S} stroke-width="2.400"/><path d="M-22-4H22" stroke="#fff" stroke-width="2"/>` },
     charger: { foot: 6, art: `<rect x="-7" y="-12" width="14" height="19" rx="3" fill="#fff" ${S} stroke-width="2.200"/><path d="M1-9l-4 7h5l-3 6" fill="none" stroke="#F2B84B" stroke-width="2.200" stroke-linejoin="round"/><path d="M0 7q0 9 12 7" fill="none" ${S} stroke-width="1.800"/>` },
     cup: { foot: 9, art: `<path d="M-8-11H8L6 9H-6z" fill="#fff" ${S} stroke-width="2.300"/><path d="M-7-4H7L6 3H-6z" fill="#c98b4b"/><path d="M-9-11H9" ${S} stroke-width="4"/>` },
     sticky: { foot: 8, art: `<path d="M-9-9H9V4L4 9H-9z" fill="#F2D94B" ${S} stroke-width="2"/><path d="M-5-3H5M-5 2H1" ${S} stroke-width="1.400"/>` },
     egg: { foot: 7, round: true, art: `<path d="M0-9c6 0 8 8 8 11s-4 6-8 6-8-3-8-6 2-11 8-11z" fill="#fff" ${S} stroke-width="2.200"/>` },
-    kettlebell: { foot: 24, art: `<path d="M-8 6c-6-16 22-16 16 0" fill="none" ${S} stroke-width="5"/><circle cy="13" r="12" fill="#333" ${S} stroke-width="2.400"/>` },
+    kettlebell: { foot: 24, art: `<circle cy="13" r="15" fill="#fff"/><path d="M-8 6c-6-16 22-16 16 0" fill="none" stroke="#fff" stroke-width="10"/><path d="M-8 6c-6-16 22-16 16 0" fill="none" ${S} stroke-width="5"/><circle cy="13" r="12" fill="#6b6b6b" ${S} stroke-width="2.400"/><path d="M-6 9q2-4 6-4" fill="none" stroke="#bbb" stroke-width="1.800"/>` },
     ball: { foot: 28, round: true, art: `<circle r="28" fill="#c9b8ef" ${S} stroke-width="2.600"/><path d="M-24-10q24 12 48 0M-26 8q26 12 52 0" fill="none" stroke="#000" stroke-width="1.300"/>` },
     tube: { foot: 5, round: true, art: `<path d="M-20-5H18V5H-20z" fill="#fff" ${S} stroke-width="2.200"/><ellipse cx="18" rx="3" ry="5" fill="#ddd" ${S} stroke-width="1.800"/>` },
     gong: { foot: 14, art: `<path d="M-20-14H20" ${S} stroke-width="3"/><circle cy="4" r="16" fill="#F2B84B" ${S} stroke-width="2.600"/><circle cy="4" r="6" fill="none" stroke="#000" stroke-width="1.500"/>` },
@@ -432,6 +441,7 @@ var Squad = (() => {
   // stage.ts
   var PARTNERS = Object.keys(LOOKS);
   var POCKET = ["notebook", "pen", "paper", "coin", "key", "phone", "tape", "medal", "sunglasses", "paper_hat", "stopwatch", "flower", "ruler", "sticky", "egg", "charger", "umbrella", "tube", "pebble", "calculator", "level", "scissors", "ribbon_piece"];
+  var TALL = { umbrella: 92, balloon: 84, sign: 66 };
   var HEAVY = ["dumbbell", "kettlebell"];
   var SMALL = ["trophy", "medal", "water", "cup", "coin", "egg", "notebook", "laptop", "jar", "metronome", "flower", "stopwatch", "calculator"];
   var WEIGHTS = ["barbell", "barbell_back", "dumbbells", "pulley"];
@@ -439,19 +449,24 @@ var Squad = (() => {
   var WITH_IT = ["put_down", "place", "hold", "hug", "show", "raise", "give", "throw", "toss", "drop", "wear", "put_on", "balance", "fall", "trip", "type", "unroll", "write", "take", "pick_up", "train", "flip", "hide", "shout", "close", "lower", "measure"];
   var clone = (p) => ({ ...p, footL: [...p.footL], footR: [...p.footR], handL: [...p.handL], handR: [...p.handR] });
   var clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  var FASTEST = 420;
   var curve = (u, ease) => {
     const soft = u * u * (3 - 2 * u);
     if (ease <= 0) return soft;
-    const c = 1.1, v = u - 1, snap = 1 + (c + 1) * v * v * v + c * v * v;
+    const c = 1.1, v = mix(u, soft, 0.5) - 1, snap = 1 + (c + 1) * v * v * v + c * v * v;
     return mix(soft, snap, ease);
   };
-  function blend(a, b, u) {
+  function blend(a, b, u, round = true) {
     const o = {};
     for (const k of Object.keys(a)) {
       const p = a[k], q = b[k];
       o[k] = Array.isArray(p) ? p.map((v, i) => mix(v, q[i], u)) : mix(p, q, u);
     }
     const out = o, far = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
+    if (!round) return out;
+    const wide = (p, q) => Math.sin(Math.PI * u) * Math.min(32, Math.max(0, Math.abs(p[1] - q[1]) - 36) * 0.6);
+    out.handL[0] += wide(a.handL, b.handL);
+    out.handR[0] -= wide(a.handR, b.handR);
     out.handL[2] += Math.sin(Math.PI * u) * Math.min(14, far(a.handL, b.handL) * 0.22);
     out.handR[2] += Math.sin(Math.PI * u) * Math.min(14, far(a.handR, b.handR) * 0.22);
     return out;
@@ -480,7 +495,8 @@ var Squad = (() => {
       upout: () => T(44, 92, 4),
       out: () => T(66, 36, 4),
       fwd: () => T(10, 38, 52),
-      fwdup: () => T(14, 66, 40),
+      fwdup: () => T(30, 62, 34),
+      tell: () => T(33, 37, 30),
       low: () => T(12, 8, 44),
       behind: () => T(4, 6, -13),
       knee: () => [14 * s, 40, 26],
@@ -488,7 +504,7 @@ var Squad = (() => {
       floorside: () => [40 * s, 8, 4],
       toes: () => [11 * s, 12, 14],
       point: () => T(2, 38, 56),
-      high: () => T(9, 84, 36),
+      high: () => T(27, 88, 28),
       press: () => T(16, 34, 54),
       rackpos: () => T(17, 38, 12)
     };
@@ -519,7 +535,11 @@ var Squad = (() => {
       this.resolve();
     }
     /** How this one stands when nothing is asked of it. */
-    rest() {
+    rest(stand = this.posture === "stand") {
+      if (!stand) {
+        const { hip, back, pitch, headPitch } = POSTURES[this.posture](this);
+        return { hip, back, pitch, headPitch };
+      }
       const s = this.look.slump;
       return { pitch: s * 0.7, headPitch: s * 0.7, hip: 73 - Math.max(0, s) * 0.15, back: Math.max(0, s) * 0.3 };
     }
@@ -529,11 +549,13 @@ var Squad = (() => {
     }
     /** Moves to a changed posture in `d` seconds, at this character's own speed. */
     to(d, patch, o = {}) {
-      const from = clone(this.pose), { hl: wantL, hr: wantR, ...rest } = patch, hl = this.locked ? void 0 : wantL, hr = this.locked ? void 0 : wantR, dur = Math.max(0.05, d * (o.raw ? 1 : this.look.tempo));
+      const from = clone(this.pose), { hl: wantL, hr: wantR, ...rest } = patch, hl = this.locked ? void 0 : wantL, hr = this.locked ? void 0 : wantR, before = d * (o.raw ? 1 : this.look.tempo);
       Object.assign(this.pose, rest);
       if (hl !== void 0) this.hl = hl;
       if (hr !== void 0) this.hr = hr;
       this.resolve();
+      const p = solve(from, this.look), q = solve(this.pose, this.look), ends = o.raw ? 0 : Math.max(...[[p.head, q.head], [p.armL[2], q.armL[2]], [p.armR[2], q.armR[2]]].map(([u, v]) => Math.hypot(u[0] - v[0], u[1] - v[1], u[2] - v[2])));
+      const dur = Math.max(0.05, before, ends / (FASTEST * (this.look.tempo < 0.9 ? 1.25 : 1)));
       this.segs.push({ t0: this.t, t1: this.t + dur, from, to: clone(this.pose), ease: o.ease ?? this.look.snap, extra: o.extra });
       this.t += dur;
       return this;
@@ -550,9 +572,15 @@ var Squad = (() => {
       return v * this.look.size;
     }
     turnTo(yaw, d = 0.35) {
+      if (Math.abs(this.pose.tilt) > 45) {
+        if (Math.abs(Math.sin(yaw * DEG)) < 0.5) return this;
+        yaw = Math.sin(yaw * DEG) > 0 ? 90 : -90;
+      }
+      if (this.posture === "seat" && this.pose.pitch < -20) return this.to(d, { headYaw: clamp(yaw - this.pose.yaw, -55, 55), headPitch: 14 });
       let y = yaw;
       while (y - this.pose.yaw > 180) y -= 360;
       while (y - this.pose.yaw < -180) y += 360;
+      if (Math.abs(y - this.pose.yaw) > 100 && Math.cos((y + this.pose.yaw) / 2 * DEG) < -0.05 && Math.cos(y * DEG) > -0.7 && Math.cos(this.pose.yaw * DEG) > -0.7) y += y > this.pose.yaw ? -360 : 360;
       return Math.abs(y - this.pose.yaw) < 4 ? this : this.to(d * (0.6 + Math.abs(y - this.pose.yaw) / 200), { yaw: y, headYaw: 0 }, { extra: shuffle });
     }
     sample(T) {
@@ -563,8 +591,10 @@ var Squad = (() => {
       }
       if (!s) return clone(this.segs[0]?.from ?? this.pose);
       const u = clamp((T - s.t0) / (s.t1 - s.t0), 0, 1), p = blend(s.from, s.to, curve(u, s.ease));
-      if (s.extra && u < 1) s.extra(u, T - s.t0, p);
-      return p;
+      if (!s.extra || u >= 1) return p;
+      const q = clone(p), k = clamp(Math.min(T - s.t0, s.t1 - T) / Math.min(0.08, (s.t1 - s.t0) / 4), 0, 1);
+      s.extra(u, T - s.t0, q);
+      return k < 1 ? blend(p, q, k, false) : q;
     }
   };
   var shuffle = (u, t, p) => {
@@ -577,7 +607,7 @@ var Squad = (() => {
     return v;
   };
   var POSTURES = {
-    stand: (a) => ({ ...a.rest(), y: 0, tilt: 0, roll: 0, side: 0, twist: 0, headYaw: 0, headRoll: 0, footL: [10, 4, 0], footR: [-10, 4, 0], knees: 0.15, heel: 0 }),
+    stand: (a) => ({ ...a.rest(true), y: 0, tilt: 0, roll: 0, side: 0, twist: 0, headYaw: 0, headRoll: 0, footL: [10, 4, 0], footR: [-10, 4, 0], knees: 0.15, heel: 0 }),
     crouch: () => ({ tilt: 0, roll: 0, hip: 26, back: 12, pitch: 30, side: 0, twist: 0, headPitch: -16, footL: [14, 4, 3], footR: [-14, 4, 3], knees: 0.55, heel: 0, hl: "knee", hr: "knee" }),
     sit: (a) => ({ y: 0, tilt: 0, roll: 0, hip: 13, back: 4, pitch: 6 + Math.max(0, a.look.slump), side: 0, twist: 0, headPitch: a.look.slump * 0.5, footL: [-13, 6, 25], footR: [13, 6, 30], knees: 1, heel: 0, hl: [28, 18, 22], hr: [28, 18, 22] }),
     seat: (a) => ({ tilt: 0, roll: 0, hip: 42, back: 0, pitch: 4 + Math.max(0, a.look.slump), side: 0, twist: 0, headPitch: a.look.slump * 0.5, footL: [12, 4, 32], footR: [-12, 4, 32], knees: 0.25, heel: 0, hl: [14, 46, 24], hr: [14, 46, 24] }),
@@ -716,7 +746,7 @@ var Squad = (() => {
     where(name, a) {
       if (!name) return null;
       if (name === "user" || name === "camera" || name === "front") return { x: a?.pose.x ?? 0, z: 44, reach: 0, yaw: 0 };
-      if (name === "self" || name === "face") return { x: a?.pose.x ?? 0, z: a?.pose.z ?? 0, reach: 0, yaw: a?.pose.yaw ?? 0 };
+      if (name === "self" || name === "face") return { x: a?.pose.x ?? 0, z: a?.pose.z ?? 0, reach: 0, yaw: 0 };
       if (name === "away") return { x: a?.pose.x ?? 0, z: -40, reach: 0, yaw: 180 };
       if (name === "left") return { x: (a?.pose.x ?? 0) - 70, z: 0, reach: 0, yaw: -90 };
       if (name === "right") return { x: (a?.pose.x ?? 0) + 70, z: 0, reach: 0, yaw: 90 };
@@ -795,7 +825,10 @@ var Squad = (() => {
       if (a.posture === name && !Object.keys(more).length) return;
       if (name === "stand" && (a.posture === "lie" || a.posture === "prone")) a.to(0.45, { ...POSTURES["crouch"](a), tilt: 0, y: 0, hl: "floorside", hr: "floorside" });
       const patch = POSTURES[name](a);
-      if ((name === "lie" || name === "prone") && Math.abs(Math.sin(a.pose.yaw * DEG)) < 0.8) patch.yaw = a.home > 0 ? name === "lie" ? 90 : -90 : name === "lie" ? -90 : 90;
+      if ((name === "lie" || name === "prone") && Math.abs(Math.sin(a.pose.yaw * DEG)) < 0.8) {
+        a.turnTo(a.home > 0 ? name === "lie" ? 90 : -90 : name === "lie" ? -90 : 90, 0.25);
+        patch.yaw = a.pose.yaw;
+      }
       if ((name === "lie" || name === "prone") && this.actors.length > 1 && !more.y && Math.abs(a.pose.x) < 96) {
         patch.x = Math.sign(a.home || 1) * 100;
         patch.z = a.home > 0 ? 6 : -14;
@@ -803,6 +836,17 @@ var Squad = (() => {
       const free = (h) => ["side", "knee"].includes(String(h)) || Array.isArray(h);
       a.to(d, { ...patch, ...name === "stand" ? { ...free(a.hl) ? { hl: "side" } : {}, ...free(a.hr) ? { hr: "side" } : {} } : { ...a.holding.L || a.holding.both ? { hl: a.hl } : {}, ...a.holding.R || a.holding.both ? { hr: a.hr } : {} }, ...more });
       a.posture = name;
+    }
+    /** Into the seat of the leg press, feet on the plate. */
+    recline(a) {
+      this.furnish("legpress", a);
+      const w = this.where("legpress", a), f = this.spots["legpress"].flip;
+      if (a.posture === "seat" && Math.abs(a.pose.x - (w.x - 22 * f)) < 6) return;
+      if (a.posture !== "stand") this.posture(a, "stand");
+      this.walk(a, w.x - 22 * f, 0);
+      a.turnTo(90 * f);
+      this.posture(a, "seat", 0.4, { y: -14, pitch: -28, hl: "hip", hr: "hip" });
+      a.to(0.4, { footL: [11, 62, 62], footR: [-11, 62, 62] });
     }
     free(a) {
       return a.posture === "stand" ? { hl: a.holding.L || a.holding.both ? a.hl : "side", hr: a.holding.R || a.holding.both ? a.hr : "side" } : { hl: a.holding.L || a.holding.both ? a.hl : POSTURES[a.posture](a).hl, hr: a.holding.R || a.holding.both ? a.hr : POSTURES[a.posture](a).hr };
@@ -970,17 +1014,22 @@ var Squad = (() => {
           }
           break;
         }
-        case "lie": {
-          const on = [target, obj].find((n) => n === "bench");
-          up();
-          if (on) {
-            const w = this.where(on, a);
-            this.walk(a, w.x, w.z + 8);
-            a.turnTo(90);
-            this.posture(a, "lie", 0.6 * slow, { y: 34, footL: [13, 32, -34], footR: [-13, 32, -34] });
-          } else this.posture(a, how === "face_down" || s.how === "front" ? "prone" : "lie", 0.7 * slow);
-          break;
-        }
+        case "lie":
+          if (target === "legpress") {
+            this.recline(a);
+            break;
+          }
+          {
+            const on = [target, obj].find((n) => n === "bench");
+            up();
+            if (on) {
+              const w = this.where(on, a);
+              this.walk(a, w.x, w.z + 8);
+              a.turnTo(90);
+              this.posture(a, "lie", 0.6 * slow, { y: 34, footL: [13, 32, -34], footR: [-13, 32, -34] });
+            } else this.posture(a, how === "face_down" || s.how === "front" ? "prone" : "lie", 0.7 * slow);
+            break;
+          }
         case "crouch":
           up();
           if (target) this.go(a, target, how, !!this.where(target, a)?.reach);
@@ -1408,8 +1457,8 @@ var Squad = (() => {
             a.to(0.25, { hr: up2 ? "low" : "nape", twist: up2 ? 0 : -24 }).to(0.14, { hr: up2 ? "high" : "fwdup", twist: 0 }, { raw: true });
             if (up2) {
               this.let(prop);
-              const y = 150;
-              this.key(prop, { t0: a.t, t1: a.t + 0.45, pos: add(this.ahead(a, 26), [0, y, 0]), turns: 1 });
+              const side = Math.cos(a.pose.yaw * DEG) * -30;
+              this.key(prop, { t0: a.t, t1: a.t + 0.45, pos: add(this.ahead(a, 26), [side, 178, 0]), turns: 1 });
               this.key(prop, { t0: a.t + 0.45, t1: a.t + 0.85, by: a, grip: "R" });
               a.holding.R = prop;
               a.to(0.8, { hr: "fwdup", headPitch: -24 }, { raw: true, ease: 0 }).to(0.2, { hr: "desk", headPitch: 4 });
@@ -1420,7 +1469,8 @@ var Squad = (() => {
         case "drop":
           if (prop) {
             this.have(a, prop, a.holding.both === prop ? "both" : "R");
-            const p = this.ahead(a, 20, PROPS[prop].foot);
+            const p = this.ahead(a, 24, PROPS[prop].foot);
+            if (Math.abs(Math.sin(a.pose.yaw * DEG)) < 0.5) p[0] += a.home > 0 ? 36 : -36;
             this.land(prop, a.t, p, { d: 0.32, bounce: 1, rot: prop === "balloon" ? 0 : 70 });
             a.to(0.3, { hl: [30, 84, 24], hr: [30, 84, 24], headPitch: 22 });
             a.wait(0.3);
@@ -1479,11 +1529,11 @@ var Squad = (() => {
         case "wear":
         case "put_on":
           if (prop) {
-            const worn = PROPS[prop].worn;
+            const worn = PROPS[prop].worn, blind = prop === "towel" && ["face", "eyes", "self_eyes"].includes(target ?? "");
             this.have(a, prop, "R");
-            a.to(0.35, { hr: worn === "medal" || worn === "cape" ? "nape" : "crown", hl: worn === "medal" || worn === "cape" ? "nape" : "crown" });
+            a.to(0.35, { hr: blind ? "eyes" : worn === "medal" || worn === "cape" ? "nape" : "crown", hl: blind ? "eyes" : worn === "medal" || worn === "cape" ? "nape" : "crown" });
             const g = worn ? "worn" : "head";
-            this.key(prop, { t0: a.t, t1: a.t + 0.1, by: a, grip: g });
+            this.key(prop, { t0: a.t, t1: a.t + 0.1, by: a, grip: g, blind });
             this.let(prop);
             a.holding[g] = prop;
             back();
@@ -1893,7 +1943,7 @@ var Squad = (() => {
           }
           face();
           a.talk.push({ t0: a.t, t1: a.t + (s.hold ?? 1.2), v: s.do === "shout" ? 1 : 0.55 });
-          a.to(0.2, { hr: a.holding.R ? a.hr : s.do === "shout" ? "mouth" : "fwdup", headPitch: s.do === "shout" ? -12 : 0 }).wait(clamp(s.hold ?? 1.1, 0.6, 4));
+          a.to(0.2, { hr: a.holding.R ? a.hr : s.do === "shout" ? "mouth" : "tell", headPitch: s.do === "shout" ? -12 : 0 }).wait(clamp(s.hold ?? 1.1, 0.6, 4));
           s.hold = 0;
           back(0.25);
           break;
@@ -1996,7 +2046,7 @@ var Squad = (() => {
         case "goblet_squat":
           stand();
           if (kind === "squat") bar("barbell_back");
-          else this.have(a, "dumbbell", "both");
+          else if (!a.holding.both) this.have(a, "dumbbell", "both");
           a.turnTo(side * 0.72);
           {
             const h = kind === "squat" ? "rackpos" : "chest";
@@ -2069,12 +2119,8 @@ var Squad = (() => {
           }
           break;
         case "leg_press":
-          stand();
+          this.recline(a);
           {
-            const w = this.where("legpress", a), f = this.spots["legpress"].flip;
-            this.walk(a, w.x - 22 * f, 0);
-            a.turnTo(90 * f);
-            this.posture(a, "seat", 0.4, { y: -14, pitch: -28, hl: "hip", hr: "hip" });
             rep({ footL: [11, 52, 34], footR: [-11, 52, 34] }, { footL: [11, 62, 62], footR: [-11, 62, 62] });
           }
           break;
@@ -2175,6 +2221,11 @@ var Squad = (() => {
         case "fly":
         case "float":
           this.let(name);
+          if (s.do === "fly" && name !== "balloon") {
+            const w = this.actors[0];
+            this.key(name, { t0: t, t1: t + 0.5, pos: [x + 20 * dir, 172, clamp(now[2], 14, 34)], turns: 0.5 * dir });
+            return this.land(name, t + 0.5, [clamp(x + 58 * dir, -150, 150), foot, w.pose.z + 24], { d: 0.5, bounce: 1, rot: 0 }) + 0.2;
+          }
           this.key(name, { t0: t, t1: t + (s.do === "float" ? 2 : 0.9), pos: [x + 34 * dir, 250, now[2]], turns: s.do === "fly" && name !== "balloon" ? 1 : 0, wobble: 1 });
           return t + (s.do === "float" ? 1.4 : 0.9);
         case "bounce":
@@ -2276,7 +2327,7 @@ var Squad = (() => {
         top = Math.max(top, b.head[1] + 30, b.armL[2][1] + 10, b.armR[2][1] + 10);
         for (const n of Object.keys(this.things)) if (PROPS[n]) {
           const k = this.propAt(n, t);
-          if (k.key.by && k.key.grip !== "worn") top = Math.max(top, k.pos[1] + 36);
+          if (k.key.by && k.key.grip !== "worn") top = Math.max(top, k.pos[1] + (TALL[n] ?? 36));
         }
       }
       if (this.spots["clock"]) top = Math.max(top, 236);
@@ -2286,7 +2337,7 @@ var Squad = (() => {
       if (this.spots["machine"]) top = Math.max(top, 208);
       const mid = (lo + hi) / 2, half = Math.max(118, (hi - lo) / 2 + 8);
       this.box = [mid - half, mid + half];
-      this.tall = Math.min(290, top + 44);
+      this.tall = Math.min(330, top + 44);
     }
     /** One frame, as the inside of an <svg> of the given size. Pass Infinity for the last picture. */
     render(time, W = 390, H = 290) {
@@ -2315,7 +2366,10 @@ var Squad = (() => {
         const { body: b, pose: p } = this.bodyAt(a, T), worn = Object.keys(this.things).filter((n) => {
           const k = this.things[n] && PROPS[n] ? this.propAt(n, T).key : null;
           return k?.by === a && k.grip === "worn";
-        }).map((n) => this.propAt(n, T).key.waist ? "apron" : PROPS[n].worn);
+        }).map((n) => {
+          const k = this.propAt(n, T).key;
+          return k.waist ? "apron" : k.blind ? "blindfold" : PROPS[n].worn;
+        });
         const face = at(a.faces, T) ?? "calm", blink = (T * 1e3 + a.home * 37) % 3400 < 130, open = (at(a.talk, T) ?? 0) * (0.5 + 0.5 * Math.abs(Math.sin(T * 13)));
         const drawn = drawBody(a.id, b, face, { blink, open, wear: worn.filter((w) => !!w && w !== "cape" && w !== "medal" && w !== "apron"), apron: worn.includes("apron"), cape: worn.includes("cape"), medal: worn.includes("medal") });
         const base = p.z;
@@ -2371,13 +2425,13 @@ var Squad = (() => {
     }
     weight(n, key, T, put) {
       if (!key.by) {
-        const [x, y, z] = this.propAt(n, T).pos, plate2 = '<ellipse rx="5" ry="21" fill="#333" stroke="#000" stroke-width="2.400"/>', bell = '<path d="M-13 0H13" stroke="#000" stroke-width="5"/><path d="M-13-7v14M13-7v14" stroke="#000" stroke-width="8" stroke-linecap="round"/>';
-        put([x, y, z], n === "dumbbells" ? `<g transform="translate(-20 0)">${bell}</g><g transform="translate(20 0)">${bell}</g>` : `<path d="M-68 0H68" stroke="#000" stroke-width="4.500" stroke-linecap="round"/><g transform="translate(-60 0)">${plate2}</g><g transform="translate(60 0)">${plate2}</g>`, z);
+        const [x, y, z] = this.propAt(n, T).pos, plate2 = '<ellipse rx="5" ry="21" fill="#6b6b6b" stroke="#000" stroke-width="2.400"/>';
+        put([x, y, z], n === "dumbbells" ? `<g transform="translate(-20 0)">${BELL}</g><g transform="translate(20 0)">${BELL}</g>` : `<path d="M-68 0H68" stroke="#000" stroke-width="4.500" stroke-linecap="round"/><g transform="translate(-60 0)">${plate2}</g><g transform="translate(60 0)">${plate2}</g>`, z);
         return;
       }
-      const { body: b, pose: p } = this.bodyAt(key.by, T), side = Math.abs(Math.sin(p.yaw * DEG)), disc = (r, w) => `<ellipse rx="${mix(w, r, side).toFixed(1)}" ry="${r}" fill="#333" stroke="#000" stroke-width="2.400"/><ellipse rx="${(mix(w, r, side) * 0.5).toFixed(1)}" ry="${r * 0.5}" fill="none" stroke="#fff" stroke-width="1.500"/>`;
+      const { body: b, pose: p } = this.bodyAt(key.by, T), side = Math.abs(Math.sin(p.yaw * DEG)), disc = (r, w) => `<ellipse rx="${mix(w, r, side).toFixed(1)}" ry="${r}" fill="#6b6b6b" stroke="#000" stroke-width="2.400"/><ellipse rx="${(mix(w, r, side) * 0.5).toFixed(1)}" ry="${r * 0.5}" fill="none" stroke="#fff" stroke-width="1.500"/>`;
       if (n === "dumbbells") {
-        for (const h of [b.armL[2], b.armR[2]]) put(h, `<path d="M${-13 * (1 - side * 0.4)} 0H${13 * (1 - side * 0.4)}" stroke="#000" stroke-width="5"/><path d="M${-13 * (1 - side * 0.4)}-7v14M${13 * (1 - side * 0.4)}-7v14" stroke="#000" stroke-width="8" stroke-linecap="round"/>`, p.z + (h[2] - p.z) * 0.5 + 6);
+        for (const h of [b.armL[2], b.armR[2]]) put(h, `<g transform="scale(${(1 - side * 0.4).toFixed(2)} 1)">${BELL}</g>`, p.z + (h[2] - p.z) * 0.5 + 6);
         return;
       }
       if (n === "pulley") {

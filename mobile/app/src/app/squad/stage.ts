@@ -3,8 +3,8 @@
  * The steps are written by the director agent (ml-service/squad_stage.py); every verb here is something a body
  * or a thing can really do, and they combine freely, so a scene is staged rather than picked from a list.
  */
-import { add, CharacterId, DEG, drawBody, Face, LOOKS, Look, mix, onTorso, Part, Pose, project, solve, STAND, V3, Wear } from './rig';
-import { esc, lines, PROPS, SET } from './props';
+import { add, CharacterId, DEG, drawBody, Face, LOOKS, Look, mix, onTorso, Part, Pose, project, solve, STAND, torsoOf, V3, Wear } from './rig';
+import { BELL, esc, lines, PROPS, SET } from './props';
 
 export type Fx = 'sweat' | 'sparkle' | 'puff' | 'impact' | 'question' | 'exclaim' | 'zzz' | 'stars' | 'note' | 'breath' | 'bulb' | 'shake' | 'confetti';
 export interface Step {
@@ -19,11 +19,13 @@ type Extra = (u: number, t: number, p: Pose) => void;
 interface Seg { t0: number; t1: number; from: Pose; to: Pose; ease: number; extra?: Extra }
 interface Mark<T> { t0: number; t1: number; v: T }
 type Grip = 'L' | 'R' | 'both' | 'worn' | 'head' | 'foot' | 'under';
-interface PropKey { t0: number; t1: number; by?: Actor; grip?: Grip; pos?: V3; arc?: number; turns?: number; rot?: number; hidden?: boolean; bounce?: number; wobble?: number; broken?: boolean; swing?: boolean; waist?: boolean; spin?: boolean; drape?: boolean }
+interface PropKey { t0: number; t1: number; by?: Actor; grip?: Grip; pos?: V3; arc?: number; turns?: number; rot?: number; hidden?: boolean; bounce?: number; wobble?: number; broken?: boolean; swing?: boolean; waist?: boolean; blind?: boolean; spin?: boolean; drape?: boolean }
 
 const PARTNERS = Object.keys(LOOKS);
 /** Small enough to come out of a pocket when it is first needed. */
 const POCKET = ['notebook', 'pen', 'paper', 'coin', 'key', 'phone', 'tape', 'medal', 'sunglasses', 'paper_hat', 'stopwatch', 'flower', 'ruler', 'sticky', 'egg', 'charger', 'umbrella', 'tube', 'pebble', 'calculator', 'level', 'scissors', 'ribbon_piece'];
+/** How far these stick up over the hand that holds them. */
+const TALL: Record<string, number> = { umbrella: 92, balloon: 84, sign: 66 };
 const HEAVY = ['dumbbell', 'kettlebell'], SMALL = ['trophy', 'medal', 'water', 'cup', 'coin', 'egg', 'notebook', 'laptop', 'jar', 'metronome', 'flower', 'stopwatch', 'calculator'];
 const WEIGHTS = ['barbell', 'barbell_back', 'dumbbells', 'pulley'];
 /** What a pair of hands that hold something big can go on doing; for anything else it is put down first. */
@@ -32,22 +34,28 @@ const WITH_IT = ['put_down', 'place', 'hold', 'hug', 'show', 'raise', 'give', 't
 const clone = (p: Pose): Pose => ({ ...p, footL: [...p.footL], footR: [...p.footR], handL: [...p.handL], handR: [...p.handR] });
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 
+/** Units a second, on average over a move: about a full reach in a sixth of a second. */
+const FASTEST = 420;
+
 /** ease: 0 floats in and out, 1 snaps with a little overshoot. */
 const curve = (u: number, ease: number) => {
   const soft = u * u * (3 - 2 * u);
   if (ease <= 0) return soft;
-  const c = 1.1, v = u - 1, snap = 1 + (c + 1) * v * v * v + c * v * v;
+  const c = 1.1, v = mix(u, soft, .5) - 1, snap = 1 + (c + 1) * v * v * v + c * v * v;
   return mix(soft, snap, ease);
 };
 
-function blend(a: Pose, b: Pose, u: number): Pose {
+function blend(a: Pose, b: Pose, u: number, round = true): Pose {
   const o = {} as Record<string, unknown>;
   for (const k of Object.keys(a) as (keyof Pose)[]) {
     const p = a[k], q = b[k];
     o[k] = Array.isArray(p) ? p.map((v, i) => mix(v, (q as V3)[i], u)) : mix(p as number, q as number, u);
   }
   const out = o as unknown as Pose, far = (p: V3, q: V3) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
-  // Hands swing round in front of the body instead of passing through it
+  if (!round) return out;
+  // Hands swing round in front of the body instead of passing through it, and out past the shoulder on a long way up or down
+  const wide = (p: V3, q: V3) => Math.sin(Math.PI * u) * Math.min(32, Math.max(0, Math.abs(p[1] - q[1]) - 36) * .6);
+  out.handL[0] += wide(a.handL, b.handL); out.handR[0] -= wide(a.handR, b.handR);
   out.handL[2] += Math.sin(Math.PI * u) * Math.min(14, far(a.handL, b.handL) * .22);
   out.handR[2] += Math.sin(Math.PI * u) * Math.min(14, far(a.handR, b.handR) * .22);
   return out;
@@ -61,8 +69,8 @@ function hand(p: Pose, h: Hand, s: 1 | -1, w: number): V3 {
     side: () => { const q = T(sh + 1, 37, 0), lying = Math.abs(p.tilt) > 45; return lying ? T(sh + 8, -14, 0) : [q[0] + 6 * s, q[1] - 51, q[2] + 4]; },
     hip: () => T(18, 4, 4), chest: () => T(5, 25, 19), belly: () => T(4, 8, 18), cross: () => T(-11, 22, 16), desk: () => T(7, 15, 27), mouth: () => T(3, 55, 24), eyes: () => T(6, 69, 25),
     brow: () => T(16, 75, 15), crown: () => T(6, 103, 2), ear: () => T(26, 68, 4), nape: () => T(12, 60, -16), chin: () => T(3, 49, 21), up: () => T(17, 106, 5), upout: () => T(44, 92, 4), out: () => T(66, 36, 4),
-    fwd: () => T(10, 38, 52), fwdup: () => T(14, 66, 40), low: () => T(12, 8, 44), behind: () => T(4, 6, -13), knee: () => [14 * s, 40, 26], floor: () => [13 * s, 8, 36], floorside: () => [40 * s, 8, 4], toes: () => [11 * s, 12, 14],
-    point: () => T(2, 38, 56), high: () => T(9, 84, 36), press: () => T(16, 34, 54), rackpos: () => T(17, 38, 12),
+    fwd: () => T(10, 38, 52), fwdup: () => T(30, 62, 34), tell: () => T(33, 37, 30), low: () => T(12, 8, 44), behind: () => T(4, 6, -13), knee: () => [14 * s, 40, 26], floor: () => [13 * s, 8, 36], floorside: () => [40 * s, 8, 4], toes: () => [11 * s, 12, 14],
+    point: () => T(2, 38, 56), high: () => T(27, 88, 28), press: () => T(16, 34, 54), rackpos: () => T(17, 38, 12),
   };
   return (spots[h] ?? spots['side'])();
 }
@@ -75,15 +83,21 @@ class Actor {
     this.pose = clone(STAND); this.pose.x = home; Object.assign(this.pose, this.rest()); this.resolve();
   }
   /** How this one stands when nothing is asked of it. */
-  rest(): Patch { const s = this.look.slump; return { pitch: s * .7, headPitch: s * .7, hip: 73 - Math.max(0, s) * .15, back: Math.max(0, s) * .3 }; }
+  rest(stand = this.posture === 'stand'): Patch {
+    if (!stand) { const { hip, back, pitch, headPitch } = POSTURES[this.posture](this) as Pose; return { hip, back, pitch, headPitch }; } // sitting people settle back into sitting
+    const s = this.look.slump; return { pitch: s * .7, headPitch: s * .7, hip: 73 - Math.max(0, s) * .15, back: Math.max(0, s) * .3 };
+  }
   resolve(): void { this.pose.handL = hand(this.pose, this.hl, 1, this.look.wide); this.pose.handR = hand(this.pose, this.hr, -1, this.look.wide); }
   /** Moves to a changed posture in `d` seconds, at this character's own speed. */
   to(d: number, patch: Patch, o: { ease?: number; extra?: Extra; raw?: boolean } = {}): this {
-    const from = clone(this.pose), { hl: wantL, hr: wantR, ...rest } = patch, hl = this.locked ? undefined : wantL, hr = this.locked ? undefined : wantR, dur = Math.max(.05, d * (o.raw ? 1 : this.look.tempo));
+    const from = clone(this.pose), { hl: wantL, hr: wantR, ...rest } = patch, hl = this.locked ? undefined : wantL, hr = this.locked ? undefined : wantR, before = d * (o.raw ? 1 : this.look.tempo);
     Object.assign(this.pose, rest);
     if (hl !== undefined) this.hl = hl;
     if (hr !== undefined) this.hr = hr;
     this.resolve();
+    // Quick is fine, but nobody's hand or head crosses the picture between two frames
+    const p = solve(from, this.look), q = solve(this.pose, this.look), ends = o.raw ? 0 : Math.max(...[[p.head, q.head], [p.armL[2], q.armL[2]], [p.armR[2], q.armR[2]]].map(([u, v]) => Math.hypot(u[0] - v[0], u[1] - v[1], u[2] - v[2])));
+    const dur = Math.max(.05, before, ends / (FASTEST * (this.look.tempo < .9 ? 1.25 : 1)));
     this.segs.push({ t0: this.t, t1: this.t + dur, from, to: clone(this.pose), ease: o.ease ?? this.look.snap, extra: o.extra });
     this.t += dur;
     return this;
@@ -92,14 +106,25 @@ class Actor {
   act(d: number, extra: Extra): this { return this.to(d, {}, { extra, raw: true }); }
   wait(d: number): this { this.t += d; return this; }
   size(v: number): number { return v * this.look.size; }
-  turnTo(yaw: number, d = .35): this { let y = yaw; while (y - this.pose.yaw > 180) y -= 360; while (y - this.pose.yaw < -180) y += 360; return Math.abs(y - this.pose.yaw) < 4 ? this : this.to(d * (.6 + Math.abs(y - this.pose.yaw) / 200), { yaw: y, headYaw: 0 }, { extra: shuffle }); }
+  turnTo(yaw: number, d = .35): this {
+    // Someone lying down end-on to us is only a heap: they stay in profile
+    if (Math.abs(this.pose.tilt) > 45) { if (Math.abs(Math.sin(yaw * DEG)) < .5) return this; yaw = Math.sin(yaw * DEG) > 0 ? 90 : -90; }
+    // Leaning back in a machine only the head turns
+    if (this.posture === 'seat' && this.pose.pitch < -20) return this.to(d, { headYaw: clamp(yaw - this.pose.yaw, -55, 55), headPitch: 14 });
+    let y = yaw; while (y - this.pose.yaw > 180) y -= 360; while (y - this.pose.yaw < -180) y += 360;
+    // Turning right round goes past us, not away from us
+    if (Math.abs(y - this.pose.yaw) > 100 && Math.cos((y + this.pose.yaw) / 2 * DEG) < -.05 && Math.cos(y * DEG) > -.7 && Math.cos(this.pose.yaw * DEG) > -.7) y += y > this.pose.yaw ? -360 : 360;
+    return Math.abs(y - this.pose.yaw) < 4 ? this : this.to(d * (.6 + Math.abs(y - this.pose.yaw) / 200), { yaw: y, headYaw: 0 }, { extra: shuffle });
+  }
   sample(T: number): Pose {
     let s: Seg | undefined;
     for (const g of this.segs) { if (g.t0 <= T) s = g; else break; }
     if (!s) return clone(this.segs[0]?.from ?? this.pose);
     const u = clamp((T - s.t0) / (s.t1 - s.t0), 0, 1), p = blend(s.from, s.to, curve(u, s.ease));
-    if (s.extra && u < 1) s.extra(u, T - s.t0, p);
-    return p;
+    if (!s.extra || u >= 1) return p;
+    // A small movement on top fades in and out, or the limb would jump back when it ends
+    const q = clone(p), k = clamp(Math.min(T - s.t0, s.t1 - T) / Math.min(.08, (s.t1 - s.t0) / 4), 0, 1); s.extra(u, T - s.t0, q);
+    return k < 1 ? blend(p, q, k, false) : q;
   }
 }
 
@@ -107,7 +132,7 @@ const shuffle: Extra = (u, t, p) => { p.footL[1] += Math.max(0, Math.sin(t * 22)
 const at = <T>(marks: Mark<T>[], t: number): T | undefined => { let v: T | undefined; for (const m of marks) if (t >= m.t0 && t < m.t1) v = m.v; return v; };
 
 const POSTURES: Record<string, (a: Actor) => Patch> = {
-  stand: a => ({ ...a.rest(), y: 0, tilt: 0, roll: 0, side: 0, twist: 0, headYaw: 0, headRoll: 0, footL: [10, 4, 0], footR: [-10, 4, 0], knees: .15, heel: 0 }),
+  stand: a => ({ ...a.rest(true), y: 0, tilt: 0, roll: 0, side: 0, twist: 0, headYaw: 0, headRoll: 0, footL: [10, 4, 0], footR: [-10, 4, 0], knees: .15, heel: 0 }),
   crouch: () => ({ tilt: 0, roll: 0, hip: 26, back: 12, pitch: 30, side: 0, twist: 0, headPitch: -16, footL: [14, 4, 3], footR: [-14, 4, 3], knees: .55, heel: 0, hl: 'knee', hr: 'knee' }),
   sit: a => ({ y: 0, tilt: 0, roll: 0, hip: 13, back: 4, pitch: 6 + Math.max(0, a.look.slump), side: 0, twist: 0, headPitch: a.look.slump * .5, footL: [-13, 6, 25], footR: [13, 6, 30], knees: 1, heel: 0, hl: [28, 18, 22], hr: [28, 18, 22] }),
   seat: a => ({ tilt: 0, roll: 0, hip: 42, back: 0, pitch: 4 + Math.max(0, a.look.slump), side: 0, twist: 0, headPitch: a.look.slump * .5, footL: [12, 4, 32], footR: [-12, 4, 32], knees: .25, heel: 0, hl: [14, 46, 24], hr: [14, 46, 24] }),
@@ -218,7 +243,7 @@ export class Clip {
   private where(name: string | undefined, a?: Actor): { x: number; z: number; reach: number; yaw?: number } | null {
     if (!name) return null;
     if (name === 'user' || name === 'camera' || name === 'front') return { x: a?.pose.x ?? 0, z: 44, reach: 0, yaw: 0 };
-    if (name === 'self' || name === 'face') return { x: a?.pose.x ?? 0, z: a?.pose.z ?? 0, reach: 0, yaw: a?.pose.yaw ?? 0 };
+    if (name === 'self' || name === 'face') return { x: a?.pose.x ?? 0, z: a?.pose.z ?? 0, reach: 0, yaw: 0 };
     if (name === 'away') return { x: a?.pose.x ?? 0, z: -40, reach: 0, yaw: 180 };
     if (name === 'left') return { x: (a?.pose.x ?? 0) - 70, z: 0, reach: 0, yaw: -90 };
     if (name === 'right') return { x: (a?.pose.x ?? 0) + 70, z: 0, reach: 0, yaw: 90 };
@@ -286,11 +311,21 @@ export class Clip {
     if (a.posture === name && !Object.keys(more).length) return;
     if (name === 'stand' && (a.posture === 'lie' || a.posture === 'prone')) a.to(.45, { ...POSTURES['crouch'](a), tilt: 0, y: 0, hl: 'floorside', hr: 'floorside' });
     const patch = POSTURES[name](a);
-    if ((name === 'lie' || name === 'prone') && Math.abs(Math.sin(a.pose.yaw * DEG)) < .8) patch.yaw = a.home > 0 ? (name === 'lie' ? 90 : -90) : (name === 'lie' ? -90 : 90);
+    if ((name === 'lie' || name === 'prone') && Math.abs(Math.sin(a.pose.yaw * DEG)) < .8) { a.turnTo(a.home > 0 ? (name === 'lie' ? 90 : -90) : (name === 'lie' ? -90 : 90), .25); patch.yaw = a.pose.yaw; }
     if ((name === 'lie' || name === 'prone') && this.actors.length > 1 && !more.y && Math.abs(a.pose.x) < 96) { patch.x = Math.sign(a.home || 1) * 100; patch.z = a.home > 0 ? 6 : -14; }
     const free = (h: Hand) => ['side', 'knee'].includes(String(h)) || Array.isArray(h);
     a.to(d, { ...patch, ...(name === 'stand' ? { ...(free(a.hl) ? { hl: 'side' } : {}), ...(free(a.hr) ? { hr: 'side' } : {}) } : { ...(a.holding.L || a.holding.both ? { hl: a.hl } : {}), ...(a.holding.R || a.holding.both ? { hr: a.hr } : {}) }), ...more });
     a.posture = name;
+  }
+
+  /** Into the seat of the leg press, feet on the plate. */
+  private recline(a: Actor): void {
+    this.furnish('legpress', a);
+    const w = this.where('legpress', a)!, f = this.spots['legpress'].flip;
+    if (a.posture === 'seat' && Math.abs(a.pose.x - (w.x - 22 * f)) < 6) return;
+    if (a.posture !== 'stand') this.posture(a, 'stand');
+    this.walk(a, w.x - 22 * f, 0); a.turnTo(90 * f); this.posture(a, 'seat', .4, { y: -14, pitch: -28, hl: 'hip', hr: 'hip' });
+    a.to(.4, { footL: [11, 62, 62], footR: [-11, 62, 62] });
   }
 
   private free(a: Actor): Patch { return a.posture === 'stand' ? { hl: a.holding.L || a.holding.both ? a.hl : 'side', hr: a.holding.R || a.holding.both ? a.hr : 'side' } : { hl: a.holding.L || a.holding.both ? a.hl : POSTURES[a.posture](a).hl, hr: a.holding.R || a.holding.both ? a.hr : POSTURES[a.posture](a).hr }; }
@@ -358,7 +393,7 @@ export class Clip {
         if (on) { const w = this.where(on, a)!; if (Math.abs(w.x - a.pose.x) > 12) this.walk(a, w.x, w.z + 8, how); a.turnTo(0); this.posture(a, 'seat', .5 * slow, { y: (SET[on].top ?? 38) - 36, footL: [12, 40 - (SET[on].top ?? 38), 32], footR: [-12, 40 - (SET[on].top ?? 38), 32] }); }
         else { if (target && target !== 'floor') this.go(a, target, how); if (prop) { this.under(a, prop); } if (prop === 'ball') this.posture(a, 'seat', .5 * slow, { y: 16, footL: [12, -12, 32], footR: [-12, -12, 32] }); else this.posture(a, 'sit', .55 * slow, prop ? { y: 9 } : {}); }
         break; }
-      case 'lie': {
+      case 'lie': if (target === 'legpress') { this.recline(a); break; } {
         const on = [target, obj].find(n => n === 'bench'); up();
         if (on) { const w = this.where(on, a)!; this.walk(a, w.x, w.z + 8); a.turnTo(90); this.posture(a, 'lie', .6 * slow, { y: 34, footL: [13, 32, -34], footR: [-13, 32, -34] }); }
         else this.posture(a, how === 'face_down' || s.how === 'front' ? 'prone' : 'lie', .7 * slow);
@@ -440,9 +475,9 @@ export class Clip {
       case 'give': if (prop) { this.have(a, prop, 'R'); const other = this.actors.find(x => x.id === target && x !== a); if (other) this.go(a, target); else a.turnTo(0); a.to(.35 * slow, { hr: 'fwd', hl: 'fwd', pitch: 12 }); if (other) { other.t = Math.max(other.t, a.t - .3); other.turnTo(this.facing(other, a.id)).to(.3, { hr: 'fwd' }); a.t = other.t = Math.max(a.t, other.t); this.key(prop, { t0: a.t, t1: a.t + .2, by: other, grip: 'R' }); this.let(prop); other.holding.R = prop; other.wait(.2).to(.3, { hr: 'desk' }); a.wait(.25); back(); } else a.wait(1); } break;
       case 'take': if (prop) { const from = this.actors.find(x => x.id === target && x !== a); if (from) { this.have(from, prop); this.go(a, target); a.to(.25, { hr: 'fwd' }); from.t = Math.max(from.t, a.t); this.key(prop, { t0: a.t, t1: a.t + .15, by: a, grip: 'R' }); this.let(prop); a.holding.R = prop; a.to(.25, { hr: 'desk' }); from.to(.25, { hr: 'side' }); } else this.have(a, prop); } break;
       case 'throw': case 'toss': if (prop) { this.have(a, prop, 'R'); face(); const w = this.where(target, a), up2 = !target || how === 'up'; a.to(.25, { hr: up2 ? 'low' : 'nape', twist: up2 ? 0 : -24 }).to(.14, { hr: up2 ? 'high' : 'fwdup', twist: 0 }, { raw: true });
-        if (up2) { this.let(prop); const y = 150; this.key(prop, { t0: a.t, t1: a.t + .45, pos: add(this.ahead(a, 26), [0, y, 0]), turns: 1 }); this.key(prop, { t0: a.t + .45, t1: a.t + .85, by: a, grip: 'R' }); a.holding.R = prop; a.to(.8, { hr: 'fwdup', headPitch: -24 }, { raw: true, ease: 0 }).to(.2, { hr: 'desk', headPitch: 4 }); }
+        if (up2) { this.let(prop); const side = Math.cos(a.pose.yaw * DEG) * -30; this.key(prop, { t0: a.t, t1: a.t + .45, pos: add(this.ahead(a, 26), [side, 178, 0]), turns: 1 }); this.key(prop, { t0: a.t + .45, t1: a.t + .85, by: a, grip: 'R' }); a.holding.R = prop; a.to(.8, { hr: 'fwdup', headPitch: -24 }, { raw: true, ease: 0 }).to(.2, { hr: 'desk', headPitch: 4 }); }
         else a.t = this.land(prop, a.t, w ? [w.x, PROPS[prop].foot, w.z + 12] : this.ahead(a, 90, PROPS[prop].foot), { arc: 50, turns: 1, d: .6, bounce: 1 }); back(.25); } break;
-      case 'drop': if (prop) { this.have(a, prop, a.holding.both === prop ? 'both' : 'R'); const p = this.ahead(a, 20, PROPS[prop].foot); this.land(prop, a.t, p, { d: .32, bounce: 1, rot: prop === 'balloon' ? 0 : 70 }); a.to(.3, { hl: [30, 84, 24], hr: [30, 84, 24], headPitch: 22 }); a.wait(.3); back(); } break;
+      case 'drop': if (prop) { this.have(a, prop, a.holding.both === prop ? 'both' : 'R'); const p = this.ahead(a, 24, PROPS[prop].foot); if (Math.abs(Math.sin(a.pose.yaw * DEG)) < .5) p[0] += a.home > 0 ? 36 : -36; /* beside the feet, not on them */ this.land(prop, a.t, p, { d: .32, bounce: 1, rot: prop === 'balloon' ? 0 : 70 }); a.to(.3, { hl: [30, 84, 24], hr: [30, 84, 24], headPitch: 22 }); a.wait(.3); back(); } break;
       case 'push': case 'pull': case 'slide': case 'nudge': {
         const was = a.posture, what = prop ?? obj ?? (target && (PROPS[target] || SET[target]) ? target : undefined); if (!what) { a.to(.3, { hl: 'fwd', hr: 'fwd', pitch: 16 }).wait(.5); back(); break; }
         const w = this.where(what, a)!, to = target && target !== what ? this.where(target, a) : null, dir = to && target !== 'user' ? Math.sign(to.x - w.x) || 1 : target === 'user' ? 0 : a.home > 0 ? -1 : 1, dist = s.do === 'nudge' || how === 'small' ? 12 : 44, low = !!PROPS[what];
@@ -455,7 +490,7 @@ export class Clip {
         else { const spot = this.spots[what], m = (pull ? -1 : 1) * Math.sign(q.x - a.pose.x || 1) * Math.min(dist, 26); (spot.mover ??= [{ t0: 0, t1: 0, pos: [spot.x, 0, spot.z] }]).push({ t0: a.t, t1: a.t + d, pos: [spot.x + m, 0, spot.z] }); spot.x += m; a.to(d, { x: a.pose.x + m }, { raw: true, ease: 0, extra: shuffle }); }
         a.wait(.2); if (!low) back(); else if (was === 'stand') this.posture(a, 'stand', .4); break; }
       case 'kick': { const w = this.where(prop ?? target, a); if (w && prop) this.walk(a, w.x - Math.sign(w.x - a.pose.x || 1) * 28, clamp(w.z, -8, 24)); const f = w ? Math.sign(w.x - a.pose.x) || 1 : 1; a.turnTo(85 * f).to(.2, { footR: [-9, 14, -26], pitch: 8 }).to(.13, { footR: [-9, 20, 38], pitch: -10 }, { raw: true }); if (prop) this.land(prop, a.t - .04, [a.pose.x + f * 110, PROPS[prop].foot, (w?.z ?? 0) + 6], { arc: PROPS[prop].round ? 4 : 26, turns: f * 1.5, d: .7 }); a.to(.25, { footR: [-10, 4, 0], pitch: a.look.slump * .7 }); break; }
-      case 'wear': case 'put_on': if (prop) { const worn = PROPS[prop].worn; this.have(a, prop, 'R'); a.to(.35, { hr: worn === 'medal' || worn === 'cape' ? 'nape' : 'crown', hl: worn === 'medal' || worn === 'cape' ? 'nape' : 'crown' }); const g: Grip = worn ? 'worn' : 'head'; this.key(prop, { t0: a.t, t1: a.t + .1, by: a, grip: g }); this.let(prop); a.holding[g] = prop; back(); if (g === 'worn') a.wait(.3); } break;
+      case 'wear': case 'put_on': if (prop) { const worn = PROPS[prop].worn, blind = prop === 'towel' && ['face', 'eyes', 'self_eyes'].includes(target ?? ''); this.have(a, prop, 'R'); a.to(.35, { hr: blind ? 'eyes' : worn === 'medal' || worn === 'cape' ? 'nape' : 'crown', hl: blind ? 'eyes' : worn === 'medal' || worn === 'cape' ? 'nape' : 'crown' }); const g: Grip = worn ? 'worn' : 'head'; this.key(prop, { t0: a.t, t1: a.t + .1, by: a, grip: g, blind }); this.let(prop); a.holding[g] = prop; back(); if (g === 'worn') a.wait(.3); } break;
       case 'balance': if (prop) { this.have(a, prop, 'R'); a.to(.4, { hr: 'crown', hl: 'crown' }); this.key(prop, { t0: a.t, t1: a.t + .1, by: a, grip: 'head', wobble: 1 }); this.let(prop); a.holding.head = prop; a.to(.4, { hl: 'out', hr: 'out', pitch: 0, headPitch: 0 }).act(clamp(s.hold ?? 1.2, .6, 4), (_u, t, p) => { p.side += Math.sin(t * 4) * 5; p.handL[1] += Math.sin(t * 4) * 10; p.handR[1] -= Math.sin(t * 4) * 10; }); back(); s.hold = 0; } break;
       case 'take_off': if (prop) { a.to(.3, { hr: PROPS[prop].worn === 'medal' || PROPS[prop].worn === 'cape' ? 'nape' : 'crown' }); if (this.things[prop]) { this.key(prop, { t0: a.t, t1: a.t + .1, by: a, grip: 'R' }); this.let(prop); a.holding.R = prop; } else this.have(a, prop); a.to(.3, { hr: 'desk' }); } break;
       case 'write': case 'draw': case 'erase': {
@@ -509,7 +544,7 @@ export class Clip {
       case 'hide': if (prop) { this.have(a, prop, 'R'); a.to(.22, { hr: 'behind', hl: 'behind', headPitch: -6 }).wait(.7); } else { const w = this.where(target, a); if (w) this.walk(a, w.x, -24, 'sneaky'); a.turnTo(0); this.posture(a, 'crouch', .3); } break;
       case 'blow': a.to(.2, { headPitch: 10, pitch: 10, ...(a.holding.L || a.holding.R ? { hr: 'chin' } : {}) }); a.talk.push({ t0: a.t, t1: a.t + .7, v: .5 }); a.fx.push({ t0: a.t, t1: a.t + .8, v: 'breath' }); a.wait(.8); back(); break;
       case 'unroll': { const n = obj === 'banner' ? 'banner' : 'carpet'; if (n === 'banner') { this.have(a, 'banner', 'both'); a.turnTo(0).to(.35, { hl: 'fwd', hr: 'fwd' }); this.write('banner', s.text, a.t); a.wait(s.text ? 1.8 : .8); } else { this.furnish('carpet', a); up(); this.posture(a, 'crouch', .35); a.to(.6, { x: a.pose.x + (a.home > 0 ? -50 : 50), hl: 'floor', hr: 'floor' }, { extra: shuffle }); } break; }
-      case 'say': case 'shout': if (prop) { this.have(a, prop, 'R'); if (prop === 'megaphone' || prop === 'phone') a.to(.25, { hr: [6, 114, 34] }); } face(); a.talk.push({ t0: a.t, t1: a.t + (s.hold ?? 1.2), v: s.do === 'shout' ? 1 : .55 }); a.to(.2, { hr: a.holding.R ? a.hr : s.do === 'shout' ? 'mouth' : 'fwdup', headPitch: s.do === 'shout' ? -12 : 0 }).wait(clamp(s.hold ?? 1.1, .6, 4)); s.hold = 0; back(.25); break;
+      case 'say': case 'shout': if (prop) { this.have(a, prop, 'R'); if (prop === 'megaphone' || prop === 'phone') a.to(.25, { hr: [6, 114, 34] }); } face(); a.talk.push({ t0: a.t, t1: a.t + (s.hold ?? 1.2), v: s.do === 'shout' ? 1 : .55 }); a.to(.2, { hr: a.holding.R ? a.hr : s.do === 'shout' ? 'mouth' : 'tell', headPitch: s.do === 'shout' ? -12 : 0 }).wait(clamp(s.hold ?? 1.1, .6, 4)); s.hold = 0; back(.25); break;
       case 'ignore': a.turnTo(a.pose.yaw > 0 ? -50 : 50, .25).to(.3, { headPitch: -14, ...(a.holding.R ? {} : { hl: 'behind', hr: 'behind' }) }).wait(.7); break;
       case 'sleep': this.posture(a, a.posture === 'stand' ? 'sit' : a.posture); a.faces.push({ t0: a.t, t1: 1e9, v: 'sleepy' }); a.to(.9, { headPitch: 30, pitch: 18 }, { ease: 0 }).wait(1); break;
       case 'train': this.train(a, s, times || 3, slow); break;
@@ -553,7 +588,7 @@ export class Clip {
     const bar = (n: string) => { if (a.holding.both && a.holding.both !== n) this.setDown(a, a.holding.both); if (a.holding.both !== n) { if (this.things[n]) { this.key(n, { t0: a.t, t1: a.t + .1, by: a, grip: 'both' }); this.let(n); } else { const late = n === 'pulley' || a.t > .9; this.thing(n, { t0: 0, t1: 0, by: a, grip: 'both', hidden: late }); if (late) { this.key(n, { t0: a.t, t1: a.t, by: a, grip: 'both' }); } } a.holding.both = n; } };
     const bells = () => bar('dumbbells'), stand = () => { if (a.posture !== 'stand') this.posture(a, 'stand'); };
     switch (kind) {
-      case 'squat': case 'goblet_squat': stand(); if (kind === 'squat') bar('barbell_back'); else this.have(a, 'dumbbell', 'both'); a.turnTo(side * .72); { const h: Hand = kind === 'squat' ? 'rackpos' : 'chest'; rep({ hip: 28, back: 17, pitch: 38, headPitch: -26, knees: .3, hl: h, hr: h }, { hip: 72, back: 0, pitch: 5, headPitch: -2, footL: [14, 4, 0], footR: [-14, 4, 0], hl: h, hr: h }); } break;
+      case 'squat': case 'goblet_squat': stand(); if (kind === 'squat') bar('barbell_back'); else if (!a.holding.both) this.have(a, 'dumbbell', 'both'); a.turnTo(side * .72); { const h: Hand = kind === 'squat' ? 'rackpos' : 'chest'; rep({ hip: 28, back: 17, pitch: 38, headPitch: -26, knees: .3, hl: h, hr: h }, { hip: 72, back: 0, pitch: 5, headPitch: -2, footL: [14, 4, 0], footR: [-14, 4, 0], hl: h, hr: h }); } break;
       case 'deadlift': case 'rdl': stand(); bar('barbell'); a.turnTo(side * .8); rep({ hip: kind === 'rdl' ? 58 : 46, back: 24, pitch: 72, headPitch: -28, hl: [17, kind === 'rdl' ? 34 : 24, 8], hr: [17, kind === 'rdl' ? 34 : 24, 8] }, { hip: 72, back: 0, pitch: 2, headPitch: 0, hl: [17, 60, 14], hr: [17, 60, 14] }); break;
       case 'split_squat': case 'lunge': stand(); bells(); a.turnTo(side * .85); rep({ hip: 36, footL: [9, 4, 24], footR: [-9, 6, -34], pitch: 10, hl: [23, 26, 4], hr: [23, 26, 4], knees: 0 }, { hip: 61, footL: [9, 4, 24], footR: [-9, 6, -34], pitch: 6, hl: [23, 50, 4], hr: [23, 50, 4], knees: 0 }); break;
       case 'bench': case 'floor_press': case 'dumbbell_bench': stand(); { const y = kind === 'floor_press' ? 0 : 34; if (y) { const w = this.where('bench', a)!; this.walk(a, w.x, w.z + 6); } a.turnTo(90); this.posture(a, 'lie', .5, y ? { y, footL: [13, 32, -34], footR: [-13, 32, -34] } : { footL: [12, 28, 2], footR: [-12, 28, 2] }); if (kind === 'bench') bar('barbell'); else bells(); rep({ hl: 'rackpos', hr: 'rackpos' }, { hl: 'press', hr: 'press' }); } break;
@@ -561,7 +596,7 @@ export class Clip {
       case 'press': case 'shoulder_press': stand(); bells(); a.turnTo(0); rep({ hl: [38, 116, 8], hr: [38, 116, 8] }, { hl: [27, 172, 2], hr: [27, 172, 2], pitch: -2 }); break;
       case 'curl': stand(); bells(); a.turnTo(side * .4); rep({ hl: [20, 60, 14], hr: [20, 60, 14] }, { hl: [19, 98, 24], hr: [19, 98, 24] }); break;
       case 'pulldown': stand(); { const w = this.where('machine', a)!; this.walk(a, w.x, -8); a.turnTo(0); this.posture(a, 'seat', .4, { y: -2 }); a.to(.3, { hl: [34, 132, 10], hr: [34, 132, 10] }); bar('pulley'); rep({ hl: [30, 98, 14], hr: [30, 98, 14], pitch: -8 }, { hl: [34, 132, 10], hr: [34, 132, 10], pitch: 0 }); } break;
-      case 'leg_press': stand(); { const w = this.where('legpress', a)!, f = this.spots['legpress'].flip; this.walk(a, w.x - 22 * f, 0); a.turnTo(90 * f); this.posture(a, 'seat', .4, { y: -14, pitch: -28, hl: 'hip', hr: 'hip' }); rep({ footL: [11, 52, 34], footR: [-11, 52, 34] }, { footL: [11, 62, 62], footR: [-11, 62, 62] }); } break;
+      case 'leg_press': this.recline(a); { rep({ footL: [11, 52, 34], footR: [-11, 52, 34] }, { footL: [11, 62, 62], footR: [-11, 62, 62] }); } break;
       case 'seated_row': stand(); { const w = this.where('rower', a)!, f = this.spots['rower'].flip; this.walk(a, w.x - 36 * f, 4); a.turnTo(90 * f); this.posture(a, 'seat', .4, { y: -8, footL: [11, 30, 60], footR: [-11, 30, 60], hl: 'low', hr: 'low' }); if (!this.things['handle']) this.thing('handle', { t0: 0, t1: 0, by: a, grip: 'both', hidden: true }); this.key('handle', { t0: a.t, t1: a.t, by: a, grip: 'both' }); a.holding.both = 'handle'; rep({ pitch: -10, hl: 'belly', hr: 'belly' }, { pitch: 20, hl: [9, 70, 62], hr: [9, 70, 62] }); this.key('handle', { t0: a.t, t1: a.t, by: a, grip: 'both', hidden: true }); this.let('handle'); } break;
       case 'plank': stand(); a.turnTo(side, .3).to(.6, { tilt: 80, hip: 72, y: 10, ...(this.actors.length > 1 ? { x: Math.sign(a.home || 1) * 100 } : {}), pitch: 0, headPitch: -20, hl: [16, 100, 34], hr: [16, 100, 34], footL: [8, 4, 0], footR: [-8, 4, 0] }).act(1 + reps * .4, (_u, t, p) => { if (shaky) p.y += Math.sin(t * 40) * 1.2; }); a.posture = 'prone'; break;
       default: this.missing.push(kind);
@@ -589,7 +624,12 @@ export class Clip {
       case 'fall': case 'drop': case 'tip': { const end = this.land(name, t, floor(s.do === 'tip' ? 8 : dir * 14), { d: .36, bounce: 1, rot: name === 'balloon' ? 0 : 88 * dir }); if (holder) this.surprise(holder, end); return end + .15; }
       case 'hit': { const w = this.actors.find(a => a.id === s.to) ?? holder ?? this.actors[0]; this.let(name); const head: V3 = [w.pose.x, w.pose.hip + 108, w.pose.z + 10]; this.key(name, { t0: t, t1: t + .3, pos: head, turns: .5 }); w.t = Math.max(w.t, t + .28); w.fx.push({ t0: t + .28, t1: t + 1.1, v: 'stars' }); w.faces.push({ t0: t + .28, t1: t + 1.2, v: 'dizzy' }); w.to(.12, { headPitch: 22, hip: w.pose.hip - 6 }, { raw: true }).to(.3, { headPitch: 0, hip: w.pose.hip + 6 }); return this.land(name, t + .3, [w.pose.x + (w.home > 0 ? -30 : 30), foot, 26], { d: .4, bounce: 1, rot: 80 }); }
       case 'break': { this.thing('trophy_cup', { t0: 0, t1: 0, hidden: true, pos: now }); if (name === 'trophy') { this.last(name).broken = true; const k = this.last(name); this.key(name, { ...k, t0: t, t1: t + .01, broken: true }); this.key('trophy_cup', { t0: t, t1: t, pos: [now[0], now[1] + 14, now[2] + 2] }); return this.land('trophy_cup', t, [x + dir * 44, 6, 28], { d: .6, bounce: 1, turns: .8 * dir }); } return this.land(name, t, floor(10), { d: .35, rot: 80 }); }
-      case 'fly': case 'float': this.let(name); this.key(name, { t0: t, t1: t + (s.do === 'float' ? 2 : .9), pos: [x + 34 * dir, 250, now[2]], turns: s.do === 'fly' && name !== 'balloon' ? 1 : 0, wobble: 1 }); return t + (s.do === 'float' ? 1.4 : .9);
+      case 'fly': case 'float': this.let(name);
+        if (s.do === 'fly' && name !== 'balloon') { // up, over and down again, all of it in the picture
+          const w = this.actors[0]; this.key(name, { t0: t, t1: t + .5, pos: [x + 20 * dir, 172, clamp(now[2], 14, 34)], turns: .5 * dir });
+          return this.land(name, t + .5, [clamp(x + 58 * dir, -150, 150), foot, w.pose.z + 24], { d: .5, bounce: 1, rot: 0 }) + .2;
+        }
+        this.key(name, { t0: t, t1: t + (s.do === 'float' ? 2 : .9), pos: [x + 34 * dir, 250, now[2]], turns: s.do === 'fly' && name !== 'balloon' ? 1 : 0, wobble: 1 }); return t + (s.do === 'float' ? 1.4 : .9);
       case 'bounce': return this.land(name, t, floor(dir * 26), { d: .8, arc: 26, bounce: 2 });
       case 'spin': { const k = { ...this.last(name) }; this.key(name, { ...k, t0: t, t1: t + 1.7, pos: k.by ? undefined : now, spin: true, turns: 0, arc: 0 }); this.key(name, { ...k, t0: t + 1.7, t1: t + 1.7, pos: k.by ? undefined : now, spin: false, turns: 0, arc: 0 }); return t + 1.8; }
       case 'cover': { // comes down over somebody, who is then a shape under a cloth
@@ -639,12 +679,12 @@ export class Clip {
   private frame(): void {
     let lo = 1e9, hi = -1e9, top = 188; const see = (x: number, w: number) => { lo = Math.min(lo, x - w); hi = Math.max(hi, x + w); };
     for (const s of Object.entries(this.spots)) see(s[1].x, SET[s[0]].wide / 2 + 4);
-    for (let t = 0; t <= this.length; t += .2) for (const a of this.actors) { const { body: b, pose: p } = this.bodyAt(a, t); see(p.x, 34); for (const q of [b.head, b.armL[2], b.armR[2], b.legL[2], b.legR[2]]) see(q[0], q === b.head ? 26 : 12); top = Math.max(top, b.head[1] + 30, b.armL[2][1] + 10, b.armR[2][1] + 10); for (const n of Object.keys(this.things)) if (PROPS[n]) { const k = this.propAt(n, t); if (k.key.by && k.key.grip !== 'worn') top = Math.max(top, k.pos[1] + 36); } }
+    for (let t = 0; t <= this.length; t += .2) for (const a of this.actors) { const { body: b, pose: p } = this.bodyAt(a, t); see(p.x, 34); for (const q of [b.head, b.armL[2], b.armR[2], b.legL[2], b.legR[2]]) see(q[0], q === b.head ? 26 : 12); top = Math.max(top, b.head[1] + 30, b.armL[2][1] + 10, b.armR[2][1] + 10); for (const n of Object.keys(this.things)) if (PROPS[n]) { const k = this.propAt(n, t); if (k.key.by && k.key.grip !== 'worn') top = Math.max(top, k.pos[1] + (TALL[n] ?? 36)); } }
     if (this.spots['clock']) top = Math.max(top, 236);
     for (const n of Object.keys(this.things)) if (PROPS[n]) for (const k of this.things[n].keys) if (k.pos && !k.hidden) see(k.pos[0], n === 'banner' ? 44 : 18);
     if (this.spots['machine']) top = Math.max(top, 208);
     const mid = (lo + hi) / 2, half = Math.max(118, (hi - lo) / 2 + 8);
-    this.box = [mid - half, mid + half]; this.tall = Math.min(290, top + 44);
+    this.box = [mid - half, mid + half]; this.tall = Math.min(330, top + 44);
   }
 
   /** One frame, as the inside of an <svg> of the given size. Pass Infinity for the last picture. */
@@ -660,7 +700,7 @@ export class Clip {
     }
     let marks = '';
     for (const a of this.actors) {
-      const { body: b, pose: p } = this.bodyAt(a, T), worn = Object.keys(this.things).filter(n => { const k = this.things[n] && PROPS[n] ? this.propAt(n, T).key : null; return k?.by === a && k.grip === 'worn'; }).map(n => this.propAt(n, T).key.waist ? 'apron' : PROPS[n].worn);
+      const { body: b, pose: p } = this.bodyAt(a, T), worn = Object.keys(this.things).filter(n => { const k = this.things[n] && PROPS[n] ? this.propAt(n, T).key : null; return k?.by === a && k.grip === 'worn'; }).map(n => { const k = this.propAt(n, T).key; return k.waist ? 'apron' : k.blind ? 'blindfold' : PROPS[n].worn; });
       const face = at(a.faces, T) ?? 'calm', blink = (T * 1000 + a.home * 37) % 3400 < 130, open = (at(a.talk, T) ?? 0) * (.5 + .5 * Math.abs(Math.sin(T * 13)));
       const drawn = drawBody(a.id, b, face, { blink, open, wear: worn.filter((w): w is Wear => !!w && w !== 'cape' && w !== 'medal' && w !== 'apron'), apron: worn.includes('apron'), cape: worn.includes('cape'), medal: worn.includes('medal') });
       const base = p.z; parts.push(...drawn.map(d => ({ z: base + (d.z - base) * .5, svg: d.svg })));
@@ -696,12 +736,12 @@ export class Clip {
 
   private weight(n: string, key: PropKey, T: number, put: (q: V3, s: string, z?: number, r?: number, k?: number) => void): void {
     if (!key.by) {
-      const [x, y, z] = this.propAt(n, T).pos, plate = '<ellipse rx="5" ry="21" fill="#333" stroke="#000" stroke-width="2.400"/>', bell = '<path d="M-13 0H13" stroke="#000" stroke-width="5"/><path d="M-13-7v14M13-7v14" stroke="#000" stroke-width="8" stroke-linecap="round"/>';
-      put([x, y, z], n === 'dumbbells' ? `<g transform="translate(-20 0)">${bell}</g><g transform="translate(20 0)">${bell}</g>` : `<path d="M-68 0H68" stroke="#000" stroke-width="4.500" stroke-linecap="round"/><g transform="translate(-60 0)">${plate}</g><g transform="translate(60 0)">${plate}</g>`, z);
+      const [x, y, z] = this.propAt(n, T).pos, plate = '<ellipse rx="5" ry="21" fill="#6b6b6b" stroke="#000" stroke-width="2.400"/>';
+      put([x, y, z], n === 'dumbbells' ? `<g transform="translate(-20 0)">${BELL}</g><g transform="translate(20 0)">${BELL}</g>` : `<path d="M-68 0H68" stroke="#000" stroke-width="4.500" stroke-linecap="round"/><g transform="translate(-60 0)">${plate}</g><g transform="translate(60 0)">${plate}</g>`, z);
       return;
     }
-    const { body: b, pose: p } = this.bodyAt(key.by, T), side = Math.abs(Math.sin(p.yaw * DEG)), disc = (r: number, w: number) => `<ellipse rx="${(mix(w, r, side)).toFixed(1)}" ry="${r}" fill="#333" stroke="#000" stroke-width="2.400"/><ellipse rx="${(mix(w, r, side) * .5).toFixed(1)}" ry="${r * .5}" fill="none" stroke="#fff" stroke-width="1.500"/>`;
-    if (n === 'dumbbells') { for (const h of [b.armL[2], b.armR[2]]) put(h, `<path d="M${-13 * (1 - side * .4)} 0H${13 * (1 - side * .4)}" stroke="#000" stroke-width="5"/><path d="M${-13 * (1 - side * .4)}-7v14M${13 * (1 - side * .4)}-7v14" stroke="#000" stroke-width="8" stroke-linecap="round"/>`, p.z + (h[2] - p.z) * .5 + 6); return; }
+    const { body: b, pose: p } = this.bodyAt(key.by, T), side = Math.abs(Math.sin(p.yaw * DEG)), disc = (r: number, w: number) => `<ellipse rx="${(mix(w, r, side)).toFixed(1)}" ry="${r}" fill="#6b6b6b" stroke="#000" stroke-width="2.400"/><ellipse rx="${(mix(w, r, side) * .5).toFixed(1)}" ry="${r * .5}" fill="none" stroke="#fff" stroke-width="1.500"/>`;
+    if (n === 'dumbbells') { for (const h of [b.armL[2], b.armR[2]]) put(h, `<g transform="scale(${(1 - side * .4).toFixed(2)} 1)">${BELL}</g>`, p.z + (h[2] - p.z) * .5 + 6); return; }
     if (n === 'pulley') { const m = this.spots['machine'], [x, y] = project(add(b.armL[2], [12, 0, 0])), [x0, y0] = project(add(b.armR[2], [-12, 0, 0])), mx = (x + x0) / 2, my = (y + y0) / 2 - 12; put([0, 0, 0], `<path d="M${m.x} ${-206 + m.z * .3}L${mx.toFixed(1)} ${my.toFixed(1)}" stroke="#000" stroke-width="2"/><path d="M${x0.toFixed(1)} ${y0.toFixed(1)}Q${mx.toFixed(1)} ${(my - 8).toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)}" fill="none" stroke="#000" stroke-width="5" stroke-linecap="round"/>`, p.z - 6); return; }
     const grip: V3 = n === 'barbell_back' ? add(b.neck, b.fwd, -9) : [(b.armL[2][0] + b.armR[2][0]) / 2, (b.armL[2][1] + b.armR[2][1]) / 2, (b.armL[2][2] + b.armR[2][2]) / 2];
     const l = b.hipLeft, e1 = add(grip, l, 62), e2 = add(grip, l, -62), [x1, y1] = project(e1), [x2, y2] = project(e2), rod = (z: number) => z;

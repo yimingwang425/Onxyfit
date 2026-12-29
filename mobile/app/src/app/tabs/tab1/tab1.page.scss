@@ -23,18 +23,6 @@ h1 {
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.avatar {
-  flex-shrink: 0;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  border: none;
-  background: var(--fill);
-  color: var(--ink);
-  font-size: var(--fs-subhead);
-  font-weight: 600;
-}
-
 // --- ask bar
 .ask {
   display: flex;

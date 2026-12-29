@@ -19,6 +19,7 @@ import { UserProfileService } from '../../services/user-profile';
 import { I18n, TPipe } from '../../i18n/i18n.service';
 import { MealNamePipe } from '../../i18n/meal-text';
 
+import { MeButtonComponent } from '../../components/me-button/me-button.component';
 @Component({
   selector: 'app-tab2',
   templateUrl: 'tab2.page.html',
@@ -27,7 +28,7 @@ import { MealNamePipe } from '../../i18n/meal-text';
   imports: [
     CommonModule, FormsModule, IonHeader, IonToolbar, IonTitle, IonContent,
     IonSegment, IonSegmentButton, IonLabel, IonList, IonItem, IonIcon,
-    IonSpinner, RouterLink, TPipe, MealNamePipe,
+    IonSpinner, RouterLink, TPipe, MeButtonComponent, MealNamePipe,
   ],
 })
 export class Tab2Page implements OnInit {

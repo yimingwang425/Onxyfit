@@ -1,6 +1,6 @@
-import { Component, OnDestroy, ViewChild } from '@angular/core';
+import { Component, OnDestroy, ViewChild, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { AlertController, IonContent, IonIcon, IonSpinner } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import {
@@ -42,6 +42,7 @@ import { localDateString } from '../../services/progress.service';
 import { TrainingText } from '../training-text';
 import { MoveDemoComponent } from '../demo/move-demo.component';
 import { FormCheckComponent } from '../form-check/form-check.component';
+import { SquadService } from '../../services/squad.service';
 import { CoachService } from '../../services/coach.service';
 import { KeepAwake } from '../../services/keep-awake';
 import { Listener } from '../../voice/listener';
@@ -58,7 +59,7 @@ import { WorkoutVoice } from './workout-voice';
   templateUrl: 'workout.page.html',
   styleUrls: ['workout.page.scss'],
   standalone: true,
-  imports: [CommonModule, IonContent, IonIcon, IonSpinner, TPipe, MoveDemoComponent, FormCheckComponent, VoiceCardComponent],
+  imports: [CommonModule, IonContent, IonIcon, IonSpinner, TPipe, MoveDemoComponent, FormCheckComponent, VoiceCardComponent, RouterLink],
 })
 export class WorkoutPage implements OnDestroy {
   day: TrainingDay | null = null;
@@ -107,6 +108,8 @@ export class WorkoutPage implements OnDestroy {
   readonly painPlaces = PAIN_PLACES;
   finishing = false;
   summary: TrainingSummary | null = null;
+  /** The squad has something to say about this session. */
+  squadTalking = false;
 
   /** The last set logged on this visit, with when; for "undo" and "that was 7". */
   private lastLogged: { exercise: TrainingExercise; set: SetDone; at: number } | null = null;
@@ -117,6 +120,8 @@ export class WorkoutPage implements OnDestroy {
   private readonly awake = new KeepAwake();
 
   private readonly date = localDateString();
+
+  private readonly squad = inject(SquadService);
 
   constructor(
     private training: TrainingService,
@@ -719,6 +724,8 @@ export class WorkoutPage implements OnDestroy {
       next: s => {
         this.finishing = false;
         this.summary = s;
+        // the squad talks it over in its own time; nothing on this page waits for it
+        this.squad.after().subscribe({ next: talking => (this.squadTalking = talking), error: () => undefined });
       },
       error: () => {
         this.finishing = false;

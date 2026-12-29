@@ -44,18 +44,18 @@ interface TodayMeal {
 /** The day's meals in the order they are eaten. */
 const MEAL_ORDER: MealSlot[] = ['breakfast', 'lunch', 'snack', 'dinner'];
 
+import { MeButtonComponent } from '../../components/me-button/me-button.component';
 @Component({
   selector: 'app-tab1',
   templateUrl: 'tab1.page.html',
   styleUrls: ['tab1.page.scss'],
   standalone: true,
-  imports: [CommonModule, RouterLink, IonContent, IonIcon, TPipe, ArcComponent, MoveDemoComponent],
+  imports: [CommonModule, RouterLink, IonContent, IonIcon, TPipe, ArcComponent, MoveDemoComponent, MeButtonComponent],
 })
 export class Tab1Page {
   @ViewChild('sparklineCanvas') private sparklineCanvas: ElementRef | undefined;
 
   username = '';
-  initial = '';
   greeting = '';
   todayLabel = '';
 
@@ -136,7 +136,6 @@ export class Tab1Page {
 
   ionViewWillEnter() {
     this.username = localStorage.getItem('user_display_name') || localStorage.getItem('registered_email')?.split('@')[0] || '';
-    this.initial = (this.username.trim()[0] || '·').toUpperCase();
     const now = new Date();
     const h = now.getHours();
     const key = h < 12 ? 'home.morning' : h < 18 ? 'home.afternoon' : 'home.evening';

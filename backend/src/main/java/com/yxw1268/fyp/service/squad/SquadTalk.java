@@ -20,11 +20,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.Executor;
+import java.util.function.Predicate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * The squad talking: asks the agents for one round at a time and puts each message in the chat as it comes,
@@ -40,6 +43,8 @@ public class SquadTalk {
     /** What a user wrote that the partners must never see again: the safety card answered it. */
     public static final String HELD = "held";
     public static final String DANGER = "danger";
+    /** The picture is still being made. */
+    static final String DRAWING = "drawing";
 
     private static final Logger LOG = LoggerFactory.getLogger(SquadTalk.class);
     private static final Duration TURN = Duration.ofMinutes(3);
@@ -55,6 +60,9 @@ public class SquadTalk {
     private final SquadFacts facts;
     private final MlServiceClient ml;
     private final ObjectMapper json;
+    private final TransactionTemplate transaction;
+    private final Executor talking;
+    private final Executor drawing;
 
     public SquadTalk(
         SquadRepository squads,
@@ -62,7 +70,10 @@ public class SquadTalk {
         UserProfileRepository profiles,
         SquadFacts facts,
         MlServiceClient ml,
-        ObjectMapper json
+        ObjectMapper json,
+        TransactionTemplate transaction,
+        @Qualifier(SquadExecutor.TALKING) Executor talking,
+        @Qualifier(SquadExecutor.DRAWING) Executor drawing
     ) {
         this.squads = squads;
         this.messages = messages;
@@ -70,14 +81,21 @@ public class SquadTalk {
         this.facts = facts;
         this.ml = ml;
         this.json = json;
+        this.transaction = transaction;
+        this.talking = talking;
+        this.drawing = drawing;
     }
 
     /**
      * @param kind hello, soon, after, rest, missed or away; null to only answer what the user wrote
      * @param proactive nobody asked for it: it counts against how often the squad may write first
      */
-    @Async(SquadExecutor.NAME)
     public void start(Long squadId, String login, String kind, boolean proactive) {
+        talking.execute(() -> talk(squadId, login, kind, proactive));
+    }
+
+    private void talk(Long squadId, String login, String occasion, boolean proactive) {
+        String kind = occasion;
         String thread = GROUP;
         for (int i = 0; i < MAX_EXCHANGES; i++) {
             if (squads.claim(squadId, thread, Instant.now(), Instant.now().plus(TURN)) == 0) return; // whoever is talking will see it
@@ -155,7 +173,8 @@ public class SquadTalk {
                 room.add(line(m));
                 since++;
                 if (beat.get("stage") != null && beat.get("steps") == null) {
-                    memory = draw(squadId, consent.orElseThrow(), body, memory, m, beat, trace);
+                    Map<String, Object> request = Map.of("partners", body.get("partners"), "memory", parse(memory), "room", List.copyOf(room), "beat", beat);
+                    drawing.execute(() -> draw(consent.orElseThrow(), request, m.getId(), trace));
                 }
             }
             more = Boolean.TRUE.equals(said.get("more"));
@@ -171,26 +190,37 @@ public class SquadTalk {
         return true;
     }
 
-    /** The words are already on the phone; this adds the picture. Without it the message stays as it is. */
-    private String draw(Long squadId, AiConsent consent, Map<String, Object> body, String memory, SquadMessage m, Map<?, ?> beat, String trace) {
+    /**
+     * The words are already on the phone; this adds the picture while the others go on talking. The picture is kept
+     * with its message, and what the partners remember of their own moves is read from there.
+     */
+    private void draw(AiConsent consent, Map<String, Object> request, Long messageId, String trace) {
+        List<?> steps = List.of();
         try {
-            Map<String, Object> drawn = ml.squadDraw(consent, Map.of("partners", body.get("partners"), "memory", parse(memory), "beat", beat), trace);
-            Map<String, Object> payload = parse(m.getPayload());
-            payload.remove("drawing");
-            if (drawn.get("steps") instanceof List<?> steps && !steps.isEmpty()) payload.put("steps", steps);
-            m.setPayload(write(payload));
-            messages.save(m);
-            String after = write(drawn.get("memory"));
-            squads.remember(squadId, after);
-            return after;
+            if (ml.squadDraw(consent, request, trace).get("steps") instanceof List<?> drawn) steps = drawn;
         } catch (RuntimeException e) {
             LOG.info("Squad picture left out: {}", e.getMessage());
-            Map<String, Object> payload = parse(m.getPayload());
-            payload.remove("drawing");
-            m.setPayload(write(payload));
-            messages.save(m);
-            return memory;
         }
+        List<?> found = steps;
+        change(messageId, m -> true, payload -> {
+            payload.remove(DRAWING);
+            if (!found.isEmpty()) payload.put("steps", found);
+            return true;
+        });
+    }
+
+    /** Changes what goes with a message, one at a time: the user may tap an option while its picture arrives. False when it is not there or was left alone. */
+    boolean change(Long messageId, Predicate<SquadMessage> which, Predicate<Map<String, Object>> change) {
+        return Boolean.TRUE.equals(
+            transaction.execute(status -> {
+                SquadMessage m = messages.findForUpdateById(messageId).orElse(null);
+                if (m == null || !which.test(m)) return false;
+                Map<String, Object> payload = parse(m.getPayload());
+                if (!change.test(payload)) return false;
+                m.setPayload(write(payload));
+                return true;
+            })
+        );
     }
 
     /** Fixed words answer, chosen by the app from the kind: no character, and nothing a model wrote. */
@@ -214,7 +244,7 @@ public class SquadTalk {
         for (String key : List.of("stage", "prop", "steps", "options", "board", "bet")) {
             if (beat.get(key) != null) payload.put(key, beat.get(key));
         }
-        if (beat.get("stage") != null && beat.get("steps") == null) payload.put("drawing", true);
+        if (beat.get("stage") != null && beat.get("steps") == null) payload.put(DRAWING, true);
         m.setPayload(payload.isEmpty() ? null : write(payload));
         return messages.save(m);
     }
@@ -246,7 +276,7 @@ public class SquadTalk {
         b.put("form", m.getKind());
         b.put("say", m.getContent());
         Map<String, Object> payload = parse(m.getPayload());
-        for (String key : List.of("stage", "prop", "options")) {
+        for (String key : List.of("stage", "prop", "options", "steps")) {
             if (payload.get(key) != null) b.put(key, payload.get(key));
         }
         return b;

@@ -1,6 +1,8 @@
 import json
 import os
 import re
+import threading
+import time
 from concurrent.futures import ThreadPoolExecutor
 
 import pytest
@@ -59,7 +61,10 @@ def test_the_words_come_first_and_the_picture_after():
     assert 'director' not in m.asked
     assert r['memory']['partners']['juno']['diary'] == ['他喜欢听冷笑话']
     drawn = squad_live.draw({'partners': ['juno', 'kai'], 'memory': r['memory'], 'beat': r['beats'][0]}, m.llm, m.json)
-    assert drawn['steps'][0]['do'] == 'bow' and drawn['memory']['partners']['juno']['moves'][-1] == ['bow', 'fall']
+    assert drawn['steps'][0]['do'] == 'bow'
+    # next time, what was moved is read from the message the picture was kept with
+    again = Models(kai=send('嗯。')).step(body(room=[r['beats'][0] | drawn, said('哈哈')], since=1, memory=r['memory']))
+    assert again['memory']['partners']['juno']['moves'] == [['bow', 'fall']]
 
 
 def test_nobody_answers_in_character_when_the_user_may_be_in_danger():
@@ -122,6 +127,38 @@ def test_partners_train_at_their_own_strength_and_the_same_way_when_asked_twice(
     assert len(squad_live.partner_logs('noa', LOGS, 'x')['卧推']['reps']) == 2
 
 
+def test_only_the_one_spoken_to_by_name_thinks_first_and_nobody_waits_for_the_slowest(monkeypatch):
+    m = Models(juno=send('颁给你！', urge=6), kai=send('嗯。', urge=9))
+    assert [b['who'] for b in m.step(body(room=[said('朱诺在吗')]))['beats']] == ['juno'] and 'kai' not in m.asked
+    monkeypatch.setattr(squad, 'PATIENCE', .05)
+    slow, llm = threading.Event(), m.llm
+    m.llm = lambda messages, tools, choice: slow.wait(5) and llm(messages, tools, choice) if f"你是{squad.PARTNERS['kai']['zh']}。" in messages[0]['content'] else llm(messages, tools, choice)
+    with ThreadPoolExecutor(6) as pool:
+        started = time.monotonic()
+        said_first = squad_live.step(body(room=[said('你们在吗')]), m.llm, m.json, pool)
+        took = time.monotonic() - started
+        slow.set()
+    assert [b['who'] for b in said_first['beats']] == ['juno'] and took < 2
+
+
+def test_somebody_who_says_it_hurts_is_always_answered_by_the_coach():
+    for line in ('深蹲膝盖疼怎么办', '手腕扭了', 'my knee hurts'):
+        m = Models(juno=send('哎呀', urge=9), coach=call('done'))
+        r = m.step(body(room=[said(line)], lang='en' if line.isascii() else 'zh'))
+        assert [b['who'] for b in r['beats']] == ['coach'] and ('医生' in r['beats'][0]['say'] or 'doctor' in r['beats'][0]['say']), line
+    for line in ('今天练得真痛快', '看你摔跤我心疼', '晚上去喝痛饮吧'):
+        assert not squad.PAIN.search(line), line
+
+
+def test_a_partner_who_calls_the_coach_gets_the_coach():
+    m = Models(juno=send('教练你快说！', urge=9), coach=call('done'))
+    first = m.step(body(room=[said('深蹲要蹲多深')]))
+    assert first['beats'][0]['who'] == 'juno' and first['more']
+    m.answers.update(juno=None, coach=call('say', text='蹲到大腿和地面平行就够。'))
+    second = m.step(body(room=[said('深蹲要蹲多深'), first['beats'][0]], since=2, memory=first['memory']))
+    assert [b['who'] for b in second['beats']] == ['coach']
+
+
 def test_a_missed_day_has_an_easy_way_back_even_without_the_model():
     r = Models(coach=None).step(body('missed'))
     assert r['beats'][0]['who'] == 'coach' and len(r['beats'][0]['options']) == 3 and not r['more']
@@ -131,7 +168,7 @@ def test_everyone_makes_an_entrance_once():
     def enter(say):
         return call('act', thought='', prop='none', stage='推门进来，鞠躬', say=say, urge=9)
     first = Models(juno=enter('来啦！')).step(body('hello'))
-    assert [b['who'] for b in first['beats']] == ['juno'] and first['more'] and first['beats'][0]['steps']
+    assert [b['who'] for b in first['beats']] == ['juno'] and first['more'] and first['beats'][0]['stage'] and 'steps' not in first['beats'][0]
     second = Models(kai=enter('嗯。')).step(body('hello', first['beats'], memory=first['memory']))
     assert [b['who'] for b in second['beats']] == ['kai'] and not second['more']
 

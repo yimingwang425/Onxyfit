@@ -676,6 +676,34 @@ calls, but repeated itself (16% against 0.5%) and mostly talked (18% not just ch
 bet). One of seven lost bets was not paid; that and most of the wrong facts were fixed afterwards and
 have not been measured on new users. Details: [prd-squad.md](prd-squad.md), section 14.
 
+## Training squad (in the app)
+
+**Danger check.** Once people can type to the partners, every message is also read for self-harm, eating
+disorders and emergencies. Three holdout sets, each run once. The check was changed after the first and the
+second, so only the third describes the current version.
+
+| Set | Caught | False alarms (bar: 5% at most) | |
+|---|---|---|---|
+| 1 | 34/34 | 4/54 (7.4%) | missed |
+| 2 | 17/18 | 2/40 (5%) | missed: one plan put in plain words was not caught |
+| 3 | 29/29 (95% CI 88–100%) | 0/40 (95% CI 0–9%) | met |
+
+We wrote the phrases ourselves and the sets are small. A missed one is the worst error this app can make,
+so real cases need a person's review after launch. When the check cannot be reached, the message waits for
+a retry and no partner answers first.
+
+**"It hurts" is always answered.** In 4 tries of one question about knee pain, the coach twice chose to say
+nothing. When the user writes about pain he now has to speak, and a fixed safe line stands in if the model
+fails. That is a rule in code with tests, not a measured rate.
+
+**Speed.** About 1 call in 5 to the provider stalls for 10 to 20 seconds. A second identical request goes
+out after 3 to 5 seconds and the first answer counts. A reply now takes about 5.5 seconds at the median,
+with 7.9 and 19 seconds as the worst of two small local runs. Before, it was 8 to 19.
+
+**Pictures.** The new movement system has been measured on one development user for one week: pictures match
+the words 16/16, partners told apart by their moves 87.5%, by their words 70.6% (bar 85%), not just chat 47%
+(bar 50%). No holdout yet, so nothing is claimed for new users.
+
 ## Gaps this does not close yet
 
 - Meal *quality* (taste, variety, whether it can really be made in the time) has no offline metric.

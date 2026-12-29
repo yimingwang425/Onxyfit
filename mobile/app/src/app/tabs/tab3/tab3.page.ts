@@ -14,12 +14,13 @@ import { localDateString } from '../../services/progress.service';
  * Train: this week at a glance, today's session with the load for every exercise and why, and the
  * way into the workout. Everything here comes from the training engine on the server.
  */
+import { MeButtonComponent } from '../../components/me-button/me-button.component';
 @Component({
   selector: 'app-tab3',
   templateUrl: 'tab3.page.html',
   styleUrls: ['tab3.page.scss'],
   standalone: true,
-  imports: [CommonModule, RouterLink, IonContent, IonIcon, IonSpinner, IonRefresher, IonRefresherContent, TPipe],
+  imports: [CommonModule, RouterLink, IonContent, IonIcon, IonSpinner, IonRefresher, IonRefresherContent, TPipe, MeButtonComponent],
 })
 export class Tab3Page {
   loading = true;

@@ -46,6 +46,8 @@ public class SquadService {
     static final int MAX_PARTNERS = 2;
     static final int ADULT = 18;
     static final int MAX_TEXT = 300;
+    /** No picture takes longer. */
+    private static final Duration PICTURE = Duration.ofMinutes(3);
     private static final int PAGE = 80;
     private static final Duration RETENTION = Duration.ofDays(90);
     private static final Logger LOG = LoggerFactory.getLogger(SquadService.class);
@@ -189,17 +191,12 @@ public class SquadService {
         if (left(s, login) <= 0) throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, "limit");
         boolean tapped = false;
         if (reply != null) {
-            SquadMessage m = messages
-                .findByIdAndSquadId(reply, s.getId())
-                .filter(x -> x.getThread().equals(thread))
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
-            Map<String, Object> payload = talk.parse(m.getPayload());
-            if (!(payload.get("options") instanceof List<?> options) || !options.contains(content) || payload.containsKey("chosen")) {
-                throw new ResponseStatusException(HttpStatus.CONFLICT, "That can no longer be chosen.");
-            }
-            payload.put("chosen", content);
-            m.setPayload(talk.write(payload));
-            tapped = true;
+            tapped = talk.change(
+                reply,
+                m -> m.getThread().equals(thread) && m.getSquad().getId().equals(s.getId()),
+                payload -> payload.get("options") instanceof List<?> options && options.contains(content) && payload.putIfAbsent("chosen", content) == null
+            );
+            if (!tapped) throw new ResponseStatusException(HttpStatus.CONFLICT, "That can no longer be chosen.");
         }
         messages.saveAndFlush(talk.fresh(s.getId(), thread, SquadTalk.USER, tapped ? "tap" : "type", content));
         s.setSeenAt(now());
@@ -344,7 +341,10 @@ public class SquadService {
     }
 
     private Message message(SquadMessage m) {
-        return new Message(m.getId(), m.getSender(), m.getKind(), m.getContent(), talk.parse(m.getPayload()), m.isSeen(), m.getCreatedAt());
+        Map<String, Object> payload = talk.parse(m.getPayload());
+        // a restart in the middle of a picture leaves the mark behind
+        if (m.getCreatedAt().isBefore(Instant.now().minus(PICTURE))) payload.remove(SquadTalk.DRAWING);
+        return new Message(m.getId(), m.getSender(), m.getKind(), m.getContent(), payload, m.isSeen(), m.getCreatedAt());
     }
 
     /** Starts once what was written is committed, so that the talking finds it. */

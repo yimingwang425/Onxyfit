@@ -75,7 +75,7 @@ export class SupportThreadComponent implements AfterViewChecked {
   `,
 })
 export class ComposerComponent {
-  readonly max = SUPPORT_MAX_LENGTH;
+  @Input() max = SUPPORT_MAX_LENGTH;
   @Input() busy = false;
   @Input() placeholder = '';
   /** Enter sends (at a desk); otherwise it starts a new line (on a phone). */

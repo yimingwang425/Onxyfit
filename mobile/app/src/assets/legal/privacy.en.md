@@ -31,6 +31,7 @@ Representatives in the EU, the UK or China: {{representatives}}
 | Health-related ★ | Allergies, joints to spare, injuries you tell the coach about, and whether your plan may cut calories | Avoiding unsuitable food, exercises and weight loss | Optional, but matters for safety |
 | Daily records ★ | Food, weights and reps, how a set felt, mood, notes, and the foods and weights read from a photo next to what you corrected | Tracking progress, adjusting the plan, and reading your next photo better | Optional |
 | Coach conversations ★ | Your messages, the coach's replies, what the coach remembers | Answering you and fitting the plan to you | Optional |
+| Training squad ★ | The partners you choose, when you usually train and your time zone; your chats with the partners; what they note about your time together, such as that you like dry jokes | Letting the partners answer you and remember what you did together | Optional, 18 and over only |
 | Photos | Food and menu photos | Recognising food and dishes | Optional |
 | Support messages | What you write to us, with your language, app version and type of device system | Helping you | Optional |
 | Sunday reminder email | The hour you pick and your time zone (such as Europe/London) | Sending it at your local time | Optional, off by default |
@@ -60,12 +61,13 @@ We never receive the sound and don't keep it. The text is first understood on yo
 
 ## 4. AI features
 
-The coach, meals, meal swaps, food logging by photo or text, menu help and the weekly review use an AI model from DeepSeek. We first tell you what is sent and to whom, and you tick the box and agree yourself. **Until you do, we send it nothing.**
+The coach, the training squad, meals, meal swaps, food logging by photo or text, menu help and the weekly review use an AI model from DeepSeek. We first tell you what is sent and to whom, and you tick the box and agree yourself. **Until you do, we send it nothing.**
 
 | Feature | What is sent |
 |---|---|
 | Meals and swaps | Calorie and nutrition targets, which days you train, diet, allergies, foods you avoid, cooking effort, what you asked for in a swap |
 | Coach | Your message and the recent conversation; goal, diet, allergies and foods you avoid; whether weight loss is off and the broad reason (age, the health notice or low weight, never which condition); what the coach remembers; and the plan, food, training, weight, waist and mood records needed to answer |
+| Training squad | Your messages in that chat and the recent conversation; what the partners noted; your training plan and workouts. The partners never get your weight, food or injuries; the coach in the squad uses your goal, food and recovery, and the injuries, schedule and preferences you told the coach. Each message you type is also read once on its own for signs that you may be in danger, and one that shows such signs is not sent to the partners again |
 | Food logging | The food photo or your description; when you change a food that was read wrong, that photo again with the names of the foods found |
 | Menu help | The menu photo, text or name of the place |
 | Weekly review | The patterns found in your logs (which weekday you often miss, whether you eat more or less at weekends; no figures or records), and what the coach remembers about those days |
@@ -127,6 +129,8 @@ Safeguards we use: {{transfer}}. You can ask us for a copy.
 |---|---|
 | Account, profile, plans, food and training records | Until you delete them or your account |
 | Coach conversations and change history | 90 days |
+| Squad chats | 90 days; at once when you clear a chat or disband the squad |
+| What the partners noted | Until you disband the squad |
 | Injuries the coach remembers | 30 days; other notes until you delete them |
 | Support conversations | 1 year after the last message |
 | Sunday reminder settings | Until you turn it off |

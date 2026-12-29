@@ -106,7 +106,7 @@ class SquadIT {
             if (next instanceof RuntimeException e) throw e;
             return next;
         });
-        when(ml.squadDraw(any(), any(), anyString())).thenReturn(Map.of("steps", List.of(Map.of("who", "juno", "do", "bow")), "memory", Map.of("drawn", true)));
+        when(ml.squadDraw(any(), any(), anyString())).thenReturn(Map.of("steps", List.of(Map.of("who", "juno", "do", "bow"))));
     }
 
     @AfterEach
@@ -225,6 +225,10 @@ class SquadIT {
         assertThat(first.get("messages").get(0).get("text").asText()).isEqualTo("hi team");
         settle(login);
         JsonNode chat = chat(login, "group");
+        for (int i = 0; i < 100 && chat.get("messages").get(1).get("payload").has("drawing"); i++) {
+            Thread.sleep(25);
+            chat = chat(login, "group");
+        }
         assertThat(chat.get("messages")).extracting(m -> m.get("who").asText()).containsExactly("user", "juno", "kai");
         assertThat(chat.get("messages").get(0).get("read").asBoolean()).isTrue();
         JsonNode juno = chat.get("messages").get(1).get("payload");
@@ -233,7 +237,6 @@ class SquadIT {
         assertThat(sent.get(0).get("room")).extracting(m -> m.get("say").asText()).containsExactly("hi team");
         assertThat(sent.get(0).get("since").asInt()).isEqualTo(1);
         assertThat(sent.get(1).get("since").asInt()).isEqualTo(2);
-        assertThat(sent.get(1).get("memory").get("drawn").asBoolean()).isTrue();
     }
 
     @Test
@@ -325,6 +328,34 @@ class SquadIT {
         assertThat(chat(login, "group").get("messages").get(1).get("payload").get("chosen").asText()).isEqualTo("Deal");
         JsonNode room = sent.get(sent.size() - 1).get("room");
         assertThat(room.get(room.size() - 1).get("form").asText()).isEqualTo("tap");
+    }
+
+    @Test
+    void theOthersGoOnTalkingWhileAPictureIsMadeAndATapMeanwhileIsKept() throws Exception {
+        String login = withSquad();
+        CountDownLatch tapped = new CountDownLatch(1);
+        when(ml.squadDraw(any(), any(), anyString())).thenAnswer(call -> {
+            tapped.await();
+            return Map.of("steps", List.of(Map.of("who", "juno", "do", "bow")));
+        });
+        Map<String, Object> ask = beat("juno", "Bet?", "stage", "bows");
+        ask.put("options", List.of("Deal", "No"));
+        rounds.add(round(true, ask));
+        rounds.add(round(false, beat("kai", "Meanwhile.")));
+        send(post("/api/squad/threads/group"), login, Map.of("text", "hi")).andExpect(status().isOk());
+        settle(login);
+        JsonNode bet = chat(login, "group").get("messages").get(1);
+        assertThat(chat(login, "group").get("messages").get(2).get("text").asText()).isEqualTo("Meanwhile.");
+        assertThat(bet.get("payload").get("drawing").asBoolean()).isTrue();
+        send(post("/api/squad/threads/group"), login, Map.of("text", "Deal", "reply", bet.get("id").asLong())).andExpect(status().isOk());
+        tapped.countDown();
+        JsonNode payload = bet.get("payload");
+        for (int i = 0; i < 100 && !payload.has("steps"); i++) {
+            Thread.sleep(25);
+            payload = chat(login, "group").get("messages").get(1).get("payload");
+        }
+        assertThat(payload.get("steps").get(0).get("do").asText()).isEqualTo("bow");
+        assertThat(payload.get("chosen").asText()).isEqualTo("Deal");
     }
 
     @Test

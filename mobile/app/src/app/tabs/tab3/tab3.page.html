@@ -9,6 +9,7 @@
       <button type="button" class="ghost" [routerLink]="['/training/setup']">
         <ion-icon name="options-outline"></ion-icon>{{ 'train.setup' | t }}
       </button>
+      <app-me-button></app-me-button>
     </header>
 
     <div class="center" *ngIf="loading"><ion-spinner name="crescent"></ion-spinner></div>

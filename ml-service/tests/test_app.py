@@ -1,4 +1,6 @@
 import json
+import threading
+import time
 from types import SimpleNamespace
 
 import pytest
@@ -230,3 +232,24 @@ def test_blank_lines_from_a_queue_do_not_hold_a_call_for_ever(monkeypatch):
     with pytest.raises(service.requests.exceptions.ReadTimeout):
         service.within(10, Queued())
     assert now[0] < 13
+
+
+def test_a_call_stuck_in_the_queue_is_overtaken_by_a_second_one():
+    stuck, calls = threading.Event(), []
+
+    def call():
+        calls.append(1)
+        if len(calls) == 1:
+            stuck.wait(5)
+            return 'late'
+        return 'soon'
+
+    started = time.monotonic()
+    assert service.hedged(call, .05) == 'soon'
+    assert time.monotonic() - started < 2
+    stuck.set()
+    calls.clear()
+    assert service.hedged(lambda: calls.append(1) or 'at once', 5) == 'at once' and len(calls) == 1
+    answers = iter([None, 'second'])
+    assert service.hedged(lambda: next(answers), 5) == 'second'  # at once, not after the patience
+    assert service.hedged(lambda: None, 5) is None

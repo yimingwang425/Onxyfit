@@ -1,4 +1,4 @@
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from contextvars import copy_context
 from flask import Flask, request, jsonify
 import hmac
@@ -1309,31 +1309,49 @@ class TracedPool(ThreadPoolExecutor):
 
 # Two or three partners decide at once, plus the coach and the reading for danger
 _squad_pool = TracedPool(12, thread_name_prefix='squad')
+# Its own threads: the work above waits for these
+_hedge_pool = TracedPool(32, thread_name_prefix='hedge')
+
+
+def hedged(call, patience, attempts=3):
+    """
+    The first real answer of a few identical calls. About one request in five sits in the provider's queue for ten
+    seconds or more, whatever else we send, while the next one is answered at once: another is sent whenever nothing
+    has come back for `patience` seconds or a call failed, and whichever answers first counts.
+    """
+    running, left = set(), attempts
+    while running or left:
+        if left:
+            running.add(_hedge_pool.submit(call))
+            left -= 1
+        done, running = wait(running, timeout=patience if left else None, return_when=FIRST_COMPLETED)
+        answer = next((f.result() for f in done if f.result() is not None), None)
+        if answer is not None:
+            return answer
+    return None
 
 
 def squad_llm(messages, tools, tool_choice):
     """One decision of a partner or the coach: thinking only where it has something to decide."""
-    for _ in range(2):
-        message = llm_message(messages, max_tokens=4000, temperature=1.0, timeout=25, rate_limit_wait=5, tools=tools, tool_choice=tool_choice,
-                              thinking='enabled' if squad.worth_thinking(tools) else 'disabled')
-        if message is not None:
-            return message
-    return None
+    thinks = squad.worth_thinking(tools)
+    return hedged(lambda: llm_message(messages, max_tokens=4000, temperature=1.0, timeout=25, rate_limit_wait=5, tools=tools, tool_choice=tool_choice,
+                                      thinking='enabled' if thinks else 'disabled'), 5 if thinks else 3)
 
 
 def squad_json(prompt, content):
     """A yes, no or label with its reason, or {} when the model did not answer. Reading for danger gets time to think: the partners are thinking meanwhile."""
     careful = prompt == distress.PROMPT
-    for _ in range(2):
+
+    def ask():
         text = chat_completion([{'role': 'system', 'content': prompt}, {'role': 'user', 'content': content}], max_tokens=2500 if careful else 300, temperature=0, timeout=20 if careful else 12, json_mode=True,
                                rate_limit_wait=3, thinking='enabled' if careful else 'disabled')
         try:
             found = json.loads(text)
-            if isinstance(found, dict):
-                return found
+            return found if isinstance(found, dict) else None
         except (TypeError, ValueError):
-            pass
-    return {}
+            return None
+
+    return hedged(ask, 5 if careful else 3) or {}
 
 
 @app.route('/api/squad/step', methods=['POST'])
@@ -1363,7 +1381,7 @@ def squad_step():
 
 @app.route('/api/squad/draw', methods=['POST'])
 def squad_draw():
-    """The moves for a message already sent: {"steps", "memory"}. Body: {"partners", "memory", "beat": {"who", "stage", "say", "prop"}}."""
+    """The moves for a message already sent: {"steps"}. Body: {"partners", "memory", "room", "beat": {"who", "stage", "say", "prop"}}."""
     body = request.get_json(silent=True)
     beat = body.get('beat') if isinstance(body, dict) else None
     if not isinstance(beat, dict) or beat.get('who') not in (body.get('partners') or []) or beat['who'] not in squad.PARTNERS or not isinstance(beat.get('stage'), str) or not beat['stage'].strip():

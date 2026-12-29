@@ -1,11 +1,13 @@
 package com.yxw1268.fyp.repository;
 
 import com.yxw1268.fyp.domain.SquadMessage;
+import jakarta.persistence.LockModeType;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -20,7 +22,9 @@ public interface SquadMessageRepository extends JpaRepository<SquadMessage, Long
     /** What the user wrote that the squad has not read yet, oldest first. */
     List<SquadMessage> findBySquadIdAndSenderAndSeenFalseOrderByIdAsc(Long squadId, String sender);
 
-    Optional<SquadMessage> findByIdAndSquadId(Long id, Long squadId);
+    /** Held until the transaction ends. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    Optional<SquadMessage> findForUpdateById(Long id);
 
     /** Unread by the user. A message of theirs that is not seen is one the squad has not read. */
     @Query("select count(m) from SquadMessage m where m.squad.id = :squadId and m.thread = :thread and m.seen = false and m.sender <> 'user'")

@@ -1,0 +1,115 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-buttons slot="start"><ion-back-button defaultHref="/tabs/squad" color="dark" text=""></ion-back-button></ion-buttons>
+    <div class="head">
+      <app-squad-face [who]="people()[0]"></app-squad-face>
+      <div>
+        <strong>{{ title() }}<span class="ai-tag">AI</span></strong>
+        <small aria-live="polite">{{ under() }}</small>
+      </div>
+    </div>
+    <ion-buttons slot="end">
+      <button type="button" class="more" [attr.aria-label]="'sq.menu' | t" (click)="menu()"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.8" /><circle cx="12" cy="12" r="1.8" /><circle cx="19" cy="12" r="1.8" /></svg></button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [scrollEvents]="below()" (ionScroll)="scrolled($event)">
+  <div class="thread" #list>
+    @if (!loaded() && !error()) {
+      <div class="center"><ion-spinner name="crescent"></ion-spinner></div>
+    }
+    @if (loaded() && !messages().length && !typing()) {
+      <div class="empty">
+        <app-squad-face [who]="people()[0]" face="happy"></app-squad-face>
+        <p>{{ (thread() === 'group' ? 'sq.emptyGroup' : 'sq.' + thread() + '.line') | t }}</p>
+      </div>
+    }
+
+    @for (l of lines(); track l.m.id) {
+      @if (l.time) {
+        <time>{{ l.time }}</time>
+      }
+      @if (l.m.payload.danger) {
+        <app-squad-help [danger]="l.m.payload.danger"></app-squad-help>
+      } @else if (l.m.who === 'user') {
+        <div class="line mine">
+          <p class="bubble">{{ l.m.text }}</p>
+          @if (l.m.id === lastRead()) {
+            <span class="tick read">{{ 'sq.read' | t }}</span>
+          }
+        </div>
+      } @else {
+        <div class="line">
+          <span class="face">
+            @if (l.last) {
+              @if (l.m.who === 'coach') {
+                <a [routerLink]="['/coach']" [attr.aria-label]="'sq.coach' | t"><app-squad-face who="coach"></app-squad-face></a>
+              } @else if (thread() === 'group') {
+                <a [routerLink]="['/squad', l.m.who]" [attr.aria-label]="name(l.m.who)"><app-squad-face [who]="$any(l.m.who)"></app-squad-face></a>
+              } @else {
+                <app-squad-face [who]="$any(l.m.who)"></app-squad-face>
+              }
+            }
+          </span>
+          <div class="said">
+            @if (l.first && thread() === 'group') {
+              <span class="by" [class]="l.m.who">{{ name(l.m.who) }}</span>
+            }
+            @if (l.m.text) {
+              <p class="bubble">{{ l.m.text }}</p>
+            }
+            @if (l.m.payload.steps && (l.m.who !== 'coach' || l.m.payload.board)) {
+              <app-squad-scene class="scene" [cast]="cast(l.m)" [steps]="l.m.payload.steps" [board]="l.m.payload.board" [label]="label(l.m)"></app-squad-scene>
+            } @else if (l.m.payload.drawing) {
+              <span class="drawing">{{ 'sq.drawing' | t: { name: name(l.m.who) } }}</span>
+            }
+            @if (l.m.payload.bet; as bet) {
+              <dl class="bet">
+                <dt>{{ 'sq.bet' | t }}</dt>
+                <dd>{{ bet.on }}</dd>
+                <dt>{{ 'sq.forfeit' | t }}</dt>
+                <dd>{{ bet.forfeit }}</dd>
+              </dl>
+            }
+            @if (l.m.payload.options; as options) {
+              <div class="options">
+                @for (o of options; track o) {
+                  <button type="button" [class.on]="l.m.payload.chosen === o" [disabled]="!!l.m.payload.chosen || sending()" (click)="tap(l.m, o)">{{ o }}</button>
+                }
+              </div>
+            }
+          </div>
+        </div>
+      }
+    }
+
+    @if (typing() && !drawing()) {
+      <div class="line">
+        <span class="face"></span>
+        <span class="dots" [attr.aria-label]="'sq.typing' | t"><i></i><i></i><i></i></span>
+      </div>
+    }
+    @if (stuck()) {
+      <p class="state">{{ 'sq.stuck' | t }} <button type="button" (click)="retry()">{{ 'train.retry' | t }}</button></p>
+    }
+    @if (rest()) {
+      <div class="rest" role="status">
+        <p>{{ 'sq.rest' | t }}</p>
+        <button type="button" (click)="rest.set(false)">{{ 'sq.restOk' | t }}</button>
+      </div>
+    }
+  </div>
+</ion-content>
+
+<ion-footer class="ion-no-border">
+  @if (below()) {
+    <button type="button" class="down" (click)="toEnd()">{{ 'sq.below' | t }}</button>
+  }
+  @if (error()) {
+    <p class="error" role="alert">{{ error() }}</p>
+  } @else if (left() !== null && left()! <= 5) {
+    <p class="error">{{ 'sq.left' | t: { n: left()! } }}</p>
+  }
+  <app-composer [busy]="sending()" [max]="max" [enterSends]="true" [placeholder]="'sq.write' | t" (sent)="send($event)"></app-composer>
+</ion-footer>

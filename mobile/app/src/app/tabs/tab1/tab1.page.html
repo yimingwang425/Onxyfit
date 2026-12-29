@@ -5,7 +5,7 @@
         <span class="date">{{ todayLabel }}</span>
         <h1>{{ greeting }}</h1>
       </div>
-      <button type="button" class="avatar" [routerLink]="['/tabs/tab4']" [attr.aria-label]="'home.profile' | t">{{ initial }}</button>
+      <app-me-button></app-me-button>
     </header>
 
     <div class="ask" role="button" tabindex="0" (click)="openCoach()" (keydown.enter)="openCoach()">

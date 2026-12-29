@@ -1,7 +1,7 @@
 """
 The squad in the app: squad.py's agents, for a real user.
 
-In a conversation the words come first and the picture follows: draw() turns a message's stage direction into
+In a conversation and on the first day the words come first and the picture follows: draw() turns a message's stage direction into
 steps while the user is already reading it. Everywhere else a beat arrives with its steps.
 
 The backend owns the data and decides when anybody may speak at all (quiet hours, how often, muted: see
@@ -40,6 +40,11 @@ def state_from(body):
             state['partners'][p].update({k: v for k, v in me.items() if k in state['partners'][p]})
     state['bet'] = kept.get('bet') if (kept.get('bet') or {}).get('who') in state['partners'] else None
     state['briefs'], state['coach_lines'] = kept.get('briefs') or {}, kept.get('coach_lines') or []
+    for b in body.get('room') or []:  # a picture is made after its words, and kept with them
+        if b.get('steps') and b['who'] in state['partners']:
+            did, moves = squad.squad_stage.main_verbs(b['steps'], b['who']), state['partners'][b['who']]['moves']
+            if did not in moves:
+                moves.append(did)
     state['lang'] = 'en' if body.get('lang') == 'en' else 'zh'
     return state
 
@@ -94,7 +99,7 @@ def _bettable(session, due):
 
 def scene_from(body, state):
     kind, today, nxt, logs = body['kind'], body.get('today'), body.get('next'), body.get('logs') or []
-    room = [dict(b) for b in body.get('room') or []][-ROOM:]
+    room = [{k: v for k, v in b.items() if k != 'steps'} for b in body.get('room') or []][-ROOM:]
     since = min(len(room), max(0, int(body.get('since') or 0)))
     state['room'] = room
     scene = {'kind': kind, 'when': body.get('when') or '', 'mood': body.get('mood'), 'season': body.get('season'), 'beats': room[len(room) - since:], 'history': body.get('history') or [],
@@ -134,13 +139,20 @@ def settle(scene, state, logs):
 
 
 def draw(body, llm, llm_json, note=lambda *_: None):
-    """The steps for a message that is already on the phone: {'steps', 'memory'}. No steps when it cannot be shown."""
+    """The steps for a message that is already on the phone: {'steps'}, empty when it cannot be shown."""
     state, beat = state_from(body), dict(body['beat'])
-    me = state['partners'][beat['who']]
     missing = squad.stage(beat, state, llm, llm_json, note)
-    steps = beat.get('steps') or []
-    me['moves'].append(squad.squad_stage.main_verbs(steps, beat['who']))
-    return {'steps': [] if missing else steps, 'memory': json.loads(json.dumps(memory_of(state), ensure_ascii=False))}
+    return {'steps': [] if missing else beat.get('steps') or []}
+
+
+def _among(who, scene, state, *rest):
+    """A round with only some of the partners. What they do together, such as a bet, is still everybody's."""
+    if not who:
+        return False
+    some = {**state, 'partners': {p: state['partners'][p] for p in who}}
+    more = squad.step(scene, some, *rest)
+    state.update({k: v for k, v in some.items() if k != 'partners'})
+    return more
 
 
 def step(body, llm, llm_json, pool, note=lambda *_: None):
@@ -168,16 +180,13 @@ def step(body, llm, llm_json, pool, note=lambda *_: None):
         squad.commit(beat, scene, state)
         more = False
     elif kind == 'direct':
-        who = body['with']
-        only = {**state, 'partners': {who: state['partners'][who]}}
-        more = squad.step(scene, only, llm, llm_json, pool, note, start)
+        more = _among([body['with']], scene, state, llm, llm_json, pool, note, start)
     elif kind == 'hello':
         # somebody who has been here before does not make an entrance again when the other place changes hands
         new = [p for p, me in state['partners'].items() if not me['stages'] and not me['lines']]
         who = next(iter(new), None)
         beat = squad.partner_turn(who, {**scene, 'only_act': True}, state, llm, note) if who else None
         if beat:
-            squad.stage(beat, state, llm, llm_json, note)
             squad.commit(beat, scene, state)
         more = bool(beat) and len(new) > 1
     elif kind == 'after':
@@ -191,8 +200,7 @@ def step(body, llm, llm_json, pool, note=lambda *_: None):
                     squad.commit(beat, scene, state)
             list(pool.map(lambda p: squad.reflect(p, scene, state, llm), state['partners']))
     else:
-        allowed = {p: me for p, me in state['partners'].items() if p not in (body.get('muted') or ())}
-        more = squad.step(scene, {**state, 'partners': allowed}, llm, llm_json, pool, note, start) if allowed else False
+        more = _among([p for p in state['partners'] if p not in (body.get('muted') or ())], scene, state, llm, llm_json, pool, note, start)
 
     if danger:
         found = danger.result()

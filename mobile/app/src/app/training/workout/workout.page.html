@@ -151,6 +151,8 @@
         </div>
       </section>
 
+      <button type="button" class="squad" *ngIf="squadTalking" [routerLink]="['/squad/group']">{{ 'sum.squad' | t }}</button>
+
       <footer class="foot static">
         <button type="button" class="primary" (click)="done()">{{ 'sum.close' | t }}</button>
       </footer>

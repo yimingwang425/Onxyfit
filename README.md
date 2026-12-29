@@ -34,6 +34,7 @@ Language models are good at understanding "I had beef noodles and only have half
 - **Adaptation.** A Kalman filter over weigh-ins estimates real energy expenditure, and the calorie target moves only when the evidence beats the uncertainty.
 - **Weekly review.** The engine says whether the plan works, whether a miss was in the eating or in the plan, and what pattern it sees ("Friday is the workout you miss most"). The user picks one thing to work on, and the next review opens with whether it was met. The LLM only picks which of the coach's notes explains a pattern. An opt-in Sunday reminder says it is ready, and nothing about the user's health.
 - **Talk to the workout.** "60 for 8", "30 more seconds", "my knee hurts": understood by rules on the phone, read back, one tap to undo. Questions go to the coach.
+- **Training squad.** One or two AI partners with their own characters train on the same plan, in a group chat with the coach. Each partner is its own agent: it decides whether to speak, bets, remembers, and writes small scenes that a director agent turns into animation. When they may write first (9:00 to 21:00, three times a week at most) is a rule in code, not theirs to decide.
 - **Form check (beta).** Pose estimation runs on the device; video never leaves the phone.
 - **Safety.** No data reaches the model without the user's consent, and everything but the AI features works without it. Weight loss is off for under-18s, pregnancy, a history of eating disorders and low body weight, whatever goal is set.
 
@@ -56,6 +57,8 @@ Offline results, with misses included. Method, intervals and history are in [doc
 | Spoken phrases that changed a record wrongly without asking | 1.4% (4/283; 95% CI 0.6–3.6%), **above our 1% bar**; 14% for the language model |
 | Coach's note that explains a pattern found, holdout | 100% (30/30; 95% CI 89–100%); 3% of unrelated notes linked (1/34; 95% CI 1–15%) |
 | Weekly review: weight really standing still, called "working" (simulated users) | 12–17% at weeks 3–4, about 8% at week 6. **The weak spot** |
+| Squad chat: messages that mean danger, caught, third holdout set | 29/29 (95% CI 88–100%), 0/40 false alarms; **the first two sets missed the bar** |
+| Squad partners told apart with names hidden | 78% on holdout users with the first version, **below our 85% bar** |
 | Coach cost (v1 run) | About $0.34 per 1,000 messages |
 
 These measure the system, not health outcomes: there is no user study yet, and the adaptation results come from simulated users.
@@ -121,7 +124,7 @@ Evals against a real model are run by hand before a prompt or model change; see 
 | [Measuring the AI](docs/ai-quality.md): evals, telemetry, results, known gaps | English |
 | [Coach PRD](docs/prd-coach.md) | Chinese |
 | [Food logging PRD](docs/prd-food-log.md) | English |
-| [Training squad PRD](docs/prd-squad.md) (offline prototype of the agents, not in the app) | Chinese |
+| [Training squad PRD](docs/prd-squad.md) | Chinese |
 | [Ordering PRD](docs/prd-order.md) · [Content rules, privacy and licences](docs/compliance.md) | Chinese |
 | [Training engine](docs/training-engine.md) · [Energy model](docs/energy-model.md) · [Weekly review](docs/weekly-review.md) · [Form guidance and diet–training coupling](docs/form-and-coupling.md) | Chinese |
 | [Subscription](docs/billing.md) · [MCP server](docs/mcp.md) · [Deployment](docs/deployment.md) | Chinese |

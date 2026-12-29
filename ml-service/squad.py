@@ -15,6 +15,7 @@ Chinese only so far. See docs/prd-squad.md.
 """
 import json
 import re
+from concurrent.futures import FIRST_COMPLETED, wait
 
 import claims
 import coach
@@ -27,6 +28,8 @@ PROPS = {
 }
 
 # Things anyone may pick up; the rest belong to one partner each, so that they can be told apart at a glance
+# Seconds the others get in a chat once one partner knows what to say
+PATIENCE = 3
 SHARED_PROPS = ['none', 'water', 'dumbbell']
 
 # hook: what about them moves the user. comedy: where the laugh comes from, always at their own expense.
@@ -592,6 +595,12 @@ COACH_PROMPT = """你是 OnyxFit 训练小队的总教练，带着一位用户�
 MISSED = '这次没练，没关系，计划不会乱。下次怎么来，你定。'
 
 
+# Somebody who says it hurts is always answered, by the coach, whatever the model does
+PAIN = re.compile(r'(?<!心)疼|(?<!心)痛(?!快|饮)|拉伤|扭[到伤了]|受伤|发麻|麻了|肿|\bpain|\bhurt|\binjur|\bsprain|\bnumb\b|\bswollen|\bpulled (a|my)', re.I)
+HURTS = {'zh': '疼就先停下这个动作，别带痛练。厉害、发麻、肿了或几天不好，去看医生。点我头像私聊，那里能把它换掉。',
+         'en': "Stop that exercise for now; don't train through pain. If it's bad, numb, swollen or lasts for days, see a doctor. Tap my picture to chat privately and we'll swap it."}
+
+
 def missed_beat():
     return {'who': 'coach', 'form': 'say', 'say': MISSED, 'board': '', 'stage': '', 'prop': 'none', 'steps': squad_stage.coach_steps('')}
 
@@ -605,10 +614,12 @@ def coach_turn(mode, scene, state, llm, note=lambda *_: None, llm_json=None):
     public = {'when': scene['when'], 'today': scene.get('today'), 'logs': scene.get('logs'), 'next': scene.get('next'), 'season': scene.get('season'), 'what': scene.get('note'), 'bet': scene.get('settled')}
     room = '\n'.join(_line(b) for b in scene['beats']) or '（还没有人说话）'
     before = '\n'.join(_line(b) for b in state['room'][-10:] if b not in scene['beats']) or '（没有）'
+    typed = next((b.get('say') or '' for b in reversed(scene['beats']) if b['who'] == 'user'), '')
+    hurts, asked = mode == 'speak' and bool(PAIN.search(typed)), any(b.get('form') == 'ask_coach' for b in scene['beats'][-3:])
     if mode == 'plan':
         ask, tools = f"planning。小队里有{'、'.join(names)}。训练马上开始，私下准备一下。", [READ, BRIEF, DONE]
     else:
-        ask, tools = 'speaking。' + ('有搭子在问你，回答他。' if any(b.get('form') == 'ask_coach' for b in scene['beats'][-3:]) else '这是群聊，用户刚发了消息。只有他在问训练、饮食、恢复、计划，或者提到疼和不舒服，或者点名叫你，你才开口，直接回答他；其他的闲聊让搭子接，你 done。你在群里动不了他的计划：真要改今天的安排，说清楚建议怎么改，再让他点你的头像私聊，那里能直接改。吃的、体重、伤病也请他去私聊。' if scene['kind'] == 'chat' else '轮到你了，没有要补充的就 done。'), [READ, SAY, DONE]
+        ask, tools = 'speaking。' + ('用户说身体疼或不舒服。他自己在群里提的，你就当场回答：先停下那个动作、不带痛练，再说一件现在能做的事；疼得厉害、发麻、肿了或几天不好就去看医生。你在群里动不了计划，不说"我给你换"，请他点你的头像私聊，那里能换掉这个动作。不猜是什么伤。' if hurts else '有搭子在问你，回答他。' if asked else '这是群聊，用户刚发了消息。只有他在问训练、饮食、恢复、计划，或者提到疼和不舒服，或者点名叫你，你才开口，直接回答他；只说一句累、忙、开心、抱怨，或者闲聊，让搭子接，你 done。搭子把问题抛给你了，就由你回答。你在群里动不了他的计划：真要改今天的安排，说清楚建议怎么改，再让他点你的头像私聊，那里能直接改。吃的、体重、伤病也请他去私聊。' if scene['kind'] == 'chat' else '轮到你了，没有要补充的就 done。'), [READ, SAY] if hurts or asked else [READ, SAY, DONE]
     messages = [{'role': 'system', 'content': COACH_PROMPT + (IN_ENGLISH if state.get('lang') == 'en' else '')},
                 {'role': 'user', 'content': f"现在：{json.dumps(public, ensure_ascii=False)}\n\n以前的房间：\n{before}\n\n这一次的房间：\n{room}\n\n{ask}"}]
     briefs, seen, wrong = {}, [], 0
@@ -620,6 +631,8 @@ def coach_turn(mode, scene, state, llm, note=lambda *_: None, llm_json=None):
         results = []
         for name, args, call_id in _calls(message)[:5]:
             args = args if isinstance(args, dict) else {}
+            if name == 'done' and hurts:
+                break
             if name == 'done':
                 return briefs if mode == 'plan' else None
             if name == 'read':
@@ -660,6 +673,8 @@ def coach_turn(mode, scene, state, llm, note=lambda *_: None, llm_json=None):
         messages.append({'role': 'assistant', 'content': None, 'tool_calls': [
             {'id': i, 'type': 'function', 'function': {'name': n, 'arguments': json.dumps(a, ensure_ascii=False)}} for n, a, i, _ in results]})
         messages += [{'role': 'tool', 'tool_call_id': i, 'content': r} for _, _, i, r in results]
+    if hurts:
+        return {**missed_beat(), 'say': HURTS['en' if state.get('lang') == 'en' else 'zh']}
     return briefs if mode == 'plan' else None
 
 
@@ -678,7 +693,8 @@ def commit(beat, scene, state):
         state['coach_lines'].append(beat['say'])
     elif beat['who'] in state['partners']:
         me = state['partners'][beat['who']]
-        me['moves'].append(squad_stage.main_verbs(beat.get('steps'), beat['who']))
+        if beat.get('steps'):
+            me['moves'].append(squad_stage.main_verbs(beat['steps'], beat['who']))
         me['forms'].append(beat['form'])
         me['talked'] += beat['form'] == 'act' and bool(beat.get('say'))
         me['diary'] += beat.get('diary') or []
@@ -794,8 +810,14 @@ def _chat(scene, state, llm, llm_json, pool, note, start, mine, limit, decide):
     if len(since) >= limit or since and since[-1].get('form') in ('ask_user', 'bet', 'ask_coach'):
         return False
     group = scene['kind'] == 'chat'
-    coach_says = pool.submit(coach_turn, 'speak', scene, state, llm, note, llm_json) if group and not since else None
-    wishes = [b for b in pool.map(decide, [p for p in state['partners'] if not mine or p != mine[-1]['who']]) if b]
+    # The coach thinks along with everybody at first, and again when a partner passes a question on
+    called = since and since[-1]['who'] in state['partners'] and re.search('教练|coach', since[-1].get('say') or '', re.I) and not any(b['who'] == 'coach' for b in since)
+    coach_says = pool.submit(coach_turn, 'speak', scene, state, llm, note, llm_json) if group and (not since or called) else None
+    asked = [p for p in state['partners'] if not mine or p != mine[-1]['who']]
+    if not since:
+        said = (scene['beats'][-1].get('say') or '').lower() if scene['beats'] else ''
+        asked = [p for p in asked if PARTNERS[p]['zh'] in said or PARTNERS[p]['en'].lower() in said] or asked  # spoken to by name
+    wishes = _first_to_know(decide, asked, pool)
     answer = coach_says.result() if coach_says else None
     if answer:
         commit(answer, scene, state)
@@ -810,6 +832,18 @@ def _chat(scene, state, llm, llm_json, pool, note, start, mine, limit, decide):
     commit(beat, scene, state)  # the words go out now; squad_live.draw() acts them out while they are read
     _coach_answers(beat, scene, state, llm, llm_json, note)
     return group and beat['form'] not in ('ask_user', 'bet', 'ask_coach')
+
+
+def _first_to_know(decide, who, pool):
+    """What they want to say. Once one of them knows, the others get a moment more: in a chat nobody waits for the slowest."""
+    running = [pool.submit(decide, p) for p in who]
+    wishes, late = [], set(running)
+    while late:
+        done, late = wait(late, timeout=PATIENCE if wishes else None, return_when=FIRST_COMPLETED)
+        if not done:
+            break
+        wishes += [f.result() for f in done if f.result()]
+    return wishes
 
 
 def decide_for(scene, state, llm, note):

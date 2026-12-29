@@ -31,12 +31,13 @@ const CM_PER_IN = 2.54;
  * maintenance the scale and food log say the user really has, the waist, strength lift by lift,
  * and workouts week by week.
  */
+import { MeButtonComponent } from '../components/me-button/me-button.component';
 @Component({
   selector: 'app-progress',
   templateUrl: './progress.page.html',
   styleUrls: ['./progress.page.scss'],
   standalone: true,
-  imports: [CommonModule, RouterLink, IonContent, IonSpinner, IonIcon, IonRefresher, IonRefresherContent, TPipe],
+  imports: [CommonModule, RouterLink, IonContent, IonSpinner, IonIcon, IonRefresher, IonRefresherContent, TPipe, MeButtonComponent],
 })
 export class ProgressPage {
   @ViewChild('weightCanvas') private weightCanvas?: ElementRef<HTMLCanvasElement>;

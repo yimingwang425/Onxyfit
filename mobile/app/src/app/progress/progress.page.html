@@ -4,7 +4,7 @@
   </ion-refresher>
 
   <div class="page">
-    <h1>{{ 'prog.title' | t }}</h1>
+    <header class="top"><h1>{{ 'prog.title' | t }}</h1><app-me-button></app-me-button></header>
 
     <div class="center" *ngIf="loading"><ion-spinner name="crescent"></ion-spinner></div>
     <div class="notice" *ngIf="loadError">

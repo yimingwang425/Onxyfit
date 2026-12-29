@@ -15,14 +15,18 @@
       <ion-label>{{ 'tab.eat' | t }}</ion-label>
     </ion-tab-button>
 
+    <ion-tab-button tab="squad" href="/tabs/squad">
+      <ion-icon aria-hidden="true" name="people-outline"></ion-icon>
+      <ion-label>{{ 'tab.squad' | t }}</ion-label>
+      @if (squad.unread(); as n) {
+        <ion-badge [attr.aria-label]="'sq.unread' | t: { n }">{{ n > 9 ? '9+' : n }}</ion-badge>
+      }
+    </ion-tab-button>
+
     <ion-tab-button tab="progress" href="/tabs/progress">
       <ion-icon aria-hidden="true" name="stats-chart-outline"></ion-icon>
       <ion-label>{{ 'tab.progress' | t }}</ion-label>
     </ion-tab-button>
 
-    <ion-tab-button tab="tab4" href="/tabs/tab4">
-      <ion-icon aria-hidden="true" name="person-outline"></ion-icon>
-      <ion-label>{{ 'tab.me' | t }}</ion-label>
-    </ion-tab-button>
   </ion-tab-bar>
 </ion-tabs>

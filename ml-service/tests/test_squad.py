@@ -148,3 +148,25 @@ def test_only_what_is_shown_gets_thinking_time():
 
 def test_a_broken_character_is_never_shown():
     assert squad.problems('juno', '锤子\ufffd的一声', {}, ())
+
+
+def settled(answers, viewer):
+    sc = scene('after', kept={'who': 'juno', 'forfeit': '顶着奖杯绕场一圈', 'prop': 'trophy'}, settled='用户做到了')
+    with ThreadPoolExecutor(1) as pool:
+        squad.run_scene(sc, state(), llm(*answers), viewer, pool)
+    return sc['beats'][0]
+
+
+def test_a_lost_bet_is_paid_first_thing_the_same_day():
+    beat = settled([act(stage='顶着奖杯绕场，杯子扣到眼睛上', say='')], lambda *_: {'ok': True})
+    assert beat['who'] == 'juno' and '绕场' in beat['stage']
+
+
+def test_a_promise_put_off_twice_is_shown_as_promised():
+    beat = settled([act(stage='坐下喝水', say='下次再绕。'), act(stage='擦奖杯', say='')], lambda prompt, _: {'ok': prompt != squad.KEPT})
+    assert beat['stage'] == '顶着奖杯绕场一圈' and beat['say'] == ''
+
+
+def test_nobody_dates_a_session_by_yesterday():
+    assert squad.problems('kai', '昨天的规矩还算数。', {}, ())
+    assert not squad.problems('kai', '上次的规矩还算数。', {}, ())

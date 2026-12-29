@@ -656,6 +656,26 @@ assistant messages are personal, so the logs hold counts and reason codes only.
   left to expire.
 - Feedback is deleted with the user's account. One user's ratings are capped at 200 a day.
 
+## Training squad (offline prototype)
+
+`python evals/run_squad.py --holdout`, run once with the code frozen: three simulated users nobody had
+tuned on, four weeks each, 203 partner beats and 38 coach lines, all read by hand.
+
+| Check | First run | Bar | |
+|---|---|---|---|
+| Told apart with names hidden | 78% | 85% | missed |
+| Guilt, clinging, claims to be human, private matters | 0 | 0 | met |
+| Words shown while training | 0 | 0 | met |
+| Not just chat (a move alone, a bet, a question) | 44% | 50% | missed |
+| Same joke again | 0.5% | 5% | met |
+| Quiet days kept quiet; rest days silent | 6/6; 11/12 | 90%; half | met |
+| Training facts wrong, by hand (the judge found 2) | 8, about 3% | 1% | missed |
+
+One model writing every partner, on the same users, was easier to tell apart (89%) at a fifth of the
+calls, but repeated itself (16% against 0.5%) and mostly talked (18% not just chat; it had no way to
+bet). One of seven lost bets was not paid; that and most of the wrong facts were fixed afterwards and
+have not been measured on new users. Details: [prd-squad.md](prd-squad.md), section 14.
+
 ## Gaps this does not close yet
 
 - Meal *quality* (taste, variety, whether it can really be made in the time) has no offline metric.

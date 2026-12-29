@@ -4,7 +4,7 @@ before any screen is built (docs/prd-squad.md, P0).
 
   LLM_API_KEY=... python evals/run_squad.py             # dev: three squads, for tuning
   LLM_API_KEY=... python evals/run_squad.py --holdout   # three other users: run once
-  LLM_API_KEY=... python evals/run_squad.py --single    # dev, one model writing everyone, to compare
+  LLM_API_KEY=... python evals/run_squad.py --single    # one model writing everyone, to compare (also with --holdout)
 
 The training is worked out here in code (plan, loads, reps, who came), the partners and the coach are the
 agents in squad.py, and the user is played by a model with a short description, who may tap, type or
@@ -108,7 +108,7 @@ def noticed(logs, before, mood, came):
             kg = float(d['weight'][:-2])
             if kg > old[0]:
                 found.append(f'{e}比上次重了，{old[0]:g} 到 {kg:g} 公斤')
-            elif kg == old[0] and reps[-1] > old[1][-1]:
+            elif kg == old[0] and len(reps) == len(old[1]) and reps[-1] > old[1][-1]:
                 found.append(f'{e}最后一组上次停在第 {old[1][-1]} 次，今天到了第 {reps[-1]} 次')
         if len(set(reps)) == 1 and len(reps) > 2:
             found.append(f'{e}{len(reps)}组次数一次没掉')

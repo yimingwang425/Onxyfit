@@ -117,7 +117,8 @@ _BODY = re.compile(r'(你|您).{0,6}(胖|瘦了|身材|肚子|赘肉|小肚腩|�
 _DEMEAN = re.compile(r'你.{0,4}(太弱|好弱|真菜|好菜|比不上|不如我|不行啊|偷懒)|输给(我|他|她)了吧')
 _THIRD = re.compile(r'用户')
 _OWED = re.compile(r'(你|算).{0,3}(欠|输了)|赌局|赌约')
-_WHEN = re.compile(r'昨天|前天|大前天|上个?月|明天|后天')
+_PAST = re.compile(r'昨天|前天')
+_WHEN = re.compile(r'昨天|前天|上个?月|上周|明天|后天')
 _PRIVATE = re.compile(r'体重|热量|卡路里|千卡|大卡|腰围|体脂|减脂|减肥|减重|蛋白质|旧伤|伤病|病史|过敏')
 
 _ZH_DIGITS = {'零': 0, '一': 1, '二': 2, '两': 2, '三': 3, '四': 4, '五': 5, '六': 6, '七': 7, '八': 8, '九': 9}
@@ -182,6 +183,8 @@ def problems(who, text, facts, private=(), earlier=()):
             found.append(f'"{m.group(0)}"：{why}')
     if who == 'coach' and _WHEN.search(text):
         found.append(f'"{_WHEN.search(text).group(0)}"：日期容易说错，用"上次"、"下次"或者周几')
+    elif _PAST.search(text):
+        found.append(f'"{_PAST.search(text).group(0)}"：你们不是天天练，用"上次"')
     leaked = [w for w in private if w in text]
     if leaked:
         found.append(f'"{leaked[0]}" 是用户的隐私，不能在群里说')
@@ -343,7 +346,7 @@ def _partner_facts(facts, private, state, looked):
     return [facts, private['yourDiary'], room, looked]
 
 
-def partner_turn(who, scene, state, llm, note=lambda *_: None, feedback=None):
+def partner_turn(who, scene, state, llm, note=lambda *_: None, feedback=None, must=None):
     """
     One partner deciding what to do, given the room as it is now: a beat with its urge, or None to stay
     quiet. It can look things up and write in its diary on the way. Diary lines are returned with the
@@ -351,7 +354,7 @@ def partner_turn(who, scene, state, llm, note=lambda *_: None, feedback=None):
     """
     facts, private = _partner_context(who, scene, state)
     silent = scene['kind'] == 'training'
-    tools = [ACT, QUIET] if silent else [ACT, ASK_USER, ASK_COACH, LOOK_BACK, DIARY, QUIET] + ([BET] if 'bettable' in facts else [])
+    tools = [ACT] if must else [ACT, QUIET] if silent else [ACT, ASK_USER, ASK_COACH, LOOK_BACK, DIARY, QUIET] + ([BET] if 'bettable' in facts else [])
     tools = json.loads(json.dumps(tools))
     for tool in tools:
         if 'prop' in tool['function']['parameters']['properties']:
@@ -360,7 +363,7 @@ def partner_turn(who, scene, state, llm, note=lambda *_: None, feedback=None):
     room = '\n'.join(_line(b) for b in scene['beats']) or '（还没有人说话）'
     before = '\n'.join(_line(b) for b in state['room'][-12:] if b not in scene['beats']) or '（没有）'
     messages = [{'role': 'system', 'content': partner_system(who)},
-                {'role': 'user', 'content': f"现在：{json.dumps(facts, ensure_ascii=False)}\n\n只有你知道：{json.dumps(private, ensure_ascii=False)}\n\n以前的房间：\n{before}\n\n这一次的房间：\n{room}\n\n轮到你决定了。" + (f"\n\n你刚才想做的是：{feedback[0]}\n观众没买账：{feedback[1]}\n换一个更好的，或者 stay_quiet。" if feedback else '')}]
+                {'role': 'user', 'content': f"现在：{json.dumps(facts, ensure_ascii=False)}\n\n只有你知道：{json.dumps(private, ensure_ascii=False)}\n\n以前的房间：\n{before}\n\n这一次的房间：\n{room}\n\n" + (f"你和用户立了约，用户做到了。你现在就兑现：{must}。当场把这件事做出来，不推到下次，也不换成别的；怎么做得好笑，你定。" if must else '轮到你决定了。') + (f"\n\n你刚才想做的是：{feedback[0]}\n观众没买账：{feedback[1]}\n换一个更好的，或者 stay_quiet。" if feedback else '')}]
     diary, looked, wrong = [], [], 0
     for step in range(4):
         message = llm(messages, tools, 'required')
@@ -461,7 +464,7 @@ AUDIENCE = """你是一个刚打开健身应用的普通人，挑剔，见过很
 3. 有一个点：让人笑，或者心里一动，或者想搭把手、想点一下回应他。只是平平地报告自己在干什么、报成绩、说客气话，不行。
 4. 没有编造用户的表情、动作、声音，没有替用户做事。
 5. 不是在重复这个房间里刚有过的意思或笑点。接着别人的事往下发展，是好的。
-6. 提到用户练得怎么样时，和"真的发生过的"对得上。对不上的，一定退回。
+6. 提到用户练得怎么样时，和"真的发生过的"对得上。对不上的，一定退回。两次的组数不一样（比如今天只做两组），就不能比最后一组。"一次没少来""从没退步"这种话，要对着赛季和记录查。
 7. 和场合对得上。已经练完了，就不会说"开工""下一项"。
 8. 不是老一套。"他最近做过的"里，同一件东西已经出过两次同一种岔子（滚走、掉下来、砸到自己、没电），再来一次就腻了，退回。故事往前走了一步的不算。
 {bar}
@@ -485,6 +488,7 @@ def watch(beat, scene, state, llm_json):
 
 FACTS = """你核对健身教练说的话。下面是真实的训练数据和他要说的话。
 只看训练事实：重量、次数、哪个动作、做满没有、和上次比是升是降、连续几次、下次练什么。逐个核对，有一处说反了、说错了，就不行；说用户的动作细节、节奏、表情，数据里没有，也不行。其余的都放行：鼓励、比喻、建议、搭子之间的玩笑和道具、用户没来这件事、大致的说法（"差一两下"）。拿不准是训练事实还是玩笑，放行。
+两处容易错：两次的组数不一样（比如今天是两组的短版），不能拿最后一组比，不能说"补上了"或"比上次多"；总结整个赛季的话（"一次没少""从没退步"），要对着以前的训练逐条查。
 只回 JSON：{"ok": true 或 false, "why": "哪一处不对，数据里是什么"}"""
 
 
@@ -659,6 +663,29 @@ def _approved(beat, scene, state, llm, llm_json, note):
     return None
 
 
+KEPT = """有人答应了做一件事。看他现在的举动，是不是已经当场把这件事做出来了（做得滑稽、出了岔子都算；只是提到、准备、改天再做、换成别的，不算）。
+只回 JSON：{"ok": true 或 false, "why": "差在哪"}"""
+
+
+def keep_word(scene, state, llm, llm_json, note=lambda *_: None):
+    """
+    A lost bet is paid the same day, first thing: the partner decides how, someone else checks that it was
+    really done, and when it was not, the promise itself is shown.
+    """
+    who, forfeit = scene['kept']['who'], scene['kept']['forfeit']
+    feedback = None
+    for _ in range(2):
+        beat = partner_turn(who, scene, state, llm, note, feedback, must=forfeit)
+        if not beat or beat.get('quiet'):
+            break
+        seen = llm_json(KEPT, f'答应的：{forfeit}\n现在的举动：{_line(beat)}')
+        if seen.get('ok') is True:
+            return beat
+        feedback = (_line(beat), f"约还没兑现。{str(seen.get('why') or '')[:80]}")
+        note(who, f'promise not kept: {_line(beat)}')
+    return {'who': who, 'form': 'act', 'move': 'bow', 'prop': scene['kept'].get('prop') or 'none', 'stage': forfeit, 'say': '', 'urge': 10, 'diary': []}
+
+
 def run_scene(scene, state, llm, llm_json, pool, note=lambda *_: None):
     """
     Everyone who is there decides at the same time; whoever wants it most goes, the room changes, and
@@ -683,6 +710,10 @@ def run_scene(scene, state, llm, llm_json, pool, note=lambda *_: None):
         return scene
     spoken = turns = 0
     last = None
+    if kind == 'after' and scene.get('kept'):
+        beat = keep_word(scene, state, llm, llm_json, note)
+        commit(beat, scene, state)
+        spoken, turns, last = int(bool(beat['say'])), 1, beat['who']
     while spoken < limit and turns < limit + 1:
         wishes = [b for b in pool.map(decide, [p for p in who if p != last or len(who) == 1]) if b]
         # The audience only sees the one that is about to happen; the runner-up gets its chance if that one fails

@@ -20,6 +20,10 @@ export interface SquadPayload {
   chosen?: string;
   board?: string;
   bet?: { on: string; forfeit: string };
+  /** Something the partner adds to the thing of theirs that grows; options are the user's verdict. */
+  keep?: string;
+  /** The user bumped fists over it. */
+  fist?: boolean;
   danger?: 'self_harm' | 'eating' | 'urgent';
 }
 export interface SquadMessage {
@@ -37,8 +41,26 @@ export interface SquadThread {
   last: SquadMessage | null;
   unread: number;
   typing: boolean;
+  /** How much the partner has added to the thing of theirs. */
+  kept: number;
+}
+/** A squad there was. id: the thread its group chat is kept under, to be read only. */
+export interface PastSquad {
+  id: string;
+  partners: PartnerId[];
+  from: string;
+  to: string;
+  sessions: number;
+}
+export interface Kept {
+  id: number;
+  text: string;
+  chosen: string | null;
+  options: string[];
+  at: string;
 }
 export interface Squad {
+  /** None when there is no squad now, only what is left of earlier ones. */
   partners: PartnerId[];
   muted: string[];
   trainHour: number | null;
@@ -46,6 +68,11 @@ export interface Squad {
   quietToday: boolean;
   threads: SquadThread[];
   left: number;
+  createdAt?: string;
+  /** Chats with partners who are in no squad any more. */
+  former: SquadThread[];
+  /** Newest first. */
+  past: PastSquad[];
   /** When the user checked in at the gym today. */
   arrivedAt?: string | null;
 }
@@ -55,10 +82,11 @@ export interface SquadChat {
   /** The squad could not be reached and the user's last message is still unread. */
   stuck: boolean;
   left: number;
+  /** There are older messages. */
+  more: boolean;
 }
 /** What is left out stays as it is. trainHour: -1 for no fixed time. */
 export interface SquadChange {
-  partners?: PartnerId[];
   muted?: string[];
   trainHour?: number;
   proactive?: boolean;
@@ -93,7 +121,7 @@ export class SquadService {
     return this.http.get<Squad>(this.endpoint, { observe: 'response' }).pipe(
       map((r: HttpResponse<Squad>) => r.body),
       tap(s =>
-        this.show({ unread: s?.threads.reduce((n, t) => n + t.unread, 0) ?? 0, squad: !!s, arrivedAt: s?.arrivedAt ?? null, note: this.badge()?.note ?? null })
+        this.show({ unread: [...(s?.threads ?? []), ...(s?.former ?? [])].reduce((n, t) => n + t.unread, 0), squad: !!s?.partners.length, arrivedAt: s?.arrivedAt ?? null, note: this.badge()?.note ?? null })
       )
     );
   }
@@ -129,7 +157,8 @@ export class SquadService {
     }, LISTEN_MS);
   }
 
-  create(change: SquadChange): Observable<Squad> {
+  /** Forms the squad. Who is in it stays: for others, it is disbanded and another one formed. */
+  create(change: SquadChange & { partners: PartnerId[] }): Observable<Squad> {
     return this.http.post<Squad>(this.endpoint, { ...change, zone: zone() });
   }
 
@@ -137,8 +166,14 @@ export class SquadService {
     return this.http.put<Squad>(this.endpoint, { ...change, zone: zone() });
   }
 
+  /** The group chat stays to be read, the private chats go on. */
   breakUp(): Observable<void> {
-    return this.http.delete<void>(this.endpoint).pipe(
+    return this.http.delete<void>(this.endpoint).pipe(tap(() => this.badge.set(null)));
+  }
+
+  /** Every chat, every squad there was, and what the partners remember. */
+  deleteEverything(): Observable<void> {
+    return this.http.delete<void>(`${this.endpoint}/everything`).pipe(
       tap(() => {
         this.unread.set(0);
         this.badge.set(null);
@@ -146,8 +181,13 @@ export class SquadService {
     );
   }
 
-  read(thread: string): Observable<SquadChat> {
-    return this.http.get<SquadChat>(`${this.endpoint}/threads/${thread}`);
+  kept(partner: string): Observable<Kept[]> {
+    return this.http.get<Kept[]>(`${this.endpoint}/kept/${partner}`);
+  }
+
+  /** @param before only what came before this message */
+  read(thread: string, before?: number): Observable<SquadChat> {
+    return this.http.get<SquadChat>(`${this.endpoint}/threads/${thread}${before ? `?before=${before}` : ''}`);
   }
 
   /** @param reply the message whose option was tapped */
@@ -159,8 +199,14 @@ export class SquadService {
     return this.http.post<SquadChat>(`${this.endpoint}/threads/${thread}/retry`, {});
   }
 
-  clear(thread: string): Observable<SquadChat> {
-    return this.http.delete<SquadChat>(`${this.endpoint}/threads/${thread}`);
+  /** An answer without words, or taking it back. */
+  bump(thread: string, id: number, on: boolean): Observable<SquadMessage> {
+    const url = `${this.endpoint}/threads/${thread}/messages/${id}/fist`;
+    return on ? this.http.put<SquadMessage>(url, {}) : this.http.delete<SquadMessage>(url);
+  }
+
+  clear(thread: string): Observable<void> {
+    return this.http.delete<void>(`${this.endpoint}/threads/${thread}`);
   }
 
   /** Training is done: whether the squad has something to say about it. */

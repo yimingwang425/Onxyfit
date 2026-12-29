@@ -1,8 +1,8 @@
 <ion-content [fullscreen]="true">
   <div class="page">
     <header class="top">
-      <h1>{{ 'sq.title' | t }}</h1>
-      @if (squad() && !choosing()) {
+      <h1>{{ (loaded() && !choosing() ? 'sq.mine' : 'sq.title') | t }}</h1>
+      @if (!choosing()) {
         <button type="button" class="ghost" [attr.aria-expanded]="settings()" (click)="settings.set(!settings())">{{ (settings() ? 'sq.done' : 'sq.settings') | t }}</button>
       }
       <app-me-button></app-me-button>
@@ -16,7 +16,7 @@
         <button type="button" class="pill" (click)="load()">{{ 'train.retry' | t }}</button>
       </div>
     } @else if (choosing()) {
-      <p class="lead">{{ 'sq.lead' | t }}</p>
+      <p class="lead">{{ (squad()?.past?.length ? 'sq.leadAgain' : 'sq.lead') | t }}</p>
       <div class="show">
         <app-squad-scene [cast]="[looking()]" [steps]="intro[looking()]" [label]="name(looking())"></app-squad-scene>
         <div class="who">
@@ -35,30 +35,26 @@
       </div>
       <p class="hint">{{ 'sq.pick' | t }}</p>
 
-      @if (!squad()) {
-        <label class="row">
-          <span>{{ 'sq.hour' | t }}<small>{{ 'sq.hour.d' | t }}</small></span>
-          <select [(ngModel)]="hour" name="hour">
-            <option [ngValue]="-1">{{ 'sq.noHour' | t }}</option>
-            @for (h of hours; track h) {
-              <option [ngValue]="h">{{ h }}:00</option>
-            }
-          </select>
-        </label>
-        @if (needsConsent()) {
-          <app-ai-consent [agreed]="agreed" (agreedChange)="agreed = $event"></app-ai-consent>
-        }
-        <p class="fine">{{ 'sq.rules' | t }}</p>
+      <label class="row">
+        <span>{{ 'sq.hour' | t }}<small>{{ 'sq.hour.d' | t }}</small></span>
+        <select [(ngModel)]="hour" name="hour">
+          <option [ngValue]="-1">{{ 'sq.noHour' | t }}</option>
+          @for (h of hours; track h) {
+            <option [ngValue]="h">{{ h }}:00</option>
+          }
+        </select>
+      </label>
+      @if (needsConsent()) {
+        <app-ai-consent [agreed]="agreed" (agreedChange)="agreed = $event"></app-ai-consent>
       }
+      <p class="fine">{{ 'sq.rules' | t }}</p>
       @if (error()) {
         <p class="error" role="alert">{{ error() }}</p>
       }
       <div class="foot">
-        @if (squad()) {
-          <button type="button" class="second" (click)="choosing.set(false)">{{ 'common.cancel' | t }}</button>
-        }
-        <button type="button" class="primary" [disabled]="!chosen().length || saving() || (needsConsent() && !agreed)" (click)="save()">{{ (squad() ? 'common.save' : 'sq.start') | t }}</button>
+        <button type="button" class="primary" [disabled]="!chosen().length || saving() || (needsConsent() && !agreed)" (click)="save()">{{ 'sq.start' | t }}</button>
       </div>
+      <ng-container [ngTemplateOutlet]="before"></ng-container>
     } @else if (squad(); as s) {
       @if (settings()) {
         <section class="set">
@@ -87,40 +83,19 @@
               }
             </select>
           </label>
-          <button type="button" class="row act" (click)="change()">{{ 'sq.change' | t }}</button>
           <button type="button" class="row act danger" (click)="breakUp()">{{ 'sq.leave' | t }}</button>
           <p class="fine">{{ 'sq.leave.d' | t }}</p>
+          <button type="button" class="row act danger" (click)="deleteEverything()">{{ 'sq.erase' | t }}</button>
         </section>
       } @else {
         @if (scene(); as c) {
           <app-squad-scene class="hero" [cast]="c.cast" [steps]="c.steps"></app-squad-scene>
         }
+        <p class="since">{{ 'sq.since' | t: { names: names(s.partners), n: days() } }}</p>
         <div class="here"><app-squad-arrive></app-squad-arrive></div>
         <nav class="chats">
           @for (t of s.threads; track t.id) {
-            <a [routerLink]="['/squad', t.id]">
-              @if (t.id === 'group') {
-                <span class="faces" [class.two]="s.partners.length > 1">
-                  @for (p of s.partners; track p) {
-                    <app-squad-face [who]="p"></app-squad-face>
-                  }
-                </span>
-              } @else {
-                <app-squad-face [who]="$any(t.id)"></app-squad-face>
-              }
-              <span class="text">
-                <strong>{{ title(t) }}</strong>
-                <small [class.typing]="t.typing">{{ preview(t) }}</small>
-              </span>
-              <span class="side">
-                @if (t.last) {
-                  <time>{{ when(t.last.at) }}</time>
-                }
-                @if (t.unread) {
-                  <b [attr.aria-label]="'sq.unread' | t: { n: t.unread }">{{ t.unread }}</b>
-                }
-              </span>
-            </a>
+            <ng-container [ngTemplateOutlet]="chat" [ngTemplateOutletContext]="{ $implicit: t }"></ng-container>
           }
           <a [routerLink]="['/coach']">
             <app-squad-face who="coach"></app-squad-face>
@@ -130,8 +105,76 @@
             </span>
           </a>
         </nav>
+
+        <h2>{{ 'sq.kept' | t }}</h2>
+        <div class="kept">
+          @for (t of s.threads.slice(1); track t.id) {
+            <a [routerLink]="['/squad', t.id, 'kept']">
+              <app-keep-icon [who]="$any(t.id)"></app-keep-icon>
+              <strong>{{ 'sq.' + t.id + '.keep' | t }}</strong>
+              <small>{{ t.kept ? ('sq.' + t.id + '.kept' | t: { n: t.kept }) : ('sq.keptNone' | t) }}</small>
+            </a>
+          }
+        </div>
+        <ng-container [ngTemplateOutlet]="before"></ng-container>
         <p class="fine">{{ 'sq.ai' | t }}</p>
       }
     }
   </div>
 </ion-content>
+
+<ng-template #chat let-t>
+    <a [routerLink]="['/squad', t.id]">
+      @if (t.id === 'group') {
+        <span class="faces" [class.two]="squad()!.partners.length > 1">
+          @for (p of squad()!.partners; track p) {
+            <app-squad-face [who]="p"></app-squad-face>
+          }
+        </span>
+      } @else {
+        <app-squad-face [who]="$any(t.id)"></app-squad-face>
+      }
+      <span class="text">
+        <strong>{{ title(t) }}</strong>
+        <small [class.typing]="t.typing">{{ preview(t) }}</small>
+      </span>
+      <span class="side">
+        @if (t.last) {
+          <time>{{ when(t.last.at) }}</time>
+        }
+        @if (t.unread) {
+          <b [attr.aria-label]="'sq.unread' | t: { n: t.unread }">{{ t.unread }}</b>
+        }
+      </span>
+    </a>
+</ng-template>
+
+<!-- What is left of earlier squads: the private chats go on, the group chats can be read. -->
+<ng-template #before>
+  @if (squad(); as s) {
+    @if (s.former.length || s.past.length) {
+      <h2>{{ 'sq.before' | t }}</h2>
+      <nav class="chats">
+        @for (t of s.former; track t.id) {
+          <ng-container [ngTemplateOutlet]="chat" [ngTemplateOutletContext]="{ $implicit: t }"></ng-container>
+        }
+        @for (p of s.past; track p.id) {
+          <a class="over" [routerLink]="['/squad', p.id]">
+            <span class="faces" [class.two]="p.partners.length > 1">
+              @for (w of p.partners; track w) {
+                <app-squad-face [who]="w"></app-squad-face>
+              }
+            </span>
+            <span class="text">
+              <strong>{{ names(p.partners) }}</strong>
+              <small>{{ (p.sessions ? 'sq.over' : 'sq.over0') | t: { date: day(p.to), n: p.sessions } }}</small>
+            </span>
+          </a>
+        }
+      </nav>
+      @if (choosing()) {
+        <button type="button" class="row act danger" (click)="deleteEverything()">{{ 'sq.erase' | t }}</button>
+      }
+    }
+  }
+</ng-template>

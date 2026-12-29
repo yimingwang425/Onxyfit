@@ -1,11 +1,13 @@
 package com.yxw1268.fyp.repository;
 
 import com.yxw1268.fyp.domain.Squad;
+import jakarta.persistence.LockModeType;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -16,9 +18,16 @@ import org.springframework.transaction.annotation.Transactional;
 public interface SquadRepository extends JpaRepository<Squad, Long> {
     Optional<Squad> findOneByUserLogin(String login);
 
+    /** Held until the transaction ends. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    Optional<Squad> findForUpdateById(Long id);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    Optional<Squad> findForUpdateByUserLogin(String login);
+
     /** Squads whose partners may write first and still have a reason to. */
     @Query(
-        "select s from Squad s join fetch s.user u where u.activated = true and s.proactive = true and s.away = false " +
+        "select s from Squad s join fetch s.user u where u.activated = true and s.partners <> '' and s.proactive = true and s.away = false " +
         "and (s.pausedUntil is null or s.pausedUntil < :now) order by s.id"
     )
     List<Squad> findReachable(@Param("now") Instant now);

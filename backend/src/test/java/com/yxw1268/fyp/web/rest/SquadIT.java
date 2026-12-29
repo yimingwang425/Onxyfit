@@ -5,6 +5,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
@@ -170,7 +171,11 @@ class SquadIT {
                 throw new IllegalStateException(e);
             }
         }
-        throw new AssertionError("still talking");
+        Map<String, Object> threads = new HashMap<>();
+        Thread.getAllStackTraces().forEach((t, at) -> {
+            if (t.getName().startsWith("squad")) threads.put(t.getName(), List.of(at).stream().limit(40).toList());
+        });
+        throw new AssertionError("still talking: " + threads);
     }
 
     private String withSquad() throws Exception {
@@ -379,10 +384,146 @@ class SquadIT {
         assertThat(v.get("trainHour").isNull()).isTrue();
         assertThat(om.valueToTree(export.export(login)).get("SquadMessage").toString()).contains("remember me");
         assertThat(om.valueToTree(export.export(other)).toString()).doesNotContain("remember me");
-        assertThat(read(mockMvc.perform(delete("/api/squad/threads/group").with(as(login)))).get("messages")).isEmpty();
-        mockMvc.perform(delete("/api/squad").with(as(login))).andExpect(status().isNoContent());
+        mockMvc.perform(delete("/api/squad/threads/group").with(as(login))).andExpect(status().isNoContent());
+        assertThat(chat(login, "group").get("messages")).isEmpty();
+        // who is in it is settled when it is formed
+        send(put("/api/squad"), login, Map.of("partners", List.of("milo"))).andExpect(status().isConflict());
+        mockMvc.perform(delete("/api/squad/everything").with(as(login))).andExpect(status().isNoContent());
         mockMvc.perform(get("/api/squad").with(as(login))).andExpect(status().isNoContent());
         assertThat(squads.findOneByUserLogin(other)).isPresent();
+    }
+
+    @Test
+    void afterDisbandingTheGroupIsOnlyToBeReadThePrivateChatsGoOnAndTheNextSquadStartsFresh() throws Exception {
+        String login = withSquad();
+        Map<String, Object> knows = Map.of("partners", Map.of("juno", Map.of("diary", List.of("a")), "kai", Map.of("diary", List.of("b"))), "bet", Map.of("who", "juno"), "briefs", Map.of("kai", "x"));
+        rounds.add(Map.of("beats", List.of(beat("juno", "In the group.")), "more", false, "memory", knows));
+        send(post("/api/squad/threads/group"), login, Map.of("text", "hi all")).andExpect(status().isOk());
+        settle(login);
+        rounds.add(Map.of("beats", List.of(beat("kai", "Between us.")), "more", false, "memory", knows));
+        send(post("/api/squad/threads/kai"), login, Map.of("text", "psst")).andExpect(status().isOk());
+        settle(login);
+
+        mockMvc.perform(delete("/api/squad").with(as(login))).andExpect(status().isNoContent());
+        JsonNode over = read(mockMvc.perform(get("/api/squad").with(as(login))));
+        assertThat(over.get("partners")).isEmpty();
+        assertThat(over.get("threads")).isEmpty();
+        assertThat(over.get("former")).extracting(t -> t.get("id").asText()).containsExactly("juno", "kai");
+        assertThat(over.get("past").get(0).get("id").asText()).isEqualTo("group-1");
+        assertThat(over.get("past").get(0).get("partners")).extracting(JsonNode::asText).containsExactly("juno", "kai");
+        assertThat(read(mockMvc.perform(get("/api/squad/unread").with(as(login)))).get("squad").asBoolean()).isFalse();
+        assertThat(chat(login, "group-1").get("messages").findValuesAsText("text")).containsExactly("hi all", "In the group.");
+        send(post("/api/squad/threads/group-1"), login, Map.of("text", "anyone?")).andExpect(status().isConflict());
+        send(post("/api/squad/threads/group"), login, Map.of("text", "anyone?")).andExpect(status().isNotFound());
+        send(post("/api/squad/arrived"), login, Map.of()).andExpect(status().isNotFound());
+        assertThat(squads.findReachable(Instant.now())).noneMatch(x -> x.getId().equals(settle(login).getId()));
+
+        // Kai still answers, and knows it is over; a bet or a word from the coach went with the squad
+        sent.clear();
+        send(post("/api/squad/threads/kai"), login, Map.of("text", "still here?")).andExpect(status().isOk());
+        settle(login);
+        assertThat(sent.get(0).get("with").asText()).isEqualTo("kai");
+        assertThat(sent.get(0).get("partners")).isEmpty();
+        assertThat(sent.get(0).get("past").get(0).get("daysAgo").asInt()).isZero();
+        assertThat(sent.get(0).get("memory").get("partners").has("juno")).isTrue();
+        assertThat(sent.get(0).get("memory").has("bet") || sent.get(0).get("memory").has("briefs")).isFalse();
+        assertThat(sent.get(0).get("room").toString()).contains("psst");
+
+        // another squad, with Kai again: a new group, the same private chat
+        settle(login);
+        rounds.add(Map.of("beats", List.of(), "more", false, "memory", Map.of("partners", knows.get("partners"))));
+        read(send(post("/api/squad"), login, Map.of("partners", List.of("kai", "milo"), "zone", "Asia/Shanghai")));
+        settle(login);
+        JsonNode next = read(mockMvc.perform(get("/api/squad").with(as(login))));
+        assertThat(next.get("threads")).extracting(t -> t.get("id").asText()).containsExactly("group", "kai", "milo");
+        assertThat(next.get("former")).extracting(t -> t.get("id").asText()).containsExactly("juno");
+        assertThat(chat(login, "group").get("messages")).isEmpty();
+        assertThat(chat(login, "kai").get("messages").findValuesAsText("text")).contains("Between us.");
+
+        // deleting what is left of somebody makes them forget, too
+        mockMvc.perform(delete("/api/squad/threads/juno").with(as(login))).andExpect(status().isNoContent());
+        mockMvc.perform(delete("/api/squad/threads/group-1").with(as(login))).andExpect(status().isNoContent());
+        JsonNode clean = read(mockMvc.perform(get("/api/squad").with(as(login))));
+        assertThat(clean.get("former")).isEmpty();
+        assertThat(clean.get("past")).isEmpty();
+        assertThat(settle(login).getMemory()).doesNotContain("juno");
+    }
+
+    @Test
+    void whatWasBeingSaidWhenTheSquadIsDisbandedIsNotSaidInTheNextOne() throws Exception {
+        String login = withSquad();
+        CountDownLatch thinking = new CountDownLatch(1);
+        CountDownLatch disbanded = new CountDownLatch(1);
+        when(ml.squadStep(any(), any(), anyString())).thenAnswer(call -> {
+            thinking.countDown();
+            disbanded.await();
+            return round(false, beat("juno", "Too late."));
+        });
+        thinkingAgain(login, thinking);
+        mockMvc.perform(delete("/api/squad").with(as(login))).andExpect(status().isNoContent());
+        read(send(post("/api/squad"), login, Map.of("partners", List.of("milo"), "zone", "Asia/Shanghai")));
+        doAnswer(call -> round(false, beat("milo", "New here."))).when(ml).squadStep(any(), any(), anyString());
+        disbanded.countDown();
+        // the new squad waits for its turn to say hello
+        for (int i = 0; i < 200 && chat(login, "group").get("messages").isEmpty(); i++) Thread.sleep(50);
+        assertThat(chat(login, "group-1").get("messages").findValuesAsText("text")).containsExactly("hello?");
+        assertThat(chat(login, "group").get("messages").findValuesAsText("text")).containsExactly("New here.");
+    }
+
+    private void thinkingAgain(String login, CountDownLatch thinking) throws Exception {
+        send(post("/api/squad/threads/group"), login, Map.of("text", "hello?")).andExpect(status().isOk());
+        thinking.await();
+    }
+
+    @Test
+    void whatAPartnerKeepsIsJudgedWithATapAndAFistIsAnAnswerToo() throws Exception {
+        String login = withSquad();
+        Map<String, Object> page = beat("juno", "For you.");
+        page.put("form", "keep");
+        page.put("keep", "Most Honest Rest Day");
+        page.put("options", List.of("I'll take it", "You keep it"));
+        rounds.add(round(false, page));
+        send(post("/api/squad/threads/group"), login, Map.of("text", "hi")).andExpect(status().isOk());
+        settle(login);
+        long id = chat(login, "group").get("messages").get(1).get("id").asLong();
+        String fist = "/api/squad/threads/group/messages/" + id + "/fist";
+        assertThat(read(mockMvc.perform(put(fist).with(as(login)))).get("payload").get("fist").asBoolean()).isTrue();
+        assertThat(settle(login).getReactedAt()).isNotNull();
+        long mine = chat(login, "group").get("messages").get(0).get("id").asLong();
+        mockMvc.perform(put("/api/squad/threads/group/messages/" + mine + "/fist").with(as(login))).andExpect(status().isNotFound());
+        send(post("/api/squad/threads/group"), login, Map.of("text", "I'll take it", "reply", id)).andExpect(status().isOk());
+        settle(login);
+        JsonNode kept = read(mockMvc.perform(get("/api/squad/kept/juno").with(as(login))));
+        assertThat(kept).hasSize(1);
+        assertThat(kept.get(0).get("text").asText()).isEqualTo("Most Honest Rest Day");
+        assertThat(kept.get(0).get("chosen").asText()).isEqualTo("I'll take it");
+        JsonNode seen = sent.get(sent.size() - 1).get("room").get(1);
+        assertThat(seen.get("fist").asBoolean()).isTrue();
+        assertThat(seen.get("keep").asText()).isEqualTo("Most Honest Rest Day");
+        assertThat(read(mockMvc.perform(get("/api/squad").with(as(login)))).get("threads").get(1).get("kept").asInt()).isEqualTo(1);
+        assertThat(read(mockMvc.perform(delete(fist).with(as(login)))).get("payload").has("fist")).isFalse();
+    }
+
+    @Test
+    void olderMessagesComeAPageAtATime() throws Exception {
+        String login = withSquad();
+        Squad s = settle(login);
+        for (int i = 0; i < 100; i++) {
+            com.yxw1268.fyp.domain.SquadMessage m = new com.yxw1268.fyp.domain.SquadMessage();
+            m.setSquad(s);
+            m.setThread("kai");
+            m.setSender("kai");
+            m.setKind("act");
+            m.setContent("m" + i);
+            m.setCreatedAt(Instant.now());
+            messages.saveAndFlush(m);
+        }
+        JsonNode latest = chat(login, "kai");
+        assertThat(latest.get("messages")).hasSize(80);
+        assertThat(latest.get("more").asBoolean()).isTrue();
+        JsonNode older = read(mockMvc.perform(get("/api/squad/threads/kai?before=" + latest.get("messages").get(0).get("id").asLong()).with(as(login))));
+        assertThat(older.get("messages")).extracting(m -> m.get("text").asText()).hasSize(20).startsWith("m0").endsWith("m19");
+        assertThat(older.get("more").asBoolean()).isFalse();
     }
 
     @Test

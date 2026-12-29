@@ -14,6 +14,11 @@ export const routes: Routes = [
     loadComponent: () => import('./coach/notes/coach-notes.page').then(m => m.CoachNotesPage)
   },
   {
+    path: 'squad/:thread/kept',
+    canActivate: [AuthGuard],
+    loadComponent: () => import('./squad/kept.page').then(m => m.SquadKeptPage)
+  },
+  {
     path: 'squad/:thread',
     canActivate: [AuthGuard],
     loadComponent: () => import('./squad/chat.page').then(m => m.SquadChatPage)

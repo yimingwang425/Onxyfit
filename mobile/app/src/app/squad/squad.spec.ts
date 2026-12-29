@@ -4,11 +4,11 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { provideIonicAngular } from '@ionic/angular/standalone';
 import { AlertController, ActionSheetController } from '@ionic/angular';
-import { PARTNER_IDS, Squad, SquadChat, SquadMessage, SquadService } from '../services/squad.service';
+import { PARTNER_IDS, PartnerId, Squad, SquadChat, SquadMessage, SquadService } from '../services/squad.service';
 import { environment } from '../../environments/environment';
 import { SquadArriveComponent } from './arrive.component';
 import { INTRO } from './cast';
-import { FAST_MS, SquadChatPage } from './chat.page';
+import { FAST_MS, SLOW_MS, SquadChatPage } from './chat.page';
 import { helpLines } from './help-card.component';
 import { SquadNoteComponent } from './note.component';
 import { SquadPage } from './squad.page';
@@ -23,9 +23,9 @@ function msg(id: number, who: SquadMessage['who'], text: string, more: Partial<S
   return { id, who, kind: 'act', text, payload: {}, read: true, at: new Date(T0 + id * 1000).toISOString(), ...more };
 }
 function chat(messages: SquadMessage[], more: Partial<SquadChat> = {}): SquadChat {
-  return { messages, typing: false, stuck: false, left: 20, ...more };
+  return { messages, typing: false, stuck: false, left: 20, more: false, ...more };
 }
-const SQUAD: Squad = { partners: ['juno', 'kai'], muted: [], trainHour: 19, proactive: true, quietToday: false, left: 20, threads: [{ id: 'group', last: msg(3, 'kai', 'Mm.'), unread: 2, typing: false }, { id: 'juno', last: null, unread: 0, typing: false }] };
+const SQUAD: Squad = { partners: ['juno', 'kai'], muted: [], trainHour: 19, proactive: true, quietToday: false, left: 20, threads: [{ id: 'group', last: msg(3, 'kai', 'Mm.'), unread: 2, typing: false, kept: 0 }, { id: 'juno', last: null, unread: 0, typing: false, kept: 0 }], former: [], past: [] };
 
 describe('Squad', () => {
   it('draws every introduction from start to end without a broken number', () => {
@@ -75,8 +75,9 @@ describe('Squad', () => {
   });
 
   describe('pages', () => {
-    let http: HttpTestingController;
+    let http: HttpTestingController, thread: string;
     beforeEach(() => {
+      thread = 'group';
       localStorage.setItem('lang', 'en');
       jasmine.clock().install();
       TestBed.configureTestingModule({
@@ -84,7 +85,7 @@ describe('Squad', () => {
         providers: [
           provideRouter([]), provideHttpClient(), provideHttpClientTesting(), provideIonicAngular(),
           { provide: AlertController, useValue: {} }, { provide: ActionSheetController, useValue: {} },
-          { provide: ActivatedRoute, useValue: { snapshot: { paramMap: convertToParamMap({ thread: 'group' }), queryParamMap: convertToParamMap({}) } } },
+          { provide: ActivatedRoute, useValue: { snapshot: { get paramMap() { return convertToParamMap({ thread }); }, queryParamMap: convertToParamMap({}) } } },
         ],
       });
       http = TestBed.inject(HttpTestingController);
@@ -190,6 +191,74 @@ describe('Squad', () => {
       f.detectChanges();
       expect(composer.text).toBe('hello');
       expect(f.nativeElement.querySelector('.error').textContent).toContain('Not sent');
+      f.componentInstance.ionViewWillLeave();
+    });
+
+    function openPage(squad: Partial<Squad>) {
+      const f = TestBed.createComponent(SquadPage);
+      f.detectChanges();
+      f.componentInstance.ionViewWillEnter();
+      http.expectOne(API).flush({ ...SQUAD, ...squad });
+      f.detectChanges();
+      f.componentInstance.ionViewWillLeave();
+      return f.nativeElement as HTMLElement;
+    }
+    const line = (id: string, kept = 0) => ({ id, last: null, unread: 0, typing: false, kept });
+    const PAST = { id: 'group-1', partners: ['milo', 'rhea'] as PartnerId[], from: '2026-11-01T10:00:00Z', to: '2026-12-01T10:00:00Z', sessions: 6 };
+
+    it('a squad once formed is simply there, with nothing to choose, and with what is left of earlier ones', () => {
+      const el = openPage({ threads: [line('group'), line('juno', 3), line('kai')], former: [line('milo')], past: [PAST] });
+      expect(el.querySelector('h1')!.textContent).toBe('My squad');
+      expect(el.querySelector('.cast')).toBeNull();
+      expect(Array.from(el.querySelectorAll('.chats a')).map(a => a.getAttribute('href'))).toEqual(['/squad/group', '/squad/juno', '/squad/kai', '/coach', '/squad/milo', '/squad/group-1']);
+      expect(el.querySelector('.kept')!.textContent).toContain('3 awards');
+    });
+
+    it('after disbanding, partners are chosen again and the old chats stay within reach', () => {
+      const el = openPage({ partners: [], threads: [], former: [line('milo')], past: [PAST] });
+      expect(el.querySelectorAll('.cast button').length).toBe(5);
+      expect(Array.from(el.querySelectorAll('.chats a')).map(a => a.getAttribute('href'))).toEqual(['/squad/milo', '/squad/group-1']);
+    });
+
+    it('the group of a squad that is over can be read but not written in', () => {
+      thread = 'group-1';
+      const f = TestBed.createComponent(SquadChatPage);
+      f.detectChanges();
+      f.componentInstance.ionViewWillEnter();
+      http.expectOne(API).flush({ ...SQUAD, past: [PAST] });
+      http.expectOne(`${API}/threads/group-1`).flush(chat([msg(1, 'milo', 'Hm.', { payload: { options: ['Yes', 'No'] } })]));
+      f.detectChanges();
+      expect(f.nativeElement.querySelector('app-composer')).toBeNull();
+      expect(f.nativeElement.querySelector('.options button').disabled).toBeTrue();
+      expect(f.nativeElement.querySelector('.state.over').textContent).toContain('disbanded');
+      jasmine.clock().tick(60_000);
+      http.expectNone(`${API}/threads/group-1`);
+      f.componentInstance.ionViewWillLeave();
+    });
+
+    it('older messages stay on the screen while new ones come in', async () => {
+      const f = openChat(chat([msg(10, 'juno', 'c')], { more: true }));
+      await f.componentInstance.earlier();
+      http.expectOne(`${API}/threads/group?before=10`).flush(chat([msg(8, 'juno', 'a'), msg(9, 'user', 'b')], { more: false }));
+      jasmine.clock().tick(SLOW_MS + 10);
+      http.expectOne(`${API}/threads/group`).flush(chat([msg(10, 'juno', 'c'), msg(11, 'kai', 'd')], { more: true }));
+      expect(f.componentInstance.messages().map(m => m.id)).toEqual([8, 9, 10, 11]);
+      expect(f.componentInstance.more()).toBeFalse();
+      f.componentInstance.ionViewWillLeave();
+    });
+
+    it('a tap bumps fists, and what a partner adds is stamped with the verdict', () => {
+      const f = openChat(chat([msg(5, 'juno', '', { payload: { keep: 'Most Honest Rest Day', options: ["I'll take it", 'You keep it'], chosen: 'You keep it' } })]));
+      expect(f.nativeElement.querySelector('app-keep-card').textContent).toContain('Most Honest Rest Day');
+      expect(f.nativeElement.querySelector('app-keep-card b.no').textContent).toBe('You keep it');
+      const fist = f.nativeElement.querySelector('.fist') as HTMLButtonElement;
+      fist.click();
+      f.detectChanges();
+      expect(fist.classList).toContain('on');
+      const req = http.expectOne(`${API}/threads/group/messages/5/fist`);
+      expect(req.request.method).toBe('PUT');
+      req.flush(null, { status: 503, statusText: 'x' });
+      expect(f.componentInstance.messages()[0].payload.fist).toBeFalse();
       f.componentInstance.ionViewWillLeave();
     });
 

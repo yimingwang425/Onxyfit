@@ -46,5 +46,6 @@
     <include file="config/liquibase/changelog/20261227000000_added_review_reminder.xml" relativeToChangelogFile="false"/>
     <include file="config/liquibase/changelog/20261229000000_added_squad.xml" relativeToChangelogFile="false"/>
     <include file="config/liquibase/changelog/20261230000000_added_squad_arrival.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20261231000000_squad_past.xml" relativeToChangelogFile="false"/>
     <!-- jhipster-needle-liquibase-add-incremental-changelog - JHipster will add incremental liquibase changelogs here -->
 </databaseChangeLog>

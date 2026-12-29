@@ -1,8 +1,10 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AlertController } from '@ionic/angular';
 import { IonContent, IonSpinner } from '@ionic/angular/standalone';
+import { Observable } from 'rxjs';
 import { I18n, TPipe } from '../i18n/i18n.service';
 import { MeButtonComponent } from '../components/me-button/me-button.component';
 import { AiConsentComponent } from '../safety/ai-consent.component';
@@ -11,17 +13,21 @@ import { MAX_PARTNERS, PARTNER_IDS, PartnerId, Squad, SquadService, SquadThread 
 import { INTRO } from './cast';
 import { SquadArriveComponent } from './arrive.component';
 import { SquadFaceComponent } from './face.component';
+import { KeepIconComponent } from './keep.component';
 import { CharacterId } from './rig';
 import { SquadSceneComponent } from './scene.component';
 import { Step } from './stage';
 
 const POLL_MS = 6000;
 
-/** The squad's tab: choosing partners the first time, then their chats, and how much they may write. */
+/**
+ * The squad's tab: choosing partners once, and from then on the user's squad. There is one at a time; after
+ * disbanding it the user chooses again, with what is left of earlier squads below.
+ */
 @Component({
   selector: 'app-squad',
   standalone: true,
-  imports: [FormsModule, RouterLink, TPipe, IonContent, IonSpinner, MeButtonComponent, AiConsentComponent, SquadArriveComponent, SquadFaceComponent, SquadSceneComponent],
+  imports: [NgTemplateOutlet, FormsModule, RouterLink, TPipe, IonContent, IonSpinner, MeButtonComponent, AiConsentComponent, SquadArriveComponent, SquadFaceComponent, SquadSceneComponent, KeepIconComponent],
   templateUrl: 'squad.page.html',
   styleUrls: ['squad.page.scss'],
 })
@@ -32,8 +38,8 @@ export class SquadPage {
   readonly squad = signal<Squad | null>(null);
   readonly loaded = signal(false);
   readonly failed = signal(false);
-  /** Choosing who is in it: the first time, or to change it. */
-  readonly choosing = signal(false);
+  /** There is no squad now: the first time, or after disbanding one. */
+  readonly choosing = computed(() => !this.squad()?.partners.length);
   readonly settings = signal(false);
   readonly chosen = signal<PartnerId[]>([]);
   readonly looking = signal<PartnerId>('juno');
@@ -46,9 +52,14 @@ export class SquadPage {
   /** What is on stage at the top: the last thing somebody did in the group, or the first partner being themselves. */
   readonly scene = computed<{ cast: CharacterId[]; steps: Step[] } | null>(() => {
     const s = this.squad();
-    if (!s) return null;
+    if (!s?.partners.length) return null;
     const last = s.threads[0]?.last;
     return last?.payload.steps && last.who !== 'coach' ? { cast: [last.who as CharacterId], steps: last.payload.steps } : { cast: [s.partners[0]], steps: INTRO[s.partners[0]] };
+  });
+
+  readonly days = computed(() => {
+    const at = this.squad()?.createdAt;
+    return at ? Math.round((midnight(new Date()) - midnight(new Date(at))) / 86_400_000) + 1 : 0;
   });
 
   /** Everyone who may be asked not to write first. */
@@ -80,7 +91,6 @@ export class SquadPage {
         this.failed.set(false);
         this.loaded.set(true);
         this.squad.set(s);
-        if (!s) this.choosing.set(true);
       },
       error: () => {
         this.loaded.set(true);
@@ -93,6 +103,10 @@ export class SquadPage {
     return this.i18n.t(`sq.${who}`);
   }
 
+  names(who: string[]): string {
+    return who.map(w => this.name(w)).join(this.i18n.t('sq.comma'));
+  }
+
   title(t: SquadThread): string {
     return t.id === 'group' ? this.i18n.t('sq.group') : this.name(t.id);
   }
@@ -103,6 +117,10 @@ export class SquadPage {
     if (!m) return this.i18n.t(t.id === 'group' ? 'sq.noneYet' : `sq.${t.id}.line`);
     const text = m.payload.danger ? this.i18n.t('sq.help.short') : m.text || this.i18n.t('sq.didSomething');
     return t.id === 'group' && m.who !== 'app' ? `${m.who === 'user' ? this.i18n.t('sq.you') : this.name(m.who)}${this.i18n.t('sq.colon')}${text}` : text;
+  }
+
+  day(at: string): string {
+    return this.i18n.date(new Date(at), { month: 'short', day: 'numeric' });
   }
 
   when(at: string): string {
@@ -122,23 +140,15 @@ export class SquadPage {
     this.chosen.update(c => (c.includes(id) ? c.filter(x => x !== id) : [...c, id].slice(-MAX_PARTNERS)));
   }
 
-  change() {
-    this.chosen.set([...(this.squad()?.partners ?? [])]);
-    this.looking.set(this.chosen()[0] ?? 'juno');
-    this.settings.set(false);
-    this.choosing.set(true);
-  }
-
   save() {
     if (!this.chosen().length || this.saving() || (this.needsConsent() && !this.agreed)) return;
     this.saving.set(true);
     const go = () => {
-      const had = !!this.squad();
-      (had ? this.api.update({ partners: this.chosen() }) : this.api.create({ partners: this.chosen(), trainHour: +this.hour })).subscribe({
+      this.api.create({ partners: this.chosen(), trainHour: +this.hour }).subscribe({
         next: s => {
           this.saving.set(false);
           this.squad.set(s);
-          this.choosing.set(false);
+          this.chosen.set([]);
           this.router.navigate(['/squad/group']);
         },
         error: e => {
@@ -171,28 +181,36 @@ export class SquadPage {
     this.set({ muted: muted.includes(who) ? muted.filter(m => m !== who) : [...muted, who] });
   }
 
-  async breakUp() {
+  breakUp() {
+    return this.ask('sq.leaveAsk', 'sq.leave', () => this.api.breakUp());
+  }
+
+  deleteEverything() {
+    return this.ask('sq.eraseAsk', 'sq.erase', () => this.api.deleteEverything());
+  }
+
+  private async ask(message: string, yes: string, act: () => Observable<void>) {
     const alert = await this.alerts.create({
-      message: this.i18n.t('sq.leaveAsk'),
+      message: this.i18n.t(message),
       buttons: [
         { text: this.i18n.t('common.cancel'), role: 'cancel' },
         {
-          text: this.i18n.t('sq.leave'),
+          text: this.i18n.t(yes),
           role: 'destructive',
           handler: () => {
-            this.api.breakUp().subscribe({
-              next: () => {
-                this.squad.set(null);
-                this.settings.set(false);
-                this.chosen.set([]);
-                this.choosing.set(true);
-              },
-              error: () => this.load(),
-            });
+            const after = () => {
+              this.settings.set(false);
+              this.load();
+            };
+            act().subscribe({ next: after, error: after });
           },
         },
       ],
     });
     await alert.present();
   }
+}
+
+function midnight(d: Date): number {
+  return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
 }

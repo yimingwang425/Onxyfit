@@ -22,8 +22,19 @@
     @if (loaded() && !messages().length && !typing()) {
       <div class="empty">
         <app-squad-face [who]="people()[0]" face="happy"></app-squad-face>
-        <p>{{ (thread() === 'group' ? 'sq.emptyGroup' : 'sq.' + thread() + '.line') | t }}</p>
+        <p>{{ (many() ? 'sq.emptyGroup' : 'sq.' + thread() + '.line') | t }}</p>
       </div>
+    }
+
+    @if (!many()) {
+      <a class="shelf" [routerLink]="['/squad', thread(), 'kept']">
+        <app-keep-icon [who]="people()[0]"></app-keep-icon>
+        <span>{{ 'sq.' + thread() + '.keep' | t }}</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+      </a>
+    }
+    @if (more()) {
+      <button type="button" class="earlier" (click)="earlier()">{{ 'sq.earlier' | t }}</button>
     }
 
     @for (l of lines(); track l.m.id) {
@@ -45,7 +56,7 @@
             @if (l.last) {
               @if (l.m.who === 'coach') {
                 <a [routerLink]="['/coach']" [attr.aria-label]="'sq.coach' | t"><app-squad-face who="coach"></app-squad-face></a>
-              } @else if (thread() === 'group') {
+              } @else if (many()) {
                 <a [routerLink]="['/squad', l.m.who]" [attr.aria-label]="name(l.m.who)"><app-squad-face [who]="$any(l.m.who)"></app-squad-face></a>
               } @else {
                 <app-squad-face [who]="$any(l.m.who)"></app-squad-face>
@@ -53,7 +64,7 @@
             }
           </span>
           <div class="said">
-            @if (l.first && thread() === 'group') {
+            @if (l.first && many()) {
               <span class="by" [class]="l.m.who">{{ name(l.m.who) }}</span>
             }
             @if (l.m.text) {
@@ -72,18 +83,29 @@
                 <dd>{{ bet.forfeit }}</dd>
               </dl>
             }
+            @if (l.m.payload.keep; as keep) {
+              <app-keep-card [who]="l.m.who" [text]="keep" [chosen]="l.m.payload.chosen" [yes]="l.m.payload.options?.[0]"></app-keep-card>
+            }
             @if (l.m.payload.options; as options) {
               <div class="options">
                 @for (o of options; track o) {
-                  <button type="button" [class.on]="l.m.payload.chosen === o" [disabled]="!!l.m.payload.chosen || sending()" (click)="tap(l.m, o)">{{ o }}</button>
+                  <button type="button" [class.on]="l.m.payload.chosen === o" [disabled]="!!l.m.payload.chosen || sending() || closed()" (click)="tap(l.m, o)">{{ o }}</button>
                 }
               </div>
+            }
+            @if (!closed() && (l.last || l.m.payload.fist)) {
+              <button type="button" class="fist" [class.on]="l.m.payload.fist" [attr.aria-pressed]="!!l.m.payload.fist" [attr.aria-label]="'sq.fist' | t" (click)="bump(l.m)">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12V9a2 2 0 0 1 4 0V7.5a2 2 0 0 1 4 0V8a2 2 0 0 1 4 0v1a2 2 0 0 1 3 1.7V14a6 6 0 0 1-6 6h-2.5A6.5 6.5 0 0 1 5 13.5V12h6.5a1.8 1.8 0 0 1 0 3.6H9M9 9v3M13 8v4M17 9v3" /></svg>
+              </button>
             }
           </div>
         </div>
       }
     }
 
+    @if (closed() && loaded()) {
+      <p class="state over">{{ ended() }}</p>
+    }
     @if (typing() && !drawing()) {
       <div class="line">
         <span class="face"></span>
@@ -111,5 +133,9 @@
   } @else if (left() !== null && left()! <= 5) {
     <p class="error">{{ 'sq.left' | t: { n: left()! } }}</p>
   }
-  <app-composer [busy]="sending()" [max]="max" [enterSends]="true" [placeholder]="'sq.write' | t" (sent)="send($event)"></app-composer>
+  @if (closed()) {
+    <p class="error over">{{ 'sq.readOnly' | t }}</p>
+  } @else {
+    <app-composer [busy]="sending()" [max]="max" [enterSends]="true" [placeholder]="'sq.write' | t" (sent)="send($event)"></app-composer>
+  }
 </ion-footer>

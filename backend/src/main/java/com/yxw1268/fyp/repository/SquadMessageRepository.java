@@ -19,6 +19,16 @@ public interface SquadMessageRepository extends JpaRepository<SquadMessage, Long
     /** Newest first. */
     List<SquadMessage> findBySquadIdAndThreadOrderByIdDesc(Long squadId, String thread, Pageable page);
 
+    /** The page before a message, newest first. */
+    List<SquadMessage> findBySquadIdAndThreadAndIdLessThanOrderByIdDesc(Long squadId, String thread, Long before, Pageable page);
+
+    /** All of one kind by one of them, whichever chat it was in, oldest first. */
+    List<SquadMessage> findBySquadIdAndSenderAndKindOrderByIdAsc(Long squadId, String sender, String kind);
+
+    long countBySquadIdAndSenderAndKind(Long squadId, String sender, String kind);
+
+    boolean existsBySquadIdAndThread(Long squadId, String thread);
+
     /** What the user wrote that the squad has not read yet, oldest first. */
     List<SquadMessage> findBySquadIdAndSenderAndSeenFalseOrderByIdAsc(Long squadId, String sender);
 
@@ -52,8 +62,9 @@ public interface SquadMessageRepository extends JpaRepository<SquadMessage, Long
     @Query("delete from SquadMessage m where m.squad.id = :squadId and m.thread = :thread")
     int clear(@Param("squadId") Long squadId, @Param("thread") String thread);
 
+    /** Puts a chat away under another name, with nothing in it left to be read or answered. */
     @Transactional
-    @Modifying
-    @Query("delete from SquadMessage m where m.createdAt < :before")
-    int deleteOlderThan(@Param("before") Instant before);
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query("update SquadMessage m set m.thread = :to, m.seen = true where m.squad.id = :squadId and m.thread = :from")
+    int putAway(@Param("squadId") Long squadId, @Param("from") String from, @Param("to") String to);
 }

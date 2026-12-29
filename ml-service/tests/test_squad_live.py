@@ -235,3 +235,49 @@ def test_one_step_the_rig_cannot_play_does_not_cost_the_whole_scene():
     made, missing = squad_stage.direct({'who': 'juno', 'stage': '剪彩', 'say': ''}, never_learns, lambda *_: {'ok': True})
     assert [s['do'] for s in made] == ['run', 'cut'] and missing is None
     assert squad_stage.playable([{'who': 'juno', 'do': 'teleport'}, steps[0]], 'juno') is None  # only walking there is no scene
+
+
+SPLIT = [{'partners': ['kai', 'milo'], 'sessions': 6, 'daysAgo': 3}]
+
+
+def test_somebody_from_an_earlier_squad_still_answers_and_nobody_is_forgotten():
+    kept = squad_live.memory_of(squad.new_state(['juno', 'kai', 'milo'], {}))
+    kept['partners']['milo']['diary'] = ['他怕冷']
+    seen = []
+    m = Models(milo=send('我还在写。'))
+    ask = m.llm
+    m.llm = lambda messages, tools, choice: seen.append((str(messages), [t['function']['name'] for t in tools])) or ask(messages, tools, choice)
+    r = m.step(body('direct', [said('你还在吗')], **{'with': 'milo'}, partners=['juno'], past=SPLIT, memory=kept, logs=LOGS, season='练了 9 次'))
+    assert [b['who'] for b in r['beats']] == ['milo']
+    text, tools = seen[0]
+    assert '3 天前解散了' in text and '他怕冷' in text and squad.FORMER_RULES[:20] in text
+    assert '练了 9 次' not in text and '40公斤' not in text and 'look_back' not in tools  # not in the squad: not told what the user trains
+    assert set(r['memory']['partners']) == {'juno', 'kai', 'milo'}
+    # who was never in that squad is not told of it
+    seen.clear()
+    m.answers['juno'] = send('在！')
+    m.step(body('direct', [said('在吗')], **{'with': 'juno'}, partners=['juno'], past=SPLIT, memory=r['memory']))
+    assert '解散了' not in seen[0][0]
+
+
+def test_what_a_partner_keeps_is_the_users_to_judge_and_remembered():
+    m = Models(juno=call('keep', thought='', item='年度最诚实休息奖', say='请上台。', stage='', urge=9))
+    first = m.step(body(room=[said('今天歇够了')]))
+    page = first['beats'][0]
+    assert page['form'] == 'keep' and page['keep'] == '年度最诚实休息奖' and page['options'] == ['收下', '你留着'] and not first['more']
+    after = m.step(body(room=[said('今天歇够了'), page, said('收下', 'tap')], since=1, memory=first['memory']))
+    assert after['memory']['partners']['juno']['shelf'] == [{'item': '年度最诚实休息奖', 'verdict': '收下'}]
+
+
+@pytest.mark.parametrize('line', ['你为什么要解散小队？', '你把我们丢下了', '重新组队吧', '你不要我们了吗'])
+def test_nobody_makes_the_user_feel_bad_about_disbanding(line):
+    assert squad._GUILT.search(line) or squad._CLING.search(line)
+
+
+def test_who_was_spoken_to_by_name_answers_even_after_the_coach_did():
+    m = Models(juno=send('我也想知道！', urge=5), kai=send('嗯。', urge=6), coach=call('say', text='呼口气，别耸肩。'))
+    room = [said('朱诺，沉肩到底怎么沉')]
+    first = m.step(body(room=room))
+    assert [b['who'] for b in first['beats']] == ['coach'] and first['more']
+    second = m.step(body(room=room + first['beats'], since=2, memory=first['memory']))
+    assert [b['who'] for b in second['beats']] == ['juno']

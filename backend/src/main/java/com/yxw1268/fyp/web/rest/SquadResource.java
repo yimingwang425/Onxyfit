@@ -2,6 +2,7 @@ package com.yxw1268.fyp.web.rest;
 
 import com.yxw1268.fyp.security.SecurityUtils;
 import com.yxw1268.fyp.service.squad.SquadService;
+import java.util.List;
 import java.util.Map;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -12,6 +13,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
@@ -29,7 +31,7 @@ public class SquadResource {
 
     public record NewMessage(String text, Long reply) {}
 
-    /** {@code GET /api/squad} : the squad and its chats, or 204 without one. */
+    /** {@code GET /api/squad} : the squad and its chats, and what is left of earlier ones, or 204 when there never was one. */
     @GetMapping
     public ResponseEntity<SquadService.View> view() {
         SquadService.View view = squad.view(login());
@@ -53,7 +55,7 @@ public class SquadResource {
         return squad.create(login(), change);
     }
 
-    /** {@code PUT /api/squad} : what is left out stays as it is. */
+    /** {@code PUT /api/squad} : how and when they may write; what is left out stays as it is. */
     @PutMapping
     public SquadService.View update(@RequestBody SquadService.Change change) {
         return squad.update(login(), change);
@@ -65,10 +67,34 @@ public class SquadResource {
         squad.breakUp(login());
     }
 
-    /** {@code GET /api/squad/threads/{thread}} : one chat, "group" or a partner's. Marks it as read. */
+    /** {@code DELETE /api/squad/everything} : also every chat and all that the partners remember. */
+    @DeleteMapping("/everything")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteEverything() {
+        squad.deleteEverything(login());
+    }
+
+    /** {@code GET /api/squad/kept/{partner}} : what a partner has added to their handbook, jar or shelf. */
+    @GetMapping("/kept/{partner}")
+    public List<SquadService.Kept> kept(@PathVariable("partner") String partner) {
+        return squad.kept(login(), partner);
+    }
+
+    /** {@code GET /api/squad/threads/{thread}} : one chat: "group", a partner's, or the group of an earlier squad. The latest page marks it as read. */
     @GetMapping("/threads/{thread}")
-    public SquadService.Chat read(@PathVariable("thread") String thread) {
-        return squad.read(login(), thread);
+    public SquadService.Chat read(@PathVariable("thread") String thread, @RequestParam(name = "before", required = false) Long before) {
+        return squad.read(login(), thread, before);
+    }
+
+    /** {@code PUT|DELETE /api/squad/threads/{thread}/messages/{id}/fist} : an answer without words. */
+    @PutMapping("/threads/{thread}/messages/{id}/fist")
+    public SquadService.Message bump(@PathVariable("thread") String thread, @PathVariable("id") Long id) {
+        return squad.bump(login(), thread, id, true);
+    }
+
+    @DeleteMapping("/threads/{thread}/messages/{id}/fist")
+    public SquadService.Message unbump(@PathVariable("thread") String thread, @PathVariable("id") Long id) {
+        return squad.bump(login(), thread, id, false);
     }
 
     /** {@code POST /api/squad/threads/{thread}} : write, or tap an option of an earlier message. The answers arrive in the chat. */
@@ -83,8 +109,9 @@ public class SquadResource {
     }
 
     @DeleteMapping("/threads/{thread}")
-    public SquadService.Chat clear(@PathVariable("thread") String thread) {
-        return squad.clear(login(), thread);
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void clear(@PathVariable("thread") String thread) {
+        squad.clear(login(), thread);
     }
 
     /** {@code POST /api/squad/after} : training is done. */

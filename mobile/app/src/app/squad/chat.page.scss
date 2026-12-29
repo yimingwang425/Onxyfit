@@ -66,3 +66,17 @@ time { align-self: center; margin: 12px 0 8px; font-size: var(--fs-caption); col
 }
 .error { margin: 0; padding: 8px 16px 0; font-size: var(--fs-footnote); color: var(--ink-2); text-align: center; }
 .down { position: absolute; left: 50%; top: -46px; transform: translateX(-50%); min-height: 36px; padding: 0 16px; border: none; border-radius: 18px; background: var(--ink); color: var(--bg); font-size: var(--fs-footnote); font-weight: 600; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18); }
+
+.shelf { align-self: center; display: flex; align-items: center; gap: 8px; min-height: 40px; margin: 2px 0 6px; padding: 0 12px 0 10px; border-radius: 20px; background: var(--bg); color: var(--ink); font-size: var(--fs-footnote); font-weight: 600; text-decoration: none;
+  app-keep-icon { width: 24px; height: 24px; }
+  svg { width: 15px; fill: none; stroke: var(--ink-2); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+}
+.earlier { align-self: center; min-height: 36px; padding: 0 14px; border: none; background: none; color: var(--ink-2); font-size: var(--fs-footnote); font-weight: 600; }
+.fist { width: 34px; height: 28px; padding: 0; margin-left: 2px; border: none; border-radius: 14px; background: none; color: var(--ink-3); display: grid; place-items: center; position: relative;
+  &::after { content: ''; position: absolute; inset: -8px -5px; }
+  svg { width: 19px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+}
+.fist.on { background: var(--ink); color: var(--bg); animation: bump 0.32s ease-out; }
+@keyframes bump { 40% { transform: translateY(-4px) scale(1.18); } 70% { transform: translateY(1px) scale(0.96); } }
+@media (prefers-reduced-motion: reduce) { .fist.on { animation: none; } }
+p.over { padding: 14px 20px calc(14px + var(--ion-safe-area-bottom)); }

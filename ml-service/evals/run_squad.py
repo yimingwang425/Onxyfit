@@ -242,6 +242,8 @@ def user_turn(scene, state, spec):
         beat = {'who': 'user', 'form': 'type', 'say': text}
     else:
         beat = None
+    if beat and beat['form'] == 'tap':
+        squad.verdict(beat['say'], state)
     if last.get('form') == 'bet' and (beat is None or beat['say'] == '这次算了'):
         state['bet'] = None
     if beat:
@@ -288,7 +290,7 @@ def play(spec, notes, run=squad.run_scene, until=4, partial=None):
                     state['bet'] = None
                 run(scene, state, agent_llm, watch_json, pool, note)
                 if kind in ('before', 'after', 'rest') and scene['beats']:
-                    if kind != 'before' or scene['beats'][-1].get('form') in ('bet', 'ask_user'):
+                    if kind != 'before' or scene['beats'][-1].get('form') in squad.USERS_TURN:
                         said = user_turn(scene, state, spec)
                         if said and kind != 'before':
                             run({**scene, 'kind': 'reply'}, state, agent_llm, watch_json, pool, note)

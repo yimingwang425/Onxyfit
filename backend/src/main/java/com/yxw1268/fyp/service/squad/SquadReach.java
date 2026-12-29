@@ -72,7 +72,7 @@ public class SquadReach {
      */
     record Days(boolean trainsToday, boolean started, boolean restToday, boolean missedYesterday, boolean missedBefore) {}
 
-    /** @param lastWeek messages written first in the last seven days; ignored: those since the user last wrote or trained */
+    /** @param lastWeek messages written first in the last seven days; ignored: those since the user last wrote, bumped fists or trained */
     record Written(long lastWeek, long ignored) {}
 
     @Scheduled(cron = "0 5/15 * * * *")
@@ -165,7 +165,8 @@ public class SquadReach {
     private Written written(Squad s, Instant now) {
         Instant wrote = messages.findFirstBySquadIdAndSenderOrderByIdDesc(s.getId(), SquadTalk.USER).map(SquadMessage::getCreatedAt).orElse(s.getCreatedAt());
         Instant trained = s.getAfterDate() == null ? s.getCreatedAt() : s.getAfterDate().atStartOfDay(SquadFacts.local(s, now).getZone()).toInstant();
-        Instant since = Stream.of(wrote, trained).max(Instant::compareTo).orElseThrow();
+        Instant reacted = s.getReactedAt() == null ? s.getCreatedAt() : s.getReactedAt();
+        Instant since = Stream.of(wrote, trained, reacted).max(Instant::compareTo).orElseThrow();
         return new Written(
             messages.countBySquadIdAndProactiveTrueAndCreatedAtAfter(s.getId(), now.minus(Duration.ofDays(7))),
             messages.countBySquadIdAndProactiveTrueAndCreatedAtAfter(s.getId(), since)

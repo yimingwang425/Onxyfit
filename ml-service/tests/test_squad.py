@@ -4,6 +4,7 @@ from concurrent.futures import ThreadPoolExecutor
 import pytest
 
 import squad
+import squad_stage
 
 LOGS = {'user': {'卧推': {'weight': '50公斤', 'reps': [8, 8, 7], 'filled': False}}, 'juno': {'卧推': {'weight': '47.5公斤', 'reps': [8, 8, 8], 'filled': True}},
         'rhea': {'卧推': {'weight': '52.5公斤', 'reps': [8, 8, 8], 'filled': True}}}
@@ -173,8 +174,13 @@ def test_nobody_dates_a_session_by_yesterday():
 
 
 def test_the_watcher_is_told_what_a_jump_and_the_leg_press_really_show():
-    import squad_stage
     told = squad_stage.narrate([{'who': 'juno', 'do': 'jump', 'to': 'box'}, {'who': 'juno', 'do': 'jump', 'to': 'mat'},
                                 {'who': 'juno', 'do': 'put_down', 'obj': 'trophy', 'to': 'legpress'}, {'who': 'juno', 'do': 'train', 'obj': 'leg_press'}]).split('\n')
     assert '跳上跳箱' in told[0] and '跳上' not in told[1]
     assert '踏板' in told[2] and '奖杯' in told[3] and '升到最高' in told[3]
+
+
+def test_the_watcher_is_told_what_was_never_put_down():
+    up = [{'who': 'milo', 'do': 'hold', 'obj': 'dumbbell'}, {'who': 'milo', 'do': 'stand', 'to': 'podium'}]
+    assert squad_stage.narrate(up).endswith('2. 米洛站到领奖台上\n结束时：哑铃还拿在米洛手里')
+    assert '结束时' not in squad_stage.narrate([up[0], {'who': 'milo', 'do': 'put_down', 'obj': 'dumbbell', 'to': 'podium'}])

@@ -1,6 +1,7 @@
 package com.yxw1268.fyp.service.squad;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.yxw1268.fyp.domain.Squad;
 import com.yxw1268.fyp.domain.SquadMessage;
@@ -12,6 +13,8 @@ import com.yxw1268.fyp.service.AiConsent;
 import com.yxw1268.fyp.service.MlServiceClient;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -20,7 +23,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
+import java.util.concurrent.TimeUnit;
 import java.util.function.Predicate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -43,6 +48,11 @@ public class SquadTalk {
     /** What a user wrote that the partners must never see again: the safety card answered it. */
     public static final String HELD = "held";
     public static final String DANGER = "danger";
+    /** Something a partner adds to the thing of theirs that grows, for the user to pass or send back. */
+    static final String KEEP = "keep";
+    static final String HELLO = "hello";
+    private static final Duration HELLO_WAIT = Duration.ofSeconds(2);
+    private static final int HELLO_TRIES = 60;
     /** The user checked in at the gym: each partner may write once, in the group or in private, or not. */
     static final String ARRIVED = "arrived";
     /** Not a chat: nobody is shown as typing while they make up their minds. */
@@ -95,20 +105,25 @@ public class SquadTalk {
      * @param proactive nobody asked for it: it counts against how often the squad may write first
      */
     public void start(Long squadId, String login, String kind, boolean proactive) {
-        talking.execute(() -> talk(squadId, login, kind, proactive));
+        talking.execute(() -> talk(squadId, login, kind, proactive, 0));
     }
 
-    private void talk(Long squadId, String login, String occasion, boolean proactive) {
-        String kind = occasion;
+    /** @param waited how often a new squad has already waited for its turn to say hello */
+    private void talk(Long squadId, String login, String occasion, boolean proactive, int waited) {
         String thread = ARRIVED.equals(occasion) ? NOWHERE : GROUP;
         for (int i = 0; i < MAX_EXCHANGES; i++) {
-            if (squads.claim(squadId, thread, Instant.now(), Instant.now().plus(TURN)) == 0) return; // whoever is talking will see it
+            if (squads.claim(squadId, thread, Instant.now(), Instant.now().plus(TURN)) == 0) {
+                // whoever is talking will see what the user wrote; but it may be the squad before this one, just disbanded
+                if (i == 0 && HELLO.equals(occasion) && waited < HELLO_TRIES) {
+                    CompletableFuture.delayedExecutor(HELLO_WAIT.toMillis(), TimeUnit.MILLISECONDS, talking).execute(() ->
+                        talk(squadId, login, occasion, proactive, waited + 1)
+                    );
+                }
+                return;
+            }
             boolean spoke;
             try {
-                if (kind != null) {
-                    speak(squadId, login, GROUP, kind, proactive, List.of());
-                    kind = null;
-                }
+                if (i == 0 && occasion != null) speak(squadId, login, GROUP, occasion, proactive, List.of());
                 spoke = answer(squadId, login);
             } catch (RuntimeException e) {
                 LOG.warn("Squad {} could not talk: {}", squadId, e.getMessage());
@@ -145,6 +160,7 @@ public class SquadTalk {
         Map<String, Object> body = new LinkedHashMap<>(facts.of(squad, profile, SquadFacts.local(squad, Instant.now())));
         body.put("kind", kind);
         body.put("partners", list(squad.getPartners()));
+        body.put("past", pastFacts(squad));
         boolean arrived = ARRIVED.equals(kind);
         body.put("muted", proactive || arrived ? list(squad.getMuted()) : List.of());
         List<String> spoke = new ArrayList<>();
@@ -173,6 +189,7 @@ public class SquadTalk {
             if (!(said.get("beats") instanceof List<?> beats)) return round > 0;
             // the set has begun while they were thinking: from now on nobody writes
             if (arrived && training(squad, profile)) return true;
+            if (!still(squad)) return true; // disbanded while they were thinking
             // read by the squad: from here the user sees that it arrived
             unread.forEach(m -> m.setSeen(true));
             messages.saveAll(unread);
@@ -182,7 +199,8 @@ public class SquadTalk {
             for (Object raw : beats) {
                 if (!(raw instanceof Map<?, ?> beat)) continue;
                 boolean apart = arrived && "private".equals(beat.get("where")) && beat.get("who") != null;
-                SquadMessage m = save(squadId, apart ? String.valueOf(beat.get("who")) : thread, beat, proactive);
+                SquadMessage m = save(squad, apart ? String.valueOf(beat.get("who")) : thread, beat, proactive);
+                if (m == null) return true;
                 spoke.add(m.getSender());
                 if (!apart) {
                     room.add(line(m));
@@ -257,16 +275,26 @@ public class SquadTalk {
         LOG.info("Squad {} showed the safety card", squadId); // which kind stays out of the log
     }
 
-    private SquadMessage save(Long squadId, String thread, Map<?, ?> beat, boolean proactive) {
-        SquadMessage m = fresh(squadId, thread, String.valueOf(beat.get("who")), String.valueOf(beat.get("form")), text(beat.get("say"), 600));
+    /** Whether this is the squad that was talking: it may have been disbanded, and even another one formed. */
+    private static boolean same(Squad was, Squad now) {
+        return was.getPartners().equals(now.getPartners()) && was.getCreatedAt().equals(now.getCreatedAt());
+    }
+
+    private boolean still(Squad was) {
+        return squads.findById(was.getId()).filter(now -> same(was, now)).isPresent();
+    }
+
+    /** Null when the squad was disbanded meanwhile: its group is closed, and the next one is not told what it had to say. */
+    private SquadMessage save(Squad squad, String thread, Map<?, ?> beat, boolean proactive) {
+        SquadMessage m = fresh(squad.getId(), thread, String.valueOf(beat.get("who")), String.valueOf(beat.get("form")), text(beat.get("say"), 600));
         m.setProactive(proactive);
         Map<String, Object> payload = new LinkedHashMap<>();
-        for (String key : List.of("stage", "prop", "steps", "options", "board", "bet")) {
+        for (String key : List.of("stage", "prop", "steps", "options", "board", "bet", KEEP)) {
             if (beat.get(key) != null) payload.put(key, beat.get(key));
         }
         if (beat.get("stage") != null && beat.get("steps") == null) payload.put(DRAWING, true);
         m.setPayload(payload.isEmpty() ? null : write(payload));
-        return messages.save(m);
+        return transaction.execute(status -> squads.findForUpdateById(squad.getId()).filter(now -> same(squad, now)).map(now -> messages.save(m)).orElse(null));
     }
 
     SquadMessage fresh(Long squadId, String thread, String sender, String kind, String content) {
@@ -296,10 +324,34 @@ public class SquadTalk {
         b.put("form", m.getKind());
         b.put("say", m.getContent());
         Map<String, Object> payload = parse(m.getPayload());
-        for (String key : List.of("stage", "prop", "options", "steps")) {
+        for (String key : List.of("stage", "prop", "options", "steps", KEEP, "fist")) {
             if (payload.get(key) != null) b.put(key, payload.get(key));
         }
         return b;
+    }
+
+    /** The squads before this one, for those who were in them. */
+    private List<Map<String, Object>> pastFacts(Squad squad) {
+        LocalDate today = SquadFacts.local(squad, Instant.now()).toLocalDate();
+        return readPast(squad.getPast())
+            .stream()
+            .map(p -> {
+                Map<String, Object> m = new LinkedHashMap<>();
+                m.put("partners", p.partners());
+                m.put("sessions", p.sessions());
+                m.put("daysAgo", SquadFacts.local(squad, p.to()).toLocalDate().until(today, ChronoUnit.DAYS));
+                return m;
+            })
+            .toList();
+    }
+
+    List<SquadService.Past> readPast(String s) {
+        try {
+            return s == null ? List.of() : json.readValue(s, new TypeReference<List<SquadService.Past>>() {});
+        } catch (JsonProcessingException e) {
+            LOG.warn("Unreadable past of a squad: {}", e.getOriginalMessage());
+            return List.of();
+        }
     }
 
     static List<String> list(String csv) {

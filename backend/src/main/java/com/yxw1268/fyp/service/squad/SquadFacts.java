@@ -71,8 +71,7 @@ public class SquadFacts {
         facts.put("today", today.training() ? session(today, lang, lb, null) : null);
         facts.put("next", next(profile, date, lang, lb));
         facts.put("history", history(recent, date, lang, lb));
-        LocalDate since = LocalDate.ofInstant(squad.getCreatedAt(), local.getZone());
-        long together = recent.stream().map(WorkoutSet::getLogDate).filter(d -> !d.isBefore(since)).distinct().count();
+        long together = sessions(profile, squad, local.toInstant());
         facts.put("season", together == 0 ? "小队刚成立，还没一起练过" : "小队成立后用户练了 " + together + " 次");
         facts.put("seed", squad.getId() + "-" + date);
         if (date.equals(squad.getQuietDate())) {
@@ -83,6 +82,17 @@ public class SquadFacts {
         facts.put("logs", logs(today, recent, date, lang, lb));
         facts.put("dossier", dossier(profile, date));
         return facts;
+    }
+
+    /** On how many days the user has trained since the squad was formed. */
+    long sessions(UserProfile profile, Squad squad, Instant until) {
+        LocalDate since = local(squad, squad.getCreatedAt()).toLocalDate();
+        return sets
+            .findByProfileIdAndLogDateBetweenOrderByLogDateAscIdAsc(profile.getId(), since, local(squad, until).toLocalDate())
+            .stream()
+            .map(WorkoutSet::getLogDate)
+            .distinct()
+            .count();
     }
 
     private static Map<String, Object> session(DayView day, Lang lang, boolean lb, String when) {

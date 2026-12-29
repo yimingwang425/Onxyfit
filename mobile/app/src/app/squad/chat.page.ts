@@ -1,12 +1,13 @@
 import { Component, ElementRef, computed, effect, inject, signal, viewChild } from '@angular/core';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ActionSheetController, AlertController } from '@ionic/angular';
 import { IonBackButton, IonButtons, IonContent, IonFooter, IonHeader, IonSpinner, IonToolbar } from '@ionic/angular/standalone';
 import { I18n, TPipe } from '../i18n/i18n.service';
-import { SQUAD_MAX_TEXT, Squad, SquadChat, SquadMessage, SquadService } from '../services/squad.service';
+import { PartnerId, SQUAD_MAX_TEXT, Squad, SquadChat, SquadMessage, SquadService } from '../services/squad.service';
 import { ComposerComponent } from '../support/chat.component';
 import { SquadFaceComponent } from './face.component';
 import { SquadHelpComponent } from './help-card.component';
+import { KeepCardComponent, KeepIconComponent } from './keep.component';
 import { CharacterId } from './rig';
 import { SquadSceneComponent } from './scene.component';
 import { breakDue } from './time-spent';
@@ -25,11 +26,11 @@ export interface Line {
   time: string;
 }
 
-/** One chat with the squad: the group, or one partner alone. */
+/** One chat with the squad: the group, one partner alone, or the group of a squad that is over, to be read only. */
 @Component({
   selector: 'app-squad-chat',
   standalone: true,
-  imports: [RouterLink, TPipe, IonHeader, IonToolbar, IonButtons, IonBackButton, IonContent, IonFooter, IonSpinner, ComposerComponent, SquadFaceComponent, SquadSceneComponent, SquadHelpComponent],
+  imports: [RouterLink, TPipe, IonHeader, IonToolbar, IonButtons, IonBackButton, IonContent, IonFooter, IonSpinner, ComposerComponent, SquadFaceComponent, SquadSceneComponent, SquadHelpComponent, KeepCardComponent, KeepIconComponent],
   templateUrl: 'chat.page.html',
   styleUrls: ['chat.page.scss'],
 })
@@ -45,12 +46,19 @@ export class SquadChatPage {
   readonly sending = signal(false);
   readonly error = signal('');
   readonly rest = signal(false);
+  readonly more = signal(false);
   /** News below while the user reads further up. */
   readonly below = signal(false);
 
   /** Somebody's picture is on its way: that already shows they are busy. */
   readonly drawing = computed(() => this.messages().some(m => m.payload.drawing));
-  readonly people = computed<CharacterId[]>(() => (this.thread() === 'group' ? [...(this.squad()?.partners ?? []), 'coach'] : [this.thread() as CharacterId]));
+  /** A squad that is over: nothing can be written in its group any more. */
+  readonly over = computed(() => this.squad()?.past.find(p => p.id === this.thread()) ?? null);
+  readonly closed = computed(() => this.thread().startsWith('group-'));
+  readonly many = computed(() => this.thread().startsWith('group'));
+  /** A partner who is in no squad with the user any more. */
+  readonly former = computed(() => !this.many() && !!this.squad() && !this.squad()!.partners.includes(this.thread() as PartnerId));
+  readonly people = computed<CharacterId[]>(() => (this.many() ? [...((this.closed() ? this.over()?.partners : this.squad()?.partners) ?? []), 'coach'] : [this.thread() as CharacterId]));
   readonly lines = computed<Line[]>(() => {
     const all = this.messages();
     return all.map((m, i) => {
@@ -73,6 +81,7 @@ export class SquadChatPage {
   private readonly api = inject(SquadService);
   private readonly i18n = inject(I18n);
   private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
   private readonly alerts = inject(AlertController);
   private readonly sheets = inject(ActionSheetController);
   private timer?: ReturnType<typeof setTimeout>;
@@ -127,16 +136,35 @@ export class SquadChatPage {
   private again() {
     clearTimeout(this.timer);
     const busy = this.typing() || this.drawing();
-    if (this.open) this.timer = setTimeout(() => this.poll(), busy ? FAST_MS : SLOW_MS);
+    // nothing is said any more in the group of a squad that is over
+    if (this.open && !(this.closed() && this.loaded())) this.timer = setTimeout(() => this.poll(), busy ? FAST_MS : SLOW_MS);
   }
 
   private take(c: SquadChat) {
     this.loaded.set(true);
     this.error.set('');
-    this.messages.set(c.messages);
+    // what the user has scrolled back to stays
+    const older = c.more ? this.messages().filter(m => m.id < c.messages[0].id) : [];
+    if (!older.length) this.more.set(c.more);
+    this.messages.set([...older, ...c.messages]);
     this.typing.set(c.typing);
     this.stuck.set(c.stuck);
     this.left.set(c.left);
+  }
+
+  async earlier() {
+    const first = this.messages()[0], el = await this.content().getScrollElement?.();
+    if (!first) return;
+    this.api.read(this.thread(), first.id).subscribe({
+      next: c => {
+        const height = el?.scrollHeight ?? 0;
+        this.more.set(c.more);
+        this.messages.update(all => [...c.messages, ...all.filter(m => m.id >= first.id)]);
+        // what was on the screen stays where it was
+        if (el) setTimeout(() => (el.scrollTop += el.scrollHeight - height));
+      },
+      error: () => this.error.set(this.i18n.t('sq.loadError')),
+    });
   }
 
   /** Stay with the conversation when at the bottom or when the user just wrote; otherwise only say there is more. */
@@ -173,6 +201,17 @@ export class SquadChatPage {
 
   tap(m: SquadMessage, option: string) {
     if (!m.payload.chosen) this.write(option, m.id);
+  }
+
+  bump(m: SquadMessage) {
+    const on = !m.payload.fist;
+    this.turn++;
+    this.put(m.id, on);
+    this.api.bump(this.thread(), m.id, on).subscribe({ next: () => this.turn++, error: () => this.put(m.id, !on) });
+  }
+
+  private put(id: number, fist: boolean) {
+    this.messages.update(all => all.map(m => (m.id === id ? { ...m, payload: { ...m.payload, fist } } : m)));
   }
 
   private write(text: string, reply?: number, then?: () => void) {
@@ -216,11 +255,11 @@ export class SquadChatPage {
   // ------------------------------------------------------------------ the menu
 
   async menu() {
-    const who = this.thread(), muted = !!this.squad()?.muted.includes(who);
+    const who = this.thread(), muted = !!this.squad()?.muted.includes(who), past = this.closed() || this.former();
     const sheet = await this.sheets.create({
       buttons: [
-        ...(who === 'group' ? [] : [{ text: this.i18n.t(muted ? 'sq.unmute' : 'sq.mute', { name: this.name(who) }), handler: () => this.toggleMute(who) }]),
-        { text: this.i18n.t(this.squad()?.quietToday ? 'sq.quietOff' : 'sq.quietOn'), handler: () => this.change({ quietToday: !this.squad()?.quietToday }) },
+        ...(who === 'group' || past ? [] : [{ text: this.i18n.t(muted ? 'sq.unmute' : 'sq.mute', { name: this.name(who) }), handler: () => this.toggleMute(who) }]),
+        ...(past ? [] : [{ text: this.i18n.t(this.squad()?.quietToday ? 'sq.quietOff' : 'sq.quietOn'), handler: () => this.change({ quietToday: !this.squad()?.quietToday }) }]),
         { text: this.i18n.t('sq.clear'), role: 'destructive', handler: () => void this.clear() },
         { text: this.i18n.t('common.cancel'), role: 'cancel' },
       ],
@@ -239,7 +278,7 @@ export class SquadChatPage {
 
   private async clear() {
     const alert = await this.alerts.create({
-      message: this.i18n.t('sq.clearAsk'),
+      message: this.i18n.t(this.former() ? 'sq.clearFormerAsk' : 'sq.clearAsk', { name: this.title() }),
       buttons: [
         { text: this.i18n.t('common.cancel'), role: 'cancel' },
         {
@@ -247,12 +286,20 @@ export class SquadChatPage {
           role: 'destructive',
           handler: () => {
             this.turn++;
-            this.api.clear(this.thread()).subscribe({ next: c => this.take(c), error: () => this.error.set(this.i18n.t('common.notSavedMessage')) });
+            this.api.clear(this.thread()).subscribe({ next: () => this.cleared(), error: () => this.error.set(this.i18n.t('common.notSavedMessage')) });
           },
         },
       ],
     });
     await alert.present();
+  }
+
+  /** What is over is gone from the list as well. */
+  private cleared() {
+    this.turn++;
+    this.messages.set([]);
+    this.more.set(false);
+    if (this.closed() || this.former()) this.router.navigate(['/tabs/squad']);
   }
 
   // ------------------------------------------------------------------ words
@@ -262,12 +309,20 @@ export class SquadChatPage {
   }
 
   title(): string {
-    return this.thread() === 'group' ? this.i18n.t('sq.group') : this.name(this.thread());
+    if (this.closed()) return this.over()?.partners.map(p => this.name(p)).join(this.i18n.t('sq.comma')) ?? '';
+    return this.many() ? this.i18n.t('sq.group') : this.name(this.thread());
   }
 
   under(): string {
     if (this.typing()) return this.i18n.t('sq.typing');
-    return this.thread() === 'group' ? this.people().map(p => this.name(p)).join(this.i18n.t('sq.comma')) : this.i18n.t('sq.isAi');
+    if (this.closed()) return this.ended();
+    if (this.former()) return this.i18n.t('sq.isFormer');
+    return this.many() ? this.people().map(p => this.name(p)).join(this.i18n.t('sq.comma')) : this.i18n.t('sq.isAi');
+  }
+
+  ended(): string {
+    const p = this.over();
+    return p ? this.i18n.t('sq.ended', { date: this.i18n.date(new Date(p.to), { month: 'short', day: 'numeric' }) }) : '';
   }
 
   /** Who is on stage: everyone the steps name, starting with whoever sent it. */

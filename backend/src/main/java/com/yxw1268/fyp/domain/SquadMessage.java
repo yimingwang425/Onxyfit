@@ -21,7 +21,7 @@ public class SquadMessage implements Serializable {
     @JoinColumn(name = "squad_id", nullable = false)
     private Squad squad;
 
-    /** "group", or the partner of a one-to-one chat. */
+    /** "group", the partner of a one-to-one chat, or "group-2" for the group of the second squad there was before. */
     @Column(name = "thread", length = 16, nullable = false)
     private String thread;
 
@@ -29,14 +29,14 @@ public class SquadMessage implements Serializable {
     @Column(name = "sender", length = 16, nullable = false)
     private String sender;
 
-    /** type or tap from the user; act, say, ask_user, ask_coach, bet from the squad; held for what the partners never see. */
+    /** type or tap from the user; act, say, ask_user, ask_coach, bet, keep from the squad; held for what the partners never see. */
     @Column(name = "kind", length = 16, nullable = false)
     private String kind;
 
     @Column(name = "content", length = 600, nullable = false)
     private String content;
 
-    /** What is shown with it (JSON): stage, prop, steps, options, chosen, board, bet, danger. */
+    /** What is shown with it (JSON): stage, prop, steps, options, chosen, board, bet, keep, fist, danger. */
     @Column(name = "payload", columnDefinition = "TEXT")
     private String payload;
 

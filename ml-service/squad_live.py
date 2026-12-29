@@ -24,20 +24,24 @@ DEAL = {'zh': ['一言为定', '这次算了'], 'en': ['Deal', 'Not this time']}
 MISSED = {'zh': squad.MISSED, 'en': "No training last time, and that's fine: the plan still holds. How you pick it up again is up to you."}
 MISSED_OPTIONS = {'zh': ['下次照常', '来个短的', '这次跳过'], 'en': ['Next one as planned', 'A short one', 'Skip this one']}
 # How much of itself an agent carries from one day to the next
-KEEP = {'arrivals': 5, 'diary': 24, 'moves': 8, 'things': 12, 'lines': 40, 'stages': 20, 'forms': 60}
+KEEP = {'shelf': 24, 'arrivals': 5, 'diary': 24, 'moves': 8, 'things': 12, 'lines': 40, 'stages': 20, 'forms': 60}
 
 
 def memory_of(state):
     partners = {p: {**me, **{k: me[k][-n:] for k, n in KEEP.items()}} for p, me in state['partners'].items()}
-    return {'partners': partners, 'briefs': state['briefs'], 'bet': state['bet'], 'coach_lines': state['coach_lines'][-40:]}
+    # whoever is not talking now, in an earlier squad perhaps, keeps what they had
+    return {'partners': {**state.get('others', {}), **partners}, 'briefs': state['briefs'], 'bet': state['bet'], 'coach_lines': state['coach_lines'][-40:]}
 
 
 def state_from(body):
-    state = squad.new_state(body['partners'], {**(body.get('dossier') or {}), 'training': (body.get('history') or [])[-9:]}, body.get('private') or ())
+    # somebody from an earlier squad talks with the user alone
+    here = list(dict.fromkeys(p for p in (*body['partners'], body.get('with'), (body.get('beat') or {}).get('who')) if p in squad.PARTNERS))
+    state = squad.new_state(here, {**(body.get('dossier') or {}), 'training': (body.get('history') or [])[-9:]}, body.get('private') or ())
     kept = body.get('memory') if isinstance(body.get('memory'), dict) else {}
     for p, me in (kept.get('partners') or {}).items():
         if p in state['partners'] and isinstance(me, dict):
             state['partners'][p].update({k: v for k, v in me.items() if k in state['partners'][p]})
+    state['others'] = {p: me for p, me in (kept.get('partners') or {}).items() if p not in state['partners'] and isinstance(me, dict)}
     state['bet'] = kept.get('bet') if (kept.get('bet') or {}).get('who') in state['partners'] else None
     state['briefs'], state['coach_lines'] = kept.get('briefs') or {}, kept.get('coach_lines') or []
     for b in body.get('room') or []:  # a picture is made after its words, and kept with them
@@ -106,6 +110,10 @@ def scene_from(body, state):
     scene = {'kind': kind, 'when': body.get('when') or '', 'mood': body.get('mood'), 'season': body.get('season'), 'beats': room[len(room) - since:], 'history': body.get('history') or [],
              'today': {'session': today['session'], 'done': bool(today.get('done')), 'plan': {e['name']: f"{e.get('weight') or ''}{e['sets']}组×{e.get('reps') or ''}次" for e in today.get('exercises') or []}} if today else '休息日',
              'next': {'when': nxt.get('when'), 'session': nxt['session'], 'loads': {e['name']: e.get('weight') or '自重' for e in nxt.get('exercises') or []}} if nxt else None}
+    scene['past'] = [p for p in body.get('past') or [] if isinstance(p, dict) and p.get('partners')]
+    if kind == 'direct' and body.get('with') not in body['partners']:
+        # not in the squad, so not told what the user trains
+        scene.update(former=True, today=None, next=None, history=[], season=None, mood=None)
     if kind == 'after':
         scene['noticed'] = noticed(logs, body.get('mood') == 'short')
         scene['logs'] = {'user': {e['name']: {'weight': e['weight'], 'reps': e['reps'], 'target': f"{len(e['reps'])}组×{e['target']}次", 'filled': reps_filled(e), **({'last': _last(e)} if e.get('last') else {})} for e in logs},
@@ -176,6 +184,8 @@ def step(body, llm, llm_json, pool, note=lambda *_: None):
                 state['bet']['agreed'] = True
             else:
                 state['bet'] = None
+        else:
+            squad.verdict(typed['say'], state)
     # Where this round of talking began: after the user's last word
     start = max((i + 1 for i, b in enumerate(beats) if b['who'] == 'user'), default=0)
 
@@ -187,13 +197,17 @@ def step(body, llm, llm_json, pool, note=lambda *_: None):
     elif kind == 'direct':
         more = _among([body['with']], scene, state, llm, llm_json, pool, note, start)
     elif kind == 'hello':
-        # somebody who has been here before does not make an entrance again when the other place changes hands
-        new = [p for p, me in state['partners'].items() if not me['stages'] and not me['lines']]
-        who = next(iter(new), None)
-        beat = squad.partner_turn(who, {**scene, 'only_act': True}, state, llm, note) if who else None
+        # somebody new makes an entrance; who was in an earlier squad knows the user, and may leave it at that
+        left = [p for p in state['partners'] if not any(b['who'] == p for b in beats)]
+        beat = None
+        while left and not beat:
+            who = left.pop(0)
+            known = state['partners'][who]['stages'] or state['partners'][who]['lines']
+            beat = squad.partner_turn(who, {**scene, 'kind': 'again'} if known else {**scene, 'only_act': True}, state, llm, note)
+            beat = None if beat and beat.get('quiet') else beat
         if beat:
             squad.commit(beat, scene, state)
-        more = bool(beat) and len(new) > 1
+        more = bool(beat) and bool(left)
     elif kind == 'after':
         if not beats:
             settle(scene, state, body.get('logs') or [])
@@ -219,7 +233,7 @@ def step(body, llm, llm_json, pool, note=lambda *_: None):
     for b in beats[shown:] + scene.get('private', []):
         if b.get('form') == 'bet':
             b['options'] = DEAL[lang]
-        out.append({k: b[k] for k in ('who', 'form', 'say', 'where', 'stage', 'prop', 'steps', 'options', 'board') if b.get(k)} | ({'bet': {'on': b['on'], 'forfeit': b['forfeit']}} if b.get('form') == 'bet' else {}))
-    if typed and not out:
+        out.append({k: b[k] for k in ('who', 'form', 'say', 'where', 'stage', 'prop', 'steps', 'options', 'keep', 'board') if b.get(k)} | ({'bet': {'on': b['on'], 'forfeit': b['forfeit']}} if b.get('form') == 'bet' else {}))
+    if typed and not out and typed.get('form') != 'tap':  # a tap has done its work even when nobody has a word to add
         return None
     return {'beats': out, 'more': bool(more), 'memory': json.loads(json.dumps(memory_of(state), ensure_ascii=False))}

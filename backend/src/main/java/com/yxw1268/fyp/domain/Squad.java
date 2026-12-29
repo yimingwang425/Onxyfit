@@ -7,7 +7,8 @@ import java.time.LocalDate;
 import org.hibernate.annotations.DynamicUpdate;
 
 /**
- * The user's training squad: which AI partners, when they may write, and what the partners remember.
+ * The user's training squad: which AI partners, when they may write, and what the partners remember. One row per
+ * user who ever had one: with partners in it the squad exists, without it was disbanded and only the chats are left.
  * Only changed columns are written: the talking updates its memory and turn while requests change the rest.
  */
 @Entity
@@ -27,7 +28,7 @@ public class Squad implements Serializable {
     @JoinColumn(name = "user_id", nullable = false, unique = true)
     private User user;
 
-    /** One or two of milo, rhea, juno, kai, noa, separated by commas. */
+    /** One or two of milo, rhea, juno, kai, noa, separated by commas; empty when there is no squad now. */
     @Column(name = "partners", length = 40, nullable = false)
     private String partners;
 
@@ -55,6 +56,11 @@ public class Squad implements Serializable {
     @Column(name = "memory", columnDefinition = "TEXT")
     private String memory;
 
+    /** The squads before this one, oldest first (JSON): the thread of their group chat, partners, from, to, sessions. */
+    @Column(name = "past", columnDefinition = "TEXT")
+    private String past;
+
+    /** When the present squad was formed. */
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 
@@ -69,6 +75,10 @@ public class Squad implements Serializable {
     /** The last time the user said they were at the gym. */
     @Column(name = "arrived_at")
     private Instant arrivedAt;
+
+    /** When the user last bumped fists over a message: an answer without words. */
+    @Column(name = "reacted_at")
+    private Instant reactedAt;
 
     /** The last day somebody could have written first, whether or not they did. */
     @Column(name = "reach_date")
@@ -164,6 +174,22 @@ public class Squad implements Serializable {
 
     public void setMemory(String memory) {
         this.memory = memory;
+    }
+
+    public String getPast() {
+        return past;
+    }
+
+    public void setPast(String past) {
+        this.past = past;
+    }
+
+    public Instant getReactedAt() {
+        return reactedAt;
+    }
+
+    public void setReactedAt(Instant reactedAt) {
+        this.reactedAt = reactedAt;
     }
 
     public Instant getCreatedAt() {

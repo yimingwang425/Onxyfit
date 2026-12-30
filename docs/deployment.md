@@ -27,9 +27,8 @@ Railway 的 `DATABASE_URL` 指向 Neon，地址结尾保留 `?sslmode=require`�
 
 | 变量 | 值 |
 |---|---|
-| `LLM_API_KEY` | DeepSeek 的 key |
-| `LLM_BASE_URL` | `https://api.deepseek.com`（默认值，可不填） |
-| `LLM_MODEL` | `deepseek-flash`（默认值，可不填） |
+| `DEEPSEEK_API_KEY` | DeepSeek 的 key。**从旧版升级时用这个名字，不要用 `LLM_API_KEY`**：旧版会拿 `LLM_API_KEY` 去连 Groq，合并前线上的餐单会坏 |
+| `LLM_API_KEY` / `LLM_BASE_URL` / `LLM_MODEL` | 不用填。如果面板里已经有，合并时要删掉，否则会盖过上面的 key 和默认的 DeepSeek |
 | `ML_SERVICE_TOKEN` | 一串长随机字符，和后端**完全一致**。没设时除 `/health` 外全部返回 503 |
 | `GROQ_API_KEY` | 新版跑起来以后删除 |
 

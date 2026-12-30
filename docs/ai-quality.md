@@ -721,6 +721,8 @@ least 85% of the time, nobody else worse. Baseline over 65 stored beats, judged 
 all 83%. Both were given a way of standing, sitting, walking and lying of their own in the player, about thirty
 moves were added, and partners are told not to borrow each other's signature moves. Three fresh development weeks
 with the live agents (43 beats, judged five times): **Milo 97%, Noa 96%**, Kai 89%, Juno 90%, Rhea 90%, all 93%.
+"Nobody else worse" was **not strictly met**: Kai was at 100% (4 beats) and Juno at 100% (10 beats). Each drop is worth
+about one beat, too few to tell from noise.
 
 - The judge reads a narration of the picture. It now names how Milo and Noa walk and sit, because the player draws
   that; part of the gain comes from there. With new scenes and the old narration Milo stood at 74 to 76%.

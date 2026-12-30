@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">OnyxFit</string>
+    <string name="title_activity_main">OnyxFit</string>
+    <string name="package_name">app.onyxfit</string>
+    <string name="custom_url_scheme">app.onyxfit</string>
+</resources>

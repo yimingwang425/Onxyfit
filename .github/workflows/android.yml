@@ -1,0 +1,57 @@
+name: Android package
+
+# Builds the file people install. With the signing key in the repository's secrets it is a release signed with it; without,
+# a test build that only shows that it builds: each has another key, so it cannot be updated by the next.
+on:
+  workflow_dispatch:
+  push:
+    paths: ['mobile/app/**', '.github/workflows/android.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      SIGNED: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+      VERSION_CODE: ${{ github.run_number }}
+    defaults:
+      run:
+        working-directory: mobile/app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: mobile/app/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+      - run: npm ci
+      - run: npx ng build --configuration production
+      - run: npx cap sync android
+      - name: Signed release
+        if: env.SIGNED == 'true'
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEYSTORE: ${{ runner.temp }}/onyxfit.p12
+        run: |
+          printf %s "$KEYSTORE_BASE64" | base64 --decode > "$ANDROID_KEYSTORE"
+          (cd android && ./gradlew --no-daemon assembleRelease bundleRelease)
+          rm "$ANDROID_KEYSTORE"
+      - name: Test build
+        if: env.SIGNED != 'true'
+        run: cd android && ./gradlew --no-daemon assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: onyxfit-android-${{ env.SIGNED == 'true' && 'release' || 'test' }}-${{ github.run_number }}
+          path: |
+            mobile/app/android/app/build/outputs/apk/*/*.apk
+            mobile/app/android/app/build/outputs/bundle/release/*.aab
+          retention-days: 30

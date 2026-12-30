@@ -43,6 +43,10 @@ const at = (p) => path.join(root, p);
   await icon('src/assets/icons/icon-192x192.png', 192, 0.58);
   await icon('src/assets/icons/apple-touch-icon.png', 180);
   await icon('src/assets/icon/favicon.png', 64, 0.78);
+  // Android before 8, which has no adaptive icons; newer ones use res/drawable/ic_launcher_foreground.xml
+  for (const [dpi, size] of Object.entries({ mdpi: 48, hdpi: 72, xhdpi: 96, xxhdpi: 144, xxxhdpi: 192 })) {
+    for (const n of ['', '_round']) await icon(`android/app/src/main/res/mipmap-${dpi}/ic_launcher${n}.png`, size);
+  }
   for (const n of ['', '-1', '-2']) {
     await shot(`ios/App/App/Assets.xcassets/Splash.imageset/splash-2732x2732${n}.png`, 2732, sized(wordmark('#000'), 1000), '#fff');
   }

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The mark from brand/build.js -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <group android:scaleX="0.03915" android:scaleY="0.03915" android:translateX="-56.584" android:translateY="-17.673">
+        <path android:fillColor="#FFFFFF" android:pathData="M1476 670H1567L1617.5 746L1669 670H1759L1666 808L1691 846C1700 770 1760 727 1855 727H2027V804H1877V958H1798V813C1765 833 1750 865 1750 898C1750 920 1755 940 1763 958H1674L1617.5 873L1561 958H1471L1569 808ZM1797 558H2033V634H1877V708C1850 708 1822 711 1797 716Z" />
+    </group>
+</vector>

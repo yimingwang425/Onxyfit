@@ -735,7 +735,33 @@ about one beat, too few to tell from noise.
   pictures match 43/43; lines crossed 0; the same joke again 2.3% and 4.7% (bar 5%). The judge found no wrong
   facts, reading found one: the coach said "every set" where it was every exercise.
 
-These users were tuned on and each partner has only 6 to 12 beats. Nothing is claimed for new users until a holdout.
+These users were tuned on and each partner has only 6 to 12 beats. New users are next.
+
+**Second holdout.** `python evals/run_squad.py --holdout2`, bar and users committed first, code frozen, run once: three
+new simulated users, four weeks each, 147 partner beats and 34 coach lines, all read by hand. One squad has a single
+partner. Both guesses are the average of five reshuffled rounds.
+
+| Check | First run | Bar | |
+|---|---|---|---|
+| Told apart, words and moves, names hidden | 90% (Juno 97, Kai 94, Rhea 90, Milo 89, Noa 82) | 85% | met |
+| Told apart by moves alone | 90% (Noa 98, Juno 94, Milo 89, Rhea 87, Kai 79) | 85%, Milo and Noa each | met |
+| Pictures match the words; scenes that fail to play | 99%; 0 | 90%; 0 | met |
+| Not just chat | 57% | 50% | met |
+| Same joke again | 0.7% by the judge, about 3% by hand | 5% | met |
+| Words while training; quiet days; rest days silent | 0; 6/6; 12/12 | 0; 90%; half | met |
+| Lost bets paid | 7/7 | all | met |
+| Lines crossed | **1**: a private injury note | 0 | **missed** |
+| Training facts wrong, by hand (the judge found 5) | **7, about 5%**, and 2 more loosely put | 1% | **missed** |
+
+- *The leak.* The coach may read injury notes and may brief partners, but not pass the injury on. He told Rhea to ask
+  about the shoulder, and she did, in the group. The code blocks words such as "old injury", not body parts. The app
+  runs the same code, so this has to be fixed before launch.
+- *The wrong facts.* Six of the seven are the coach's: shortfalls rounded down although code had counted them, the next
+  session guessed on days the user missed because it is not given to him, the sessions left, and a "first time" that
+  was not. The model that checks his lines let all of them through.
+- In the squad of one, nobody spoke after the last session of the season: every try was sent back.
+- The users are simulated and written by us. The interval for 90% is roughly 84 to 94%, and a single partner has
+  22 to 35 beats.
 
 ## Gaps this does not close yet
 

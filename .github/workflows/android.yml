@@ -56,7 +56,7 @@ jobs:
             mobile/app/android/app/build/outputs/bundle/release/*.aab
           retention-days: 30
 
-  # Installs the test build on an Android phone in a box, opens it, and reads what is on the screen
+  # Installs the app on an Android phone in a box, opens it, and reads what is on the screen
   opens:
     if: github.event_name == 'workflow_dispatch' || github.ref != 'refs/heads/main'
     runs-on: ubuntu-latest
@@ -77,11 +77,18 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: gradle
-      - name: Build
+      - name: Build it as a release, signed with a key made for this run
         working-directory: mobile/app
-        run: npm ci && npx ng build --configuration production && npx cap sync android && cd android && ./gradlew --no-daemon assembleDebug
+        env:
+          ANDROID_KEYSTORE: ${{ runner.temp }}/key/onyxfit.p12
+          ANDROID_KEYSTORE_PASSWORD: only-for-this-run
+        run: |
+          mkdir -p "$RUNNER_TEMP/key"
+          (cd "$RUNNER_TEMP/key" && echo "$ANDROID_KEYSTORE_PASSWORD" | sh "$GITHUB_WORKSPACE/mobile/app/android/make-key.sh")
+          npm ci && npx ng build --configuration production && npx cap sync android
+          cd android && ./gradlew --no-daemon assembleRelease
       - name: Open it
-        run: bash mobile/app/android/try-it.sh ${{ matrix.api }} mobile/app/android/app/build/outputs/apk/debug/app-debug.apk
+        run: bash mobile/app/android/try-it.sh ${{ matrix.api }} mobile/app/android/app/build/outputs/apk/release/app-release.apk
       - uses: actions/upload-artifact@v4
         if: always()
         with:

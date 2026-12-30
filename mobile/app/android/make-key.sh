@@ -4,7 +4,7 @@
 # Keep onyxfit.p12 and its password somewhere safe: without them nobody can update the app that people have installed.
 set -e
 [ -e onyxfit.p12 ] && { echo "onyxfit.p12 is already here"; exit 1; }
-printf 'A password for the key (at least 8 letters and digits): '; stty -echo; read -r PASS; stty echo; echo
+printf 'A password for the key (at least 8 letters and digits): '; [ -t 0 ] && stty -echo; read -r PASS; [ -t 0 ] && stty echo; echo
 [ ${#PASS} -ge 8 ] || { echo "Too short"; exit 1; }
 export PASS
 DIR=$(mktemp -d); trap 'rm -rf "$DIR"' EXIT

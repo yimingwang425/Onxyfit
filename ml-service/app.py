@@ -5,6 +5,7 @@ import hmac
 import json
 import os
 import re
+import threading
 import time
 import unicodedata
 
@@ -76,8 +77,8 @@ LLM_JSON_MODE = os.environ.get('LLM_JSON_MODE', '1') != '0'
 
 RATE_LIMIT_PAUSE_SECONDS = 3
 
-# Whether the most recent chat_completion() failed because the provider was rate limiting us.
-last_call_rate_limited = False
+# last_call.rate_limited: whether this thread's most recent chat_completion() failed because the provider was rate limiting us.
+last_call = threading.local()
 
 
 _THINK_BLOCK = re.compile(r'<think>.*?</think>', re.DOTALL | re.IGNORECASE)
@@ -154,8 +155,8 @@ def llm_message(messages, max_tokens, temperature, timeout, json_mode=False, rat
     where the provider can switch it. Providers with a tokens-per-minute cap do this
     routinely, and the wait they name is usually short.
     """
-    global _send_reasoning_effort, _send_thinking, last_call_rate_limited
-    last_call_rate_limited = False
+    global _send_reasoning_effort, _send_thinking
+    last_call.rate_limited = False
 
     payload = {
         'model': LLM_MODEL,
@@ -238,7 +239,7 @@ def llm_message(messages, max_tokens, temperature, timeout, json_mode=False, rat
         if response.status_code == 429:
             record('rate_limited', response)
             # Rate limited: give the provider a moment before the caller's next attempt
-            last_call_rate_limited = True
+            last_call.rate_limited = True
             time.sleep(RATE_LIMIT_PAUSE_SECONDS)
         else:
             record('http_error', response)
@@ -832,7 +833,7 @@ def _generate_weekly_meal_plan(rest_day, fuel_kcal, training_days, diet_pref, ef
         )
         if content is None:
             status = 'llm_unavailable'
-            if last_call_rate_limited:
+            if last_call.rate_limited:
                 print("Meal plan call was rate limited; trying again")
                 continue
             attempt += 1
@@ -1075,7 +1076,7 @@ def _generate_replacement_meal(calories, protein, user_request, avoid_names, die
         )
         if content is None:
             status = 'llm_unavailable'
-            if not last_call_rate_limited:
+            if not last_call.rate_limited:
                 attempt += 1
             continue
         attempt += 1

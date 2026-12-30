@@ -109,7 +109,8 @@ jhipster:
         token-validity-in-seconds: 86400
         token-validity-in-seconds-for-remember-me: 2592000
   cors:
-    allowed-origins: "https://onyxfit-pwa.vercel.app,https://onyx-fit.app,https://www.onyx-fit.app"
+    # the last two are the installed apps: iOS and Android
+    allowed-origins: "https://onyxfit-pwa.vercel.app,https://onyx-fit.app,https://www.onyx-fit.app,capacitor://localhost,https://localhost"
     allowed-methods: "GET,POST,PUT,PATCH,DELETE,OPTIONS"
     allowed-headers: "Authorization,Content-Type,Accept"
     exposed-headers: "Authorization,Link,X-Total-Count"

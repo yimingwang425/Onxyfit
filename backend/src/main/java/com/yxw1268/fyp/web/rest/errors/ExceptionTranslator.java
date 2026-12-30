@@ -2,6 +2,7 @@ package com.yxw1268.fyp.web.rest.errors;
 
 import static org.springframework.core.annotation.AnnotatedElementUtils.findMergedAnnotation;
 
+import com.yxw1268.fyp.security.UserNotActivatedException;
 import jakarta.servlet.http.HttpServletRequest;
 import java.net.URI;
 import java.util.Arrays;
@@ -199,6 +200,8 @@ public class ExceptionTranslator extends ResponseEntityExceptionHandler {
     private String getCustomizedErrorDetails(Throwable err) {
         // A reason given on purpose is written for the user: pass it on as it is
         if (err instanceof org.springframework.web.server.ResponseStatusException rse && rse.getReason() != null) return rse.getReason();
+        // an account that is switched off looks like a wrong password: whether it exists is nobody's business
+        if (switchedOff(err)) return "Bad credentials";
         Collection<String> activeProfiles = Arrays.asList(env.getActiveProfiles());
         if (activeProfiles.contains(JHipsterConstants.SPRING_PROFILE_PRODUCTION)) {
             if (err instanceof HttpMessageConversionException) return "Unable to convert http message";
@@ -208,11 +211,16 @@ public class ExceptionTranslator extends ResponseEntityExceptionHandler {
         return err.getCause() != null ? err.getCause().getMessage() : err.getMessage();
     }
 
+    /** Spring Security wraps what the user lookup threw. */
+    private static boolean switchedOff(Throwable err) {
+        return err instanceof UserNotActivatedException || err.getCause() instanceof UserNotActivatedException;
+    }
+
     private HttpStatus getMappedStatus(Throwable err) {
         // Where we disagree with Spring defaults
         if (err instanceof AccessDeniedException) return HttpStatus.FORBIDDEN;
         if (err instanceof ConcurrencyFailureException) return HttpStatus.CONFLICT;
-        if (err instanceof BadCredentialsException) return HttpStatus.UNAUTHORIZED;
+        if (err instanceof BadCredentialsException || switchedOff(err)) return HttpStatus.UNAUTHORIZED;
         return null;
     }
 

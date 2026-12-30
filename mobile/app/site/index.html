@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>OnyxFit</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="练什么、吃什么，每天一张清单，具体到公斤和克。一个人练，也有小队陪着。 What to train and what to eat today, down to the kilo and the gram, with a squad for company.">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:title" content="OnyxFit">
+<meta property="og:description" content="练什么、吃什么，每天一张清单。一个人练，也有小队陪着。">
+<link rel="icon" type="image/png" href="/assets/icons/icon-192x192.png">
+<link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
+<script>
+  // before the first paint, so that the other language never flashes
+  { let l = null; try { l = localStorage.getItem('lang'); } catch {}
+    document.documentElement.lang = (l || navigator.language || 'en').startsWith('zh') ? 'zh' : 'en'; }
+</script>
+<style>
+  :root { color-scheme: light; --ink: #000; --ink2: #5e5e5e; --fill: #f3f3f3; --line: #e2e2e2; --who: #3E7BFA; --on: #fff; }
+  * { box-sizing: border-box; min-width: 0; }
+  html { scroll-behavior: smooth; scroll-padding-top: 76px; -webkit-text-size-adjust: 100%; }
+  html[lang=zh] [lang=en], html[lang=en] [lang=zh] { display: none !important; }
+  body { margin: 0; background: #fff; color: var(--ink); font: 17px/1.6 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", sans-serif; overflow-x: clip; }
+  h1, h2, h3, p { margin: 0; text-wrap: pretty; }
+  h1 { font-size: clamp(38px, 5.2vw, 68px); line-height: 1.08; font-weight: 800; letter-spacing: -.03em; text-wrap: balance; }
+  h2 { font-size: clamp(29px, 3.6vw, 46px); line-height: 1.15; font-weight: 800; letter-spacing: -.02em; text-wrap: balance; }
+  h3 { font-size: 21px; line-height: 1.35; font-weight: 700; }
+  img, svg { display: block; max-width: 100%; }
+  a { color: inherit; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--who); outline-offset: 3px; }
+  .in { max-width: 1240px; margin: 0 auto; padding-inline: max(20px, env(safe-area-inset-left)); }
+  .band { padding-block: clamp(56px, 8vw, 112px); }
+  .black { background: #000; color: #fff; }
+
+  .note { display: none; background: #F2B84B; font-size: 15px; font-weight: 600; }
+  .note.on { display: block; }
+  .note .in { padding-block: 12px; }
+
+  header { position: sticky; top: 0; z-index: 5; background: #fff; border-bottom: 1px solid var(--line); }
+  header .in { display: flex; align-items: center; gap: 12px; height: 64px; }
+  header img { width: 104px; margin-right: auto; }
+  .pill { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px; border: 0; border-radius: 22px; background: var(--fill); font-size: 15px; font-weight: 700; text-decoration: none; white-space: nowrap; }
+  .pill.dark { background: #000; color: #fff; }
+
+  .hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(32px, 5vw, 72px); align-items: center; padding-block: clamp(32px, 5vw, 72px); }
+  .hero p { margin-top: 20px; max-width: 30em; font-size: 19px; color: var(--ink2); }
+  .cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+  .cta .pill { min-height: 56px; padding: 0 28px; border-radius: 16px; font-size: 17px; }
+
+  .stage { border-radius: 28px; padding: clamp(14px, 2vw, 24px); background: var(--who); color: var(--on); transition: background .3s; }
+  .scene { display: block; width: 100%; padding: 0; border: 0; border-radius: 16px; overflow: hidden; background: #fff; }
+  .scene svg { width: 100%; aspect-ratio: 390 / 290; }
+  .who { display: grid; align-content: start; min-height: 108px; padding: 16px 4px 0; }
+  .who h3 { font-size: clamp(20px, 2.2vw, 26px); line-height: 1.3; }
+  .who p { margin: 4px 0 0; font-size: 16px; line-height: 1.45; color: inherit; }
+  .faces { display: flex; gap: 10px; margin-top: 16px; }
+  .faces button { flex: 1; max-width: 72px; padding: 0; aspect-ratio: 1; border: 3px solid transparent; border-radius: 50%; overflow: hidden; background: #fff; }
+  .faces button[aria-pressed=true] { border-color: #000; }
+  .faces svg { width: 100%; height: 100%; border-radius: 50%; }
+
+  .phones { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px; margin-top: 48px; }
+  .phones img { width: 100%; height: auto; border-radius: 24px; background: #fff; }
+  .phones h3 { margin-top: 20px; }
+  .phones p { margin-top: 6px; font-size: 16px; line-height: 1.5; color: #b9b9b9; }
+  .small { margin-top: 32px; font-size: 14px; color: var(--ink2); }
+  .black .small { color: #9a9a9a; }
+
+  .versus { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); margin-top: 40px; }
+  .versus > * { padding: 18px 24px; border-bottom: 1px solid var(--line); }
+  .versus > :nth-child(odd) { padding-left: 0; color: var(--ink2); }
+  .versus > :nth-child(even) { background: var(--fill); font-weight: 650; }
+  .versus .head { font-size: 15px; font-weight: 700; }
+  .versus .head:nth-child(even) { background: #000; color: #fff; }
+
+  .squad { background: #FFE3A8; padding-bottom: 0; }
+  .squad .cols { margin-top: 32px; }
+  .cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; }
+  .cols p { margin-top: 8px; }
+  #crowd { width: min(100%, 980px); margin: 40px auto 0; }
+  .calm .cols { margin-top: 40px; }
+  .calm .cols p { color: var(--ink2); }
+
+  .get { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 48px; align-items: center; }
+  .stores { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 32px; }
+  .store { display: grid; min-width: 220px; padding: 14px 22px; border: 1.5px solid #fff; border-radius: 16px; color: #fff; text-decoration: none; }
+  .store b { font-size: 19px; }
+  .store span { font-size: 14px; color: #b9b9b9; }
+  .store[href] { background: #fff; color: #000; }
+  .store[href] span { color: var(--ink2); }
+  .qr { width: 188px; padding: 18px; border-radius: 20px; background: #fff; color: #000; text-align: center; font-size: 14px; line-height: 1.4; }
+  .qr img { width: 100%; margin-bottom: 12px; }
+
+  footer { padding-block: 32px calc(32px + env(safe-area-inset-bottom)); font-size: 14px; color: var(--ink2); }
+  footer .in { display: flex; flex-wrap: wrap; gap: 8px 24px; }
+  footer a { display: inline-block; padding-block: 6px; }
+  footer p { flex-basis: 100%; }
+
+  @media (max-width: 860px) {
+    .hero, .cols { grid-template-columns: minmax(0, 1fr); }
+    .cols { gap: 28px; }
+    .hero p { font-size: 17px; }
+    .phones { display: flex; gap: 20px; margin-inline: -20px; padding-inline: 20px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 20px; scrollbar-width: none; }
+    .phones::-webkit-scrollbar { display: none; }
+    .phones > * { flex: 0 0 min(72vw, 300px); scroll-snap-align: start; }
+    .get { grid-template-columns: minmax(0, 1fr); }
+    .qr { display: none; }
+  }
+  @media (max-width: 480px) {
+    .versus > * { padding: 14px 14px; font-size: 16px; line-height: 1.45; }
+    header .in { gap: 8px; }
+    header .pill { padding: 0 14px; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+<div class="note" id="moved" role="status"><div class="in">
+  <span lang="zh">网页版已经换成手机 App。用原来的邮箱登录 App，你的记录都在。</span><span lang="en">The web version has moved to the phone app. Sign in there with the same email and everything is as you left it.</span>
+  <a href="/account"><span lang="zh">管理账号</span><span lang="en">Manage account</span></a>
+</div></div>
+<div class="note" id="inapp" role="status"><div class="in"><span lang="zh">这一页要在手机 App 里打开。</span><span lang="en">This page opens in the phone app.</span></div></div>
+
+<header><div class="in">
+  <a href="/" style="margin-right:auto"><img src="/assets/img/onyxfit-logo.svg" width="104" height="29" alt="OnyxFit"></a>
+  <button class="pill" id="lang" type="button"><span lang="zh">English</span><span lang="en">中文</span></button>
+  <a class="pill dark" href="#get"><span lang="zh">下载 App</span><span lang="en">Get the app</span></a>
+</div></header>
+
+<main>
+<section class="in hero">
+  <div>
+    <h1><span lang="zh">计划好写，<br>难的是练下去。</span><span lang="en">Making a plan is easy. Keeping it up is hard.</span></h1>
+    <p><span lang="zh">OnyxFit 每天告诉你练什么、吃什么，具体到公斤和克。生活打乱了计划，它帮你改。一个人练，也有小队陪着。</span><span lang="en">OnyxFit tells you what to train and what to eat today, down to the kilo and the gram. When life gets in the way, it reworks the plan. And you never train alone.</span></p>
+    <div class="cta">
+      <a class="pill dark" href="#get"><span lang="zh">下载 App</span><span lang="en">Get the app</span></a>
+      <a class="pill" href="#today"><span lang="zh">看看怎么用</span><span lang="en">See how it works</span></a>
+    </div>
+  </div>
+  <div class="stage" id="stage">
+    <button class="scene" id="scene" type="button" aria-label="Replay"><svg viewBox="0 0 390 290" aria-hidden="true"></svg></button>
+    <div class="who" id="who" aria-live="polite"></div>
+    <div class="faces" id="faces"></div>
+  </div>
+</section>
+
+<section class="black band" id="today"><div class="in">
+  <h2><span lang="zh">打开就知道，今天做什么</span><span lang="en">Open it and know what to do today</span></h2>
+  <div class="phones" id="phones" tabindex="0"></div>
+  <p class="small"><span lang="zh">画面来自 App，数据是示例。</span><span lang="en">Screens from the app, with sample data.</span></p>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2><span lang="zh">和问聊天 AI，有什么不同</span><span lang="en">How it differs from asking a chatbot</span></h2>
+  <div class="versus" id="versus"></div>
+</div></section>
+
+<section class="squad band" id="squad"><div class="in">
+  <h2><span lang="zh">挑一两个搭子，组成你的小队</span><span lang="en">Pick one or two partners and you have a squad</span></h2>
+  <div class="cols">
+    <div><h3><span lang="zh">五个人，五种脾气</span><span lang="en">Five people, five tempers</span></h3><p><span lang="zh">每位搭子都是独立的 AI 角色，有自己的心事，会记得你们之间的事。</span><span lang="en">Each partner is an AI character of its own, with something on its mind and a memory of what you two have been through.</span></p></div>
+    <div><h3><span lang="zh">会来找你，也懂得安静</span><span lang="en">They come to you, and know when not to</span></h3><p><span lang="zh">你到了健身房点一下，他们可能会冒出来。训练时全程不打扰，也可以随时静音。</span><span lang="en">Tap when you reach the gym and they may turn up. While you train they keep quiet, and you can mute them any time.</span></p></div>
+    <div><h3><span lang="zh">玩笑归玩笑，练什么听教练的</span><span lang="en">Jokes aside, the coach decides</span></h3><p><span lang="zh">动作、组数和重量来自你的计划。搭子不会让你加重量，也不会催你。</span><span lang="en">Exercises, sets and weights come from your plan. Partners never push you to add weight or hurry.</span></p></div>
+  </div>
+  <svg id="crowd" viewBox="0 0 640 216" aria-hidden="true"></svg>
+</div></section>
+
+<section class="band calm"><div class="in">
+  <h2><span lang="zh">你的数据，你说了算</span><span lang="en">Your data, your call</span></h2>
+  <div class="cols">
+    <div><h3><span lang="zh">先问过你，再用 AI</span><span lang="en">Asked first, then AI</span></h3><p><span lang="zh">你亲手勾选同意之后，数据才会发给 AI 模型。不同意，训练计划和记录照样能用。</span><span lang="en">Nothing goes to an AI model until you tick the box yourself. Say no, and your training plan and log still work.</span></p></div>
+    <div><h3><span lang="zh">随时带走，随时删除</span><span lang="en">Take it with you, or delete it</span></h3><p><span lang="zh">所有记录可以导出成一个文件，账号可以自己删除。</span><span lang="en">Export everything as one file, and delete your account yourself.</span></p></div>
+    <div><h3><span lang="zh">不是医疗产品</span><span lang="en">Not a medical product</span></h3><p><span lang="zh">这里提供的是一般性健身建议。孕期、慢性病、受伤或有进食障碍史，请先咨询医生。小队只对 18 岁以上开放。</span><span lang="en">This is general fitness advice. If you are pregnant, injured, or have a chronic condition or a history of eating disorders, ask a doctor first. The squad is for adults only.</span></p></div>
+  </div>
+</div></section>
+
+<section class="black band" id="get"><div class="in get">
+  <div>
+    <h2><span lang="zh">装到手机上，明天就能练</span><span lang="en">Put it on your phone and train tomorrow</span></h2>
+    <div class="stores" id="stores"></div>
+  </div>
+  <div class="qr"><img src="/site/img/qr.svg" width="152" height="152" alt="onyx-fit.app"><span lang="zh">用手机扫码打开本页</span><span lang="en">Scan to open this page on your phone</span></div>
+</div></section>
+</main>
+
+<footer><div class="in">
+  <a href="/privacy"><span lang="zh">隐私政策</span><span lang="en">Privacy policy</span></a>
+  <a href="/terms"><span lang="zh">用户协议</span><span lang="en">Terms of use</span></a>
+  <a href="/account"><span lang="zh">账号管理与注销</span><span lang="en">Manage or delete your account</span></a>
+  <a id="icp" href="https://beian.miit.gov.cn/" rel="noopener" hidden></a>
+  <p>© 2026 OnyxFit</p>
+</div></footer>
+<script src="/site/site.js"></script>
+<script defer src="/_vercel/insights/script.js"></script>
+</body>
+</html>

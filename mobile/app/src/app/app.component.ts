@@ -9,12 +9,14 @@ import { BillingService, ProGate } from './services/billing.service';
 import { AiConsentGate } from './services/safety.service';
 import { ReviewReminderService } from './services/review-reminder.service';
 import { onPhoneReminderTap } from './review/phone-reminder';
+import { tryWholeApp, wholeApp } from './guards/web';
 
 /** Pages our emails link to: opened as asked. Anything else starts from Today, as an app does. */
 const LINKED = ['/support', '/admin', '/review'];
 
-export function startPage(path: string, loggedIn: boolean): string {
-  if (path === '/privacy' || path === '/terms' || path.startsWith('/reminder-off/')) return path;
+export function startPage(path: string, loggedIn: boolean, whole = true): string {
+  if (!whole) return path; // webGuard knows where it leads
+  if (['/privacy', '/terms', '/account'].includes(path) || path.startsWith('/reminder-off/')) return path;
   if (!loggedIn) return '/auth/welcome';
   return LINKED.includes(path) ? path : '/tabs/tab1';
 }
@@ -42,6 +44,8 @@ export class AppComponent {
     consent: AiConsentGate,
     reminders: ReviewReminderService
   ) {
+    // before the router looks at the address
+    if (window.location.pathname === '/app') tryWholeApp(true);
     // earlier versions left the password chosen at sign-up here
     localStorage.removeItem('temp_register_password');
     this.initializeApp();
@@ -71,7 +75,7 @@ export class AppComponent {
   private async initializeApp(): Promise<void> {
     await this.platform.ready();
 
-    const target = startPage(window.location.pathname, this.auth.isLoggedIn());
+    const target = startPage(window.location.pathname, this.auth.isLoggedIn(), wholeApp());
 
     try {
       await this.router.navigateByUrl(target, { replaceUrl: true });

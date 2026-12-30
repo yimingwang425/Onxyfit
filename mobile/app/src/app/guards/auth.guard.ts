@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { CanActivate, Router } from '@angular/router';
 import { AuthService } from '../services/auth';
+import { wholeApp } from './web';
 
 @Injectable({
   providedIn: 'root',
@@ -13,7 +14,7 @@ export class AuthGuard implements CanActivate {
       return true;
     }
 
-    this.router.navigateByUrl('/auth/welcome', { replaceUrl: true });
+    this.router.navigateByUrl(wholeApp() ? '/auth/welcome' : '/account', { replaceUrl: true });
     return false;
   }
 }

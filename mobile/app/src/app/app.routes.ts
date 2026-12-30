@@ -1,8 +1,14 @@
 import { AdminGuard } from './services/admin.service';
 import { Routes } from '@angular/router';
 import { AuthGuard } from './guards/auth.guard';
+import { webGuard } from './guards/web';
 
-export const routes: Routes = [
+const pages: Routes = [
+  {
+    path: 'account',
+    loadComponent: () => import('./account/account.page').then(m => m.AccountPage)
+  },
+  { path: 'app', redirectTo: 'tabs/tab1' },
   {
     path: 'coach',
     canActivate: [AuthGuard],
@@ -170,3 +176,6 @@ export const routes: Routes = [
     ]
   },
 ];
+
+// on the web most of these lead elsewhere: see webGuard
+export const routes: Routes = [{ path: '', canActivateChild: [webGuard], children: pages }];

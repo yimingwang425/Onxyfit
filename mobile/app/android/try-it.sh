@@ -18,7 +18,7 @@ done
 [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] || { echo "::error title=the emulator did not start::$(tail -12 emulator.log | tr '\n' ' ')"; exit 1; }
 AAPT=$(ls -d "$SDK"/build-tools/*/aapt | tail -1)
 echo "::notice title=package::$("$AAPT" dump badging "$APK" | grep -E "^package|dkVersion|uses-permission" | tr '\n' ' ')"
-echo "::notice title=webview::$(adb shell dumpsys webviewupdate | grep 'Current WebView' | tr -d '\r')"
+echo "::notice title=webview::$(adb shell dumpsys webviewupdate | grep 'Current WebView package' | tr -d '\r')"
 adb install "$APK" || exit 1
 adb logcat -c
 adb shell am start -W -n app.onyxfit/.MainActivity
@@ -30,6 +30,8 @@ for i in $(seq 1 20); do
 done
 adb exec-out screencap -p > "screen-$API.png"
 echo "::notice title=screen::$SEEN"
-CRASH=$(adb logcat -d | grep -E "FATAL EXCEPTION|Capacitor/Console.*Error" -A4 | head -12 | tr '\n' ' ')
+CRASH=$(adb logcat -d | grep -E "Process: app.onyxfit|Capacitor/Console.*Error" -A4 | head -12 | tr '\n' ' ')
 [ -n "$CRASH" ] && { echo "::error title=crash::$CRASH"; exit 1; }
-case "$SEEN" in *OnyxFit*"|"*"|"*) ;; *) echo "::error::the first page did not come up"; exit 1;; esac
+# Android 11 as Google made it has a browser engine from 2020: there the page that says so is the right one
+WANT='Get started'; [ "$API" = 30 ] && WANT='needs an update'
+case "$SEEN" in *"$WANT"*) ;; *) echo "::error::the first page did not come up"; exit 1;; esac

@@ -145,7 +145,9 @@ curl https://onyxfit-backend-production.up.railway.app/management/health
 3. 有了固定的下载地址，填进 `mobile/app/site/site.ts` 的 `LINKS.android`，介绍页的按钮就会亮。
 4. 更新：重新打包、重新发，直接覆盖安装，数据不丢。
 
-每次改动，GitHub 还会在安卓 11 和安卓 15 的模拟器里装上、打开，看第一页有没有出来（`mobile/app/android/try-it.sh`）。
+每次改动，GitHub 还会在模拟器里装上、打开：安卓 15 要看到首页，安卓 11 的出厂系统组件太旧，要看到“请更新”的提示页（`mobile/app/android/try-it.sh`）。
+
+**手机要多新：** 系统自带的浏览器组件（Android System WebView）要 107 版以上，也就是 2022 年底以后更新过；iPhone 要 iOS 16.1 以上。太旧的安卓会看到提示页，不会白屏。国产手机的组件由厂商更新，可能有朋友的手机打不开，遇到时记下机型。
 
 **iPhone：需要付费的 Apple 开发者账号**，用 TestFlight 发给朋友，不用上架。
 1. 注册 Apple Developer Program。个人和公司都可以；个人账号上架后会显示真实姓名。

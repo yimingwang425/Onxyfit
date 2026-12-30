@@ -32,10 +32,10 @@ Railway 的 `DATABASE_URL` 指向 Neon，地址结尾保留 `?sslmode=require`�
 | `ML_SERVICE_TOKEN` | 一串长随机字符，和后端**完全一致**。没设时除 `/health` 外全部返回 503 |
 | `GROQ_API_KEY` | 新版跑起来以后删除 |
 
-启动命令改成下面这样，其余参数（单进程、16 线程、150 秒超时）在 `ml-service/gunicorn.conf.py` 里：
+启动命令写成下面这样，新旧两版代码都能用。命令里写的参数会盖过 `ml-service/gunicorn.conf.py`，所以超时不要写得比 150 小：
 
 ```bash
-gunicorn app:app
+gunicorn app:app --bind 0.0.0.0:$PORT --timeout 150 --threads 16
 ```
 
 **第 3 步：Railway（后端）**
@@ -69,6 +69,10 @@ openssl rand -base64 64 | tr -d '\n'
 
 > ⚠️ 项目模板自带两个密码公开的账号：`admin`/`admin`（管理员）和 `user`/`user`。这次部署会在生产库里自动停用它们（密码已经改过的不动）。
 > 部署之前它们可能一直能登录，所以部署后请在后台看一眼有没有不认识的账号或改动。
+
+**后端不能休眠。** Railway 后端 Settings 里的 Serverless 要关掉，改完重新部署才生效。开着时，没人访问就会停机，下一个人要等约 30 秒，周日提醒和搭子主动发消息也不会执行。
+空闲时实测占约 450 MB 内存，按 $10/GB/月估算，内存约 $4.5/月，另加少量 CPU；Free 套餐上限 0.5 GB，不够稳妥。
+数据库相反，要让它能休眠：Neon 免费版每月 100 个计算小时，用完会停到下个月。后端空闲时不占连接、两个定时任务都在整点和半点跑，就是为了这个。加新的定时任务时也放在同一时刻。
 
 **第 4 步：给后端一个自己的域名。** 在 Railway 后端的 Settings → Networking 加自定义域名 `api.onyx-fit.app`，按提示到域名商加解析记录。
 `*.up.railway.app` 在大陆不一定打得开，而且后端地址会写进安装包，装出去以后改不了。

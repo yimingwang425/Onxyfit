@@ -39,6 +39,9 @@ spring:
     hikari:
       poolName: Hikari
       auto-commit: false
+      # Neon sleeps, and stops counting hours, only when nobody holds or renews a connection
+      minimum-idle: 0
+      idle-timeout: 60000
   # Replace by 'prod, faker' to add the faker context and have sample data loaded in production
   liquibase:
     contexts: prod

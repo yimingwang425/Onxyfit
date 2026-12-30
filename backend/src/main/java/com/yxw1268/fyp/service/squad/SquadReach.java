@@ -75,7 +75,8 @@ public class SquadReach {
     /** @param lastWeek messages written first in the last seven days; ignored: those since the user last wrote, bumped fists or trained */
     record Written(long lastWeek, long ignored) {}
 
-    @Scheduled(cron = "0 5/15 * * * *")
+    /** The rules go by the hour, so twice an hour is enough. On the same minutes as {@code ReviewReminderService}, so the database can sleep between. */
+    @Scheduled(cron = "0 */30 * * * *")
     public void reachOut() {
         reachOut(Instant.now());
     }

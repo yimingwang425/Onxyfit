@@ -113,7 +113,8 @@ public class ReviewReminderService {
         reminders.deleteByOffToken(token);
     }
 
-    @Scheduled(cron = "0 */10 * * * *")
+    /** On the same minutes as {@code SquadReach}: between them the database has nothing to do and can sleep. */
+    @Scheduled(cron = "0 */30 * * * *")
     public void sendDue() {
         sendDue(Instant.now());
     }
@@ -145,7 +146,7 @@ public class ReviewReminderService {
                 Thread.currentThread().interrupt();
                 return;
             } catch (RuntimeException e) {
-                failed++; // stays claimed: whatever is wrong with this one would be wrong again in ten minutes
+                failed++; // stays claimed: whatever is wrong with this one would be wrong again next time
                 LOG.warn("Review reminder {} could not be prepared", r.getId(), e);
             }
         }

@@ -78,7 +78,6 @@
   .shots img { width: 100%; height: auto; border-radius: 24px; background: #fff; }
   .shots h3 { margin-top: 20px; }
   .shots p { margin-top: 6px; font-size: 16px; line-height: 1.5; color: #b9b9b9; }
-  .small { margin-top: 32px; font-size: 14px; color: #9a9a9a; }
   .phone { display: none; }
   .live #today { height: 480vh; }
   .live #today .pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: radial-gradient(60% 60% at 70% 48%, #26282c, #000 75%); }
@@ -92,7 +91,6 @@
   .live .shots p { display: grid; grid-template-rows: 0fr; margin: 0; font-size: 17px; opacity: 0; transition: grid-template-rows .6s var(--out), opacity .4s; }
   .live .shots p > span { overflow: hidden; }
   .live .shots .on p { grid-template-rows: 1fr; opacity: 1; }
-  .live #today .small { margin: 0; }
   .live .phone { display: block; position: relative; grid-column: 2; grid-row: 1 / 4; place-self: center; height: min(82vh, 860px); height: min(82svh, 860px); aspect-ratio: 624 / 1322; padding: 1.1svh; border-radius: 6svh; background: #0c0c0d; box-shadow: inset 0 0 0 1.5px #5b5d63, inset 0 0 0 5px #1a1b1e, 0 60px 90px -20px #000; will-change: transform; }
   .glass { position: relative; height: 100%; border-radius: 5svh; overflow: hidden; background: #fff; }
   .glass div { position: absolute; inset: 0; will-change: transform; }
@@ -171,7 +169,6 @@
     .live .shots h3 { font-size: 21px; }
     .live .shots p { font-size: 16px; grid-template-rows: 1fr; }
     .live .phone { grid-column: 1; grid-row: 3; place-self: start center; height: max(68svh, 460px); margin-top: 20px; }
-    .live #today .small { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; padding: 40px 20px 14px; background: linear-gradient(transparent, #000 60%); text-align: center; font-size: 13px; }
     .act .says { inset: 0 20px; width: auto; }
     .act h3 { position: absolute; left: 0; right: 0; top: clamp(36px, 7svh, 72px); }
     .act .says p { position: absolute; left: 54%; right: 0; top: 72%; margin: 0; font-size: 17px; line-height: 1.45; }
@@ -182,7 +179,6 @@
     .live .shots > div { padding-block: 5px; }
     .live .shots h3 { font-size: 17px; }
     .live .shots p { font-size: 14px; line-height: 1.4; }
-    .live #today .small { display: none; }
     .live .phone { height: 90svh; }
     .act { min-height: 0; }
     .act .says { top: 26px; }
@@ -200,10 +196,10 @@
 </head>
 <body>
 <div class="note" id="moved" role="status"><div class="in">
-  <span lang="zh">网页版停用了，现在用手机 App。用原来的邮箱登录，记录都还在。</span><span lang="en">The web version is closed. Use the phone app and sign in with the same email; your records are all there.</span>
+  <span lang="zh">网页版已停用，请使用手机 App。用原来的邮箱登录，记录都还在。</span><span lang="en">The web version is closed. Please use the phone app and sign in with the same email. Your records are all there.</span>
   <a href="/account"><span lang="zh">管理账号</span><span lang="en">Manage account</span></a>
 </div></div>
-<div class="note" id="inapp" role="status"><div class="in"><span lang="zh">这个页面要在手机 App 里看。</span><span lang="en">This page only opens in the phone app.</span></div></div>
+<div class="note" id="inapp" role="status"><div class="in"><span lang="zh">请在手机 App 里打开这个页面。</span><span lang="en">Please open this page in the phone app.</span></div></div>
 
 <header id="top"><div class="in">
   <a href="/" style="margin-right:auto"><img src="/assets/img/onyxfit-logo.svg" width="104" height="29" alt="OnyxFit"></a>
@@ -219,7 +215,7 @@
       <p><span lang="zh">OnyxFit 提供完善的健身和饮食计划。练什么、用多重、吃什么，你只需要按照计划进行，也可以根据自己的安排进行调整。如果一个人练没意思，还可以叫上一两个 AI 搭子。</span><span lang="en">OnyxFit gives you a complete training and meal plan: what to train, how heavy to go and what to eat. Just follow it, or change it to fit your schedule. If training alone gets dull, bring an AI partner or two.</span></p>
       <div class="cta">
         <a class="pill dark" href="#get"><span lang="zh">下载 App</span><span lang="en">Get the app</span></a>
-        <a class="pill" href="#today"><span lang="zh">先看看</span><span lang="en">Have a look first</span></a>
+        <a class="pill" href="#today"><span lang="zh">了解更多</span><span lang="en">Learn more</span></a>
       </div>
     </div>
   </div>
@@ -229,7 +225,6 @@
 <section class="black" id="today"><div class="pin"><div class="in band">
   <h2><span lang="zh">手机应用</span><span lang="en">The mobile app</span></h2>
   <div class="shots" id="shots"></div>
-  <p class="small"><span lang="zh">都是 App 里的真实画面，数据是示例。</span><span lang="en">Real screens from the app, with sample data.</span></p>
   <div class="phone" id="phone" aria-hidden="true"><div class="glass" id="glass"></div></div>
 </div></div></section>
 
@@ -243,9 +238,9 @@
   <div id="acts"><div class="pin" id="pin"></div></div>
   <div class="band together">
     <div class="in cols">
-      <div class="up"><h3><span lang="zh">他们是 AI，不过都挺忙的</span><span lang="en">They’re AI, and they’re all busy</span></h3><p><span lang="zh">有人在筹备颁奖典礼，有人在写健身房手册，有人在攒石子。你们之间发生过的事，他们也记得。</span><span lang="en">One is planning an awards show, one is writing a gym handbook, one collects pebbles. They also remember what has happened between you.</span></p></div>
-      <div class="up"><h3><span lang="zh">你练的时候，没人吵你</span><span lang="en">Nobody bothers you while you train</span></h3><p><span lang="zh">到了健身房点一下“我到了”，他们可能会来跟你说两句，也可能不来。嫌吵的话，可以让他们今天安静。</span><span lang="en">Tap “I’m here” when you get to the gym and they might say something, or might not. If it’s too much, set them to quiet for the day.</span></p></div>
-      <div class="up"><h3><span lang="zh">练什么，还是听教练的</span><span lang="en">What you train is still up to the coach</span></h3><p><span lang="zh">动作、组数和重量都按你的计划来。搭子不会劝你加重量，也不会催你。</span><span lang="en">Exercises, sets and weights follow your plan. The partners won’t talk you into adding weight, and they won’t rush you.</span></p></div>
+      <div class="up"><h3><span lang="zh">每个搭子都是 AI 角色</span><span lang="en">Every partner is an AI character</span></h3><p><span lang="zh">他们性格不同，会主动和你聊天，也会记得你们之间发生过的事。</span><span lang="en">They have different personalities, start conversations, and remember what has happened between you.</span></p></div>
+      <div class="up"><h3><span lang="zh">训练时不打扰你</span><span lang="en">Quiet while you train</span></h3><p><span lang="zh">到健身房后点“我到了”，搭子可能会发来消息。你也可以设置今天安静。</span><span lang="en">Tap “I’m here” at the gym and a partner may send you a message. You can also set them to quiet for the day.</span></p></div>
+      <div class="up"><h3><span lang="zh">训练内容以教练为准</span><span lang="en">The coach decides your training</span></h3><p><span lang="zh">动作、组数和重量都来自你的计划。搭子不会劝你加重量，也不会催你。</span><span lang="en">Exercises, sets and weights come from your plan. Partners will not push you to add weight or hurry.</span></p></div>
     </div>
     <svg id="crowd" aria-hidden="true"></svg>
   </div>
@@ -254,9 +249,9 @@
 <section class="band calm"><div class="in">
   <h2 class="lit"><span lang="zh">数据和安全</span><span lang="en">Data and safety</span></h2>
   <div class="cols">
-    <div><h3><span lang="zh">用 AI 之前会先问你</span><span lang="en">We ask before using AI</span></h3><p><span lang="zh">要你自己打了勾，数据才会发给 AI 模型。不同意也没关系，训练计划和记录照样能用。</span><span lang="en">Your data goes to an AI model only after you tick the box yourself. If you’d rather not, your training plan and log still work.</span></p></div>
-    <div><h3><span lang="zh">不想用了，数据可以带走</span><span lang="en">If you leave, your data can come with you</span></h3><p><span lang="zh">所有记录能导出成一个文件，账号也可以自己注销，不用找客服。</span><span lang="en">You can export everything as one file and delete the account yourself, without asking support.</span></p></div>
-    <div><h3><span lang="zh">身体有情况的，先问医生</span><span lang="en">If something’s wrong, see a doctor first</span></h3><p><span lang="zh">OnyxFit 不是医疗产品，给的是一般性健身建议。怀孕、有慢性病、有伤，或者有过进食障碍，请先咨询医生。小队只对 18 岁以上开放。</span><span lang="en">OnyxFit is not a medical product. It gives general fitness advice. If you are pregnant, injured, or have a chronic condition or a history of eating disorders, ask a doctor first. The squad is for adults only.</span></p></div>
+    <div><h3><span lang="zh">使用 AI 前需要你同意</span><span lang="en">AI is used only with your consent</span></h3><p><span lang="zh">你勾选同意后，数据才会发送给 AI 模型。不同意也可以使用训练计划和记录功能。</span><span lang="en">Your data is sent to an AI model only after you tick the box. Without consent, you can still use the training plan and log.</span></p></div>
+    <div><h3><span lang="zh">可以导出和删除数据</span><span lang="en">Export or delete your data</span></h3><p><span lang="zh">所有记录可以导出成一个文件，账号可以自行注销。</span><span lang="en">You can export all your records as one file and delete your account yourself.</span></p></div>
+    <div><h3><span lang="zh">特殊情况请先咨询医生</span><span lang="en">Ask a doctor first if needed</span></h3><p><span lang="zh">OnyxFit 不是医疗产品，只提供一般性健身建议。如果你怀孕、有慢性病、受伤，或有进食障碍史，请先咨询医生。小队只对 18 岁以上开放。</span><span lang="en">OnyxFit is not a medical product and gives general fitness advice only. If you are pregnant, injured, or have a chronic condition or a history of eating disorders, ask a doctor first. The squad is for adults only.</span></p></div>
   </div>
 </div>
   <svg id="peek" aria-hidden="true"></svg>
@@ -267,7 +262,7 @@
     <h2><span lang="zh">下载 OnyxFit</span><span lang="en">Download OnyxFit</span></h2>
     <div class="stores" id="stores"></div>
   </div>
-  <div class="qr"><img src="/site/img/qr.svg" width="152" height="152" alt="onyx-fit.app"><span lang="zh">手机扫一下，打开这个页面</span><span lang="en">Scan to open this page on your phone</span></div>
+  <div class="qr"><img src="/site/img/qr.svg" width="152" height="152" alt="onyx-fit.app"><span lang="zh">扫码在手机上打开</span><span lang="en">Scan to open on your phone</span></div>
 </div></section>
 </main>
 

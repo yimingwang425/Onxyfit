@@ -13,24 +13,24 @@ const $ = (id: string) => document.getElementById(id)!;
 const two = ([zh, en]: Two) => `<span lang="zh">${zh}</span><span lang="en">${en}</span>`;
 
 const CAST: [Who, Two, Two, Two][] = [
-  ['juno', ['朱诺', 'Juno'], ['你一到，颁奖典礼就开始。', 'The ceremony starts when you arrive.'], ['你多举了一公斤，也要给你颁个奖。彩排没有一次顺利。', 'Lift one more kilo and there will be an award for it. No rehearsal has gone well so far.']],
-  ['milo', ['米洛', 'Milo'], ['都说来撸铁。我撸了一排，铁一点反应都没有。', 'They said pump iron. I pumped. The iron stayed the same size.'], ['刚开始健身，别人说什么都当真。', 'New to the gym, and believes everything people say there.']],
-  ['rhea', ['芮雅', 'Rhea'], ['我没在记分。现在是 4 比 3。', 'I’m not keeping score. It’s 4–3.'], ['说话不好听。老在偷偷跟你比，你一看过去就扭头。', 'Not one for kind words. Secretly competes with you, then looks away when you notice.']],
-  ['kai', ['阿凯', 'Kai'], ['不急。杠铃会等。', 'No rush. The bar will wait.'], ['放个哑铃慢得要命，门口有风都要重来。', 'Takes forever to put a dumbbell down. If there was a draft, it doesn’t count.']],
-  ['noa', ['诺亚', 'Noa'], ['我有十一分钟。来吧。', 'I have eleven minutes. Go.'], ['老在加班。本来想少练两组，结果又多练了。', 'Always working late. Came in to do less, ended up doing more again.']],
+  ['juno', ['朱诺', 'Juno'], ['你一到，颁奖典礼就开始。', 'The ceremony starts when you arrive.'], ['热心，喜欢庆祝。你多举一公斤，也会给你颁奖。', 'Warm, and loves to celebrate. Gives you an award for lifting one more kilo.']],
+  ['milo', ['米洛', 'Milo'], ['都说要敬畏重量。我先鞠了一躬。', 'They said respect the weight. So I bowed.'], ['健身新手，别人说什么都当真。', 'New to the gym, and takes everything literally.']],
+  ['rhea', ['芮雅', 'Rhea'], ['我没在记分。现在是 4 比 3。', 'I’m not keeping score. It’s 4–3.'], ['嘴硬心软，总在偷偷和你比。', 'Sharp on the outside, kind underneath. Secretly competes with you.']],
+  ['kai', ['阿凯', 'Kai'], ['不急。杠铃会等。', 'No rush. The bar will wait.'], ['动作很慢，对自己要求很高。', 'Slow, and very strict about form.']],
+  ['noa', ['诺亚', 'Noa'], ['我有十一分钟。来吧。', 'I have eleven minutes. Go.'], ['经常加班，总想少练一点。', 'Often works late, and always hopes to train less.']],
 ];
 const PHONES: [string, Two, Two][] = [
-  ['today', ['今天要做的都在这一页', 'Today, all on one page'], ['练哪几个动作、三餐吃什么，从上往下做就行。昨天没去的话，它会问你要不要挪。', 'Which exercises, what to eat. If you missed yesterday, it asks whether to move it.']],
-  ['train', ['不用猜该上多重', 'No guessing how heavy to go'], ['上次每组都做满了，这次就给你加一点。没做过的动作，点开看演示。', 'Finished every set last time? It adds a little. New exercise? Open the demo.']],
-  ['order', ['出去吃饭，拍一下菜单', 'Eating out? Snap the menu'], ['它知道你今天还能吃多少，会告诉你点哪几道合适。外卖页面的截图也行。', 'It tells you which dishes fit what you have left today. Delivery app screenshots work too.']],
-  ['review', ['练了一周，到底有没有用', 'So, is it working?'], ['体重没动，不一定是白练。每周它会把原因讲清楚，再让你选一件下周要做的事。', 'The scale can stand still while things change. Each week it explains, and you pick one thing to do next.']],
+  ['today', ['今日计划', 'Today’s plan'], ['当天的训练动作和三餐安排。', 'The day’s exercises and meals.']],
+  ['train', ['重量建议', 'Suggested weights'], ['根据上次的训练记录推荐重量。', 'Based on your last session.']],
+  ['order', ['点餐建议', 'What to order'], ['拍菜单或上传外卖截图，推荐合适的菜。', 'Dish suggestions from a menu photo or a delivery screenshot.']],
+  ['review', ['每周回顾', 'Weekly review'], ['总结一周的训练、饮食和体重变化。', 'A summary of your training, meals and weight.']],
 ];
 const VERSUS: [Two, Two][] = [
   [['使用通用模型', 'A general AI model'], ['使用 OnyxFit', 'OnyxFit']],
-  [['计划给得很快，你练没练它不知道', 'Writes a plan in seconds, then has no idea whether you did it'], ['练了哪几天、漏了哪天，都有记录', 'Has a record of the days you trained and the ones you missed']],
-  [['经常要从头说一遍自己的情况', 'You often have to explain yourself from the start'], ['你上次举了多重它记着，这次的重量直接给你定好', 'It has your last weights and sets today’s from them']],
-  [['一般你问了它才说', 'Usually waits for you to ask'], ['漏练了或者吃多了，它会先来问你怎么调，你同意了才改', 'Miss a workout or eat a lot and it comes to you with a fix. Nothing changes until you say yes']],
-  [['热量多少，靠它估', 'Guesses the calories'], ['热量是查营养数据库算出来的', 'Looks calories up in a nutrition database']],
+  [['给出计划，但不了解你的完成情况', 'Gives you a plan, but does not know what you completed'], ['记录每次训练，了解你的完成情况', 'Records every workout and knows what you completed']],
+  [['经常需要重新说明自己的情况', 'Often needs your background explained again'], ['保存你的资料和记录，不用重复说明', 'Keeps your profile and records, so you do not repeat yourself']],
+  [['通常需要你先提问', 'Usually waits for your question'], ['漏练或吃多后，主动给出调整建议', 'Suggests adjustments after a missed workout or a big meal']],
+  [['热量由模型估算', 'Calories are estimated by the model'], ['热量根据营养数据库计算', 'Calories are calculated from a nutrition database']],
 ];
 
 /** With reduced motion the page is the same page, laid out flat and standing still. */

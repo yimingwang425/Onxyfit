@@ -64,9 +64,6 @@
   .wall:focus-visible { outline-offset: -8px; outline-color: #000; }
   .wall svg { position: absolute; top: -6.2vw; left: 14%; width: 72%; overflow: visible; }
   .wall:nth-child(1) { --d: 2.6vw; } .wall:nth-child(2) { --d: 6.4vw; } .wall:nth-child(3) { --d: 0vw; } .wall:nth-child(4) { --d: 4.6vw; } .wall:nth-child(5) { --d: 7.6vw; } /* five heights, like people */
-  .wall svg svg { position: static; overflow: hidden; }
-  .wall > span { position: absolute; left: 12%; right: 12%; bottom: clamp(18px, 2.4vw, 40px); display: block; color: #000; text-align: center; font: 700 clamp(14px, 1.42vw, 23px)/1.25 var(--big); letter-spacing: -.01em; text-wrap: balance; }
-  .wall b { display: block; margin-bottom: 6px; font-size: clamp(13px, 1.05vw, 16px); font-weight: 600; letter-spacing: 0; }
   @keyframes rise { from { transform: translateY(102%); } }
   .live .wall { animation: rise .9s var(--out) backwards; animation-delay: calc(var(--i) * 60ms); }
 
@@ -152,10 +149,6 @@
     .hero p { font-size: 16px; }
     .hero .cta { margin-top: 16px; }
     .hero .cta .pill { min-height: 50px; padding: 0 22px; font-size: 16px; }
-    .wall > span { bottom: 10px; }
-    .wall > span > span { display: none; }
-    .wall > span > b > span { display: inline; }
-    .wall b { margin: 0; font-size: 16px; font-weight: 700; }
     .shots { display: flex; gap: 20px; margin-inline: -20px; padding-inline: 20px; overflow-x: auto; }
     .shots > div { flex: 0 0 min(72vw, 300px); }
     #crowd { height: 330px; }
@@ -169,7 +162,6 @@
     .wall { grid-column: span 2; }
     .wall:nth-child(-n+2) svg { top: -11.6vw; left: 14%; width: 72%; }
     .wall:nth-child(-n+2) { grid-column: span 3; }
-    .wall:nth-child(-n+2) > span { bottom: 12vw; }
     .live #today .in { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); padding-block: 36px 0; }
     .live .shots { position: relative; height: 104px; margin-top: 18px; padding: 0; overflow: visible; }
     .live .shots > div { position: absolute; inset: 0; padding: 0 0 0 16px; opacity: 0; }
@@ -182,7 +174,6 @@
     .act h3 { position: absolute; left: 0; right: 0; top: clamp(36px, 7svh, 72px); }
     .act .says p { position: absolute; left: 54%; right: 0; top: 72%; margin: 0; font-size: 17px; line-height: 1.45; }
   }
-  @media (min-width: 600px) and (max-width: 860px) and (orientation: portrait) { .wall:nth-child(-n+2) > span { bottom: 8vw; } }
   @media (max-height: 520px) and (orientation: landscape) {
     .live #today .in { padding-block: 22px; }
     .live #today h2 { font-size: 27px; }

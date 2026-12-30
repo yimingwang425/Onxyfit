@@ -1,6 +1,7 @@
 /** The product page at onyx-fit.app. The app itself is on the phone; build:web puts this page in front of it on the web. */
 import { INTRO } from '../src/app/squad/cast';
 import { Face, LOOKS, headArt } from '../src/app/squad/rig';
+import { arms, torso } from './bodies';
 import { Clip } from '../src/app/squad/stage';
 
 /** Fill these in as they come: an empty one shows as "being prepared". ios: a TestFlight or App Store link. icp: the filing number. */
@@ -41,7 +42,7 @@ const screens = (id: string, title: Two) => ['zh', 'en'].map((l, n) => `<img lan
 $('shots').innerHTML = PHONES.map(([id, title, text]) => `<div>${still ? screens(id, title) : ''}<h3>${two(title)}</h3><p>${two(text)}</p></div>`).join('');
 if (!still) $('glass').innerHTML = PHONES.map(([id, title]) => `<div>${screens(id, title)}</div>`).join('');
 const said = (line: Two): Two => [`“${line[0]}”`, `“${line[1]}”`];
-$('walls').innerHTML = CAST.map(([k, name, line], i) => `<a href="#${k}" class="wall" style="--c:${LOOKS[k].top};--i:${i};--z:${i < 2 ? 1 - i : 6 - i}" aria-label="${name.join(' ')}"><svg viewBox="0 0 76 100" aria-hidden="true"></svg><span><b>${two(name)}</b>${two(line)}</span></a>`).join('');
+$('walls').innerHTML = CAST.map(([k, name], i) => `<a href="#${k}" class="wall" style="--c:${LOOKS[k].top};--i:${i};--z:${i < 2 ? 1 - i : 6 - i}" aria-label="${name.join(' ')}"><svg viewBox="0 0 76 100" aria-hidden="true"></svg></a>`).join('');
 $('pin').innerHTML = CAST.map(([k, name, line, about]) => `<article class="act" id="${k}" style="--c:${LOOKS[k].top}"><svg aria-hidden="true"></svg><div class="says"><h3>${two(said(line))}</h3><p>${two([`${name[0]}：${about[0]}`, `${name[1]}. ${about[1]}`])}</p></div></article>`).join('');
 
 const store = (name: Two, link: string, ready: Two, soon: Two) => `<${link ? `a href="${link}"` : 'div'} class="store"><b>${two(name)}</b><span>${two(link ? ready : soon)}</span></${link ? 'a' : 'div'}>`;
@@ -109,11 +110,11 @@ class Bust {
     for (let i = 0; i < n; i++) { const d = dt / n; this.vx += ((x - this.x) * k - this.vx * c) * d; this.vy += ((y - this.y) * k - this.vy * c) * d; this.x += this.vx * d; this.y += this.vy * d; }
     if ((this.blinks -= dt) < -.13) this.blinks = 1.6 + Math.random() * 4;
   }
-  draw(body = true): string {
+  draw(body = true, t = 0): string {
     const x = clamp(this.x, -1.2, 1.2), y = clamp(this.y, -1.2, 1.2);
-    return (body ? `<svg width="100" height="400" viewBox="0 0 100 400"><path d="M50 400H6V132C6 92 20 82 50 82s44 10 44 50V400z" fill="${LOOKS[this.who].top}" stroke="#000" stroke-width="2.600"/><path d="M42 68v14q8 7 16 0V68" fill="#fff" stroke="#000" stroke-width="2.600"/></svg>` : '')
+    return (body ? torso(this.who) : '')
       + `<g transform="translate(${(x * 3).toFixed(2)} ${(y * 1.8).toFixed(2)}) rotate(${(x * 3).toFixed(2)} 50 80)">${headArt(this.who, 'front', this.face, { dx: x * (this.who === 'kai' ? 2.6 : this.who === 'milo' ? 3.6 : 4.6), // a beard cannot slide far across a face
-         dy: y * (y > 0 ? 6 : 5), bow: y * .4, blink: this.blinks < 0, open: this.open }).replace(EDGED, '')}</g>`;
+         dy: y * (y > 0 ? 6 : 5), bow: y * .4, blink: this.blinks < 0, open: this.open }).replace(EDGED, '')}</g>` + (body ? arms(this.who, t) : '');
   }
 }
 
@@ -123,7 +124,7 @@ class Bust {
   const REST: Record<Who, Face> = { juno: 'happy', milo: 'focus', rhea: 'deadpan', kai: 'calm', noa: 'sleepy' }, MET: Record<Who, Face> = { juno: 'proud', milo: 'shock', rhea: 'suspicious', kai: 'happy', noa: 'deadpan' };
   const rise: number[] = cast.map(() => still ? 0 : 1);
   let since = 0, speaker = 2, talk = 0;
-  const paint = (i: number) => { svgs[i].innerHTML = `<g transform="translate(-12 ${(-12 + rise[i] * 96).toFixed(2)})">${cast[i].draw()}</g>`; };
+  const paint = (i: number) => { svgs[i].innerHTML = `<g transform="translate(-12 ${(-12 + rise[i] * 96).toFixed(2)})">${cast[i].draw(true, since)}</g>`; };
   cast.forEach((b, i) => { b.face = REST[b.who]; paint(i); });
   if (!still) frames.push((now, dt) => {
     since += dt;

@@ -111,7 +111,7 @@ class Bust {
   }
   draw(body = true): string {
     const x = clamp(this.x, -1.2, 1.2), y = clamp(this.y, -1.2, 1.2);
-    return (body ? `<svg x="12" width="76" height="400" viewBox="12 0 76 400"><path d="M50 400H6V132C6 92 20 82 50 82s44 10 44 50V400z" fill="${LOOKS[this.who].top}" stroke="#000" stroke-width="2.600"/><path d="M42 68v14q8 7 16 0V68" fill="#fff" stroke="#000" stroke-width="2.600"/></svg>` : '')
+    return (body ? `<svg width="100" height="400" viewBox="0 0 100 400"><path d="M50 400H6V132C6 92 20 82 50 82s44 10 44 50V400z" fill="${LOOKS[this.who].top}" stroke="#000" stroke-width="2.600"/><path d="M42 68v14q8 7 16 0V68" fill="#fff" stroke="#000" stroke-width="2.600"/></svg>` : '')
       + `<g transform="translate(${(x * 3).toFixed(2)} ${(y * 1.8).toFixed(2)}) rotate(${(x * 3).toFixed(2)} 50 80)">${headArt(this.who, 'front', this.face, { dx: x * (this.who === 'kai' ? 2.6 : this.who === 'milo' ? 3.6 : 4.6), // a beard cannot slide far across a face
          dy: y * (y > 0 ? 6 : 5), bow: y * .4, blink: this.blinks < 0, open: this.open }).replace(EDGED, '')}</g>`;
   }
@@ -128,10 +128,10 @@ class Bust {
   if (!still) frames.push((now, dt) => {
     since += dt;
     if (!seen(box)) return;
-    const watched = now - hand.at < 2600, at = walls.map(w => w.getBoundingClientRect()), over = watched ? at.findIndex(r => hand.x >= r.left && hand.x < r.right && hand.y > r.top - 40 && hand.y < r.bottom) : -1;
+    const watched = now - hand.at < 2600, at = walls.map(w => w.getBoundingClientRect()), over = watched ? at.findIndex(r => hand.x >= r.left && hand.x < r.right && hand.y > r.top - r.width * .28 && hand.y < r.bottom) : -1;
     if ((talk += dt) > 3.4) { talk = 0; speaker = (speaker + 2) % cast.length; }
     cast.forEach((b, i) => {
-      const r = at[i], cx = r.left + r.width / 2, cy = r.top + r.width * .55;
+      const r = at[i], cx = r.left + r.width / 2, cy = r.top + r.width * .08;
       let x = 0, y = .1;
       b.open = 0; b.face = REST[b.who];
       if (watched) {

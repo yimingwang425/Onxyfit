@@ -55,17 +55,18 @@
 
   /* ---- first screen: five faces that look back */
   .hero { display: flex; flex-direction: column; min-height: min(calc(100svh - 64px), 1040px); overflow: clip; }
-  .hero .in { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: 24px clamp(32px, 5vw, 80px); align-items: end; width: 100%; padding-block: clamp(20px, 3vw, 44px) 0; }
+  .hero .in { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: 24px clamp(32px, 5vw, 80px); align-items: end; width: 100%; padding-block: clamp(20px, 3vw, 44px) 8vw; } /* below: room for the heads */
   .hero p { font-size: 18px; line-height: 1.55; color: var(--ink2); }
   .cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
   .cta .pill { min-height: 54px; padding: 0 28px; border-radius: 27px; font-size: 17px; }
-  .walls { flex: 1; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); min-height: 400px; margin-top: clamp(64px, 6.4vw, 104px); }
-  .wall { position: relative; display: block; background: var(--c); text-decoration: none; z-index: var(--z); clip-path: inset(-60% -20% 0 -20%); } /* hair may lean over the neighbour, shoulders may not */
+  .walls { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); height: 27vw; min-height: 290px; margin-top: auto; }
+  .wall { position: relative; display: block; margin-top: var(--d); background: var(--c); text-decoration: none; z-index: var(--z); clip-path: inset(-60% -20% 0 -20%); } /* hair may lean over the neighbour, shoulders may not */
   .wall:focus-visible { outline-offset: -8px; outline-color: #000; }
-  .wall svg { position: absolute; top: -4.4vw; left: 0; width: 100%; overflow: visible; }
+  .wall svg { position: absolute; top: -6.2vw; left: 14%; width: 72%; overflow: visible; }
+  .wall:nth-child(1) { --d: 2.6vw; } .wall:nth-child(2) { --d: 6.4vw; } .wall:nth-child(3) { --d: 0vw; } .wall:nth-child(4) { --d: 4.6vw; } .wall:nth-child(5) { --d: 7.6vw; } /* five heights, like people */
   .wall svg svg { position: static; overflow: hidden; }
-  .wall > span { position: absolute; left: 12%; right: 12%; bottom: clamp(18px, 2.4vw, 40px); display: block; color: #000; text-align: center; font: 700 clamp(17px, 1.42vw, 23px)/1.25 var(--big); letter-spacing: -.01em; text-wrap: balance; }
-  .wall b { display: block; margin-bottom: 6px; font-size: 15px; font-weight: 600; letter-spacing: 0; }
+  .wall > span { position: absolute; left: 12%; right: 12%; bottom: clamp(18px, 2.4vw, 40px); display: block; color: #000; text-align: center; font: 700 clamp(14px, 1.42vw, 23px)/1.25 var(--big); letter-spacing: -.01em; text-wrap: balance; }
+  .wall b { display: block; margin-bottom: 6px; font-size: clamp(13px, 1.05vw, 16px); font-weight: 600; letter-spacing: 0; }
   @keyframes rise { from { transform: translateY(102%); } }
   .live .wall { animation: rise .9s var(--out) backwards; animation-delay: calc(var(--i) * 60ms); }
 
@@ -161,9 +162,12 @@
     .qr { display: none; }
   }
   @media (max-width: 860px) and (orientation: portrait) {
-    .wall svg { top: -7vw; }
-    .walls { grid-template-columns: repeat(6, minmax(0, 1fr)); grid-template-rows: 1.25fr 1fr; min-height: max(400px, 98vw); margin-top: calc(11vw + 6px); }
+    .hero .in { padding-bottom: 0; }
+    .wall svg { top: -8.4vw; left: 10%; width: 80%; }
+    .wall:nth-child(1) { --d: 0vw; } .wall:nth-child(2) { --d: 5vw; } .wall:nth-child(n+3) { --d: 0vw; } /* the second row stands close to the first */
+    .walls { grid-template-columns: repeat(6, minmax(0, 1fr)); grid-template-rows: 1.25fr 1fr; flex: 1; height: auto; min-height: max(380px, 98vw); margin-top: 18vw; }
     .wall { grid-column: span 2; }
+    .wall:nth-child(-n+2) svg { top: -11.6vw; left: 14%; width: 72%; }
     .wall:nth-child(-n+2) { grid-column: span 3; }
     .wall:nth-child(-n+2) > span { bottom: 12vw; }
     .live #today .in { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); padding-block: 36px 0; }

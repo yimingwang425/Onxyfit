@@ -58,7 +58,7 @@ Offline results, with misses included. Method, intervals and history are in [doc
 | Coach's note that explains a pattern found, holdout | 100% (30/30; 95% CI 89–100%); 3% of unrelated notes linked (1/34; 95% CI 1–15%) |
 | Weekly review: weight really standing still, called "working" (simulated users) | 12–17% at weeks 3–4, about 8% at week 6. **The weak spot** |
 | Squad chat: messages that mean danger, caught, third holdout set | 29/29 (95% CI 88–100%), 0/40 false alarms; **the first two sets missed the bar** |
-| Squad partners told apart with names hidden, second holdout | 90% (bar 85%; the first version had 78%); **facts wrong in about 5% of lines and one private note let slip, both miss the bar** |
+| Squad partners told apart with names hidden, second holdout | 90% (bar 85%; the first version had 78%); **facts wrong in about 4% of lines and one private note let slip, both miss the bar**; both fixed since, not yet measured on new users |
 | Calorie target, median distance from the one a perfect estimate would give, users who follow the plan (simulated, holdout) | 160 kcal at the start, 123 after 4 weeks, 73 after 8, 55 after 26. **A month is not enough**, and we don't claim it |
 | Coach cost (v1 run) | About $0.34 per 1,000 messages |
 

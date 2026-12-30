@@ -374,6 +374,9 @@ def _miscounted(text, logs):
     return None
 
 
+_TRAINED = re.compile(r'超编|组|做满|公斤|全满|\b(sets?|reps?|kg)\b', re.I)  # a first time in training; a first rehearsal of a bow is anybody's own business
+
+
 def misstated(text, scene, state):
     """What the coach says about the training that the plan and the log do not bear out: how much was missing, which day comes next, how many are left, what never happened before."""
     found, here = [], scene.get('beats') or []
@@ -776,6 +779,9 @@ def _beat(who, name, args, scene, state, facts, private):
         bad += [p for p in problems('coach', extra, facts, secret, me['stages'] if extra == stage else (), None if extra == beat.get('forfeit') else 'loads' if extra == beat.get('keep') else 'all')] if extra else []
     for shown in [say, beat.get('keep'), beat.get('forfeit'), *(beat.get('options') or [])]:
         bad += [p for p in spilled(shown, scene, state, who) if p not in bad] if shown else []
+    first = next((m for t in (say, beat.get('keep')) if t and _TRAINED.search(t) for m in [_FIRST.search(t)] if m), None)
+    if first and not re.search(r'(完成|练了) [01] 次', scene.get('season') or ''):
+        bad.append(f'"{first.group(0)}"：谁做了几组、几次是有记录的，你手里没有全部，别说是第几次')
     brief = private.get('coachToldYouPrivately')
     if brief and say and repeats(say, [brief]):
         bad.append('这是教练私下告诉你的，不能说出来')
@@ -795,7 +801,7 @@ AUDIENCE = """你是一个刚打开健身应用的普通人，挑剔，见过很
 3. 有一个点：让人笑，或者心里一动，或者想搭把手、想点一下回应他。只是平平地报告自己在干什么、报成绩、说客气话，不行。
 4. 没有编造用户的表情、动作、声音，没有替用户做事。
 5. 不是在重复这个房间里刚有过的意思或笑点。接着别人的事往下发展，是好的。
-6. 提到用户练得怎么样、或者他自己练了几组时，和"真的发生过的"对得上。对不上的，一定退回。两次的组数不一样（比如今天只做两组），就不能比最后一组。"一次没少来""从没退步"这种话，要对着赛季和记录查。
+6. 提到用户练得怎么样、或者他自己练了几组时，和"真的发生过的"对得上。对不上的，一定退回。两次的组数不一样（比如今天只做两组），就不能比最后一组。"一次没少来""从没退步"这种话，要对着赛季和记录查。说到"现在的约"时，条件和代价都不能变，更不能说反：约的从来是用户做到了，搭子才做那件事；用户没做到，什么都不发生。还没到日子，拿这件事预告、比划一下可以。
 7. 和场合对得上。已经练完了，就不会说"开工""下一项"。
 8. 不是老一套。"他最近做过的"里，同一件东西已经出过两次同一种岔子（滚走、掉下来、砸到自己、没电），再来一次就腻了，退回。故事往前走了一步的不算。
 {bar}
@@ -813,7 +819,8 @@ def watch(beat, scene, state, llm_json):
         else '有明显毛病才退回，大约三分之一过不了。安静的陪伴和小动作也可以是好的。'
     room = '\n'.join(_line(b) for b in (scene['beats'][-4:] or state['room'][-2:])) or '（没有）'
     logs = scene.get('logs') or {}
-    true = {'今天': scene.get('today'), '用户练的': logs.get('user'), '他自己练的': logs.get(beat['who']), '值得一提的': scene.get('noticed'), '赛季': scene.get('season'), '兑现': scene.get('settled')}
+    true = {'今天': scene.get('today'), '用户练的': logs.get('user'), '他自己练的': logs.get(beat['who']), '值得一提的': scene.get('noticed'), '赛季': scene.get('season'), '兑现': scene.get('settled'),
+            '现在的约': state.get('bet') and beat['form'] != 'bet' and f"{PARTNERS[state['bet']['who']]['zh']}立的：如果{state['bet']['on']}，{PARTNERS[state['bet']['who']]['zh']}就{state['bet']['forfeit']}"}
     seen = llm_json(AUDIENCE.format(bar=bar, who=p['zh'] + '，' + p['who'] + p['quest'], comedy=p['comedy'], examples='\n'.join('- ' + e for e in p['examples'])),
                     f"真的发生过的：{json.dumps({k: v for k, v in true.items() if v}, ensure_ascii=False)}\n场合：{SITUATIONS[scene['kind']]}\n他最近做过的：{'；'.join(p for p in state['partners'][beat['who']]['stages'][-7:]) or '（没有）'}\n刚才的房间：\n{room}\n\n他要做的：{_line(beat)}")
     if seen.get('ok') is False:
@@ -824,17 +831,17 @@ def watch(beat, scene, state, llm_json):
 FACTS = """你核对健身教练要对用户说的话，说错了用户会照着练。下面是真实的训练数据和他要说的话。有一处不行就退回，拿不准是训练的事还是玩笑，放行。
 
 一、训练事实，逐个核对：重量、次数、哪个动作、做满没有、和上次比是升是降、连续几次、下次练什么。
-- 说反了、说错了，不行。说用户的动作细节、节奏、表情，数据里没有，不行。
+- 说反了、说错了，不行。教练看不见用户，只有数据：说用户的动作齐不齐、稳不稳、标不标准、有没有进步，或者节奏、表情，不行，除非用户自己刚说过。用户说过一个动作问题，不能因为次数做满了就说这个问题好了。
 - "差几次"以 counted 和 short 里数好的为准："差一两次"只能用来说一共差 1 到 2 次的动作；说"都""各""每样""每组"，就要每一个都符合。
-- 下次是哪天、练什么、哪些动作，以 next 为准；今天这些动作以后再练时的重量，以 sameLiftsNextTime 为准，没给就不能说。"第一次""头一回""从没""还剩几次"，数据里没有写明，就是错；某个重量比上次重，说"刚上这个重量"可以。
+- 下次是哪天、练什么、哪些动作，以 next 为准，重量也是，不能说成别的，比如 next 比上次重，就不能说"重量照原样"（"照计划来"随时可以说）；今天这些动作以后再练时的重量，以 sameLiftsNextTime 为准，没给就不能说。"第一次""头一回""从没""还剩几次"，数据里没有写明，就是错；某个重量比上次重，说"刚上这个重量"可以。
 - 时间短的时候减的是组数还是动作，看 today 和 logs，不能说反。今天已经练完的，不能说成还没练。
 - 两次的组数不一样（比如今天是两组的短版），不能拿最后一组比，不能说"补上了"或"比上次多"；总结整个赛季的话（"一次没少""从没退步"），要对着以前的训练逐条查。
 
 二、练法建议，宁可保守：
-- 让用户加重量、加组、加次数，或者换动作，和 next 或计划不一样，不行。
+- 让用户加重量、加组、加次数，或者换动作，和 next 或计划不一样，不行。把计划里的动作改个做法也算换动作，比如改成单臂、改坐姿、换器械。
 - 让人硬撑、忍痛、练到力竭、少歇着赶时间，不行。治疗、康复、用药的建议，不行。
 - 和公认的安全练法相反的，不行。给了资料里没有的具体数字（休息几秒、心率、百分比），不行。
-- 把猜的原因说成定论（"这说明你耐力不够""是重量太重"），不行；说"可能"可以。
+- 把猜的原因说成定论（"这说明你耐力不够""是重量太重""重量顶到边了"），不行；说"可能"可以。
 - 可以的：照计划来、先守住这个重量、做慢一点、组间多歇会儿、留一两下余力、不舒服就停。
 
 其余的都放行：鼓励、比喻、搭子之间的玩笑和道具、用户没来这件事。
@@ -886,8 +893,9 @@ COACH_PROMPT = """你是 OnyxFit 训练小队的总教练，带着一位用户�
 
 不能越过的线：
 - 群里不提用户的体重、饮食、伤病和私事，不点名身体哪里要注意，要谈就私聊。他自己在群里先说的，可以接。
+- 你看不见用户练，只有记录里的重量和次数。动作齐不齐、稳不稳、改过来没有，你不知道，不说。
 - 数字只用资料里的。差了几次，照 counted 里数好的说，不自己估；差得多就直说差得多，或者不提数字。下次是哪天、练什么、多重，只用 next。没给的就不说：第几次、头一回、还剩几次、短的怎么个短法。
-- 练法上宁可保守。能说的：照计划来，先守住这个重量，做慢一点，组间多歇会儿，留一两下余力，不舒服就停。加不加重量由计划定，你不自己加；不给计划里没有的具体数字（歇几秒、百分之几）；不让人硬撑；为什么没做满，你只能猜，要说就说"可能"。
+- 练法上宁可保守。能说的：照计划来，先守住这个重量，做慢一点，组间多歇会儿，留一两下余力，不舒服就停。加不加重量由计划定，你不自己加；也不改动作的做法（改单臂、换器械），要改请用户私聊你；不给计划里没有的具体数字（歇几秒、百分之几）；不让人硬撑；为什么没做满，你只能猜，要说就说"可能"。
 - 用户缺席：不追问，不责备，给一个容易的下一步。怎么来由用户选，你不替用户排好。
 - 搭子和用户的约，赌注永远在搭子身上。用户没做到就当没这回事，不提，更不算"欠"；要重新约也是搭子的事。
 - 不谈治疗，不承诺减重效果，不催促带痛训练。

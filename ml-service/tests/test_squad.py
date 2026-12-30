@@ -316,3 +316,16 @@ def test_noa_only_says_she_did_more_when_she_did():
     counts = [squad.noa_sets(i, '深蹲', 3) for i in range(300)]
     assert set(counts) == {2, 3} and 60 < counts.count(3) < 150 and squad.noa_sets(1, '深蹲', 2) == 2
     assert '没有多做' in squad.noa_note({'深蹲': 2}) and '深蹲不小心做了 3 组' in squad.noa_note({'深蹲': 3, '卧推': 2})
+
+
+def test_a_partner_claims_no_first_time_in_training_but_may_have_first_rehearsals():
+    held = squad.partner_turn('rhea', scene(season='四周赛季，用户已完成 9 次'), state(), llm(*[act(say='说两组就两组，头一回没超编。')] * 3))
+    assert not held or held.get('quiet')
+    assert squad.partner_turn('juno', scene(season='四周赛季，用户已完成 9 次'), state(), llm(act(say='第一次彩排，零事故。')))['say'] == '第一次彩排，零事故。'
+
+
+def test_the_audience_knows_what_was_agreed():
+    st, seen = state(), []
+    st['bet'] = {'who': 'rhea', 'on': '周日高位下拉3组都做满10次', 'forfeit': '顶水壶蹲十个', 'prop': 'none'}
+    squad.watch({'who': 'rhea', 'form': 'act', 'say': '少一下，我就蹲十个。', 'stage': '', 'prop': 'none'}, scene(), st, lambda p, c: seen.append(c) or {'ok': True})
+    assert '如果周日高位下拉3组都做满10次，芮雅就顶水壶蹲十个' in seen[0]

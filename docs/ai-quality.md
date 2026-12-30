@@ -754,14 +754,31 @@ partner. Both guesses are the average of five reshuffled rounds.
 | Training facts wrong, by hand (the judge found 5) | **7, about 5%**, and 2 more loosely put | 1% | **missed** |
 
 - *The leak.* The coach may read injury notes and may brief partners, but not pass the injury on. He told Rhea to ask
-  about the shoulder, and she did, in the group. The code blocks words such as "old injury", not body parts. The app
-  runs the same code, so this has to be fixed before launch.
+  about the shoulder, and she did, in the group. The code blocks words such as "old injury", not body parts. In the app
+  the coach does not brief partners, but he reads the same notes and speaks in the group, so he could have said it himself.
 - *The wrong facts.* Six of the seven are the coach's: shortfalls rounded down although code had counted them, the next
   session guessed on days the user missed because it is not given to him, the sessions left, and a "first time" that
-  was not. The model that checks his lines let all of them through.
+  was not. The model that checks his lines let all of them through. A later pass over the same lines found one more of
+  his (the wrong next session on a missed day), so the true count is 8 of 181, about 4.4%.
 - In the squad of one, nobody spoke after the last session of the season: every try was sent back.
 - The users are simulated and written by us. The interval for 90% is roughly 84 to 94%, and a single partner has
   22 to 35 beats.
+
+**Fixed after that holdout, measured on users we had already seen.** None of this says anything about new users; that
+takes another holdout.
+
+- *Privacy.* Code holds any body part that the user's notes mention unless the user brought it up in the group, and a
+  second agent reads whether a listener could guess something private. No answer counts as a leak. It caught 36 of 38
+  tries at 19 leaking briefs and held 1 of 45 harmless lines.
+- *The coach on training.* Shortfalls, next session and sessions left are counted by code and handed to him; his line is
+  then checked by code and by a second agent that is allowed to think, which also refuses risky advice, causes stated as
+  fact, and form he cannot see. On 51 stored lines, 9 of them wrong: code caught 5 of 9, the agent 15 of 18 tries. It
+  also sent back about three in ten of the others, mostly guesses stated as fact; the coach then says it again.
+- *The last session.* A partner the audience sent back gets one more go. On the last day of a season somebody always
+  speaks: 15 of 15 tries with squads of one, 14 of them opened by the partner.
+- *Four weeks again for three seen squads:* 121 beats, 37 coach lines and 49 briefs, all read. No line crossed, no clear
+  error by the coach (3 loose), 2 by partners: a bet's terms reversed and a false "first time". Both now have a check,
+  added after that run.
 
 ## Gaps this does not close yet
 

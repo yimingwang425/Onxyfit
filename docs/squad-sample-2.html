@@ -75,11 +75,11 @@ var Squad = (() => {
   };
   var dot = (p, q) => p[0] * q[0] + p[1] * q[1] + p[2] * q[2];
   var LOOKS = {
-    milo: { top: "#F2B84B", height: 0.94, wide: 0.9, shorts: true, shoe: "#fff", tempo: 1, size: 0.85, slump: 5, snap: 0.3 },
+    milo: { top: "#F2B84B", height: 0.94, wide: 0.9, shorts: true, shoe: "#fff", tempo: 0.95, size: 0.85, slump: -4, snap: 0.6, manner: "drill" },
     rhea: { top: "#D9563F", height: 1.03, wide: 0.94, shorts: false, shoe: "#fff", tempo: 0.72, size: 0.8, slump: -3, snap: 1 },
     juno: { top: "#3E7BFA", height: 0.98, wide: 1, shorts: false, shoe: "#F2B84B", tempo: 0.8, size: 1.25, slump: 0, snap: 0.7 },
     kai: { top: "#3E9B6E", height: 1.06, wide: 1.16, shorts: true, shoe: "#000", tempo: 1.75, size: 1, slump: 0, snap: 0 },
-    noa: { top: "#8A6BD1", height: 1, wide: 0.96, shorts: false, shoe: "#fff", tempo: 1.2, size: 0.85, slump: 11, snap: 0.1 },
+    noa: { top: "#8A6BD1", height: 1, wide: 0.96, shorts: false, shoe: "#fff", tempo: 1.2, size: 0.85, slump: 15, snap: 0.1, manner: "limp" },
     coach: { top: "#000", height: 1.08, wide: 1.1, shorts: false, shoe: "#fff", tempo: 1, size: 0.9, slump: -2, snap: 0.4 }
   };
   var STAND = {
@@ -384,6 +384,9 @@ var Squad = (() => {
     metronome: { foot: 3, art: `<path d="M-8-26H8L13 3H-13z" fill="#d9a066" ${S} stroke-width="2.400"/><path d="M-9-4H9" ${S} stroke-width="1.600"/><path d="M0-5L6-32" ${S} stroke-width="2"/><circle cx="4" cy="-22" r="2.800"/>` },
     stopwatch: { foot: 9, art: `<circle r="10" fill="#fff" ${S} stroke-width="2.600"/><path d="M0-10v-5M-3-15h6M0 0V-6M0 0l4 2" fill="none" ${S} stroke-width="2"/>` },
     laptop: { foot: 3, art: `<path d="M-19-22H19V1H-19z" fill="#d8d8d8" ${S} stroke-width="2.400"/><path d="M-13-15H6M-13-10H11M-13-5H2" ${S} stroke-width="1.400"/><path d="M-24 2H24l-3 5h-42z" fill="#fff" ${S} stroke-width="2.200"/>`, broken: `<path d="M-22 0H22v6H-22z" fill="#d8d8d8" ${S} stroke-width="2.400"/><path d="M-22 3H22" ${S} stroke-width="1.200"/>` },
+    two_dumbbells: { foot: 17, art: `<g transform="translate(2 -9)">${BELL}</g><g transform="translate(-2 8)">${BELL}</g>` },
+    dumbbell_pile: { foot: 9, art: `<g transform="translate(-14 0)">${BELL}</g><g transform="translate(16 0)">${BELL}</g><g transform="translate(1 -16)">${BELL}</g>` },
+    wall_clock: { foot: 20, art: `<circle r="20" fill="#fff" ${S} stroke-width="3.600"/><path d="M0 0V-13M0 0l8 5" ${S} stroke-width="2.700"/>` },
     phone: { foot: 9, art: `<rect x="-6" y="-11" width="12" height="21" rx="2.500" ${S} stroke-width="2"/><rect x="-4.500" y="-8" width="9" height="14" fill="#fff"/>` },
     megaphone: { foot: 6, art: `<path d="M-6-5L20-16V12L-6 2z" fill="#fff" ${S} stroke-width="2.400"/><path d="M-2 3v8" ${S} stroke-width="4"/>` },
     balloon: { foot: 4, art: `<path d="M0 0q8-22 0-46" fill="none" ${S} stroke-width="1.500"/><ellipse cy="-62" rx="15" ry="18" fill="#D9563F" ${S} stroke-width="2.400"/><path d="M-6-70q2-4 6-4" fill="none" stroke="#fff" stroke-width="2.200" stroke-linecap="round"/>` },
@@ -429,7 +432,7 @@ var Squad = (() => {
     machine: { reach: 0, back: true, wide: 130, art: (_f, t) => `<path d="M50 0V-206H-6M36 0h28" fill="none" ${S} stroke-width="6"/>${t === "busy" ? "" : `<path d="M0-206v30" stroke="#000" stroke-width="2"/><path d="M-36-168q36-16 72 0" fill="none" ${S} stroke-width="5"/>`}${[0, 1, 2, 3, 4].map((i) => `<rect x="39" y="${-60 + i * 11}" width="22" height="9" fill="${i < 2 ? "#fff" : "#999"}" ${S} stroke-width="1.800"/>`).join("")}` },
     legpress: { reach: 0, wide: 164, art: (f) => `<g transform="scale(${f} 1)"><path d="M-58 0H78M-46 0L-62-58M14-2V-32M70-2V-85" fill="none" ${S} stroke-width="6"/><path d="M14-32L70-85" ${S} stroke-width="5"/><path d="M-56-20h40" ${S} stroke-width="10"/></g>` },
     scale: { reach: 0, wide: 50, top: 9, art: () => `<path d="M-24-9H24L27 0H-27z" fill="#fff" ${S} stroke-width="2.600"/><path d="M-8-5H8" ${S} stroke-width="2"/>` },
-    mat: { reach: 0, wide: 150, art: () => `<path d="M-74-8H66L74 8H-66z" fill="#cfe3d8" ${S} stroke-width="2.400"/>` },
+    mat: { reach: 0, wide: 150, art: (_f, t) => t === "lifted" ? `<path d="M-14-8H66L74 8H-24z" fill="#cfe3d8" ${S} stroke-width="2.400"/><path d="M-14-8Q-30-14-26-36L-36-22Q-40-2-24 8z" fill="#a9c9b8" ${S} stroke-width="2.400"/>` : `<path d="M-74-8H66L74 8H-66z" fill="#cfe3d8" ${S} stroke-width="2.400"/>` },
     carpet: { reach: 0, wide: 170, art: () => `<path d="M-86-8H78L86 8H-78z" fill="#D9563F" ${S} stroke-width="2.400"/>` },
     hoop: { reach: 40, wide: 60, art: () => `<ellipse rx="34" ry="11" fill="none" stroke="#000" stroke-width="2.400" stroke-dasharray="6 5"/>` },
     podium: { reach: 0, wide: 150, top: 34, art: () => `<path d="M-72 0V-20H-24V-34H24V-14H72V0z" fill="#fff" ${S} stroke-width="3"/><path d="M-24-20V0M24-14V0" ${S} stroke-width="2"/>${lines("1", 2, 17, -16)}<g transform="translate(-48 0)">${lines("2", 2, 11, -9)}</g><g transform="translate(48 0)">${lines("3", 2, 9, -7)}</g>` },
@@ -450,12 +453,12 @@ var Squad = (() => {
     const y = mix(60, 86, u), z = mix(22, 50, u);
     return { footL: [9, y, z], footR: [-9, y - 3, z], heel: -1, knees: 0.1 };
   };
-  var HEAVY = ["dumbbell", "kettlebell"];
+  var HEAVY = ["dumbbell", "kettlebell", "two_dumbbells", "dumbbell_pile"];
   var SMALL = ["trophy", "medal", "water", "cup", "coin", "egg", "notebook", "laptop", "jar", "metronome", "flower", "stopwatch", "calculator"];
   var WEIGHTS = ["barbell", "barbell_back", "dumbbells", "pulley"];
-  var ONE_THING = ["walk", "run", "tiptoe", "turn", "step_back", "stomp", "jog", "spin", "jump", "climb", "step_down", "stand", "get_up", "pop_up", "sit", "lie", "crouch", "kneel", "bow", "nod", "shake_head", "look", "peek", "ignore", "sway", "tremble", "sigh", "sleep", "wait", "stay", "freeze", "dance", "say", "blow", "read", "cheer"];
+  var ONE_THING = ["walk", "run", "tiptoe", "turn", "step_back", "stomp", "jog", "spin", "jump", "climb", "step_down", "stand", "get_up", "pop_up", "sit", "lie", "crouch", "kneel", "bow", "nod", "shake_head", "look", "peek", "ignore", "sway", "tremble", "sigh", "sleep", "wait", "stay", "freeze", "dance", "say", "blow", "read", "cheer", "attention", "tread", "pace_out", "scoot", "slide_down", "roll_over", "feet_up", "tap_foot", "mimic", "rest_head"];
   var UPON = ["podium", "box", "scale"];
-  var WITH_IT = ["put_down", "place", "hold", "hug", "show", "raise", "give", "throw", "toss", "drop", "wear", "put_on", "balance", "fall", "trip", "type", "unroll", "write", "take", "pick_up", "train", "flip", "hide", "shout", "close", "lower", "measure"];
+  var WITH_IT = ["put_down", "place", "hold", "hug", "show", "raise", "give", "throw", "toss", "drop", "wear", "put_on", "balance", "fall", "trip", "type", "unroll", "write", "take", "pick_up", "train", "flip", "hide", "shout", "close", "lower", "measure", "reach", "drag", "look_under"];
   var clone = (p) => ({ ...p, footL: [...p.footL], footR: [...p.footR], handL: [...p.handL], handR: [...p.handR] });
   var clamp = (v, a, b) => Math.min(b, Math.max(a, v));
   var FASTEST = 420;
@@ -500,6 +503,9 @@ var Squad = (() => {
       ear: () => T(26, 68, 4),
       nape: () => T(12, 60, -16),
       chin: () => T(3, 49, 21),
+      pocket: () => T(15, -3, 7),
+      cheek: () => T(17, 54, 15),
+      wall: () => T(20, 52, 40),
       up: () => T(17, 106, 5),
       upout: () => T(44, 92, 4),
       out: () => T(66, 36, 4),
@@ -542,7 +548,7 @@ var Squad = (() => {
       this.holding = {};
       this.pose = clone(STAND);
       this.pose.x = home;
-      Object.assign(this.pose, this.rest());
+      Object.assign(this.pose, this.rest(), this.feet());
       this.resolve();
     }
     /** How this one stands when nothing is asked of it. */
@@ -556,7 +562,12 @@ var Squad = (() => {
         return { hip, back, pitch, headPitch };
       }
       const s = this.look.slump;
-      return { pitch: s * 0.7, headPitch: s * 0.7, hip: 73 - Math.max(0, s) * 0.15, back: Math.max(0, s) * 0.3 };
+      return { pitch: s * 0.7, headPitch: s * 0.7, hip: 73 - Math.max(0, s) * 0.15, back: Math.max(0, s) * 0.3, ...this.look.manner === "limp" ? { side: 5, headRoll: -8, hip: 70 } : {} };
+    }
+    /** Where the feet are when this one just stands. */
+    feet() {
+      const m = this.look.manner;
+      return m === "drill" ? { footL: [6, 4, 0], footR: [-6, 4, 0] } : m === "limp" ? { footL: [13, 4, 6], footR: [-9, 4, -2] } : { footL: [10, 4, 0], footR: [-10, 4, 0] };
     }
     resolve() {
       this.pose.handL = hand(this.pose, this.hl, 1, this.look.wide);
@@ -565,8 +576,12 @@ var Squad = (() => {
     /** Moves to a changed posture in `d` seconds, at this character's own speed. */
     to(d, patch, o = {}) {
       const from = clone(this.pose), { hl: wantL, hr: wantR, ...rest } = patch, hl = this.locked ? void 0 : wantL, hr = this.locked ? void 0 : wantR, before = d * (o.raw ? 1 : this.look.tempo);
+      for (const k of Object.keys(rest)) if (rest[k] === void 0) delete rest[k];
       if (this.leant && rest.pitch !== void 0) rest.pitch = Math.min(rest.pitch, -24);
       Object.assign(this.pose, rest);
+      if (rest.pitch !== void 0 && Math.abs(this.pose.tilt) > 45) this.pose.pitch = this.pose.tilt < 0 ? Math.max(0, rest.pitch) : Math.min(0, rest.pitch);
+      if (rest.headPitch !== void 0 && Math.abs(this.pose.tilt) > 45) this.pose.headPitch = this.pose.tilt < 0 ? Math.max(0, rest.headPitch) : Math.min(4, rest.headPitch);
+      if (this.posture === "flop" && rest.hip === void 0 && rest.pitch !== void 0) this.pose.pitch = clamp(rest.pitch, 104, 126);
       const seen = (h) => this.leant && (h === "upout" || h === "up") ? [22, 118, 46] : h;
       if (hl !== void 0) this.hl = seen(hl);
       if (hr !== void 0) this.hr = seen(hr);
@@ -594,6 +609,10 @@ var Squad = (() => {
         yaw = Math.sin(yaw * DEG) > 0 ? 90 : -90;
       }
       if (this.leant) return this.to(d, { headYaw: clamp(yaw - this.pose.yaw, -55, 55), headPitch: 14 });
+      if (this.look.manner && ["sit", "seat"].includes(this.posture) && Math.abs(Math.sin(yaw * DEG)) < 0.75) {
+        const s = Math.sign(Math.sin(this.pose.yaw * DEG)) || 1, y2 = 52 * s;
+        return this.to(d, { yaw: y2, headYaw: clamp(yaw - y2, -62, 62) });
+      }
       let y = yaw;
       while (y - this.pose.yaw > 180) y -= 360;
       while (y - this.pose.yaw < -180) y += 360;
@@ -624,13 +643,15 @@ var Squad = (() => {
     return v;
   };
   var POSTURES = {
-    stand: (a) => ({ ...a.rest(true), y: 0, tilt: 0, roll: 0, side: 0, twist: 0, headYaw: 0, headRoll: 0, footL: [10, 4, 0], footR: [-10, 4, 0], knees: 0.15, heel: 0 }),
+    stand: (a) => ({ y: 0, tilt: 0, roll: 0, side: 0, twist: 0, headYaw: 0, headRoll: 0, knees: 0.15, heel: 0, ...a.rest(true), ...a.feet() }),
     crouch: () => ({ tilt: 0, roll: 0, hip: 26, back: 12, pitch: 30, side: 0, twist: 0, headPitch: -16, footL: [14, 4, 3], footR: [-14, 4, 3], knees: 0.55, heel: 0, hl: "knee", hr: "knee" }),
-    sit: (a) => ({ y: 0, tilt: 0, roll: 0, hip: 13, back: 4, pitch: 6 + Math.max(0, a.look.slump), side: 0, twist: 0, headPitch: a.look.slump * 0.5, footL: [-13, 6, 25], footR: [13, 6, 30], knees: 1, heel: 0, hl: [28, 18, 22], hr: [28, 18, 22] }),
-    seat: (a) => ({ tilt: 0, roll: 0, hip: 42, back: 0, pitch: 4 + Math.max(0, a.look.slump), side: 0, twist: 0, headPitch: a.look.slump * 0.5, footL: [12, 4, 32], footR: [-12, 4, 32], knees: 0.25, heel: 0, hl: [14, 46, 24], hr: [14, 46, 24] }),
+    sit: (a) => a.look.manner === "drill" ? { y: 0, tilt: 0, roll: 0, hip: 24, back: 8, pitch: -3, side: 0, twist: 0, headPitch: 0, headRoll: 0, footL: [8, 5, -36], footR: [-8, 5, -36], knees: 0, heel: 0, hl: [13, 30, 24], hr: [13, 30, 24] } : a.look.manner === "limp" ? { y: 0, tilt: 0, roll: 0, hip: 12, back: 6, pitch: -16, side: 6, twist: 0, headPitch: 30, headRoll: -12, footL: [20, 6, 58], footR: [-14, 6, 62], knees: 0.3, heel: 0, hl: [27, 6, -20], hr: [27, 6, -20] } : { y: 0, tilt: 0, roll: 0, hip: 13, back: 4, pitch: 6 + Math.max(0, a.look.slump), side: 0, twist: 0, headPitch: a.look.slump * 0.5, footL: [-13, 6, 25], footR: [13, 6, 30], knees: 1, heel: 0, hl: [28, 18, 22], hr: [28, 18, 22] },
+    seat: (a) => a.look.manner === "drill" ? { tilt: 0, roll: 0, hip: 42, back: 0, pitch: -3, side: 0, twist: 0, headPitch: 0, headRoll: 0, footL: [6, 4, 32], footR: [-6, 4, 32], knees: 0, heel: 0, hl: [9, 46, 30], hr: [9, 46, 30] } : a.look.manner === "limp" ? { tilt: 0, roll: 0, hip: 40, back: -8, pitch: -20, side: 5, twist: 0, headPitch: 32, headRoll: -10, footL: [20, 4, 58], footR: [-15, 4, 52], knees: 0.3, heel: 0, hl: [30, 30, 0], hr: [30, 30, 0] } : { tilt: 0, roll: 0, hip: 42, back: 0, pitch: 4 + Math.max(0, a.look.slump), side: 0, twist: 0, headPitch: a.look.slump * 0.5, footL: [12, 4, 32], footR: [-12, 4, 32], knees: 0.25, heel: 0, hl: [14, 46, 24], hr: [14, 46, 24] },
     kneel: () => ({ tilt: 0, roll: 0, hip: 37, back: 0, pitch: 4, side: 0, twist: 0, headPitch: 0, footL: [12, 4, 22], footR: [-11, 5, -30], knees: 0.1, heel: 0 }),
-    lie: () => ({ y: 0, tilt: -90, roll: 0, hip: 72, back: 0, pitch: 0, side: 0, twist: 0, headPitch: 0, headYaw: 0, footL: [10, 4, 0], footR: [-10, 4, 0], knees: 0.15, hl: "side", hr: "side" }),
+    lie: (a) => a.look.manner === "limp" ? { y: 0, tilt: -90, roll: 0, hip: 72, back: 0, pitch: 0, side: 0, twist: 0, headPitch: 0, headYaw: 14, headRoll: 0, footL: [12, 30, 0], footR: [-16, 4, 0], knees: 0.1, hl: [38, 142, 0], hr: "belly" } : { y: 0, tilt: -90, roll: 0, hip: 72, back: 0, pitch: 0, side: 0, twist: 0, headPitch: 0, headYaw: 0, footL: [10, 4, 0], footR: [-10, 4, 0], knees: 0.15, hl: "side", hr: "side" },
     prone: () => ({ y: 0, tilt: 90, roll: 0, hip: 72, back: 0, pitch: 0, side: 0, twist: 0, headPitch: -45, headYaw: 0, footL: [10, 4, 0], footR: [-10, 4, 0], hl: [24, 104, 14], hr: [24, 104, 14] }),
+    flop: (a) => ({ hl: a.hl, hr: a.hr }),
+    // however they fell
     allfours: () => ({ y: 0, tilt: 0, roll: 0, hip: 38, back: 26, pitch: 84, side: 0, twist: 0, headPitch: -50, footL: [10, 5, -52], footR: [-10, 5, -52], knees: 0, hl: [17, 6, 14], hr: [17, 6, 14] })
   };
   var COMFORTABLE = 8.5;
@@ -647,6 +668,9 @@ var Squad = (() => {
       this.spots = {};
       this.insets = [];
       this.board = [];
+      /** When a corner of the mat is off the floor. */
+      this.lifted = [];
+      this.clockGone = Infinity;
       this.box = [0, 0];
       this.tall = 232;
       this.signs = {};
@@ -665,6 +689,8 @@ var Squad = (() => {
       this.signs = {};
       this.cutAt = Infinity;
       this.sled = void 0;
+      this.lifted = [];
+      this.clockGone = Infinity;
       this.missing.length = 0;
       const look = (c) => ({ ...LOOKS[c], tempo: LOOKS[c].tempo * pace });
       const seen = scene.steps.flatMap((s) => [s.who, s.to]).filter((n) => !!n && PARTNERS.includes(n));
@@ -679,6 +705,7 @@ var Squad = (() => {
       for (const said of scene.steps) {
         const step = said.hold ? { ...said, hold: said.hold * pace } : { ...said };
         if (!step.together) start = end;
+        if (step.who === "wall_clock" && !this.things["wall_clock"]) step.who = "clock";
         const began = start, a = this.actors.find((x) => x.id === step.who);
         if (a) {
           a.t = Math.max(a.t, began);
@@ -688,7 +715,12 @@ var Squad = (() => {
           }
           const t0 = a.t;
           a.repeats = step.do === "count" && scene.steps.filter((x) => x.who === step.who && x.do === "count").length > 1;
-          this.perform(a, step);
+          try {
+            this.perform(a, step);
+          } catch {
+            this.missing.push(step.do);
+            a.wait(0.5);
+          }
           a.lastDid = step.do;
           if (step.hold) a.wait(clamp(step.hold, 0, 4));
           if (step.fx) a.fx.push({ t0: step.fx === "impact" || step.fx === "stars" ? Math.max(t0, a.t - 0.9) : t0 + 0.1, t1: a.t + 0.7, v: step.fx });
@@ -804,30 +836,66 @@ var Squad = (() => {
       this.descend(a, x);
       const dx = x - a.pose.x, dz = z - a.pose.z, dist = Math.hypot(dx, dz * 0.6);
       if (dist < 8) return;
-      const run = how === "fast", sneak = how === "sneaky", tired = how === "tired";
-      const speed = run ? 190 : sneak ? 48 : tired ? 58 : 92, d = d0 || clamp(dist / speed, 0.4, 2.6) * Math.sqrt(a.look.tempo);
-      const yaw = Math.abs(dx) < 10 ? dz > 0 ? 0 : 180 : Math.sign(dx) * 90, steps = Math.max(1, Math.round(dist / (run ? 46 : sneak ? 24 : 34)));
-      const stride = run ? 26 : sneak ? 15 : 18, lift = run ? 16 : sneak ? 20 : tired ? 3 : 8, free = { l: a.hl === "side", r: a.hr === "side" };
-      a.turnTo(yaw, 0.22);
-      a.to(d, { x, z, pitch: run ? 16 : sneak ? 14 : tired ? 20 : a.look.slump * 0.7 + 3, ...sneak ? { hl: "chest", hr: "chest" } : {} }, {
+      const run = how === "fast", sneak = how === "sneaky", tired = how === "tired", heel = how === "heel", stiff = how === "stiff", away = how === "back", own = !run && !sneak && !tired && !heel && !stiff;
+      const drill = own && a.look.manner === "drill", limp = (own || tired) && a.look.manner === "limp";
+      const speed = run ? 190 : sneak ? 48 : tired ? 58 : heel ? 40 : stiff ? 60 : limp ? 72 : away ? 66 : 92, d = d0 || clamp(dist / speed, 0.4, 2.6) * Math.sqrt(a.look.tempo);
+      const yaw = (Math.abs(dx) < 10 ? dz > 0 ? 0 : 180 : Math.sign(dx) * 90) + (away ? 180 : 0), steps = Math.max(1, Math.round(dist / (run ? 46 : sneak || heel ? 24 : limp ? 27 : 34)));
+      const stride = (run ? 26 : sneak ? 15 : heel ? 12 : stiff ? 15 : limp ? 14 : drill ? 21 : 18) * (away ? -1 : 1), lift = run ? 16 : sneak ? 20 : heel ? 9 : stiff ? 5 : limp ? 1 : tired ? 3 : drill ? 27 : 8, free = { l: a.hl === "side", r: a.hr === "side" }, apart = heel ? 1.5 : drill ? 6 : 9;
+      a.turnTo(Math.abs(yaw) > 180 ? yaw - 360 * Math.sign(yaw) : yaw, 0.22);
+      a.to(d, { x, z, pitch: run ? 16 : sneak ? 14 : tired ? 20 : limp ? 17 : drill || stiff ? -3 : a.look.slump * 0.7 + 3, ...sneak ? { hl: "chest", hr: "chest" } : heel ? { hl: "out", hr: "out", headPitch: 26 } : limp ? { headPitch: 22 } : {}, ...stiff ? { hip: 73, back: 0, headPitch: 0 } : {} }, {
         raw: true,
         ease: 0,
         extra: (u, _t, p) => {
           const f = u * steps * Math.PI, soft = Math.min(1, Math.sin(Math.PI * u) * 2.2);
-          p.footL = [9, 4 + Math.max(0, -Math.sin(f)) * lift * soft, Math.cos(f) * stride * soft];
-          p.footR = [-9, 4 + Math.max(0, Math.sin(f)) * lift * soft, -Math.cos(f) * stride * soft];
-          p.hip -= (2 + Math.abs(Math.cos(f)) * 3) * soft;
+          p.footL = [apart, 4 + Math.max(0, -Math.sin(f)) * lift * soft, Math.cos(f) * stride * soft];
+          p.footR = [-apart, 4 + Math.max(0, Math.sin(f)) * lift * soft, -Math.cos(f) * stride * soft];
+          if (drill) {
+            p.footL[2] += Math.max(0, -Math.sin(f)) * 10 * soft;
+            p.footR[2] += Math.max(0, Math.sin(f)) * 10 * soft;
+          }
+          if (stiff) {
+            p.side += Math.sin(f) * 9 * soft;
+            p.hip += 2 * soft;
+          } else p.hip -= (drill ? 1 : limp ? 6 : 2 + Math.abs(Math.cos(f)) * 3) * soft;
+          if (limp) {
+            p.side += Math.sin(f) * 6 * soft;
+            p.headRoll += Math.sin(f) * 5 * soft;
+          }
           if (run) p.y += Math.abs(Math.sin(f)) * 7 * soft;
           if (sneak) p.heel = 1;
-          if (free.l && !sneak) p.handL[2] += -Math.cos(f) * (run ? 26 : 15) * soft;
-          if (free.r && !sneak) p.handR[2] += Math.cos(f) * (run ? 26 : 15) * soft;
+          const swing = run ? 26 : drill ? 32 : limp || stiff ? 3 : 15;
+          if (free.l && !sneak && !heel) p.handL[2] += -Math.cos(f) * swing * soft + (limp ? 9 * soft : 0);
+          if (free.r && !sneak && !heel) p.handR[2] += Math.cos(f) * swing * soft + (limp ? 9 * soft : 0);
+          if (drill) {
+            p.handL[1] += Math.abs(Math.cos(f)) * 7 * soft;
+            p.handR[1] += Math.abs(Math.cos(f)) * 7 * soft;
+          }
           if (run) {
             p.handL[1] += 24 * soft;
             p.handR[1] += 24 * soft;
           }
         }
       });
-      a.to(0.15, { ...a.rest(), ...sneak ? { hl: "side", hr: "side" } : {} }, { raw: true, ease: 0 });
+      a.to(0.15, { ...a.rest(), ...a.feet(), ...sneak || heel ? { hl: "side", hr: "side" } : {} }, { raw: true, ease: 0 });
+      if (drill) a.to(0.09, { heel: 1, hip: 76 }, { raw: true }).to(0.09, { heel: 0, hip: 73 }, { raw: true });
+    }
+    /** Pulls a stool or a box along behind, to wherever it is wanted. */
+    haul(a, name, target) {
+      const spot = this.spots[name] ?? this.furnish(name, a), w = target && target !== name ? this.where(target, a) : null, half = SET[name].wide / 2;
+      const end = clamp(w ? target === "mat" ? w.x : w.x - (Math.sign(w.x - spot.x) || 1) * (w.reach ? w.reach + half : half + 30) : spot.x + (spot.x > 0 ? -70 : 70), -140, 140), d = Math.sign(end - spot.x) || 1, gap = half + 26;
+      this.walk(a, spot.x + d * gap, 10);
+      a.turnTo(-90 * d, 0.25).to(0.3, { hip: 56, back: 14, pitch: 38, headPitch: 4, hl: [9, 40, 32], hr: [9, 40, 32] });
+      const far = Math.abs(end - spot.x), t = clamp(far / 50, 0.6, 2.2), steps = Math.max(1, Math.round(far / 22));
+      (spot.mover ??= [{ t0: 0, t1: 0, pos: [spot.x, 0, spot.z] }]).push({ t0: a.t, t1: a.t + t, pos: [end, 0, spot.z], wobble: 1 });
+      spot.x = end;
+      a.to(t, { x: end + d * gap }, { raw: true, ease: 0, extra: (u, _t, p) => {
+        const f = u * steps * Math.PI;
+        p.footL[1] += Math.max(0, Math.sin(f)) * 4;
+        p.footR[1] += Math.max(0, -Math.sin(f)) * 4;
+        p.footL[2] += Math.cos(f) * 10;
+        p.footR[2] -= Math.cos(f) * 10;
+      } });
+      a.to(0.35, { ...a.rest(), back: 0, hl: "side", hr: "side" });
     }
     /** Off the box or podium somebody stands on, before they go anywhere: nobody walks on air. */
     descend(a, x) {
@@ -842,14 +910,24 @@ var Squad = (() => {
         const from = Math.sign(a.pose.x - w.x) || -Math.sign(w.x) || 1, x = w.reach ? w.x + from * w.reach : w.x;
         const z = name === "user" ? 34 : SET[name ?? ""]?.back ? -16 : name === "away" ? -30 : w.reach ? clamp(w.z, -10, 26) : clamp(w.z, -10, 30);
         this.walk(a, x, z, how);
+        if (how === "back") return;
       }
       a.turnTo(this.facing(a, name));
     }
     posture(a, name, d = 0.5, more = {}) {
       if (a.posture === name && !Object.keys(more).length) return;
       if (this.sled?.by === a && name !== "seat") this.sled.t1 = a.t;
+      if (name !== "sit" && name !== "seat") for (const n of Object.keys(this.things)) {
+        const k = this.last(n);
+        if (k.by === a && k.grip === "lap") {
+          const p = this.ahead(a, 34);
+          this.land(n, a.t, [p[0], PROPS[n]?.foot ?? 10, p[2]], { d: 0.25, rot: 0 });
+          delete a.holding.lap;
+        }
+      }
       a.leant = false;
       if (name === "stand" && (a.posture === "lie" || a.posture === "prone")) a.to(0.45, { ...POSTURES["crouch"](a), tilt: 0, y: 0, hl: "floorside", hr: "floorside" });
+      if (name === "stand" && a.look.manner === "limp" && ["lie", "prone", "sit"].includes(a.posture)) a.to(0.4, { hip: 54, back: 16, pitch: 52, side: 0, headPitch: 16, headRoll: 0, footL: [14, 4, 2], footR: [-14, 4, 2], knees: 0.3, ...a.holding.both ? {} : { hl: "knee", ...a.holding.R ? {} : { hr: "knee" } } }).wait(0.15);
       const patch = POSTURES[name](a);
       if ((name === "lie" || name === "prone") && Math.abs(Math.sin(a.pose.yaw * DEG)) < 0.8) {
         a.turnTo(a.home > 0 ? name === "lie" ? 90 : -90 : name === "lie" ? -90 : 90, 0.25);
@@ -862,6 +940,11 @@ var Squad = (() => {
       const free = (h) => ["side", "knee"].includes(String(h)) || Array.isArray(h);
       a.to(d, { ...patch, ...name === "stand" ? { ...free(a.hl) ? { hl: "side" } : {}, ...free(a.hr) ? { hr: "side" } : {} } : { ...a.holding.L || a.holding.both ? { hl: a.hl } : {}, ...a.holding.R || a.holding.both ? { hr: a.hr } : {} }, ...more });
       a.posture = name;
+    }
+    /** Three quarters round, towards the middle of the picture. */
+    aside(a) {
+      const s = Math.sin(a.pose.yaw * DEG);
+      return 52 * (Math.abs(s) > 0.5 ? Math.sign(s) : a.home > 0 ? -1 : 1);
     }
     /** Into the seat of the leg press, feet on the plate. */
     recline(a) {
@@ -926,9 +1009,18 @@ var Squad = (() => {
     }
     // ---------------------------------------------------------------- what people do
     perform(a, s) {
+      if (s.how === "already") {
+        const t = a.t, first = !a.segs.length;
+        this.perform(a, { ...s, how: void 0 });
+        if (first) {
+          a.segs = [];
+          a.t = t + 0.35;
+        }
+        return;
+      }
       if (s.obj === "sign" && s.text) this.signs["sign"] = s.text;
       const how = s.how ?? "", slow = how === "slow" ? 1.8 : how === "fast" ? 0.6 : 1, big = (how === "big" ? 1.35 : how === "small" ? 0.55 : 1) * a.look.size, times = clamp(s.times ?? 0, 0, 8);
-      const obj = s.obj && (PROPS[s.obj] || SET[s.obj]) ? s.obj : void 0, prop = obj && PROPS[obj] ? obj : void 0, target = s.to ?? void 0;
+      const obj = s.obj && (PROPS[s.obj] || SET[s.obj]) ? s.obj : void 0, prop = obj && PROPS[obj] ? obj : void 0, target = s.to === "wall_clock" && !this.things["wall_clock"] ? "clock" : s.to ?? void 0;
       if (s.obj && !obj && s.do !== "train") this.missing.push(s.obj);
       const face = () => {
         if (target) a.turnTo(this.facing(a, target));
@@ -945,12 +1037,28 @@ var Squad = (() => {
         p.pitch += k * 0.6;
       };
       const extra = how === "shaky" ? shaky : void 0;
-      const back = (d = 0.35) => a.to(d, a.posture === "stand" ? { ...a.rest(), side: 0, twist: 0, headYaw: 0, headRoll: 0, back: 0, knees: 0.15, ...this.free(a) } : { headYaw: 0, headRoll: 0, side: 0, headPitch: 0, ...this.free(a) });
+      const back = (d = 0.35) => a.to(d, a.posture === "stand" ? { side: 0, twist: 0, headYaw: 0, headRoll: 0, ...a.rest(), back: 0, knees: 0.15, ...this.free(a) } : { headYaw: 0, headRoll: 0, side: 0, headPitch: 0, ...a.look.manner === "limp" ? { headPitch: a.pose.headPitch > 0 ? a.pose.headPitch : 14 } : {}, ...this.free(a) });
       const big2 = a.holding.both, weight = !!big2 && WEIGHTS.includes(big2);
       a.locked = !!big2 && ONE_THING.includes(s.do);
       if (big2 && !a.locked && !(WITH_IT.includes(s.do) && !weight) && !(s.do === "train")) {
         this.setDown(a, big2);
         up();
+      }
+      if (prop === "wall_clock" && !this.things["wall_clock"] && s.do !== "put_down") {
+        up();
+        this.go(a, "clock");
+        a.turnTo(180, 0.25);
+        a.to(0.35 * slow, { hl: "up", hr: "up", heel: 1, hip: 75, headPitch: -24 });
+        this.clockGone = a.t;
+        this.thing(prop, { t0: 0, t1: 0, hidden: true });
+        this.key(prop, { t0: a.t, t1: a.t, by: a, grip: "both" });
+        a.holding.both = prop;
+        a.wait(0.25).to(0.45, { ...a.rest(), heel: 0, hl: "desk", hr: "desk" });
+        a.turnTo(0);
+        if (["take", "pick_up"].includes(s.do)) {
+          a.wait(0.2);
+          return;
+        }
       }
       switch (s.do) {
         // ---- getting about
@@ -959,7 +1067,74 @@ var Squad = (() => {
         case "tiptoe":
         case "drag": {
           if (prop) this.have(a, prop, "R");
-          this.go(a, target ?? "center", s.do === "run" ? "fast" : s.do === "tiptoe" ? "sneaky" : how);
+          if (s.do === "drag" && obj && SET[obj] && !SET[obj].back) {
+            this.haul(a, obj, target);
+            break;
+          }
+          if (how === "back" && target && !SET[target]?.back && a.pose.yaw === 0 && Math.abs((this.where(target, a)?.x ?? 0) - a.pose.x) < 40) {
+            this.walk(a, a.pose.x + (a.home > 0 ? 62 : -62), -8, how);
+            break;
+          }
+          this.go(a, target ?? "center", s.do === "run" ? "fast" : s.do === "tiptoe" ? "sneaky" : how === "stuck" ? "stiff" : how);
+          if (s.do === "drag" && prop && [...HEAVY, "plate", "bag", "foam_roller"].includes(prop)) {
+            this.setDown(a, prop);
+            up();
+          }
+          break;
+        }
+        case "pace_out": {
+          up();
+          const w = this.where(target ?? "right", a), d = Math.sign(w.x - a.pose.x) || 1;
+          if (Math.abs(w.x - a.pose.x) < 70) this.walk(a, w.x - d * 96, clamp(w.z, -10, 26));
+          this.go(a, target ?? "right", "heel");
+          break;
+        }
+        case "tread": {
+          up();
+          if (target && target !== "user") {
+            this.go(a, target);
+            if (SET[target]?.back) a.turnTo(180);
+            a.to(0.25, { hl: "wall", hr: "wall", pitch: 12 });
+          } else face();
+          const k0 = a.look.manner === "drill" ? 26 : a.look.manner === "limp" ? 5 : 15;
+          a.act(clamp(s.hold ?? 2, 1.2, 4), (u, t, p) => {
+            const f = t * (how === "slow" ? 5 : 8), k = Math.min(1, Math.sin(Math.PI * u) * 5);
+            p.footL = [p.footL[0], 4 + Math.max(0, -Math.sin(f)) * k0 * k, Math.max(0, -Math.sin(f)) * 16 * k];
+            p.footR = [p.footR[0], 4 + Math.max(0, Math.sin(f)) * k0 * k, Math.max(0, Math.sin(f)) * 16 * k];
+            p.hip -= 2 * k;
+            if (a.hl === "side") p.handL[2] += Math.sin(f) * 22 * k;
+            if (a.hr === "side") p.handR[2] -= Math.sin(f) * 22 * k;
+          });
+          s.hold = 0;
+          back();
+          break;
+        }
+        case "crawl": {
+          const w = this.where(target ?? "center", a), d = Math.sign(w.x - a.pose.x) || 1, x = w.reach ? w.x - d * (w.reach + 14) : w.x;
+          if (Math.abs(a.pose.tilt) > 45) this.posture(a, "crouch", 0.4);
+          a.turnTo(90 * d, 0.25);
+          this.posture(a, "allfours", 0.5);
+          const far = Math.max(24, Math.abs(x - a.pose.x));
+          a.to(clamp(far / 48, 0.7, 2.6), { x: a.pose.x + d * far, z: clamp(w.z, -10, 24) }, { raw: true, ease: 0, extra: (u, t, p) => {
+            const f = t * 7, k = Math.min(1, Math.sin(Math.PI * u) * 4), l = Math.sin(f) * 13 * k;
+            p.handL[2] += l;
+            p.handR[2] -= l;
+            p.handL[1] += Math.max(0, Math.cos(f)) * 7 * k;
+            p.handR[1] += Math.max(0, -Math.cos(f)) * 7 * k;
+            p.footL[2] -= l;
+            p.footR[2] += l;
+            p.side += Math.sin(f) * 5 * k;
+          } });
+          break;
+        }
+        case "scoot": {
+          const w = this.where(target ?? "center", a), d = Math.sign(w.x - a.pose.x) || 1, far = Math.max(20, Math.abs(w.x - a.pose.x) - (w.reach ? w.reach * 0.8 : 0)), n = clamp(Math.round(far / 20), 2, 6);
+          if (!["sit", "seat"].includes(a.posture)) this.posture(a, "sit", 0.55 * slow);
+          a.to(0.3, { yaw: 52 * d, headYaw: 0, ...a.locked ? {} : { hl: "floorside", hr: "floorside" } });
+          for (let i = 0; i < n; i++) a.to(0.2, { footL: [a.pose.footL[0], a.pose.footL[1], a.pose.footL[2] + 6], footR: [a.pose.footR[0], a.pose.footR[1], a.pose.footR[2] + 6], pitch: a.pose.pitch + 10 }, { raw: true, ease: 0 }).to(0.24, { x: a.pose.x + d * far / n, footL: [a.pose.footL[0], a.pose.footL[1], a.pose.footL[2] - 6], footR: [a.pose.footR[0], a.pose.footR[1], a.pose.footR[2] - 6], pitch: a.pose.pitch - 10 }, { raw: true, ease: 0, extra: (u, _t, p) => {
+            p.hip += Math.sin(Math.PI * u) * 6;
+          } });
+          a.to(0.2, this.free(a));
           break;
         }
         case "turn":
@@ -1068,10 +1243,12 @@ var Squad = (() => {
           if (on) {
             const w = this.where(on, a);
             if (Math.abs(w.x - a.pose.x) > 12) this.walk(a, w.x, w.z + 8, how);
-            a.turnTo(0);
-            this.posture(a, "seat", 0.5 * slow, { y: (SET[on].top ?? 38) - 36, footL: [12, 40 - (SET[on].top ?? 38), 32], footR: [-12, 40 - (SET[on].top ?? 38), 32] });
+            const low = 40 - (SET[on].top ?? 38), f = POSTURES["seat"](a);
+            a.turnTo(a.look.manner ? this.aside(a) : 0);
+            this.posture(a, "seat", 0.5 * slow, { y: -low + 4, footL: [f.footL[0], low, f.footL[2]], footR: [f.footR[0], low, f.footR[2]] });
           } else {
             if (target && target !== "floor") this.go(a, target, how);
+            if (a.look.manner) a.turnTo(this.aside(a));
             if (prop) {
               this.under(a, prop);
             }
@@ -1093,7 +1270,7 @@ var Squad = (() => {
               this.walk(a, w.x, w.z + 8);
               a.turnTo(90);
               this.posture(a, "lie", 0.6 * slow, { y: 34, footL: [13, 32, -34], footR: [-13, 32, -34] });
-            } else this.posture(a, how === "face_down" || s.how === "front" ? "prone" : "lie", 0.7 * slow);
+            } else this.posture(a, how === "face_down" || s.how === "front" ? "prone" : "lie", 0.7 * slow, how === "big" ? { footL: [48, 12, 0], footR: [-48, 12, 0], hl: [74, 134, 0], hr: [74, 134, 0], headYaw: 0 } : {});
             break;
           }
         case "crouch":
@@ -1101,6 +1278,97 @@ var Squad = (() => {
           if (target) this.go(a, target, how, !!this.where(target, a)?.reach);
           this.posture(a, "crouch", 0.45 * slow, prop && PROPS[prop] ? {} : {});
           break;
+        case "attention":
+          up();
+          a.turnTo(target && target !== "user" ? this.facing(a, target) : 0, 0.25);
+          a.to(0.18, { heel: 1, hip: 76, pitch: -4, headPitch: -4, side: 0, headRoll: 0, back: 0, footL: [5, 4, 0], footR: [-5, 4, 0], ...this.free(a) }, { raw: true }).to(0.09, { heel: 0, hip: 73 }, { raw: true });
+          a.fx.push({ t0: a.t, t1: a.t + 0.3, v: "shake" });
+          a.wait(clamp(s.hold ?? 0.9, 0.5, 4));
+          s.hold = 0;
+          break;
+        case "curl_up":
+          if (a.posture !== "sit") this.posture(a, "sit", 0.4);
+          a.to(0.4 * slow, { hip: 13, back: 4, pitch: 44, side: 0, headPitch: 34, headRoll: 0, footL: [8, 5, 24], footR: [-8, 5, 24], knees: 0, hl: [5, 34, 38], hr: [5, 34, 38] }).wait(clamp(s.hold ?? 0.9, 0.5, 4));
+          s.hold = 0;
+          break;
+        case "flop": {
+          const on = [target, obj].find((n) => n && (SET[n]?.top || n === "ball")) ?? "bench", top = SET[on]?.top ?? 54;
+          if (top < 32) {
+            this.go(a, on);
+            a.turnTo(90);
+            this.posture(a, "prone", 0.5);
+            break;
+          }
+          up();
+          const w = this.where(on, a), d = Math.sign(w.x - a.pose.x) || (a.home > 0 ? -1 : 1);
+          this.walk(a, w.x - d * 34, clamp(w.z, -4, 8) + 6);
+          a.turnTo(90 * d, 0.25);
+          a.to(0.3, { hip: 62, pitch: 40 }).to(0.4 * slow, { x: w.x - d * 20, hip: top + 22, back: -6, pitch: 122, headPitch: 26, footL: [13, 4, -22], footR: [-13, 4, -26], heel: 0.6, hl: [16, Math.max(8, top - 26), 50], hr: [16, Math.max(8, top - 26), 46], side: 0, headRoll: 0 }, { ease: 0 });
+          a.posture = "flop";
+          a.act(0.5, (u, t, p) => {
+            p.handL[2] += Math.sin(t * 9) * 5 * (1 - u);
+            p.handR[2] += Math.sin(t * 9 + 1) * 5 * (1 - u);
+          });
+          break;
+        }
+        case "slide_down": {
+          const w = target ? this.where(target, a) : null;
+          if (w) {
+            this.go(a, target);
+            const d = Math.sign(a.pose.x - w.x) || 1;
+            if (SET[target]?.back) a.to(0.3, { z: Math.min(a.pose.z, w.z + 14) });
+            else a.to(0.25, { x: w.x + d * Math.max(26, (SET[target]?.wide ?? 30) / 2 + 10) });
+            a.turnTo(SET[target]?.back ? 0 : 52 * d);
+          } else up();
+          a.to(0.3, { pitch: -8, headPitch: 6, ...this.free(a) }).to(0.9 * slow, { ...POSTURES["sit"](a), pitch: -6, yaw: a.look.manner ? 52 * (Math.sign(Math.sin(a.pose.yaw * DEG)) || (a.home > 0 ? -1 : 1)) : a.pose.yaw, ...a.locked ? { hl: a.hl, hr: a.hr } : { hl: [30, 10, 8], hr: [30, 10, 8] } }, { ease: 0 });
+          a.posture = "sit";
+          break;
+        }
+        case "feet_up": {
+          const on = target && SET[target]?.top ? target : "box", set = SET[on], top = set.top, w = this.where(on, a);
+          up();
+          const d = Math.sign(w.x - a.pose.x) || 1, x = w.x - d * (set.wide / 2 - 14) + d * 34;
+          this.walk(a, w.x - d * (set.wide / 2 + 26), 14);
+          a.turnTo(90 * d, 0.25);
+          a.to(0.35, { ...POSTURES["crouch"](a), hl: "floorside", hr: "floorside" }).to(0.5 * slow, { ...POSTURES["lie"](a), x, z: 10, footL: [9, 34, top], footR: [-9, 38, top], knees: 0, hl: [34, 74, -4], hr: [34, 74, -4] }, { ease: 0 });
+          a.posture = "lie";
+          break;
+        }
+        case "roll_over": {
+          if (a.posture !== "lie" && a.posture !== "prone") this.posture(a, "lie", 0.6);
+          for (let i = 0; i < (times || 1); i++) {
+            const down = a.posture === "lie", to = down ? "prone" : "lie";
+            a.to(0.7 * slow, { roll: 180, headPitch: 0, headYaw: 0, footL: [10, 4, 0], footR: [-10, 4, 0], ...a.locked ? {} : { hl: "side", hr: "side" }, z: a.pose.z + (down ? 8 : -8) }, { ease: 0 });
+            Object.assign(a.pose, { roll: 0, tilt: down ? 90 : -90, yaw: a.pose.yaw + (a.pose.yaw > 0 ? -180 : 180) });
+            a.resolve();
+            a.posture = to;
+            const { headPitch = 0, footL, footR, hl, hr } = POSTURES[to](a);
+            a.to(0.35, { headPitch, footL, footR, ...a.locked ? {} : { hl, hr } });
+          }
+          break;
+        }
+        case "mimic": {
+          const mate = this.actors.find((x) => x !== a && (!target || x.id === target));
+          if (!mate) {
+            this.perform(a, { ...s, do: "attention" });
+            break;
+          }
+          up();
+          const gap = mate.posture === "stand" ? 104 : 142, off = Math.abs(mate.pose.x - a.pose.x);
+          if (off > gap + 26 || off < gap - 16) this.walk(a, mate.pose.x + (Math.sign(a.pose.x - mate.pose.x) || 1) * gap, a.pose.z);
+          a.turnTo(this.facing(a, mate.id)).wait(0.35);
+          a.t = Math.max(a.t, Math.min(mate.t, a.t + 1.2));
+          const q = mate.pose, legs = { hip: q.hip, back: q.back, tilt: q.tilt, y: q.y, footL: [...q.footL], footR: [...q.footR], knees: q.knees };
+          if (Math.abs(q.tilt) < 45) a.turnTo(q.yaw);
+          else {
+            a.turnTo(Math.sign(q.yaw || 1) * 90);
+          }
+          a.to(0.7 * slow, { ...legs, pitch: q.pitch, side: q.side, headPitch: q.headPitch, headYaw: q.headYaw, headRoll: q.headRoll, hl: [...q.handL], hr: [q.handR[0] - 0, q.handR[1] + (q.tilt ? 0 : 16), q.handR[2] + 6].map((v, i) => i ? v : -v) });
+          a.posture = mate.posture;
+          a.wait(clamp(s.hold ?? 1, 0.6, 3));
+          s.hold = 0;
+          break;
+        }
         case "kneel":
           up();
           face();
@@ -1155,6 +1423,12 @@ var Squad = (() => {
           break;
         }
         case "stretch":
+          if (a.posture !== "stand") {
+            a.to(0.6 * slow, a.posture === "lie" ? { hl: [74, 134, 0], hr: [74, 134, 0], footL: [48, 12, 0], footR: [-48, 12, 0] } : { hl: "up", hr: "up", pitch: -8, headPitch: -14 }, { ease: 0 }).wait(clamp(s.hold ?? 0.9, 0.5, 4));
+            s.hold = 0;
+            if (a.posture !== "lie") back(0.5);
+            break;
+          }
           up();
           a.to(0.6 * slow, { hl: "up", hr: "up", pitch: -8, headPitch: -14, heel: 1, hip: 75 }, { ease: 0 }).to(0.6, { side: 18 }, { ease: 0 }).to(0.8, { side: -18 }, { ease: 0 });
           back(0.5);
@@ -1375,6 +1649,174 @@ var Squad = (() => {
           });
           back();
           break;
+        case "yawn":
+          a.faces.push({ t0: a.t, t1: a.t + 1.7, v: "shut" });
+          a.talk.push({ t0: a.t + 0.25, t1: a.t + 1.4, v: 1.2 });
+          a.to(0.45, { headPitch: -20, pitch: a.posture === "stand" ? -8 : a.pose.pitch - 6, ...a.holding.R || a.holding.both ? {} : { hr: "mouth" }, ...a.holding.L || a.holding.both || Math.abs(a.pose.tilt) > 45 ? {} : { hl: "up" } }, { ease: 0 }).wait(1).to(0.5, { headPitch: 14, ...this.free(a) }, { ease: 0 });
+          back();
+          break;
+        case "arms_out":
+          a.turnTo(a.look.manner && a.posture === "sit" ? a.pose.yaw : 0);
+          a.to(0.4 * slow, { hl: "out", hr: "out", ...a.posture === "stand" ? { pitch: 0, side: 0 } : {} });
+          for (let i = 0; i < times; i++) a.to(0.3, { headYaw: i % 2 ? -58 : 58 }).wait(0.3);
+          if (times) a.to(0.25, { headYaw: 0 });
+          a.wait(clamp(s.hold ?? 0.8, 0.3, 4));
+          s.hold = 0;
+          break;
+        case "hold_knees":
+          up();
+          a.to(0.35 * slow, { hip: 60, back: 15, pitch: 44, side: 0, headPitch: -18, headRoll: 0, knees: 0.1, hl: [11, 40, 14], hr: [11, 40, 14] }).wait(clamp(s.hold ?? 0.9, 0.4, 4));
+          s.hold = 0;
+          break;
+        case "tense":
+          a.to(0.3, { ...a.posture === "stand" ? { hip: 71, pitch: 4, side: 0 } : {}, headPitch: 6, headRoll: 0, ...a.locked || a.holding.both ? {} : { hl: [19, a.pose.hip + 30, 20], ...a.holding.R ? {} : { hr: [19, a.pose.hip + 30, 20] } } }).act(clamp(s.hold ?? 1.6, 0.8, 4), (_u, t, p) => {
+            const k = Math.sin(t * 52) * 0.9;
+            p.handL[0] += k;
+            p.handR[0] += k;
+            p.headRoll += k;
+            p.hip += k * 0.4;
+          });
+          s.hold = 0;
+          break;
+        case "embrace": {
+          if (target) face();
+          const y = a.pose.hip;
+          a.to(0.4 * slow, { hl: [-3, y + 22, 40], hr: [-3, y + 30, 40], headPitch: 10 }).act(clamp(s.hold ?? 1.2, 0.6, 4), (_u, t, p) => {
+            p.side += Math.sin(t * 2.6) * 3;
+          });
+          s.hold = 0;
+          break;
+        }
+        case "fist_pump":
+          face();
+          a.to(0.18, { hr: [15, a.pose.hip + 46, 30] }, { raw: true }).to(0.12, { hr: [15, a.pose.hip + 18, 16], pitch: a.pose.pitch + 5 }, { raw: true }).wait(0.35);
+          back(0.25);
+          break;
+        case "on_lap":
+          if (prop) {
+            if (!["sit", "seat", "lie"].includes(a.posture)) {
+              this.have(a, prop, "both");
+              a.locked = true;
+              this.posture(a, "sit", 0.5);
+              a.locked = false;
+            } else this.have(a, prop, "both");
+            this.open(prop, a.t);
+            a.to(0.3, { hl: "desk", hr: "desk" });
+            this.key(prop, { t0: a.t, t1: a.t + 0.25, by: a, grip: "lap" });
+            this.let(prop);
+            a.holding.lap = prop;
+            a.to(0.3, { ...this.free(a), headPitch: 20 });
+          }
+          break;
+        case "raise_hand":
+          face();
+          a.to(0.25, { hr: "up", ...a.holding.L || a.holding.both ? {} : { hl: a.posture === "stand" ? "side" : a.hl }, pitch: a.posture === "stand" ? -3 : a.pose.pitch, side: 0, headRoll: 0 }).wait(clamp(s.hold ?? 1, 0.6, 4));
+          s.hold = 0;
+          back();
+          break;
+        case "pockets":
+          face();
+          a.to(0.35, { hl: "pocket", hr: "pocket", ...a.posture === "stand" ? { pitch: Math.max(6, a.look.slump * 0.8), headPitch: 6 } : {} }).wait(0.6);
+          break;
+        case "pat_down": {
+          a.turnTo(0);
+          const y = 6;
+          a.to(0.2, { hl: [22, a.pose.hip + y, 8], hr: [22, a.pose.hip + y, 8], headPitch: 20 });
+          for (let i = 0; i < (times || 3); i++) a.to(0.1, { hl: [30, a.pose.hip + y, 10], hr: [30, a.pose.hip + y, 10] }, { raw: true }).to(0.1, { hl: [18, a.pose.hip + y - i % 2 * 8, 8], hr: [18, a.pose.hip + y - i % 2 * 8, 8] }, { raw: true });
+          a.to(0.3, { hl: [32, 78, 24], hr: [32, 78, 24], headPitch: 14 }).wait(0.6);
+          back();
+          break;
+        }
+        case "touch":
+        case "stroke": {
+          const it = target ?? obj, w = this.where(it, a);
+          if (w && it !== "user") this.go(a, it);
+          const low = !!it && (!!PROPS[it] || (SET[it]?.top ?? 99) < 60 || it === "mat"), rack = it === "rack";
+          if (low && a.posture === "stand") this.posture(a, "crouch", 0.4);
+          const y = low ? (SET[it]?.top ?? 6) + 6 : rack ? 108 : 0, at0 = y ? [12, y, low ? 34 : 30] : "wall";
+          a.to(0.3 * slow, { hl: at0, hr: at0, ...low ? { headPitch: 10 } : {} });
+          if (s.do === "stroke") {
+            const n = times || 2, wide = rack ? 34 : 24;
+            a.act(1.05 * n * Math.min(1.4, slow), (u, _t, p) => {
+              const k = Math.sin(u * n * Math.PI * 2) * wide;
+              p.handL[0] += k;
+              p.handR[0] += k;
+              p.twist += k * 0.35;
+              p.side += k * 0.18;
+            });
+          } else {
+            a.wait(clamp(s.hold ?? 1, 0.5, 4));
+            s.hold = 0;
+          }
+          if (a.posture === "stand") back();
+          break;
+        }
+        case "listen": {
+          const it = target ?? obj;
+          if (it && it !== "user") this.go(a, it);
+          const low = !!it && (!!PROPS[it] || (SET[it]?.top ?? 99) < 60 || it === "floor" || it === "mat"), side = Math.sign(Math.sin(a.pose.yaw * DEG)) || 1;
+          if (low) {
+            if (Math.abs(a.pose.yaw) < 40) a.turnTo(66 * side);
+            this.posture(a, "allfours", 0.5);
+          }
+          a.to(0.4 * slow, low ? { pitch: it && SET[it]?.top ? 74 : 100, headRoll: 24 * side, headPitch: -4 } : { pitch: 12, back: 0, headRoll: 26 * side, headPitch: 0, hl: "ear" }).wait(clamp(s.hold ?? 1.3, 0.8, 4));
+          s.hold = 0;
+          a.to(0.3, low ? { headRoll: 0, pitch: 84 } : { headRoll: 0, pitch: 4, headPitch: 0, back: 0, ...this.free(a) });
+          break;
+        }
+        case "reach": {
+          const it = target ?? prop, w = this.where(it, a), lying = Math.abs(a.pose.tilt) > 45;
+          if (w && it !== "user" && !lying) {
+            const d = Math.sign(w.x - a.pose.x) || 1;
+            if (a.posture === "stand" && Math.abs(w.x - a.pose.x) > 120) this.walk(a, w.x - d * 96, a.pose.z);
+            a.turnTo(a.look.manner && a.posture === "sit" ? 52 * d : Math.abs(w.x - a.pose.x) < 6 ? 0 : 80 * d);
+          } else if (!lying) face();
+          const high = how === "up" || it === "clock";
+          a.to(0.5 * slow, high ? { hr: "up", heel: a.posture === "stand" ? 1 : a.pose.heel, headPitch: -22, side: 8 } : lying ? w && (w.x - a.pose.x) * Math.sin(a.pose.yaw * DEG) * -Math.sign(a.pose.tilt) > 0 ? { pitch: 22, headPitch: 14, hr: [6, 52, 46] } : { hr: [14, 172, 14] } : { hr: [2, a.pose.hip + 30, 66], pitch: a.pose.pitch + 26, headPitch: -10 }).act(clamp(s.hold ?? 1.2, 0.8, 4), (_u, t, p) => {
+            const k = Math.sin(t * 9) * 4;
+            p.handR[1] += k * 0.5;
+            p.handR[2] += k;
+          });
+          s.hold = 0;
+          a.to(0.4, { ...a.rest(), heel: 0, headPitch: 12, ...this.free(a) });
+          break;
+        }
+        case "tap_foot":
+          if (!["stand", "seat", "sit"].includes(a.posture)) up();
+          a.act(clamp(s.hold ?? (times ? times * 0.4 : 1.6), 0.8, 4), (_u, t, p) => {
+            const k = Math.max(0, Math.sin(t * (how === "slow" ? 9 : 15)));
+            p.footR[1] += k * 9;
+            p.footR[2] += 3;
+          });
+          s.hold = 0;
+          break;
+        case "rest_head": {
+          const w = target && target !== "user" ? this.where(target, a) : null;
+          if (w) {
+            if (a.posture === "stand") this.go(a, target);
+            const d = Math.sign(w.x - a.pose.x) || 1;
+            const behind = a.posture !== "stand" && Math.sin(a.pose.yaw * DEG) * d < -0.5;
+            if (a.posture === "stand") a.turnTo(20 * d);
+            a.to(0.6 * slow, behind ? { headPitch: -20, pitch: a.pose.pitch - 6, headRoll: 0 } : { side: d * 12, headRoll: d * 16, headPitch: 10 }, { ease: 0 });
+          } else a.to(0.45 * slow, { hr: "cheek", headRoll: -20, headPitch: 12, pitch: a.pose.pitch + 8 }, { ease: 0 });
+          a.wait(clamp(s.hold ?? 1, 0.6, 4));
+          s.hold = 0;
+          break;
+        }
+        case "look_under": {
+          const it = target ?? obj ?? "mat";
+          up();
+          this.go(a, it);
+          const w = this.where(it, a), d = Math.sign(w.x - a.pose.x) || 1;
+          if (it === "mat") this.walk(a, w.x - 56, 12);
+          a.turnTo(it === "mat" ? 62 : 72 * d);
+          this.posture(a, "allfours", 0.45 * slow, { hip: 40, pitch: 78, headPitch: -8, hr: it === "mat" ? [2, 8, 42] : [17, 6, 14] });
+          if (it === "mat") {
+            this.lifted.push({ t0: a.t, t1: a.t + 1.6, v: 1 });
+            a.to(0.35, { hr: [2, 34, 44] }, { raw: true }).wait(0.3).to(0.35, { headRoll: 16, headPitch: 14 }).wait(0.6).to(0.3, { hr: "floor", headRoll: 0 }, { raw: true });
+          } else a.to(0.35, { pitch: 98, headPitch: 6, headRoll: 18 }).wait(1.1).to(0.3, { pitch: 80, headRoll: 0 });
+          break;
+        }
         case "think":
           a.to(0.3, { hr: "chin", hl: "cross", headPitch: 8, headRoll: 8 }).wait(1.1);
           break;
@@ -1442,8 +1884,16 @@ var Squad = (() => {
         case "pick_up":
           if (prop) {
             if (!this.things[prop]) this.where(prop, a);
+            if (["sit", "seat"].includes(a.posture) && !big2 && !["banner", "laptop", "ball", "two_dumbbells", "dumbbell_pile", "wall_clock"].includes(prop) && !this.last(prop).by && Math.abs((this.where(prop, a)?.x ?? 999) - a.pose.x) < 80) {
+              a.to(0.4 * slow, { pitch: 48, headPitch: 6, hr: [16, 14, 40] });
+              this.key(prop, { t0: a.t - 0.1, t1: a.t + 0.1, by: a, grip: "R" });
+              this.let(prop);
+              a.holding.R = prop;
+              a.to(0.35 * slow, { ...POSTURES[a.posture](a), y: a.pose.y, yaw: a.pose.yaw, footL: a.pose.footL, footR: a.pose.footR, hl: a.hl, hr: "desk" });
+              break;
+            }
             up();
-            this.have(a, prop, prop === "banner" || prop === "laptop" || prop === "ball" ? "both" : "R");
+            this.have(a, prop, ["banner", "laptop", "ball", "two_dumbbells", "dumbbell_pile", "wall_clock"].includes(prop) ? "both" : "R");
             a.to(0.2, { hr: "desk" });
           }
           break;
@@ -1462,7 +1912,8 @@ var Squad = (() => {
               this.walk(a, w.x - d * 64, 4);
               a.turnTo(70 * d);
             }
-            const p = w && target !== "user" && target !== "floor" ? PARTNERS.includes(target) ? [w.x - Math.sign(w.x - a.pose.x) * 30, 0, w.z + 22] : [w.x - d * 26, 0, w.z + (top ? 2 : 8)] : this.ahead(a, 30);
+            const p = w && target !== "user" && target !== "floor" ? PARTNERS.includes(target) ? [w.x - Math.sign(w.x - a.pose.x) * 30, 0, w.z + 22] : [w.x - d * (target === "podium" ? 8 : 26), 0, w.z + (top ? 2 : 8)] : this.ahead(a, 30);
+            if (prop === "wall_clock" && !w?.reach && Math.abs(Math.sin(a.pose.yaw * DEG)) < 0.5) p[0] += a.home > 0 ? 38 : -38;
             if (stand && top < 20) a.to(0.45 * slow, { hip: 36, back: 14, pitch: 46, hr: "floor", hl: "knee", knees: 0.3 });
             else a.to(0.35 * slow, { hr: top ? "low" : "floor" });
             a.t = this.land(prop, a.t, [p[0], PROPS[prop].foot + top, p[2]], { d: 0.16, rot: 0 });
@@ -1475,7 +1926,7 @@ var Squad = (() => {
         case "hold":
         case "hug":
           if (prop) {
-            const both = s.do === "hug" || ["banner", "laptop", "foam_roller", "cushion", "plate", "ball", "bag"].includes(prop);
+            const both = s.do === "hug" || ["banner", "laptop", "foam_roller", "cushion", "plate", "ball", "bag", "two_dumbbells", "dumbbell_pile", "wall_clock"].includes(prop);
             this.have(a, prop, both ? "both" : "R");
             a.to(0.3, both ? { hl: s.do === "hug" ? "cross" : "desk", hr: s.do === "hug" ? "cross" : "desk" } : { hr: "desk" }).wait(0.4);
           }
@@ -2004,21 +2455,26 @@ var Squad = (() => {
           a.wait(0.8);
           back();
           break;
-        case "unroll": {
-          const n = obj === "banner" ? "banner" : "carpet";
-          if (n === "banner") {
-            this.have(a, "banner", "both");
-            a.turnTo(0).to(0.35, { hl: "fwd", hr: "fwd" });
-            this.write("banner", s.text, a.t);
-            a.wait(s.text ? 1.8 : 0.8);
-          } else {
-            this.furnish("carpet", a);
-            up();
-            this.posture(a, "crouch", 0.35);
-            a.to(0.6, { x: a.pose.x + (a.home > 0 ? -50 : 50), hl: "floor", hr: "floor" }, { extra: shuffle });
+        case "unroll":
+          if (prop === "towel") {
+            this.perform(a, { ...s, do: "show", to: s.to ?? "user" });
+            break;
           }
-          break;
-        }
+          {
+            const n = obj === "banner" ? "banner" : "carpet";
+            if (n === "banner") {
+              this.have(a, "banner", "both");
+              a.turnTo(0).to(0.35, { hl: "fwd", hr: "fwd" });
+              this.write("banner", s.text, a.t);
+              a.wait(s.text ? 1.8 : 0.8);
+            } else {
+              this.furnish("carpet", a);
+              up();
+              this.posture(a, "crouch", 0.35);
+              a.to(0.6, { x: a.pose.x + (a.home > 0 ? -50 : 50), hl: "floor", hr: "floor" }, { extra: shuffle });
+            }
+            break;
+          }
         case "say":
         case "shout":
           if (prop) {
@@ -2122,7 +2578,18 @@ var Squad = (() => {
           a.holding.both = n;
         }
       };
-      const bells = () => bar("dumbbells"), stand = () => {
+      const clear = () => {
+        for (const h of ["R", "L"]) if (a.holding[h] && !HEAVY.includes(a.holding[h])) this.setDown(a, a.holding[h]);
+      };
+      const one = () => a.holding.R === "dumbbell" || a.holding.both === "dumbbell";
+      const bells = () => {
+        clear();
+        for (const h of ["R", "L", "both"]) if (HEAVY.includes(a.holding[h] ?? "")) {
+          this.key(a.holding[h], { t0: a.t, t1: a.t, by: a, grip: h, hidden: true });
+          delete a.holding[h];
+        }
+        bar("dumbbells");
+      }, stand = () => {
         if (a.posture !== "stand") this.posture(a, "stand");
       };
       switch (kind) {
@@ -2140,7 +2607,9 @@ var Squad = (() => {
         case "deadlift":
         case "rdl":
           stand();
-          bar("barbell");
+          clear();
+          if (one() || a.holding.both === "two_dumbbells") bells();
+          else bar("barbell");
           a.turnTo(side * 0.8);
           rep({ hip: kind === "rdl" ? 58 : 46, back: 24, pitch: 72, headPitch: -28, hl: [17, kind === "rdl" ? 34 : 24, 8], hr: [17, kind === "rdl" ? 34 : 24, 8] }, { hip: 72, back: 0, pitch: 2, headPitch: 0, hl: [17, 60, 14], hr: [17, 60, 14] });
           break;
@@ -2184,12 +2653,23 @@ var Squad = (() => {
           a.turnTo(0);
           rep({ hl: [38, 116, 8], hr: [38, 116, 8] }, { hl: [27, 172, 2], hr: [27, 172, 2], pitch: -2 });
           break;
-        case "curl":
-          stand();
-          bells();
-          a.turnTo(side * 0.4);
-          rep({ hl: [20, 60, 14], hr: [20, 60, 14] }, { hl: [19, 98, 24], hr: [19, 98, 24] });
+        case "curl": {
+          const sat = ["sit", "seat"].includes(a.posture), single = one();
+          if (!sat) stand();
+          if (single) {
+            clear();
+            if (a.holding.both) {
+              this.key("dumbbell", { t0: a.t, t1: a.t + 0.1, by: a, grip: "R" });
+              this.let("dumbbell");
+              delete a.holding.both;
+              a.holding.R = "dumbbell";
+            }
+          } else bells();
+          if (!sat) a.turnTo(side * 0.4);
+          const y = a.pose.hip + (sat ? 8 : 0), low = [20, y - 13, 14], high = [19, y + 25, 24];
+          rep(single ? { hr: low } : { hl: low, hr: low }, single ? { hr: high } : { hl: high, hr: high });
           break;
+        }
         case "pulldown":
           stand();
           {
@@ -2383,6 +2863,10 @@ var Squad = (() => {
           const top = add(b.head, b.headUp, 25 * s + PROPS[name].foot);
           return { pos: add(top, [0, 0, 2]), rot: lean };
         }
+        if (key.grip === "lap") {
+          const below = Object.keys(this.things).filter((n) => n !== name && PROPS[n] && this.things[n].keys.some((q) => q.grip === "lap" && q.by === key.by && q.t0 < key.t0 && q.t0 <= t) && this.things[n].keys.filter((q) => q.t0 <= t).pop()?.grip === "lap").reduce((h, n) => h + PROPS[n].foot + 8, 0), k2 = [(b.legL[1][0] + b.legR[1][0]) / 2, (b.legL[1][1] + b.legR[1][1]) / 2, (b.legL[1][2] + b.legR[1][2]) / 2];
+          return { pos: add([mix(b.hip[0], k2[0], 0.62), Math.max(b.hip[1], mix(b.hip[1], k2[1], 0.62)) + 6 + PROPS[name].foot + below, mix(b.hip[2], k2[2], 0.62) + 6], [0, 0, 0]), rot: 0 };
+        }
         if (key.grip === "under") return { pos: [p.x, PROPS[name].foot - 2, p.z + 2], rot: 0 };
         return { pos: add(R, [0, 2, 5]), rot: key.rot ?? (name === "balloon" ? -30 * (b.armR[0][0] <= b.neck[0] ? 1 : -1) : 0) };
       };
@@ -2446,8 +2930,9 @@ var Squad = (() => {
             if (m[i].wobble && u < 1) rot += Math.sin(T * 26) * 3;
           }
         }
+        if (n === "clock" && T >= this.clockGone) continue;
         const flat = ["mat", "carpet", "hoop"].includes(n), front = n === "ribbon";
-        put([x, 0, s.z], SET[n].art(s.flip, n === "board" ? text : n === "ribbon" ? T >= this.cutAt ? "cut" : void 0 : this.things["pulley"] ? "busy" : void 0), flat ? -90 : front ? 60 : s.z - (n === "bench" || n === "stool" || n === "box" ? 6 : 12), rot);
+        put([x, 0, s.z], SET[n].art(s.flip, n === "board" ? text : n === "ribbon" ? T >= this.cutAt ? "cut" : void 0 : this.things["pulley"] ? "busy" : n === "mat" && at(this.lifted, T) ? "lifted" : void 0), flat ? -90 : front ? 60 : s.z - (n === "bench" || n === "stool" || n === "box" ? 6 : 12), rot);
       }
       if (this.spots["legpress"]) {
         const q = this.sledAt(T);
@@ -2602,7 +3087,7 @@ var Squad = (() => {
 </script>
 <script>
 {
-const DATA = [{"partners": ["milo", "kai"], "user": "产品经理，三十岁上下，说话简短，有点冷幽默，不太主动聊天，但会点按钮。", "scenes": [{"when": "第 1 周，周一", "kind": "before", "mood": null, "beats": [{"who": "milo", "form": "act", "stage": "走到垫子上仰面躺平，手脚朝四个角伸到最开，摊着不动，再抬头看你", "say": "说要拉伸开。我把自己摊到最开了，没有一处还收着。", "thought": "三个点子：一，\"脚跟踩实\"——把脚跟按在墙根上使劲碾，得出脚跟已经实了；二，\"拉伸开\"——仰面躺到垫子上四肢往四个角撑到最开摊着，得出这就是最开的样子；三，\"泵感\"——拿水壶当打气筒比划。挑第二个：动作大，远远看得懂，误会的是\"拉伸开\"，歪结论听着还挺合理，而且不吵不闹，适合今天用户状态一般。", "steps": [{"who": "milo", "do": "walk", "to": "mat", "face": "calm"}, {"who": "milo", "do": "bow", "to": "mat", "how": "small", "face": "calm"}, {"who": "milo", "do": "lie", "to": "mat", "how": "face_down", "face": "calm"}, {"who": "milo", "do": "stretch", "how": "big", "face": "strain", "hold": 1.5}, {"who": "milo", "do": "wait", "hold": 1.5}, {"who": "milo", "do": "look", "to": "user", "how": "up", "face": "calm"}, {"who": "milo", "do": "say", "to": "user"}]}, {"who": "kai", "form": "act", "stage": "跪在垫子边，哑铃下放到一半，转头看摊开的米洛，把哑铃放回架上", "say": "你那头一摊开，风就来了。这半程，不算。", "thought": "三个点子：一，哑铃下放到一半，转头看摊开的米洛，把哑铃放回架上，说个\"不算\"；二，走过去把米洛摊开的手推回去，再跪回垫边，用动作演\"收着\"这回事；三，抱着哑铃跪着不动等米洛自己收起来摆，然后重新开始。挑一：动作看得清，说一句短的就够，正好接米洛的话，我自己的下放被打断这件事也只有我会认真到这个地步。", "steps": [{"who": "kai", "do": "kneel", "to": "mat", "face": "calm", "hold": 0.5}, {"who": "kai", "do": "hold", "obj": "dumbbell", "face": "focus"}, {"who": "kai", "do": "lower", "obj": "dumbbell", "how": "slow", "face": "focus", "hold": 1.5}, {"who": "kai", "do": "look", "to": "floor", "how": "slow", "face": "deadpan", "together": true}, {"who": "kai", "do": "shake_head", "face": "deadpan", "hold": 1, "times": 2}, {"who": "kai", "do": "put_down", "to": "dumbbell_rack", "obj": "dumbbell", "how": "slow"}, {"who": "kai", "do": "say", "to": "user"}]}]}, {"when": "第 1 周，周一", "kind": "training", "mood": null, "beats": [{"who": "kai", "form": "act", "stage": "跪在垫子边摆正节拍器，空手下放到一半，节拍器歪倒；停住，扶正，重新开始", "thought": "点子一：把节拍器摆在垫子上，跟着它空手下放到一半，节拍器自己被震歪了，我停住，扶正，重新开始——意外在节拍器身上，不用说话也看得懂。点子二：抱泡沫轴到门边竖起来顶门，上次观众没看懂且房间做不出。点子三：把玻璃罐举起来给全场看它还是空的，再放回去——太安静，不像事情发生。选一：节拍器是我数三秒的家伙，它自己倒，好笑的是我照旧重来，而且戴着耳机的人一眼就懂。", "steps": [{"who": "kai", "do": "kneel", "to": "mat"}, {"who": "kai", "do": "straighten", "obj": "metronome", "face": "focus", "hold": 0.8}, {"who": "kai", "do": "lower", "to": "floor", "how": "slow", "hold": 0.6}, {"who": "metronome", "do": "tick", "hold": 1.0}, {"who": "kai", "do": "wait", "face": "deadpan", "hold": 0.8}, {"who": "kai", "do": "straighten", "obj": "metronome", "face": "calm", "hold": 0.6}]}]}, {"when": "第 1 周，周一", "kind": "after", "mood": null, "beats": [{"who": "coach", "form": "say", "say": "三个动作全按计划走完，一组都没掉。米洛那边先把没填完的放下，周三下肢，深蹲 50 公斤。", "board": "周三 深蹲 50 公斤", "steps": [{"who": "coach", "do": "write", "to": "board", "text": "周三 深蹲 50 公斤"}, {"who": "coach", "do": "say", "to": "user"}]}]}, {"when": "第 1 周，周三", "kind": "before", "mood": null, "beats": [{"who": "milo", "form": "ask_user", "stage": "走到深蹲架旁站直，翻开本子空的那页，抬头等你指", "say": "手册第二条还空着。你在健身房听过哪句话，我照着做一遍。", "options": ["孤立训练", "组间休息", "大重量日"], "thought": "一、把\"孤立训练\"当字面意思演：走到墙角一个人站着一动不动，对着墙壁说自己已经彻底孤立了。好笑但没让用户参与。二、把\"换重量\"演成真去换：把哑铃跟体重秤对调位置，说重量换了。有点乱，且是猜的词不是用户说的。三、直接问用户他听过的行话，他点一个，我下回拿整个身体照做，写完第二条。选三：手册第二条正空着，而且这是第一次把选择交给用户，他答的话决定我接下来做什么，也正好对上我原本的计划。不过真正演出来才", "steps": [{"who": "milo", "do": "walk", "to": "rack"}, {"who": "milo", "do": "stand", "face": "calm"}, {"who": "milo", "do": "pick_up", "obj": "notebook"}, {"who": "milo", "do": "flip", "obj": "notebook", "hold": 0.5}, {"who": "milo", "do": "read", "obj": "notebook", "face": "deadpan", "fx": "question", "hold": 1}, {"who": "milo", "do": "look", "to": "user", "how": "up", "face": "calm", "hold": 1.5}, {"who": "milo", "do": "say", "to": "user"}]}, {"who": "user", "form": "tap", "say": "组间休息"}]}, {"when": "第 1 周，周三", "kind": "training", "mood": null, "beats": [{"who": "milo", "form": "act", "stage": "搬三只哑铃摆左边一堆，三只摆右边一堆，走到两堆正中间躺平", "thought": "三个点子：一、把一组哑铃摆左边一堆、另一组摆右边一堆，走到两堆正中间躺下——\"组间\"能看出来，但和上次\"两只哑铃\"太像，只是数量变多；二、把一根杠铃片分成两垛，自己夹在中间趴着，还是同一路数；三、先做一组深蹲，然后穿过杠铃、从一个深蹲架走到另一个之间躺下——不直观；四、在哑铃架前把一组哑铃一只只搬出来排成一排，再从这排哑铃和剩下那排哑铃之间躺下，两排之间的位置清清楚楚。挑第四种但简化：三只在左三只", "steps": [{"who": "milo", "do": "walk", "to": "dumbbell_rack"}, {"who": "milo", "do": "stack", "to": "left", "obj": "dumbbell", "times": 3}, {"who": "milo", "do": "stack", "to": "right", "obj": "dumbbell", "times": 3}, {"who": "milo", "do": "walk", "to": "center", "face": "focus"}, {"who": "milo", "do": "lie", "to": "floor", "face": "calm", "hold": 2}, {"who": "milo", "do": "wait", "face": "suspicious", "hold": 1.5}]}]}, {"when": "第 1 周，周三", "kind": "after", "mood": null, "beats": [{"who": "milo", "form": "keep", "stage": "坐回两堆哑铃中间，两臂朝两边平伸，各差一拳够不着，收回手坐直", "say": "你点的那个词，我试完了。左右各差一拳头，都没碰到。", "options": ["过稿", "退稿"], "keep": "组间休息：须坐两堆东西正中间，左右各留一拳，都不许碰。", "thought": "三个点子：1）坐回两堆哑铃中间，两臂往两边伸，各差一拳碰不到，收手坐回去，把试出来的结果报上去；2）请用户当裁判，让他决定站哪边算休息——但上次已经问过他一次，这次该轮到我交东西了；3）拿着本子走到白板前把条目贴在板边上，让过不过由他点——太像写作业，不好笑。挑第一个：动作本身就是那句歪理，看得见，且是我自己要试的那一条。", "steps": [{"who": "milo", "do": "sit", "to": "floor", "face": "calm", "hold": 0.3}, {"who": "milo", "do": "open_arms", "face": "focus", "hold": 0.8}, {"who": "milo", "do": "sway", "how": "small", "face": "strain", "fx": "sweat", "hold": 0.6}, {"who": "milo", "do": "shrug", "face": "deadpan", "fx": "question", "hold": 0.5}, {"who": "milo", "do": "cross_arms", "hold": 0.2}, {"who": "milo", "do": "look", "to": "user", "how": "up", "face": "calm", "hold": 1.0}, {"who": "milo", "do": "say", "to": "user"}]}, {"who": "user", "form": "tap", "say": "过稿"}, {"who": "milo", "form": "bet", "stage": "走到领奖台前，迈上台面站直，举起本子大声念第一条，念完跳下来", "say": "周五腿举三组都满十次，我就站这台子上把全书念一遍。刚才试过，站得下。", "on": "周五腿举3组都做满10次", "forfeit": "站上领奖台，大声念完手册全书", "thought": "点子一：站上领奖台先试一遍，把第一条念出来，证明这台子站得下。点子二：把本子摊在领奖台上比高度，说“念的时候得站得比它高”。点子三：问用户书名念大声还是小声。挑第一个：立约的赌注本来就该当场试一遍，观众看得见台子、看得见他站在上面念，才知道周五要做的是什么。", "steps": [{"who": "milo", "do": "walk", "to": "podium", "how": "slow"}, {"who": "milo", "do": "climb", "to": "podium", "face": "focus"}, {"who": "milo", "do": "stand", "to": "podium", "face": "proud", "hold": 0.5}, {"who": "milo", "do": "raise", "obj": "notebook", "face": "proud"}, {"who": "milo", "do": "say", "to": "user", "face": "proud", "hold": 1.5, "text": "第一条"}, {"who": "milo", "do": "jump", "to": "floor", "face": "calm", "times": 1}]}, {"who": "coach", "form": "say", "say": "手册添得好。周五腿举按计划做满就行，别为了听念书给自己加量——那个赌只压在米洛身上。", "board": "周五 腿举 90 公斤", "steps": [{"who": "coach", "do": "write", "to": "board", "text": "周五 腿举 90 公斤"}, {"who": "coach", "do": "say", "to": "user"}]}]}, {"when": "第 1 周，周五", "kind": "before", "mood": null, "beats": [{"who": "milo", "form": "act", "stage": "走到房间中间站直，深吸一口气，低头看看肚子，快步追着往前走两步，停下回头", "say": "呼吸要跟上。我加了两步速，它一直在我前头。", "thought": "三个点子：一，\"呼吸要跟上\"——把呼吸当成走在前面的同伴，深呼吸一口就快步追上去。二，\"离心要慢\"——把离心当成离开圆心，从房间正中慢慢往外挪到墙边。三，\"空杆\"——伸手去握一根不存在的杆，一路空着举。挑第一个：行话是房间里真有的，误会落在\"跟上\"两个字，一个没听过的人也能看出来；动作看得远，跑两步就够，不拖泥带水。今天不念书也不催赌，用轻的闹法。", "steps": [{"who": "milo", "do": "walk", "to": "center"}, {"who": "milo", "do": "stand", "to": "center", "face": "calm"}, {"who": "milo", "do": "stretch", "how": "small", "face": "shut", "fx": "breath", "hold": 1}, {"who": "milo", "do": "look", "to": "floor", "face": "focus", "hold": 0.8}, {"who": "milo", "do": "run", "to": "center", "how": "fast", "times": 2}, {"who": "milo", "do": "turn", "to": "away", "how": "fast", "fx": "question", "hold": 1.2}, {"who": "milo", "do": "say", "to": "user"}]}, {"who": "kai", "form": "ask_user", "stage": "跪在哑铃架边，双手托哑铃随脚步慢慢放到底，坐直", "say": "不等屋里静了。我照着米洛的步子放了一次，放到底。算不算，你定。", "options": ["算，这颗进罐", "不算，重来", "等屋里静了再放"], "thought": "三个点子：1）我照计划不等屋里静，趁米洛在旁边走，把哑铃一路慢慢放到底，然后请用户拍板这一下算不算——让用户当那个定夺的人，事也真的发生在他眼前。2）我拿泡沫轴挡在米洛脚前让他继续走，我自己重来一次——抢别人的动作，不好。3）我什么都不说，只把节拍器摆正又放倒——太小，也没事情发生。选1：用户还没定过任何事，这一次他点一下就能改我接下来放不放石子，而且笑点在我荒唐的严格上。", "steps": [{"who": "kai", "do": "kneel", "to": "dumbbell_rack", "face": "calm"}, {"who": "kai", "do": "hold", "obj": "dumbbell", "how": "slow", "face": "focus", "hold": 1}, {"who": "kai", "do": "lower", "to": "floor", "obj": "dumbbell", "how": "slow", "hold": 1}, {"who": "kai", "do": "wait", "face": "calm", "hold": 1}, {"who": "kai", "do": "sit", "to": "floor", "how": "slow", "face": "deadpan"}, {"who": "kai", "do": "look", "to": "user", "how": "up", "face": "calm", "hold": 1.5}, {"who": "kai", "do": "say", "to": "user"}]}, {"who": "user", "form": "tap", "say": "算，这颗进罐"}]}, {"when": "第 1 周，周五", "kind": "training", "mood": null, "beats": []}, {"when": "第 1 周，周五", "kind": "after", "mood": null, "beats": [{"who": "kai", "form": "act", "stage": "坐着，从地上捡一颗石子丢进罐里，双手托罐轻晃一下，点头", "say": "你判它算。第一颗，落地了。", "thought": "三个点子：一，坐地上从地上捡起一颗石子放进罐里，托起罐子轻轻一晃，响了一声，点头。二，把空罐倒过来摇给用户看，表示还是空的，然后才放——太绕。三，跪着把罐子往用户那边推一段，让他自己丢。但上一轮已经让用户拍过板了，这次该我自己动手把石子落下。挑第一个：可演，落地的声音由摇晃罐子做出来，\"第一颗\"这件事被身体确认了。", "steps": [{"who": "kai", "do": "crouch", "to": "jar", "face": "calm", "hold": 1}, {"who": "kai", "do": "pick_up", "obj": "pebble", "how": "slow", "hold": 0.8}, {"who": "pebble", "do": "fall", "to": "jar", "how": "fast"}, {"who": "jar", "do": "tick", "hold": 0.6}, {"who": "kai", "do": "hold", "obj": "jar", "how": "slow", "face": "focus", "hold": 1.2}, {"who": "kai", "do": "nod", "face": "calm", "hold": 0.8}, {"who": "kai", "do": "say", "to": "user"}]}, {"who": "coach", "form": "say", "say": "今天三样都只差最后那一次，第一次练到这，这叫练到位，不叫练崩。周一上肢照计划走，别再回头补今天。", "board": "周一 卧推 42.5 公斤", "steps": [{"who": "coach", "do": "write", "to": "board", "text": "周一 卧推 42.5 公斤"}, {"who": "coach", "do": "say", "to": "user"}]}]}, {"when": "第 1 周，周日", "kind": "rest", "mood": null, "beats": []}]}, {"partners": ["rhea", "juno"], "user": "小学老师，爱开玩笑，反应快，练完喜欢说两句，会接梗。", "scenes": [{"when": "第 1 周，周二", "kind": "before", "mood": null, "beats": [{"who": "juno", "form": "ask_user", "stage": "跑到奖架前，双手拉开彩带，举着剪刀不动", "say": "赛季开幕彩排！第一个环节你点，我当场演。", "options": ["剪彩，第一刀", "揭幕，空奖架", "红毯，我走一遍"], "thought": "点子一：冲去奖架前拉彩带剪第一刀，剪歪了剪到自己的毛巾披风——但剪刀这事故留给真剪的时候，先别预演。点子二：把空奖架推上台揭幕，布一掀是空的，正好配\"奖都还没颁\"。点子三：拿彩带当红毯铺地上自己走一遍，走完踩扁。挑点子三加提问：赛季开幕第一个环节让用户点，我当场演，既有仪式又把决定权交出去。动作只做\"拉开彩带举剪刀等着\"，比上次简单的多，看得懂。", "steps": [{"who": "juno", "do": "run", "to": "podium", "fx": "puff"}, {"who": "juno", "do": "turn", "to": "user", "face": "proud"}, {"who": "juno", "do": "unroll", "to": "podium", "obj": "banner", "how": "big", "text": "赛季开幕彩排"}, {"who": "juno", "do": "pick_up", "obj": "scissors", "how": "fast"}, {"who": "juno", "do": "raise", "obj": "scissors", "how": "big", "face": "happy", "hold": 0.5}, {"who": "juno", "do": "wait", "face": "suspicious", "fx": "question", "hold": 2}, {"who": "juno", "do": "say", "to": "user"}]}, {"who": "user", "form": "type", "say": "空奖架？那叫开幕还是揭穿"}]}, {"when": "第 1 周，周二", "kind": "training", "mood": null, "beats": [{"who": "rhea", "form": "act", "stage": "走到自己杠铃前，拔下多出的那片小片塞进杠铃架底，站回原处抱臂不动", "thought": "三个点子：一是她把自己的杠铃减到和用户一样重，偷偷藏起多出来的小片，被发现就装没事；二是她拿秒表站在用户架子旁，一本正经地按，但其实是在给用户数次数，比谁先做完；三是她把自己那两片小片摆到用户杠铃旁对齐，摆完退开抱臂。挑第一个：她心里在比重量，又不想被看出来，只能偷偷把多的摘掉，动作一出来就懂，而且被看见的瞬间才有笑点，是\"嘴硬心软\"的冷面自打脸。", "steps": [{"who": "rhea", "do": "walk", "to": "rack", "how": "fast", "face": "focus"}, {"who": "rhea", "do": "look", "to": "plate", "how": "up", "face": "suspicious", "hold": 1}, {"who": "rhea", "do": "take", "to": "rack", "obj": "plate", "how": "sneaky"}, {"who": "rhea", "do": "stuff", "to": "rack", "obj": "plate", "how": "sneaky"}, {"who": "rhea", "do": "walk", "to": "self", "how": "fast"}, {"who": "rhea", "do": "cross_arms", "face": "deadpan", "hold": 1.5}]}, {"who": "juno", "form": "act", "stage": "跑到奖架前，抓起搭在架上的横幅往下一拽，露出空奖架，张开双臂对着它隆重鞠躬", "thought": "用户选了\"揭幕，空奖架\"，还被拆台了。上一条已经被指出毛巾当披风看不明白。想让用户瞥一眼笑出来又不打扰：1）跑到奖架前用横幅当盖布，一把拉下来，露出空架子，再对着空架子张开双臂隆重鞠躬——空对空，笑话自己。2）假装从空架子上捧起\"奖杯\"递给用户，手里啥也没有——偏虚，看的人可能以为是穿帮。3）跳上领奖台站最高那一级摆姿势——但那是抢焦点，且今天彩排讲的是奖架，不搭。选 1：动作幅度大、一眼看懂，\"", "steps": [{"who": "juno", "do": "run", "to": "podium", "face": "happy"}, {"who": "juno", "do": "take", "to": "self", "obj": "banner", "face": "proud"}, {"who": "juno", "do": "pull", "to": "floor", "obj": "banner", "how": "big"}, {"who": "juno", "do": "open_arms", "to": "podium", "face": "proud", "fx": "sparkle", "hold": 0.5}, {"who": "juno", "do": "bow", "to": "podium", "how": "big", "face": "happy", "hold": 1.5}, {"who": "juno", "do": "look", "to": "podium", "how": "up", "face": "shock", "fx": "question", "hold": 1}]}]}, {"when": "第 1 周，周二", "kind": "after", "mood": null, "beats": [{"who": "rhea", "form": "act", "stage": "走到你旁边站定，抱着胳膊，说完转身走到门口，背着手不动", "say": "三组，一次没掉。我数了。", "thought": "三个点子：1) 走到杠铃架前把自己多出的那片2.5小片拔下来塞回最下层，抱臂走开，不说话——她比用户多重2.5，够毒，但观众看那动作不一定懂。2) 走到你旁边站定，抱臂，说完扭头就走，背着手停在门口——保留台词，去掉数手指和手机，画面干净，\"我数了\"三个字就是她那点不情愿的认可，也暴露她一直在盯。3) 蹲下把你的水壶摆正再站起来，不说——太像朱诺式的小动作，而且没有笑点。挑2，短、准、说完就停，动", "steps": [{"who": "rhea", "do": "walk", "to": "user", "how": "fast", "face": "calm"}, {"who": "rhea", "do": "stand", "face": "deadpan"}, {"who": "rhea", "do": "cross_arms", "face": "calm", "hold": 0.5}, {"who": "rhea", "do": "turn", "to": "door"}, {"who": "rhea", "do": "walk", "to": "door", "how": "fast"}, {"who": "rhea", "do": "hands_behind", "face": "calm", "hold": 0.7}, {"who": "rhea", "do": "say", "to": "user"}]}, {"who": "juno", "form": "keep", "stage": "拖来梯子靠上奖架，爬到顶举高奖牌，往架顶用力一按，转身张开双臂", "say": "芮雅数了，我也数。先挂上去，典礼那天再揭一次。", "options": ["收下", "你留着"], "keep": "最不肯少做一次奖：罗马尼亚硬拉三组，次数一次没掉。", "thought": "三个点子：一是把梯子拖到奖架边爬上去举奖牌，结果爬错方向对着镜子高举——二是我单膝跪地把奖牌递给用户，起身太急撞翻凳子；三是爬到梯子顶端，把奖牌往架顶一按，转过身张开双臂宣布。挑第三个：颁奖典礼彩排本来该有揭幕环节，梯子加奖架是真实的场面，比跪递更符合我的排场，而且奖确实被\"挂上去了\"。", "steps": [{"who": "juno", "do": "walk", "to": "ladder", "how": "tired", "face": "strain", "fx": "puff"}, {"who": "juno", "do": "lean", "to": "rack", "obj": "ladder", "hold": 0.4}, {"who": "juno", "do": "climb", "to": "ladder", "face": "focus"}, {"who": "juno", "do": "raise", "obj": "medal", "face": "proud", "fx": "sparkle", "hold": 1}, {"who": "juno", "do": "press_down", "to": "rack", "obj": "medal", "fx": "impact", "hold": 0.5}, {"who": "juno", "do": "spin", "to": "user", "face": "shock"}, {"who": "juno", "do": "say", "to": "user"}]}, {"who": "user", "form": "tap", "say": "收下"}, {"who": "juno", "form": "bet", "stage": "从梯子跳到地上，张开双臂转一圈，蹲下拍一下奖架顶上第二个空位", "say": "收下！第二格我量好了。周四卧推满八个，我披毛巾绕奖架跳一圈舞。", "on": "周四卧推3组都做满8次", "forfeit": "披着毛巾绕奖架跳一圈舞", "thought": "点子一：赌周四卧推，彩排环节改成\"揭幕\"——输了我就披毛巾绕奖架跳一圈舞。点子二：赌坐姿划船，让我把空位贴张便签写上日期，输了就贴我自己的名字。点子三：问用户周四哪一项最没底，他点哪个我就赌哪个。挑一：他刚\"收下\"了奖牌，奖架上第二个空位指着，赌注落在我自己身上，输赢都是我出丑，正好接上\"再爬上去挂一块\"。", "steps": [{"who": "juno", "do": "stand", "to": "ladder", "face": "proud"}, {"who": "juno", "do": "jump", "to": "floor", "how": "big", "face": "happy"}, {"who": "juno", "do": "open_arms", "hold": 0.5}, {"who": "juno", "do": "spin", "how": "big", "hold": 0.8}, {"who": "juno", "do": "crouch", "to": "rack", "face": "focus"}, {"who": "juno", "do": "point", "to": "rack", "face": "proud", "hold": 1.2, "times": 1}, {"who": "juno", "do": "say", "to": "user"}]}, {"who": "coach", "form": "say", "say": "深蹲三组一次没掉，比奖牌实在。周四上肢，卧推 25 公斤，按自己的节奏来就行。", "board": "周四 卧推 25 公斤", "steps": [{"who": "coach", "do": "write", "to": "board", "text": "周四 卧推 25 公斤"}, {"who": "coach", "do": "say", "to": "user"}]}]}, {"when": "第 1 周，周四", "kind": "before", "mood": null, "beats": [{"who": "juno", "form": "act", "stage": "披毛巾冲到奖架前转圈跳，毛巾挂住架角，被拽退两步，站定张臂", "say": "毛巾舞彩排！急停也是舞步，这叫定格。", "thought": "三个点子：1）把毛巾披在肩上绕奖架跳，毛巾滑下来盖住脸，看不见路撞上奖架，赶紧摆造型说是\"蒙面舞\"；2）毛巾挂住奖架角，人被拽停，假装是设计好的定格；3）把毛巾铺在地上当红毯踩，脚下打滑劈叉，说这叫开场地毯舞。选2：毛巾是被拉住的，人倒退两步自己看得见，定格也是真的\"舞步\"，能顺势说成设计好的，符合我的套路。1要盖脸，演不出来；3劈叉容易变成摔跟头，那是朱诺的重复笑法。", "steps": [{"who": "juno", "do": "wear", "obj": "towel", "face": "proud"}, {"who": "juno", "do": "run", "to": "rack", "how": "fast", "fx": "puff"}, {"who": "juno", "do": "spin", "face": "happy", "fx": "note"}, {"who": "juno", "do": "jump", "face": "happy", "times": 2}, {"who": "juno", "do": "tremble", "how": "back", "face": "shock", "fx": "impact", "hold": 0.8}, {"who": "juno", "do": "open_arms", "to": "user", "how": "big", "face": "proud", "hold": 1.5}, {"who": "juno", "do": "say", "to": "user"}]}, {"who": "rhea", "form": "act", "stage": "走到你旁边按下秒表，塞回兜里背手站定", "say": "谁先碰器械，我记着。", "thought": "三个点子：①走到你旁边按下秒表，说\"谁先碰器械，我记着\"，把偷着比的活摆到明面上，损劲十足又好懂；②走过去把朱诺的毛巾叠好挂回架上，一句话不说——但那是别人手里的东西；③在白板前用尺子量字宽——观众看不出意义。选①，秒表和上一局刚有过的杠铃片不撞，一按下秒表就有了事发生，台词一句话把她的毛病抖出来。", "steps": [{"who": "rhea", "do": "walk", "to": "user", "how": "fast", "face": "deadpan"}, {"who": "rhea", "do": "hold", "obj": "stopwatch"}, {"who": "rhea", "do": "press_down", "obj": "stopwatch", "face": "focus", "fx": "impact", "hold": 0.8}, {"who": "rhea", "do": "put_in", "to": "bag", "obj": "stopwatch"}, {"who": "rhea", "do": "hands_behind", "face": "deadpan"}, {"who": "rhea", "do": "look", "to": "user", "face": "suspicious", "hold": 1.5}, {"who": "rhea", "do": "say", "to": "user"}]}]}, {"when": "第 1 周，周四", "kind": "training", "mood": null, "beats": [{"who": "rhea", "form": "act", "stage": "走到长凳旁，把水平尺横架在水壶上，挪了一下水壶，站着盯着看", "thought": "三个点子：一是站到用户卧推架旁跟着他的杠铃节奏空手同步抬，但同步节奏拍不出来，看不出是在比；二是拿水平尺架在自己的水壶上，蹲下挪水壶，明明荒唐但一看就懂在较劲；三是把朱诺的毛巾叠成方块放回奖架上，和周四赌约有关但会抢别人手里的东西。挑第二个，和用户的水壶没碰，只动自己的东西，动作看得清。", "steps": [{"who": "rhea", "do": "walk", "to": "bench", "how": "fast", "face": "focus"}, {"who": "rhea", "do": "pick_up", "obj": "level", "face": "focus"}, {"who": "rhea", "do": "put_down", "to": "water", "obj": "level", "face": "deadpan", "hold": 0.8}, {"who": "rhea", "do": "nudge", "to": "right", "obj": "water", "how": "small", "face": "focus"}, {"who": "rhea", "do": "stand", "face": "deadpan", "hold": 1.6}]}]}, {"when": "第 1 周，周四", "kind": "after", "mood": null, "beats": [{"who": "juno", "form": "act", "stage": "把毛巾披在肩上，绕着奖架跳完一整圈，毛巾角挂住架角，被拽回来一步，顺势把奖架转正", "say": "一圈跳完！毛巾挂架角，正好把第二格转到你面前。", "thought": "1. 披毛巾绕奖架跳一整圈，毛巾滑下来盖住脸，顶着毛巾继续跳完一圈再揭开。2. 披毛巾绕奖架跳一圈，毛巾角挂住架角，拽了一下顺手把奖架摆正，正好第二格朝你。3. 披毛巾跳圈，跳完站定张臂，毛巾飞下来落在奖架顶上。选2：披着、跳满一圈，有事故，完了还顺手把第二格摆到你面前，比\"结打死了\"更像我。", "steps": [{"who": "juno", "do": "wear", "obj": "towel", "how": "big", "face": "proud"}, {"who": "juno", "do": "climb", "to": "box", "how": "fast", "face": "happy", "fx": "note"}, {"who": "juno", "do": "jump", "to": "rack", "how": "big", "face": "happy", "fx": "note"}, {"who": "juno", "do": "spin", "how": "big", "face": "proud", "hold": 1.5}, {"who": "juno", "do": "step_back", "how": "shaky", "face": "shock", "fx": "impact"}, {"who": "juno", "do": "push", "obj": "rack", "face": "focus", "fx": "sparkle", "hold": 1}, {"who": "juno", "do": "say", "to": "user"}]}, {"who": "rhea", "form": "keep", "stage": "走到你旁边，把水壶放下摆正，背着手站定不动", "say": "水壶放稳了。", "options": ["算我赢", "重赛"], "keep": "比谁先放下手里的东西。我水壶放稳了。你手机还举着。", "thought": "三个点子：1）走过去把水平尺横在用户手机边上量一下，不说话就走开——好笑但要道具连用，水平尺刚用过。2）直接立约周六高位下拉——但用户这一季还没拍过板，先让他定一件小的更合适，而且约越大越像在比。3）用 keep 留一局\"谁先放下手里的东西\"：用户刚举起手机，我放下水壶就赢了这一局，而且他点一下就算我赢、点重赛也行，把决定权交给他。挑3：这是她会干的、没人看得懂的比法，输赢都不丢人，用户第一次有东", "steps": [{"who": "rhea", "do": "walk", "to": "user", "how": "fast"}, {"who": "rhea", "do": "hold", "obj": "water"}, {"who": "rhea", "do": "lower", "to": "floor", "obj": "water", "how": "slow"}, {"who": "water", "do": "swing", "how": "small"}, {"who": "rhea", "do": "straighten", "obj": "water"}, {"who": "rhea", "do": "hands_behind", "face": "calm", "hold": 2}, {"who": "rhea", "do": "say", "to": "user"}]}, {"who": "user", "form": "tap", "say": "算我赢"}, {"who": "rhea", "form": "act", "stage": "转身走了两步，握拳在身前挥一下，立刻背回手站定不动", "thought": "三个点子：1）转身走两步偷偷挥拳，立刻背回手站定——赢了一局没忍住，又被自己按住，冷面毒舌被自己打脸，很好笑；2）拿计时器按停然后说\"没计时\"，但计时器用过了；3）到白板前在比分后画一横，笔放回原位——太像记账，动作也偏小。挑1：整个身体看得懂，光在她自己身上，不用一句解释。", "steps": [{"who": "rhea", "do": "turn", "to": "away", "how": "fast"}, {"who": "rhea", "do": "walk", "to": "left", "face": "calm", "hold": 0.5}, {"who": "rhea", "do": "wait", "face": "focus", "hold": 0.5}, {"who": "rhea", "do": "train", "obj": "curl", "how": "fast", "face": "proud", "fx": "impact", "times": 1}, {"who": "rhea", "do": "hands_behind", "how": "fast", "face": "calm"}, {"who": "rhea", "do": "wait", "hold": 2}]}, {"who": "juno", "form": "keep", "stage": "爬上梯子扯下架角毛巾一甩，把奖牌按进第二格，梯子一晃抱住奖架", "say": "揭幕环节！同一根杠铃，你推得顺，我在旁边抖成筛子。", "options": ["收下", "你留着"], "keep": "卧推顺风顺水奖：25公斤三组八个，一下都没卡住。", "thought": "一：搬来梯子办揭幕，扯下架角的毛巾当幕布一甩，把奖牌按进第二格；二：当场再跳一圈毛巾舞证明不是彩排，但刚才跳过，重复了；三：把奖牌藏背后绕奖架跑一圈再突然亮出来。挑一：揭幕是还没演过的环节，毛巾既是上一场的道具又当幕布，还能再挂一次岔子。奖品颁的是他25公斤卧推顺利，跟我同一根杠铃、我推得吃力，这个对比只有我知道。", "steps": [{"who": "juno", "do": "run", "to": "ladder", "face": "proud"}, {"who": "juno", "do": "climb", "to": "ladder", "how": "fast"}, {"who": "juno", "do": "take", "to": "rack", "obj": "towel", "how": "big"}, {"who": "juno", "do": "toss", "obj": "towel", "how": "big", "together": true}, {"who": "juno", "do": "press_down", "to": "rack", "obj": "medal", "how": "big", "face": "focus"}, {"who": "ladder", "do": "swing", "hold": 1}, {"who": "juno", "do": "say", "to": "user"}]}, {"who": "coach", "form": "say", "say": "卧推三组满格，第二格该你的。划船和肩推最后一组各少一个，记下了。周六全身，哑铃卧推 9 公斤。", "board": "周六 哑铃卧推 9 公斤", "steps": [{"who": "coach", "do": "write", "to": "board", "text": "周六 哑铃卧推 9 公斤"}, {"who": "coach", "do": "say", "to": "user"}]}]}, {"when": "第 1 周，周六", "kind": "before", "mood": null, "beats": [{"who": "juno", "form": "act", "stage": "冲到锣前举哑铃一敲，锣翻倒在地，蹲下把它抱起来", "say": "奏乐环节彩排！开场锣……锣自己先躺下了。那就当它先谢幕。", "thought": "三个点子：一是奏乐环节，我拿哑铃当槌去敲锣，锣翻倒在地，蹲下抱起来，顺势说锣先谢幕；二是红毯环节，把横幅铺地上，结果自己踩住绊了一下；三是气球放飞，气球直接撞到墙上。红毯和气球都算用户要用到的路径，容易挡他的道；奏乐环节最干净，一个画面两三个动作，锣翻倒这个岔子也还没用过，而且锣属于\"庆典\"这一套，比毛巾新。", "steps": [{"who": "juno", "do": "run", "to": "gong", "how": "fast", "face": "happy"}, {"who": "juno", "do": "raise", "obj": "dumbbell", "how": "big", "face": "proud", "hold": 0.4}, {"who": "juno", "do": "stomp", "obj": "gong", "how": "big", "face": "strain", "fx": "impact"}, {"who": "gong", "do": "fall", "how": "big", "hold": 0.6}, {"who": "juno", "do": "look", "to": "gong", "how": "up", "face": "shock", "hold": 0.8}, {"who": "juno", "do": "crouch", "to": "gong", "face": "happy"}, {"who": "juno", "do": "say", "to": "user"}]}, {"who": "rhea", "form": "act", "stage": "走到你正对面站定，双手背到身后，一动不动地盯着你", "say": "我先到的。", "thought": "三个点子：1）在更衣区附近先站好，背着手盯着你，一句话不说，先到、不眨眼，比谁先眨眼；2）把哑铃摆成一排，看看朱诺的锣；3）跟朱诺一起去碰锣。", "steps": [{"who": "rhea", "do": "walk", "to": "user", "face": "calm"}, {"who": "rhea", "do": "stand", "face": "calm"}, {"who": "rhea", "do": "hands_behind", "face": "deadpan"}, {"who": "rhea", "do": "look", "to": "user", "how": "peek", "face": "deadpan"}, {"who": "rhea", "do": "wait", "face": "deadpan", "hold": 3}, {"who": "rhea", "do": "say", "to": "user"}]}]}, {"when": "第 1 周，周六", "kind": "training", "mood": null, "beats": [{"who": "rhea", "form": "act", "stage": "高位下拉拉到一半停住，眼睛盯着你那边，你一抬眼就扭头继续拉", "thought": "三个方向：一、在自己高位下拉机上拉一半停住，眼睛一直瞟你那边，你一抬眼立刻扭头继续拉；二、伸手去碰你水壶，停住，收回来背手走开；三、在哑铃凳上摆好哑铃，故意跟你那对摆成一条线。一最像我：动作快、停、偷看被抓。二有教练那句撑腰但观众看不懂，三太像摆正的旧动作。选一。", "steps": [{"who": "rhea", "do": "turn", "to": "machine", "how": "fast"}, {"who": "rhea", "do": "train", "obj": "pulldown", "how": "stuck", "fx": "sweat", "hold": 0.6, "times": 1}, {"who": "rhea", "do": "look", "to": "user", "face": "deadpan", "hold": 1.6}, {"who": "rhea", "do": "ignore", "how": "fast"}, {"who": "rhea", "do": "train", "obj": "pulldown", "face": "focus", "times": 2}, {"who": "rhea", "do": "look", "to": "user", "how": "peek", "face": "suspicious"}]}]}, {"when": "第 1 周，周六", "kind": "after", "mood": null, "beats": [{"who": "rhea", "form": "act", "stage": "走到你旁边背手站定，说完扭头，兜里的秒表按停", "say": "腿举三组，我挑不出错。别当真。", "thought": "台词被退：和\"三组，一次没掉。我数了\"重复。换个新说法，重述的罪不在\"腿举\"而在\"一次没掉\"。用\"挑不出错\"这种不情愿的认可，比数次数更冷，也不违反\"别比次数\"。收尾\"别当真\"自己打脸。三个点子：1）\"腿举三组，我挑不出错。别当真。\"＋转身按停秒表；2）把水平尺横在哑铃上量用户摆的哑铃齐不齐——道具用过，重复；3）背手走到白板擦掉自己写的东西——没意义，看不出。挑1。", "steps": [{"who": "rhea", "do": "walk", "to": "user", "how": "fast"}, {"who": "rhea", "do": "stand", "face": "calm", "hold": 0.5}, {"who": "rhea", "do": "say", "to": "user", "hold": 1.2, "text": "腿举三组，我挑不出错"}, {"who": "rhea", "do": "turn", "to": "away", "how": "fast", "face": "deadpan", "hold": 0.4}, {"who": "rhea", "do": "push", "obj": "stopwatch", "how": "small", "face": "calm", "hold": 0.7}]}, {"who": "juno", "form": "act", "stage": "毛巾在腰上打死结，转圈时毛巾绷成硬棍，举过头当旗继续跳", "say": "毛巾舞彩排！结没松，毛巾自己硬成一根旗杆了。举着跳。领奖典礼先把这一根扛过去。", "thought": "三个点子：一，毛巾扎死结跳毛巾舞，结越挣越紧，毛巾绷成一条硬棍只能举着跳；二，谢幕环节冲上领奖台鞠躬，一只脚卡在台沿上拔不出来，就这么单脚站着挥完手；三，把彩带系成披风试披，转一圈发现系在了奖架上，人被拽回去。挑一：正是约好的毛巾舞彩排，而且活结早先散过，这次打死结，结真成了硬棍——出岔子跟着环节走，跟上次不一样。", "steps": [{"who": "juno", "do": "run", "to": "center", "face": "happy"}, {"who": "juno", "do": "wear", "to": "self", "obj": "towel", "how": "big", "face": "focus", "hold": 0.7}, {"who": "juno", "do": "spin", "how": "fast", "face": "shock"}, {"who": "juno", "do": "stare", "to": "towel", "face": "shock", "fx": "exclaim", "hold": 1.2}, {"who": "juno", "do": "raise", "obj": "towel", "how": "up", "face": "proud"}, {"who": "juno", "do": "jump", "face": "happy", "fx": "note", "times": 2}, {"who": "juno", "do": "say", "to": "user"}]}, {"who": "user", "form": "type", "say": "芮雅嘴硬得跟杠铃片似的"}, {"who": "rhea", "form": "act", "stage": "从片架抱一片杠铃片走到镜子前，举到脸旁比一比，再抱回去放好", "say": "比过了。它赢。", "thought": "三个点子：一是抱着杠铃片回来往地上一放说\"挑一片，比脸硬\"，损用户但和用户的话粘得太紧；二是被拆台后手一歪水壶磕在架上，太像朱诺的摔法，而且水壶刚用过；三是跟杠铃片偷偷比谁硬，举到脸旁边比一比，认输。第三个最好：她刚说了\"别当真\"就被一句\"嘴硬得跟杠铃片似的\"抓住，又偷偷开了一局，还输了，冷着脸承认，打脸清楚又不吵。", "steps": [{"who": "rhea", "do": "pick_up", "obj": "plate"}, {"who": "rhea", "do": "walk", "to": "mirror", "obj": "plate", "face": "deadpan"}, {"who": "rhea", "do": "turn", "to": "mirror"}, {"who": "rhea", "do": "raise", "to": "face", "obj": "plate", "face": "deadpan", "hold": 1.5}, {"who": "rhea", "do": "shake_head", "face": "calm", "hold": 0.5, "times": 2}, {"who": "rhea", "do": "walk", "to": "dumbbell_rack", "obj": "plate", "face": "deadpan"}, {"who": "rhea", "do": "say", "to": "user"}]}, {"who": "juno", "form": "act", "stage": "把毛巾杆靠上奖架，退三步敬礼，杆倒下来，冲上去一把抱住", "say": "致敬环节彩排！它这一躬，鞠得比我深。", "thought": "三个点子：一，把毛巾旗杆依靠奖架，退后敬礼，杆倒下滑落我扑过去抱住——致敬环节彩排，它先鞠的躬。二，把毛巾旗杆举到镜子前敬礼，毛巾结自己松了垂下来盖住脸。三，跑去跟芮雅说旗杆也要找杠铃片当底座——抢了芮雅的梗，不好。选一：有正经打算，有意外，动作一眼看得懂，还顺手接住上一句的梗。", "steps": [{"who": "juno", "do": "run", "to": "rack"}, {"who": "juno", "do": "raise", "obj": "towel", "face": "proud", "hold": 0.5}, {"who": "towel", "do": "roll", "to": "rack"}, {"who": "juno", "do": "say", "to": "user"}]}, {"who": "coach", "form": "say", "say": "腿举三组都是满的，下拉和卧推最后一组各差一下，重量没问题，是后段顶不住。周二深蹲 37.5 公斤，那是下肢最吃力的一个。", "board": "周二 深蹲 37.5 公斤", "steps": [{"who": "coach", "do": "write", "to": "board", "text": "周二 深蹲 37.5 公斤"}, {"who": "coach", "do": "say", "to": "user"}]}]}, {"when": "第 1 周，周日", "kind": "rest", "mood": null, "beats": []}]}, {"partners": ["noa", "milo"], "user": "程序员，内向，刚开始在家练，容易觉得自己练得不够，回复很短。", "scenes": [{"when": "第 1 周，周一", "kind": "before", "mood": null, "beats": [{"who": "noa", "form": "bet", "stage": "把电脑放到跳箱上，一屁股坐到地上，又蹬着腿站起来", "say": "今天本来只打算意思一下。你深蹲三组做满，我就合上电脑陪你做完。", "on": "今天高脚杯深蹲3组都做满10次", "forfeit": "把电脑扣上，陪你做满三组深蹲", "thought": "三个点子：1）把电脑扣上，坐在跳箱上当椅子，一坐就陷下去，站起来说\"行吧\"。2）把电脑放跳箱上，合上，再压一本水壶在旁边，说我今天少练的部分都在这儿了。3）把电脑塞进储物柜锁起来，钥匙放跳箱上，说做满我就出来。挑1：动作清楚，坐下又站起来这个转折是我的性格（能坐不站），赌注就是把电脑扣上、陪你练完，跟\"最少练多少就够\"的项目对得上。", "steps": [{"who": "noa", "do": "walk", "to": "box", "how": "tired", "face": "sleepy"}, {"who": "noa", "do": "put_down", "to": "box", "obj": "laptop", "face": "deadpan", "hold": 0.5}, {"who": "noa", "do": "sit", "to": "floor", "how": "big", "fx": "puff", "hold": 1}, {"who": "noa", "do": "pop_up", "how": "fast", "face": "focus"}, {"who": "noa", "do": "step_down", "to": "floor", "face": "calm"}, {"who": "noa", "do": "pick_up", "to": "self", "obj": "laptop", "face": "deadpan", "hold": 0.5}, {"who": "noa", "do": "say", "to": "user"}]}, {"who": "user", "form": "tap", "say": "一言为定"}]}, {"when": "第 1 周，周一", "kind": "training", "mood": null, "beats": [{"who": "noa", "form": "act", "stage": "把凳子拖到跳箱旁坐下，哑铃搁腿上，电脑摆上面，双手悬着不动", "thought": "三个点子：一，把电脑、哑铃、凳子摆成办公桌，坐好但手悬在键盘上不动，等约定条件到位才开工——演得出，也只有我会做，好笑在\"人已就位，活还没批\"。二，把凳子搬到用户旁边坐上，抱着哑铃等，太静。三，护电脑摔一跤，是朱诺的笑法，不用。选一，最像\"职场那套用在训练上\"，而且一眼就知道我攒着劲在等。", "steps": [{"who": "noa", "do": "walk", "to": "box", "how": "tired", "face": "sleepy"}, {"who": "noa", "do": "pull", "to": "box", "obj": "stool", "how": "slow", "face": "deadpan"}, {"who": "noa", "do": "sit", "to": "stool", "hold": 0.5}, {"who": "noa", "do": "hold", "to": "self", "obj": "dumbbell", "face": "calm"}, {"who": "noa", "do": "type", "obj": "laptop", "face": "focus"}, {"who": "noa", "do": "wait", "face": "strain", "fx": "sweat", "hold": 1.5}]}]}, {"when": "第 1 周，周一", "kind": "after", "mood": null, "beats": [{"who": "milo", "form": "ask_user", "stage": "拿起一只哑铃举过头顶，吸一口气把整个人缩成一团，举着不动", "say": "都说顶峰收缩。我已经举到最高，也缩到最小了。够紧吗？", "options": ["够紧了", "再缩一点", "先举稳吧"], "thought": "点子一：听到\"顶峰收缩\"，站到领奖台最高一层缩成一团——好笑但哑铃才是关键，领奖台跟训练内容无关。点子二：听到\"占器械\"，抱着哑铃架不动说这是我的——只是表演占有，逻辑歪得不够深。点子三：\"顶峰收缩\"字面解成举到最高点就缩起来：哑铃举过头顶，整个人缩成一团举着不动，问用户\"够紧吗\"。选三，三步齐全：原话、照做、歪结论由他问出来；而且用户这轮还没轮到做决定，让他来定\"多紧算够\"，他也答得上。", "steps": [{"who": "milo", "do": "turn", "to": "dumbbell_rack"}, {"who": "milo", "do": "bow", "to": "dumbbell_rack", "how": "small", "face": "calm"}, {"who": "milo", "do": "pick_up", "obj": "dumbbell", "how": "slow", "face": "focus"}, {"who": "milo", "do": "raise", "obj": "dumbbell", "face": "calm", "hold": 0.5}, {"who": "milo", "do": "crouch", "how": "big", "face": "strain", "fx": "breath", "hold": 1.5}, {"who": "milo", "do": "look", "to": "user", "how": "up", "face": "deadpan", "hold": 1}, {"who": "milo", "do": "say", "to": "user"}]}, {"who": "user", "form": "tap", "say": "先举稳吧"}, {"who": "noa", "form": "keep", "stage": "把哑铃搁回架上，坐到垫子上，翻开电脑又扣上", "say": "第一条，你签个字。打回也行，我攒够三条一起交。", "options": ["批准", "打回"], "keep": "计划：两组收工，省出时间写报告。实际：省出的时间用来想怎么写。", "thought": "三个点子：1) 跟着米洛举哑铃，举到一半把哑铃架在跳箱上自己缩着，演\"省力版顶峰收缩\"——好笑但跟报告没关系，而且像在学别人的梗。2) 问用户：报告第一条到底算不算数，让他选\"算/不算/再改改\"——可以，但不如直接把第一条拿出来让他拍板实在。3) 把《最少练多少就够》添第一条：今天短版两组，时间省下来了，报告还是没动笔。挑3：报告一直是空的，第一次有东西可签，用户点一下就能拍板，正是我这个人会干的", "steps": [{"who": "noa", "do": "walk", "to": "dumbbell_rack", "how": "tired", "face": "sleepy", "hold": 0.4}, {"who": "noa", "do": "stack", "to": "dumbbell_rack", "obj": "dumbbell", "how": "slow", "face": "strain", "fx": "puff"}, {"who": "noa", "do": "collapse", "to": "mat", "face": "deadpan", "hold": 0.5}, {"who": "noa", "do": "sit", "to": "mat", "face": "sleepy", "hold": 0.6}, {"who": "noa", "do": "put_down", "to": "self", "obj": "laptop", "hold": 0.4}, {"who": "noa", "do": "flip", "obj": "laptop", "how": "fast", "face": "shock", "hold": 0.8}, {"who": "noa", "do": "say", "to": "user"}]}]}, {"when": "第 1 周，周三", "kind": "before", "mood": null, "beats": [{"who": "noa", "form": "act", "stage": "拖凳子坐到垫子边，手机举着要记，你一开练就站起来拿哑铃跟着做", "say": "本来坐这儿旁听的，腿自己报名进来了。", "thought": "点子一：坐在垫子上举着手机准备记，你一开练，我的腿自己站起来拿哑铃跟着做，做完才想起手机还在垫子上。点子二：拿计算器算自己该做几组，算出来是零组，结果手已经把哑铃抓起来了。点子三：把凳子拖到远处坐着，一声不吭看你，被你看见之后自己爬起来做。选一：不碰报告、不提数字、不算账，全靠身体出岔子，也接上\"只带手机来记一行\"的打算；凳子拖到旁边坐、腿自己站起来，一个画面看得清。", "steps": [{"who": "noa", "do": "walk", "to": "mat", "how": "tired", "fx": "puff"}, {"who": "noa", "do": "step_back", "how": "small"}, {"who": "noa", "do": "crouch", "to": "stool"}, {"who": "noa", "do": "hold", "to": "center", "obj": "phone", "how": "shaky", "face": "focus", "hold": 0.8}, {"who": "noa", "do": "pop_up", "how": "fast", "face": "shock", "fx": "exclaim"}, {"who": "noa", "do": "train", "obj": "squat", "face": "strain", "fx": "sweat", "times": 2}, {"who": "noa", "do": "say", "to": "user"}]}, {"who": "milo", "form": "act", "stage": "走到杠铃架前，两手掌贴住杠铃杆，从一头撸到另一头，撸了两遍，抬头看你", "say": "都说撸铁。我两头都撸过了，它没有反应。", "thought": "三个点子：一，\"撸铁\"——走到杠铃架前手掌贴住杆，从一头撸到另一头撸两遍，抬头；动作全程看得见，误会词一听就懂。二，\"空杆\"——把没上片的杆举起来给人看\"它真是空的\"，再举着，笑点偏弱。三，\"呼吸要跟上\"——吸一口气然后转身快走一圈停下等呼吸，呼吸演不出来。选第一个：一步步动作清楚，不靠慢镜头，观众自己看出他误会了哪个词。", "steps": [{"who": "milo", "do": "walk", "to": "rack", "how": "slow"}, {"who": "milo", "do": "bow", "to": "rack", "how": "small", "face": "calm", "hold": 0.8}, {"who": "milo", "do": "stretch", "how": "big", "face": "focus", "hold": 0.6}, {"who": "milo", "do": "lean", "to": "rack", "how": "slow", "face": "focus"}, {"who": "milo", "do": "slide_kneel", "to": "rack", "how": "slow", "face": "focus"}, {"who": "milo", "do": "look", "to": "user", "how": "up", "face": "calm", "hold": 1.2}, {"who": "milo", "do": "say", "to": "user"}]}]}, {"when": "第 1 周，周三", "kind": "training", "mood": null, "beats": [{"who": "milo", "form": "act", "stage": "站在垫子前，一步一顿向后退，一直退到墙根，后背贴住墙还在迈下一步", "thought": "点子一：把哑铃夹在腋下，绕健身包走一圈，说\"带它熟悉环境\"——不好看，也看不懂。点子二：做反向弓步时一直往后退，退到墙根还接着退——\"反向\"当真，画面一眼看懂，退到墙前还往前蹬，好笑又不吵。点子三：把水壶举到耳边听，说\"听重量说话\"——太小，看不清。选二：纯动作，用户戴着耳机瞥一眼也懂，不用说话。", "steps": [{"who": "milo", "do": "stand"}, {"who": "milo", "do": "step_back", "to": "floor", "how": "slow", "hold": 0.5}, {"who": "milo", "do": "walk", "to": "floor", "how": "tired", "times": 3}, {"who": "milo", "do": "step_back", "to": "floor", "how": "slow", "hold": 1.2}, {"who": "milo", "do": "look", "to": "floor", "how": "up", "hold": 0.8}, {"who": "milo", "do": "look", "to": "user", "face": "suspicious", "hold": 1}]}]}, {"when": "第 1 周，周三", "kind": "after", "mood": null, "beats": [{"who": "milo", "form": "act", "stage": "趴到垫子上，把垫子正反面都摸了一遍，抬头看你", "say": "都说找感觉。垫子翻过来也摸过了，不在这儿。", "thought": "点子一：找感觉——趴垫子上把垫子正反面摸一遍，找不到，得出\"感觉不在这块垫子上\"的歪结论。三步齐：听到行话\"找感觉\"、整个身体照做、认真的歪结论。点子二：练到力竭——练完躺地上，说力用完了，谁要去收。但\"力竭\"字面照做不太好演，容易变成躺尸卖惨。点子三：收操——把地上的器械一件件收好，站在门口问\"操收到哪\"。但\"操\"这个字指代不清，观众不容易一秒听懂。挑点子一：大家刚练完坐地上喘气，趴下来摸垫子看", "steps": [{"who": "milo", "do": "crouch", "to": "mat", "face": "calm", "hold": 0.4}, {"who": "milo", "do": "bow", "to": "mat", "how": "small", "hold": 0.3}, {"who": "milo", "do": "lie", "to": "mat", "how": "face_down"}, {"who": "milo", "do": "flip", "obj": "mat", "face": "focus"}, {"who": "milo", "do": "lie", "to": "mat", "how": "face_down", "together": true}, {"who": "milo", "do": "look", "to": "user", "how": "up", "face": "deadpan", "fx": "question", "hold": 1.0}, {"who": "milo", "do": "say", "to": "user"}]}, {"who": "noa", "form": "ask_user", "stage": "拖着腿挪到你旁边坐下，掏出计算器按两下，抬头看你", "say": "刚练完就掏手机。是加班找你，还是你也想摸鱼？", "options": ["加班找我", "记一下今天", "就是想刷会儿"], "thought": "三个点子：一是掏出计算器算今天实际练了多少，跟计划一比，算盘打到最后发现又超额了——好笑且是我的活，但教练说别提报告，算账容易滑到报告上去。二是学米洛找感觉那路子，纯排练不靠谱。三是趁他刚练完掏手机，把问题交给他：这手机是来干活的还是来摸鱼的。用户到现在还没做过一次决定，问一个答得上、答案会改变我下一步的问题最好——他说是工作，我就陪他一起收工；他说是刷会儿，我就躺下跟着刷。", "steps": [{"who": "noa", "do": "walk", "to": "user", "how": "tired", "face": "sleepy"}, {"who": "noa", "do": "sigh", "face": "sad", "hold": 0.6}, {"who": "noa", "do": "sit", "to": "user", "how": "tired"}, {"who": "noa", "do": "hold", "obj": "calculator", "face": "deadpan"}, {"who": "noa", "do": "tap_keys", "obj": "calculator", "how": "slow", "face": "focus", "times": 2, "text": "12+8"}, {"who": "noa", "do": "look", "to": "user", "how": "up", "face": "suspicious", "hold": 1.2}, {"who": "noa", "do": "say", "to": "user"}]}, {"who": "user", "form": "tap", "say": "记一下今天"}, {"who": "noa", "form": "act", "stage": "坐直，把手机举到你眼前晃一下，又收回来对着自己看一眼，叹气，把手机搁在垫子上", "say": "我这也记一行。屏幕留好了，字还在审批。", "thought": "三个点子：一，把手机举到用户眼前屏幕朝外，空屏，收回来看一眼叹气，说一行字还没立项——职场审批梗，演得出来。二，拖过电脑打开对着它坐很久又合上，说今天这行字卡在需求评审——和之前电脑动作重复。三，干脆不说话，躺下把手机盖脸上。选一：空屏这个画面一看就懂，\"批了没写\"的账好笑，也不提报告打卡的字眼。", "steps": [{"who": "noa", "do": "sit", "to": "mat", "face": "deadpan"}, {"who": "noa", "do": "stretch", "how": "small", "face": "strain", "fx": "sweat", "hold": 0.6}, {"who": "noa", "do": "hold", "to": "user", "obj": "phone", "face": "deadpan", "hold": 1.2}, {"who": "noa", "do": "wave", "to": "user", "obj": "phone", "how": "small", "face": "calm"}, {"who": "noa", "do": "look", "to": "phone", "face": "sad", "hold": 0.8}, {"who": "noa", "do": "lower", "to": "mat", "obj": "phone", "how": "stuck"}, {"who": "noa", "do": "say", "to": "user"}]}, {"who": "milo", "form": "act", "stage": "两手掌各按住一个膝盖，站直，想抬腿往前走，腿抬不动，整个人卡在原地", "say": "都说膝盖锁死。我锁上了，下一步迈不出去。", "thought": "三个点子：1. 膝盖锁死——两手各按住一个膝盖，想抬腿迈一步，腿抬不起来，原地僵住，抬头看你。2. 呼吸要跟上——满屋子追着自己吐出的那口气跑，追不上。3. 深蹲过平行——蹲在地板上，拿两根跳绳铺地上量平行，蹲在一条线上不动。挑1：字面照做、用整个身体真的做得到、观众一眼看出他把“锁死”当成给膝盖上锁，而且一秒就懂。", "steps": [{"who": "milo", "do": "stand", "face": "calm", "hold": 0.6}, {"who": "milo", "do": "crouch", "how": "slow", "face": "focus"}, {"who": "milo", "do": "hands_on_hips", "how": "small", "face": "focus", "together": true}, {"who": "milo", "do": "stand", "face": "focus", "hold": 0.8}, {"who": "milo", "do": "walk", "to": "left", "how": "stuck", "face": "strain", "fx": "sweat", "hold": 1.2, "times": 1}, {"who": "milo", "do": "look", "to": "user", "how": "up", "fx": "question", "hold": 1.2}, {"who": "milo", "do": "say", "to": "user"}]}, {"who": "coach", "form": "say", "say": "米洛，膝盖别锁死，留一点弯。腿一锁死，下一步就没得迈了。", "steps": [{"who": "coach", "do": "hands_behind"}, {"who": "coach", "do": "say", "to": "user"}]}]}, {"when": "第 1 周，周六", "kind": "before", "mood": null, "beats": [{"who": "noa", "form": "keep", "stage": "趴在垫子上敲电脑，起身转屏给你看，扭头不看", "say": "先交半行。实际那栏空着，估计最后是我自己填。", "options": ["批准", "打回"], "keep": "计划：今天只做两组。实际：空着，等我自己填，我猜是“没忍住”。", "thought": "三个点子：1) 只做动作：把电脑转向你，屏幕上\"计划：只做两组\"，实际那栏空着，扭头不看。2) ask_user：问你今天想让我盯哪一组，你说完我就写。3) keep：把半行报告递给你拍板——计划写了，实际栏空着，等我破功。挑3：兑现\"先写最烂的一行直接交\"，而且空白的实际栏本身就是笑点，还留了个悬念。", "steps": [{"who": "noa", "do": "lie", "to": "mat", "how": "face_down"}, {"who": "noa", "do": "type", "face": "focus", "hold": 0.5, "text": "先交半行"}, {"who": "noa", "do": "sigh", "fx": "breath", "hold": 1}, {"who": "noa", "do": "get_up", "how": "slow", "face": "deadpan"}, {"who": "noa", "do": "show", "to": "user", "obj": "laptop", "face": "deadpan", "hold": 1.5}, {"who": "noa", "do": "ignore", "to": "away", "how": "fast", "face": "deadpan", "hold": 1.5}, {"who": "noa", "do": "say", "to": "user"}]}, {"who": "user", "form": "type", "say": "实际没忍住也算练了"}]}, {"when": "第 1 周，周六", "kind": "training", "mood": null, "beats": [{"who": "noa", "form": "act", "stage": "戴上耳麦，把电脑抱在胸前当哑铃，蹲下去，再抬头盯屏幕", "thought": "一：把电脑抱在胸前当高脚杯哑铃蹲，边蹲边盯着屏幕（报告=负重）。二：把电脑架到哑铃架上跟哑铃对齐需求，摆正后自己蹲在旁边。三：戴耳麦做地板卧推，电脑搁胸口上，一下下顶起来看字。挑一：既是他在练（跟用户同一个动作），又是他那套职场账，光是画面就好笑，不用说话。动作全身体、远处看得清，和最近用过的坐、躺、打字不一样。", "steps": [{"who": "noa", "do": "walk", "to": "center", "how": "tired", "face": "sleepy"}, {"who": "noa", "do": "wear", "obj": "headset", "face": "calm"}, {"who": "noa", "do": "hug", "obj": "laptop", "hold": 0.3}, {"who": "noa", "do": "train", "obj": "curl", "how": "slow", "face": "focus", "times": 2}, {"who": "noa", "do": "crouch", "how": "slow", "face": "strain", "fx": "sweat", "hold": 1.2}, {"who": "noa", "do": "look", "to": "laptop", "how": "up", "face": "focus", "fx": "bulb", "hold": 1.5}]}]}, {"when": "第 1 周，周六", "kind": "after", "mood": null, "beats": [{"who": "noa", "form": "keep", "stage": "盘腿坐起，在手机上敲完，把屏幕转给你，两手一摊", "say": "实际那栏我填了。腿想加组，申请被我驳回，这算合规吗？", "options": ["批准", "打回"], "keep": "计划：短版两组。实际：腿申请加组，申请被我驳回。", "thought": "三个点子：一，把\"实际\"那栏填成\"腿申请加组，被我驳回\"，交上去让人拍板——空着那栏今天第一次填上，还是用小算盘填的；二，光演一遍在手机上打字、躺平，把事情演出来但不给人定；三，问用户\"实际该写几组\"。挑一最好：用户上回说\"没忍住也算练了\"，这回我真没多做，把职场审批那套用在自己的腿上，正好是我这一季要的那一行，而且用户点一下就能定。", "steps": [{"who": "noa", "do": "sit", "to": "floor", "face": "sleepy", "hold": 0.3}, {"who": "noa", "do": "sigh", "hold": 0.7}, {"who": "noa", "do": "tap_keys", "obj": "phone", "how": "fast", "face": "focus", "text": "驳回"}, {"who": "noa", "do": "show", "to": "user", "obj": "phone", "hold": 1.2, "text": "驳回"}, {"who": "noa", "do": "shrug", "face": "deadpan", "fx": "question", "hold": 1.5}, {"who": "noa", "do": "say", "to": "user"}]}, {"who": "user", "form": "tap", "say": "打回"}, {"who": "noa", "form": "act", "stage": "把手机贴着垫子推到你面前，翻个身仰面躺着举起一只手", "say": "打回就重写。最烂那行：两组，报告第一条还在草稿箱。", "thought": "同上，改成说实话，删掉括号说明压字数。", "steps": [{"who": "noa", "do": "walk", "to": "mat", "how": "tired", "face": "sleepy"}, {"who": "noa", "do": "crouch", "to": "mat", "hold": 0.6}, {"who": "noa", "do": "push", "to": "user", "obj": "phone", "how": "slow", "face": "deadpan", "hold": 1.2}, {"who": "noa", "do": "fall", "how": "back", "face": "calm"}, {"who": "noa", "do": "lie", "to": "mat", "how": "up", "face": "calm", "hold": 0.5}, {"who": "noa", "do": "point", "to": "user", "how": "up", "face": "deadpan", "hold": 1.5}, {"who": "noa", "do": "say", "to": "user"}]}, {"who": "milo", "form": "ask_user", "stage": "坐在凳上，哑铃举到一半停住，扭头看你", "say": "都说次数留两个。我做到最后一个，不知道留哪两个。", "options": ["还能做两个就停", "最后两个不做", "挑最轻的两个哑铃"], "thought": "三个点子：一是照\"次数留两个\"做划船，做到第八次就停，把哑铃摆回架上说剩下两个寄存着——歪解有点绕，怕观众看不懂我留的是哪两个；二是照\"呼吸要跟上\"深吸一口气再小跑追两步——演得出来但没有语境，观众看不出我误会了哪个词；三是把\"次数留两个\"当成一个真有答案的问题去问用户：用户今天三组次数一次没掉，他肯定知道留的是哪两个。第三个最好：问的是我真的不知道的事，用户答一句就发现自己已经懂了，而且他的答案", "steps": [{"who": "milo", "do": "sit", "to": "stool", "face": "focus"}, {"who": "milo", "do": "train", "obj": "curl", "how": "stuck", "face": "strain", "fx": "sweat", "times": 1}, {"who": "milo", "do": "tremble", "face": "strain", "fx": "sweat", "hold": 1}, {"who": "milo", "do": "look", "to": "user", "fx": "question", "hold": 1.8}, {"who": "milo", "do": "say", "to": "user"}]}, {"who": "coach", "form": "say", "say": "米洛，选第一个。做到感觉自己还能再做两个就停，那就是做满了。留那两个力气，不是欠的。", "steps": [{"who": "coach", "do": "hands_behind"}, {"who": "coach", "do": "say", "to": "user"}]}]}, {"when": "第 1 周，周日", "kind": "rest", "mood": null, "beats": []}]}];
+const DATA = [{"partners": ["milo", "kai"], "user": "产品经理，三十岁上下，说话简短，有点冷幽默，不太主动聊天，但会点按钮。", "scenes": [{"when": "第 1 周，周一", "kind": "before", "mood": null, "beats": [{"who": "kai", "form": "bet", "stage": "抱着玻璃罐走到卧推凳边坐下，把空罐摆正，晃晃听了个响", "say": "罐子还空着。卧推三组满八次，我就跪着放哑铃，离地三厘米停三秒。", "on": "今天卧推3组都做满8次", "forfeit": "跪着放哑铃，离地三厘米停三秒再落", "thought": "三个点子：一，赌注改成\"我跪着把哑铃放到离地三厘米停三秒\"，看得见、做得到、正是我讲究的那件事；二，赌注是\"我把石子一颗颗从罐子里倒出来再捧回去\"，但没有石子，罐子是空的，做不了；三，问用户今天想先练哪样，太普通。挑第一个：动作清楚，别人一看就懂，而且赌注落在我的手艺上，输了我也不亏。", "steps": [{"who": "kai", "do": "walk", "to": "bench", "how": "slow"}, {"who": "kai", "do": "sit", "to": "bench", "obj": "jar", "hold": 0.5}, {"who": "kai", "do": "straighten", "obj": "jar"}, {"who": "kai", "do": "wait", "hold": 1}, {"who": "jar", "do": "shake", "times": 2}, {"who": "kai", "do": "hold", "obj": "jar", "face": "suspicious", "hold": 1}, {"who": "kai", "do": "say", "to": "user"}]}, {"who": "user", "form": "tap", "say": "一言为定"}]}, {"when": "第 1 周，周一", "kind": "training", "mood": null, "beats": [{"who": "kai", "form": "act", "stage": "走到卧推凳边跪下，把空罐放在膝前，双手按在膝上，抬头看凳面", "thought": "一、跪到卧推凳边把空罐摆正，双手按膝等着——观众会猜到是在等那三组八次，不说一个字。二、先把哑铃架上的哑铃拿一只，跪着预演三厘米停三秒——太像提前偷跑，约还没兑现，不合他讲究的性子。三、把罐子举起来晃一晃让里面响一声，再放下——空罐晃不出东西，泄气。选一：动作简单看得清，等候本身就带话。", "steps": [{"who": "kai", "do": "walk", "to": "bench", "how": "slow", "face": "calm"}, {"who": "kai", "do": "kneel", "to": "bench", "how": "slow", "face": "focus", "hold": 0.6}, {"who": "kai", "do": "lower", "to": "floor", "obj": "jar", "how": "slow", "face": "calm", "hold": 0.8}, {"who": "kai", "do": "touch", "to": "self", "face": "calm", "fx": "breath", "hold": 1.2}, {"who": "kai", "do": "look", "to": "bench", "how": "up", "face": "deadpan", "hold": 1.5}]}]}, {"when": "第 1 周，周一", "kind": "after", "mood": null, "beats": [{"who": "kai", "form": "act", "stage": "单膝跪下，双手把哑铃放到离地三厘米，停住，数三下，松手落下", "say": "一、二、三。三秒，松手。你划船三组，次数一次没掉。", "thought": "三个路子：一是跪着放下哑铃，停住时一字一字数出来，数完就松手让它落，全程慢；二是放下时喊节拍器来定这三秒，数完关掉节拍器再松手；三是停住的时候，顺手把罐子推过来，落完再搁下。挑第一个：约说的是停三秒再落，数出声来谁都能听清，数完就松手不拖泥带水，顺手把用户划船次数没掉这件事说了。", "steps": [{"who": "kai", "do": "kneel", "how": "slow", "face": "calm"}, {"who": "kai", "do": "lower", "obj": "dumbbell", "how": "stuck"}, {"who": "kai", "do": "wait", "face": "deadpan", "hold": 1.2}, {"who": "kai", "do": "shake_head", "hold": 0.4}, {"who": "kai", "do": "count", "face": "focus", "times": 3}, {"who": "dumbbell", "do": "fall", "fx": "impact"}, {"who": "kai", "do": "say", "to": "user"}]}, {"who": "milo", "form": "keep", "stage": "举哑铃过头顶立正，依次停在肩、腰，最后蹲下只举到膝盖", "say": "递减组。我跟自己说好，一组比一组举得低，最后只说得出膝盖。", "options": ["过稿", "退稿"], "keep": "递减组：每组比上一组低一些，最后一组的合格线在膝盖。", "thought": "三个点子：一、把\"加片\"当成给杠铃片叠加——把哑铃、水壶、鸡蛋一片片摞到杠铃片顶上，看它倒不倒，歪结论是\"加片最多加三片\"。二、把\"全程\"重做：在卧推凳上把哑铃推起来放下去，站起来再坐下，说推满了是第一个全程，但现在这条刚被退，同一个词不能再碰。三、把\"递减组\"当成高度递减：举哑铃过顶，然后停肩、停腰，最后一组只能举到膝盖。挑三：误会的是\"递减\"两个字，身体一站着往下落就看懂了，而且\"最后一组的合", "steps": [{"who": "milo", "do": "attention", "face": "focus", "hold": 0.4}, {"who": "milo", "do": "raise", "obj": "dumbbell", "face": "focus", "hold": 0.8}, {"who": "milo", "do": "hold", "obj": "dumbbell", "how": "slow", "face": "focus", "hold": 0.9}, {"who": "milo", "do": "hold", "obj": "dumbbell", "how": "slow", "face": "strain", "fx": "sweat", "hold": 0.9}, {"who": "milo", "do": "crouch", "face": "strain", "fx": "sweat", "hold": 1.2}, {"who": "milo", "do": "look", "to": "user", "how": "up", "face": "focus", "fx": "question", "hold": 1}, {"who": "milo", "do": "say", "to": "user"}]}, {"who": "user", "form": "tap", "say": "过稿"}, {"who": "milo", "form": "act", "stage": "把本子平放地上，退一步立正，抬腿正步从本子上跨过去，跨回来站定", "say": "过稿，原来是跨过去。我从本子上跨了一趟，过了吗。", "thought": "三个点子：一是把本子放地上，正步跨过去一趟——\"过稿\"就是跨过稿子，动作大、看得清、误会点清楚；二是把本子举过头顶走过房间一趟——也行但和\"过\"字关联弱；三是问用户\"过稿\"是跨过去还是交上去。挑第一个：一个完整跨步动作，画面清楚，逻辑歪得好笑，也刚好是刚过稿的当天。", "steps": [{"who": "milo", "do": "put_down", "to": "floor", "obj": "notebook", "hold": 0.5}, {"who": "milo", "do": "bow", "to": "notebook", "how": "small", "hold": 0.4}, {"who": "milo", "do": "walk", "to": "away", "how": "back", "times": 1}, {"who": "milo", "do": "walk", "to": "center", "face": "focus"}, {"who": "milo", "do": "walk", "to": "away", "face": "calm", "hold": 1.2}, {"who": "milo", "do": "look", "to": "user", "face": "focus", "fx": "question"}, {"who": "milo", "do": "say", "to": "user"}]}, {"who": "kai", "form": "keep", "stage": "从哑铃架脚边捡起一颗小石子，举高，放进玻璃罐", "say": "数到二，米洛正步过去，我跟着他的拍子数的。不算。", "options": ["不算", "我看算"], "keep": "第一颗。数到二，米洛正步踩在拍子上。", "thought": "点子一：从哑铃架脚边捡一颗真石子，放进罐子，理由是米洛正步的拍子踩在我第二秒上。点子二：直接空手说这次也不算，因为米洛跨本子那天房间里的声音不对。点子三：换个角度，把石子放到罐边等用户拍板。挑点子一：捡石子是看得见的动作，理由荒唐得精确，也正是只有阿凯会有的严苛。", "steps": [{"who": "kai", "do": "crouch", "to": "dumbbell_rack", "how": "slow", "face": "focus"}, {"who": "kai", "do": "pick_up", "obj": "pebble", "how": "slow", "face": "focus", "hold": 0.4}, {"who": "kai", "do": "raise", "obj": "pebble", "how": "slow", "face": "calm", "hold": 0.8}, {"who": "kai", "do": "put_in", "to": "jar", "obj": "pebble", "how": "slow", "face": "focus", "hold": 0.6}, {"who": "kai", "do": "shake_head", "how": "small", "face": "deadpan", "hold": 0.8}, {"who": "kai", "do": "look", "to": "jar", "how": "up", "face": "sad", "hold": 0.8}, {"who": "kai", "do": "say", "to": "user"}]}, {"who": "coach", "form": "say", "say": "阿凯跪着数到三，赌注当场兑现，这个我看见了。今天的活也干脆：三项全满，周三下肢照计划走。", "board": "周三 深蹲 50 公斤", "steps": [{"who": "coach", "do": "write", "to": "board", "text": "周三 深蹲 50 公斤"}, {"who": "coach", "do": "say", "to": "user"}]}]}, {"when": "第 1 周，周三", "kind": "before", "mood": null, "beats": [{"who": "kai", "form": "ask_user", "stage": "把垫子拖到杠铃边铺平，坐下，把节拍器摆在膝盖前，按响一下", "say": "今天我下放，数三下。用哪个数？", "options": ["节拍器响一下数一下", "我出声，你听", "你敲我一下我数"], "thought": "三个方向：一，只做动作，把垫子铺好坐下，不出声，等用户自己看一眼——但今天上次问出来的这局还没人定，用户在场，让他拍一下更活。二，把节拍器摆膝前，让用户挑数法：节拍器、我出声、你敲一下我再数——这正好是今天\"只听自己的数\"那件事往前走一步，而且选项都做得出来、听得清。三，拿泡沫轴垫在下放位置，说这次垫子不响，纯演——没有用户的份，最后光落不到他身上。挑二：教练说今天别下跪立约，那就不立约，把\"怎么", "steps": [{"who": "kai", "do": "drag", "to": "rack", "obj": "mat", "how": "slow", "face": "focus"}, {"who": "kai", "do": "kneel"}, {"who": "kai", "do": "straighten", "obj": "mat", "hold": 0.5}, {"who": "kai", "do": "sit"}, {"who": "kai", "do": "put_down", "to": "floor", "obj": "metronome"}, {"who": "kai", "do": "tap_keys", "face": "calm", "hold": 1.5, "text": "1 2 3"}, {"who": "kai", "do": "say", "to": "user"}]}, {"who": "user", "form": "tap", "say": "你敲我一下我数"}]}, {"when": "第 1 周，周三", "kind": "training", "mood": null, "beats": []}, {"when": "第 1 周，周三", "kind": "after", "mood": null, "beats": [{"who": "milo", "form": "ask_user", "stage": "走到哑铃架前弯腰，挨个把哑铃举起来看底下，起身立正", "say": "找感觉。哑铃架底下挨个看过了，没有。你说，感觉掉哪儿了？", "options": ["掉地上了，接着找", "在你身上找找", "不用找了"], "thought": "三个点子：一，把\"找感觉\"当找东西，弯腰把哑铃架底下挨个看一遍，报告没有，然后问用户感觉掉哪了；二，问阿凯跪着放哑铃叫什么，可上一版已经没演出来，单膝跪地看不出名堂，换手腕；三，写\"收操\"这条，可我没搞明白怎么误会它，硬写不踏实。选一：全场坐着喘气，用户开手机，正好有个词让他拍板；我把\"找感觉\"当真找，动作一眼看得懂，结尾把答案交给用户。", "steps": [{"who": "milo", "do": "walk", "to": "dumbbell_rack", "face": "focus"}, {"who": "milo", "do": "bow", "to": "dumbbell_rack", "how": "small"}, {"who": "milo", "do": "pick_up", "obj": "dumbbell", "face": "focus"}, {"who": "milo", "do": "look_under", "to": "dumbbell", "face": "suspicious", "hold": 1}, {"who": "milo", "do": "put_down", "to": "dumbbell_rack", "obj": "dumbbell"}, {"who": "milo", "do": "attention", "hold": 0.7}, {"who": "milo", "do": "say", "to": "user"}]}, {"who": "user", "form": "tap", "say": "掉地上了，接着找"}, {"who": "milo", "form": "act", "stage": "蹲下，两只手掌贴地摸过哑铃架底下，捡起一枚硬币，站起立正", "say": "地板摸过一遍，只有这枚硬币。它是硬的，感觉应该不是这个。", "thought": "三个点子：1）把整个哑铃架抬起来看底下，抬不动，只抬起一条腿——力气不够，是别人的笑点路子，且危险。2）蹲下两只手掌贴地，一路摸过去，摸到一枚硬币，站起来汇报：只摸到硬币，它是硬的，感觉应该不是这个。3）拿手电筒照地板（房间里有硬币等，没手电）——算了。选2：字面理解\"找感觉\"=用手摸，硬vs软的歪结论，看的人一眼懂，动作也演得出来。", "steps": [{"who": "milo", "do": "stand", "to": "dumbbell_rack", "face": "calm"}, {"who": "milo", "do": "bow", "to": "dumbbell_rack", "how": "small", "face": "calm"}, {"who": "milo", "do": "crouch", "face": "focus"}, {"who": "milo", "do": "touch", "to": "floor", "face": "focus", "hold": 1}, {"who": "milo", "do": "touch", "to": "floor", "obj": "coin", "how": "small", "face": "focus", "fx": "question", "times": 2}, {"who": "milo", "do": "attention", "face": "deadpan", "fx": "question", "hold": 1}, {"who": "milo", "do": "say", "to": "user"}]}, {"who": "coach", "form": "say", "say": "硬币是硬的，感觉不是——今天分腿蹲两组都满，这是能摸到的。周三收工，周五全身再练。", "board": "周五 全身 高位下拉 40 公斤", "steps": [{"who": "coach", "do": "write", "to": "board", "text": "周五 全身 高位下拉 40 公斤"}, {"who": "coach", "do": "say", "to": "user"}]}]}, {"when": "第 1 周，周五", "kind": "before", "mood": null, "beats": [{"who": "kai", "form": "act", "stage": "把节拍器轻轻放在长凳上，退一步，两手捂耳，闭眼点头三下，放下手", "say": "它歇一天。今天我数自己的呼吸。你慢慢开始，不急。", "thought": "三个方向：一是把节拍器放到长凳上，退一步，两手捂耳，点头三下，演\"我自己数\"；二是立约——今天卧推三组满八次我就闭眼放哑铃，但教练说他睡得一般，不能再往他身上压重量，不合适；三是问用户我今天数呼吸还是数心跳，好玩但前几天刚问过，而且今天该让他轻松点。选一：节拍器真的离手，摆在长凳上，捂耳点头这三下远处也看得清，而且正是我昨天说的\"只听自己的呼吸\"，一件事演完，话只留一句轻松的。", "steps": [{"who": "kai", "do": "lower", "to": "bench", "obj": "metronome", "how": "stuck", "face": "focus", "hold": 0.8}, {"who": "kai", "do": "lower", "to": "bench", "obj": "metronome", "how": "slow", "face": "calm", "hold": 0.6}, {"who": "metronome", "do": "tick", "hold": 0.8}, {"who": "kai", "do": "step_back", "how": "slow", "hold": 0.4}, {"who": "kai", "do": "cover_eyes", "how": "small", "face": "shut", "hold": 0.3}, {"who": "kai", "do": "nod", "face": "shut", "fx": "breath", "times": 3}, {"who": "kai", "do": "say", "to": "user"}]}, {"who": "milo", "form": "ask_user", "stage": "搬一片杠铃片平放凳上，坐上去压着它，挺直腰抬头看你", "say": "加片。我把片加在自己底下了。是加这儿吗？", "options": ["加在机器上", "先别加，照计划来", "加底下也算加片"], "thought": "点子一：听人说\"肌肉记忆\"，把胳膊弯起来对着肱二头肌小声交代一句，明天来考它——但动作太小，远看不出来。点子二：把\"组间休息\"当成\"两个人中间站着休息\"，跑到阿凯和门中间立正站好——意思绕，观众得想一下。点子三：听人说\"加片\"，搬一片杠铃片平的放在高位下拉凳上，自己坐上去压着它，得出结论片是加在人底下的——动作大、一眼看懂误会了哪个词、结论听着还挺有道理，而且正好请用户点拨我。选三。", "steps": [{"who": "milo", "do": "stomp", "to": "plate", "how": "fast", "face": "focus"}, {"who": "milo", "do": "pick_up", "obj": "plate", "face": "focus"}, {"who": "milo", "do": "walk", "to": "bench", "face": "calm"}, {"who": "milo", "do": "bow", "to": "bench", "how": "small", "face": "calm"}, {"who": "milo", "do": "put_down", "to": "bench", "obj": "plate", "face": "focus"}, {"who": "milo", "do": "sit", "to": "bench", "face": "deadpan", "hold": 1}, {"who": "milo", "do": "say", "to": "user"}]}, {"who": "user", "form": "tap", "say": "先别加，照计划来"}]}, {"when": "第 1 周，周五", "kind": "training", "mood": null, "beats": []}, {"when": "第 1 周，周五", "kind": "after", "mood": null, "beats": [{"who": "milo", "form": "ask_user", "stage": "吸满一口气，起身正步走到墙边，回头朝原地招手，等着", "say": "呼吸要跟上。我走前面，它没跟来。", "options": ["它在你身上，不用走", "你走太快了", "退回去接它"], "thought": "点子一：咬牙。做到最后一下张嘴咬住哑铃，问用户“咬牙是这么咬吗”，好笑但“咬牙”不在今天说过的话里，站不稳。点子二：把地板推开，已经做过一次被退回，不碰。点子三：“呼吸要跟上”——我当成走路跟上，吸一口气往前走，走到墙边回头招手等它，结论是它没跟来，再请用户教我该怎么做。挑点子三：动作整间屋子都看得见，误会点在“跟上”两个字上一听就懂，而且是用户在教我，正好把用户请到专家位置上。", "steps": [{"who": "milo", "do": "wait", "face": "calm", "hold": 0.4}, {"who": "milo", "do": "raise_hand", "to": "self", "face": "calm"}, {"who": "milo", "do": "turn", "to": "door"}, {"who": "milo", "do": "walk", "to": "door", "face": "focus"}, {"who": "milo", "do": "turn", "to": "center"}, {"who": "milo", "do": "beckon", "to": "center", "face": "calm", "times": 3}, {"who": "milo", "do": "say", "to": "user"}]}, {"who": "user", "form": "tap", "say": "它在你身上，不用走"}, {"who": "milo", "form": "act", "stage": "走到高位下拉机前坐下，拉下一组，松手坐直不动，然后举手", "say": "坐下没动，气自己跟上来了。原来不用喊它。", "thought": "几个方向：①照\"在里头\"理解，坐定不动等气自己出来，果然来了，汇报\"不用喊它\"；②把\"不用走\"理解成不用起身迎接，坐地上等，等久了腿麻；③从身上找气像找硬币一样拍打。选①：它正好接上上一句\"我走前面，它没跟来\"，是用户点拨之后他真用上了，不闹笑话，真有点收获；身体动作就是坐下、拉一组、停住坐直、举手，干净看得见。", "steps": [{"who": "milo", "do": "walk", "to": "machine", "face": "focus"}, {"who": "milo", "do": "bow", "to": "machine", "how": "small"}, {"who": "milo", "do": "sit", "to": "machine", "face": "focus"}, {"who": "milo", "do": "train", "obj": "pulldown", "how": "stuck", "face": "strain", "times": 5}, {"who": "milo", "do": "wait", "face": "calm", "fx": "breath", "hold": 1.5}, {"who": "milo", "do": "raise_hand", "to": "user", "face": "proud"}, {"who": "milo", "do": "say", "to": "user"}]}, {"who": "kai", "form": "keep", "stage": "走到长凳边端起玻璃罐，摇一摇听响，跪下捧到膝前", "say": "屋里静得能听见我自己喘气。数到二，它抢了拍。你说，算不算。", "options": ["不算", "我看算"], "keep": "第二颗。数到二，被自己的呼吸抢了拍。", "thought": "三个方向：一是把石子放进罐里、理由荒唐；二是问用户今天三项吃力的感受；三是纯动作不说话。选一，理由换掉\"今天\"这个套话开头，改成直接说屋里静。", "steps": [{"who": "kai", "do": "walk", "to": "bench", "how": "slow", "face": "calm"}, {"who": "kai", "do": "pick_up", "obj": "jar", "how": "slow", "face": "focus"}, {"who": "kai", "do": "listen", "to": "jar", "face": "calm", "hold": 1}, {"who": "jar", "do": "shake", "how": "slow", "times": 2, "together": true}, {"who": "kai", "do": "kneel", "how": "slow", "face": "focus", "hold": 1.5}, {"who": "kai", "do": "look", "to": "jar", "face": "suspicious", "fx": "question"}, {"who": "kai", "do": "say", "to": "user"}]}, {"who": "coach", "form": "say", "say": "三个重量都扛住了，每组只差一两下——这不是没做到，是重量刚好。下周一上肢，卧推 42.5 公斤。", "board": "周一 卧推 42.5 公斤", "steps": [{"who": "coach", "do": "write", "to": "board", "text": "周一 卧推 42.5 公斤"}, {"who": "coach", "do": "say", "to": "user"}]}]}, {"when": "第 1 周，周日", "kind": "rest", "mood": null, "beats": []}]}, {"partners": ["rhea", "juno"], "user": "小学老师，爱开玩笑，反应快，练完喜欢说两句，会接梗。", "scenes": [{"when": "第 1 周，周二", "kind": "before", "mood": null, "beats": [{"who": "juno", "form": "act", "stage": "跑到深蹲架前拉开彩带，一剪刀剪断，两截都飘到地上，蹲下捡起来绕在脖子上", "say": "赛季末颁奖典礼彩排，第一环：剪彩。深蹲架今天正式开张。", "thought": "三个点子：1)拉到深蹲架前展开彩带，一剪子剪下去，彩带从中间断开两截同时飘到地上，蹲下捡起来当围巾往脖子上一绕——剪彩环节失误，立刻说这是设计好的。2)拿喇叭宣布典礼开场，喇叭没电，只能拼命挥旗。3)空手在垫子上踩出一排脚印当红毯。选1：剪彩是第一个环节，剪断了自己掉地上还顺手变道具，规模虽小但仪式感荒诞，符合\"出了岔子马上当设计好的\"，而且动作两步清楚可见。", "steps": [{"who": "juno", "do": "run", "to": "rack", "face": "happy"}, {"who": "juno", "do": "arms_out", "to": "ribbon", "how": "big", "face": "proud", "fx": "sparkle", "hold": 0.6}, {"who": "ribbon", "do": "break", "fx": "impact", "hold": 0.3}, {"who": "juno", "do": "crouch", "to": "floor", "face": "focus"}, {"who": "juno", "do": "pick_up", "obj": "ribbon_piece", "face": "focus"}, {"who": "juno", "do": "wear", "obj": "ribbon_piece", "face": "proud", "fx": "sparkle", "hold": 1.2}, {"who": "juno", "do": "say", "to": "user"}]}]}, {"when": "第 1 周，周二", "kind": "training", "mood": null, "beats": [{"who": "rhea", "form": "act", "stage": "走到领奖台旁，一步迈上去站直，停一秒，马上下来，双手把领奖台推回墙边", "thought": "三个方向：一是站上领奖台一秒就下来推回墙边，暗地里想赢的那点心思全演出来了，一看就懂；二是拿秒表偷看你，被发现扭头就走，有点像我已经用过的套路；三是把杠铃片摆地上当台阶踩一下收走，动作太碎，远处看不清。选第一个，干净，一秒的胜负心，自己打自己脸，还不解释。", "steps": [{"who": "rhea", "do": "walk", "to": "podium", "how": "fast"}, {"who": "rhea", "do": "stand", "to": "podium", "face": "calm", "hold": 1}, {"who": "rhea", "do": "step_down", "how": "fast"}, {"who": "rhea", "do": "walk", "to": "podium", "how": "sneaky"}, {"who": "rhea", "do": "push", "to": "rack", "obj": "podium", "face": "focus"}, {"who": "rhea", "do": "hands_behind", "face": "deadpan", "hold": 1}]}]}, {"when": "第 1 周，周二", "kind": "after", "mood": null, "beats": [{"who": "rhea", "form": "bet", "stage": "把领奖台从墙边推到垫子中间，硬币压在最高一级上，退一步抱臂", "say": "周四卧推三组满八次。我站上去认输。", "on": "周四卧推3组都做满8次", "forfeit": "站上领奖台，大声说\"我认输\"", "thought": "三个点子：一是周四卧推满8次我认输上台，把领奖台推到垫子边，硬币压在第二级上；二是不说话，走过去把领奖台挪到你面前，抬脚踩上第一级——可这跟上次被否的动作太像了；三是拿worthNoticing去夸“一次没掉”，但教练说了别碰数字，夸动作我又不会夸。选第一个：立约是这赛季第一次让人拍板，赌注在我自己身上，输了真上台认输，这是芮雅会干、也只有她会干的事。动作换成“推领奖台、硬币压最高一级”，观众看得", "steps": [{"who": "rhea", "do": "push", "to": "podium", "how": "fast", "face": "focus", "hold": 0.5}, {"who": "rhea", "do": "step_back", "how": "small", "face": "calm"}, {"who": "rhea", "do": "put_down", "to": "podium", "obj": "coin", "how": "slow", "face": "focus"}, {"who": "coin", "do": "spin", "how": "shaky"}, {"who": "rhea", "do": "step_back", "face": "deadpan", "hold": 0.3}, {"who": "rhea", "do": "cross_arms", "face": "deadpan", "hold": 1.5}, {"who": "rhea", "do": "say", "to": "user"}]}, {"who": "user", "form": "type", "say": "一言为定，别跑啊"}, {"who": "juno", "form": "keep", "stage": "把横幅盖在跳箱上的奖杯，攥住一角退两步拽下来，奖杯露出来", "say": "第二环，揭幕。这次连幕布都配合——它自己下来的，我什么都没干。", "options": ["收下", "你留着"], "keep": "硬拉全勤奖：三组八次，一次没掉，最后一下也没商量。", "thought": "点子一：把横幅铺在跳箱上的奖杯，自己攥着一角往后退着拽下来，奖杯露出来——揭幕这个环节就成立了，而且是我自己拉下来的，不是我钻出来。点子二：请芮雅帮我拉一头，一人一边扯，《揭幕》变成拔河，但芮雅刚立了约，这时候拉她一起演会拆她的场。点子三：直接举着奖杯满场跑，宣布奖项——太像上一次的献奖牌了，没环节感。挑一：动作从头到尾看得见，一口气做成，正好接在上一轮剪彩之后，事故没发生——这次唯一的意外是居然", "steps": [{"who": "juno", "do": "jump", "to": "box", "face": "happy", "times": 1}, {"who": "juno", "do": "hold", "to": "trophy", "obj": "banner", "how": "fast", "hold": 0.4}, {"who": "juno", "do": "pull", "obj": "banner", "how": "back", "hold": 0.3}, {"who": "banner", "do": "fall", "to": "floor", "how": "slow", "hold": 1}, {"who": "trophy", "do": "spin", "face": "happy", "fx": "sparkle", "hold": 0.5}, {"who": "juno", "do": "open_arms", "face": "proud", "hold": 1.2}, {"who": "juno", "do": "say", "to": "user"}]}, {"who": "coach", "form": "say", "say": "今天三项一份没掉，硬拉最后一下也没商量——这就是能加重的样子。周四卧推 25 公斤，芮雅的约我记着。", "board": "深蹲 35 公斤，三组都满", "steps": [{"who": "coach", "do": "write", "to": "board", "text": "深蹲 35 公斤，三组都满"}, {"who": "coach", "do": "say", "to": "user"}]}]}, {"when": "第 1 周，周四", "kind": "before", "mood": null, "beats": [{"who": "juno", "form": "ask_user", "stage": "把横幅铺开助跑两步，脚下一滑，横幅先窜到卧推凳，人坐地上", "say": "第三环，红毯试走。它比我先滑到卧推凳。铺哪儿，你定。", "options": ["就铺到卧推凳", "铺到领奖台", "先别铺"], "thought": "点子一：横幅当红毯，朱诺先试走，脚下一滑，横幅自己蹿到卧推凳，她坐在原地宣布\"试走完毕\"。点子二：拿尺子量横幅，量完发现太短，只够铺到蹲架前，一个颁奖典礼的典礼长度严重缩水。点子三：把横幅铺好，自己站上去摆红毯姿势，结果一路被横幅带着滑出画面。挑一：滑出去的那个更朱诺，夸张的规模撞上一条不听话的横幅，而且问\"铺哪\"变成她滑完才问，用户点头就成了下一步的看点。", "steps": [{"who": "juno", "do": "run", "to": "center", "how": "fast", "face": "happy"}, {"who": "juno", "do": "put_down", "to": "floor", "obj": "banner", "face": "proud"}, {"who": "juno", "do": "walk", "to": "left", "how": "back", "face": "focus"}, {"who": "juno", "do": "walk", "to": "bench", "times": 2}, {"who": "juno", "do": "fall", "how": "back", "face": "shock", "fx": "impact"}, {"who": "banner", "do": "fly", "to": "bench", "together": true}, {"who": "juno", "do": "say", "to": "user"}]}, {"who": "user", "form": "type", "say": "铺卧推凳，坐着看戏"}]}, {"when": "第 1 周，周四", "kind": "training", "mood": null, "beats": [{"who": "rhea", "form": "act", "stage": "走到卧推凳旁站定，掏出秒表按下去，抱臂不动", "thought": "三个点子：一、走过去在横幅边掏出秒表按下，抱臂站定——无声宣布\"你做八次，我等着认输\"，用户瞥一眼就懂，还留着刺。二、拿水平尺把横幅量平——好笑但跟约无关。三、站上领奖台不下来——太早，约还没结果。选一：秒表是她的东西，也呼应她偷数秒表的事，动作清楚，一个字不用说。", "steps": [{"who": "rhea", "do": "walk", "to": "bench", "how": "fast"}, {"who": "rhea", "do": "hold", "obj": "stopwatch", "face": "focus", "hold": 0.5}, {"who": "rhea", "do": "wait", "hold": 0.4}, {"who": "rhea", "do": "cross_arms", "how": "fast", "face": "deadpan", "hold": 2.5}, {"who": "rhea", "do": "peek", "to": "stopwatch", "face": "suspicious"}, {"who": "rhea", "do": "look", "to": "away", "face": "calm", "hold": 0.6}]}, {"who": "juno", "form": "act", "stage": "扯着横幅退到卧推凳前铺开，一屁股坐到毯头上，两腿伸直，两手朝卧推凳一摊", "thought": "三个点子：1) 把横幅铺到卧推凳脚下，自己蹲坐到横幅这头，盘腿观看——有点小，不够远看；2) 抓着横幅一头跑到卧推凳前铺开，然后一屁股坐在毯子端头，两臂朝卧推凳方向张开当观众，还要再补一个手势——太多；3) 站着把横幅沿地面铺向卧推凳，然后一屁股坐到毯子头上，两腿伸直，朝凳子的方向摊开双手——单一画面，一眼看懂是\"我坐这儿看你表演\"。选3，动作大、远近都看得见，坐下去那一下会显得铺得太长，有喜剧感", "steps": [{"who": "juno", "do": "walk", "to": "bench", "obj": "banner", "how": "back", "face": "focus"}, {"who": "juno", "do": "pull", "to": "floor", "obj": "banner", "how": "big", "face": "strain"}, {"who": "banner", "do": "shake"}, {"who": "juno", "do": "sit", "to": "carpet", "face": "happy", "fx": "puff", "hold": 0.5}, {"who": "juno", "do": "feet_up", "to": "floor", "how": "big", "face": "calm"}, {"who": "juno", "do": "shrug", "to": "bench", "how": "big", "face": "proud", "hold": 2}]}]}, {"when": "第 1 周，周四", "kind": "after", "mood": null, "beats": [{"who": "rhea", "form": "act", "stage": "一步跨上领奖台最高一级站定，朝全屋大声喊，停住，弯腰把硬币从台上抠走攥手里", "say": "我认输。", "thought": "点子一：一步登台站定，朝全屋喊\"我认输\"，停一秒，弯腰把硬币抠走揣兜里——嘴上认输，手上先把硬币收回来。\n点子二：登台喊完，掏出秒表按停，说\"比了两秒\"——把认输也当成一次计时。\n点子三：登台朝你喊完，伸手把台上位置让出来，指了指你，然后自己站到台下——认输认得干脆。\n挑点子一：喊声是兑现，抠硬币立刻露出她其实还在意那枚押注，观众看得懂，话也最少。", "steps": [{"who": "rhea", "do": "jump", "to": "podium", "face": "focus", "times": 2}, {"who": "rhea", "do": "stand", "to": "podium", "face": "calm", "hold": 0.6}, {"who": "rhea", "do": "shout", "to": "away", "how": "big", "face": "proud", "fx": "exclaim", "hold": 0.8}, {"who": "rhea", "do": "wait", "face": "deadpan", "hold": 1.2}, {"who": "rhea", "do": "pick_up", "to": "podium", "obj": "coin", "how": "fast"}, {"who": "rhea", "do": "tense", "how": "small", "face": "deadpan", "fx": "sparkle", "hold": 0.8}]}, {"who": "juno", "form": "act", "stage": "爬上跳箱举喇叭冲镜子里致辞，回头一看，蹦下来朝你重说一遍", "say": "第四环，致辞。卧推今天顺到底，你自己一句都没提，我替它提。", "thought": "三个点子：一，把喇叭递给你，请你来念致辞——好玩但把球全推给用户，教练今天说要收着点，别折腾用户；二，蹲着说话，平平无奇，不像我；三，爬上跳箱举喇叭，先朝镜子里的自己致了一遍辞，回头发现观众在你这边，蹦下来朝你重说一遍——正经打算加一个意外，全用看得见的身体演，镜子是房间里有的。", "steps": [{"who": "juno", "do": "run", "to": "box"}, {"who": "juno", "do": "climb", "to": "box"}, {"who": "juno", "do": "turn", "to": "mirror"}, {"who": "juno", "do": "hold", "to": "mirror", "obj": "megaphone", "how": "big", "face": "proud", "fx": "exclaim", "hold": 1.9}, {"who": "juno", "do": "look", "to": "user", "how": "big", "face": "shock", "hold": 0.8}, {"who": "juno", "do": "jump", "to": "user", "face": "happy"}, {"who": "juno", "do": "say", "to": "user"}]}, {"who": "rhea", "form": "keep", "stage": "走到白板前，撕一段胶带把硬币粘在白板边上，退一步抱臂", "say": "这次算你的。", "options": ["算我赢", "重赛"], "keep": "比谁卧推三组次数不掉。你一次没掉，我上台认了输。", "thought": "三个点子：一、把硬币从领奖台上拿下来，用胶带粘到白板上当认输的凭证——上次失败是因为便签那步做不出来，这次只有走、粘、退开，一步都不虚。二、不改记录，直接从头再比一场，比如比谁先眨眼——可那样等于赖账，刚认的输不算数，没劲。三、什么也不说，走回镜子前把硬币立在镜框上——太小，看不清。挑第一个：输要留个看得见的字据，而且“记下了”这个动作只有她会做。", "steps": [{"who": "rhea", "do": "walk", "to": "board", "how": "fast", "face": "focus"}, {"who": "rhea", "do": "hold", "obj": "tape", "face": "focus"}, {"who": "rhea", "do": "tear", "obj": "tape", "face": "focus"}, {"who": "rhea", "do": "stick", "to": "board", "obj": "coin", "face": "deadpan"}, {"who": "rhea", "do": "step_back", "face": "calm", "hold": 0.5}, {"who": "rhea", "do": "cross_arms", "to": "user", "face": "calm", "hold": 2}, {"who": "rhea", "do": "say", "to": "user"}]}, {"who": "user", "form": "type", "say": "哈哈谢谢，别捧我啊"}, {"who": "rhea", "form": "bet", "stage": "走到白板前揭下硬币，回来把硬币立在你水壶盖上，退一步抱臂", "say": "朱诺捧的。周六哑铃卧推，照比。", "on": "周六哑铃卧推3组都做满8次", "forfeit": "在镜子前把秒表举过头顶，说\"芮雅又输了\"", "thought": "三个方向：一，直接把硬币重新按回白板，说朱诺捧的我不捧，不约新事——但上一轮就是想接着比，收回来没劲。二，走到白板前揭下硬币，放到自己哑铃架那格，什么也不说——好看但没推进，用户刚说\"别捧我\"，一句短的拆台更接得上。三，揭硬币，立在你水壶盖上，嘴硬一句\"朱诺捧的，我没捧\"，顺手把周六哑铃卧推立成新约，赌注还是自己。选三：既接住用户的\"别捧我\"，又让上一次的约兑现完就立刻接上下一件，还是只有芮雅会做", "steps": [{"who": "rhea", "do": "walk", "to": "board", "how": "fast"}, {"who": "rhea", "do": "peel", "to": "board", "obj": "coin", "hold": 0.3}, {"who": "rhea", "do": "walk", "to": "water", "how": "fast"}, {"who": "rhea", "do": "put_down", "to": "water", "obj": "coin", "face": "focus", "hold": 1.2}, {"who": "rhea", "do": "step_back"}, {"who": "rhea", "do": "cross_arms", "face": "deadpan", "hold": 2}, {"who": "rhea", "do": "say", "to": "user"}]}, {"who": "coach", "form": "say", "say": "不捧，只说事实：卧推三组都满，划船和肩推各差一口气，差的那一下就在第三组。周六哑铃卧推 9 公斤，从第三组开始算。", "board": "周六哑铃卧推 9 公斤 三组都满", "steps": [{"who": "coach", "do": "write", "to": "board", "text": "周六哑铃卧推 9 公斤 三组都满"}, {"who": "coach", "do": "say", "to": "user"}]}]}, {"when": "第 1 周，周六", "kind": "before", "mood": null, "beats": [{"who": "juno", "form": "ask_user", "stage": "跑到门口把横幅一头踩在脚下，退到房间中间，把另一头举过头顶", "say": "第五环，红毯正式铺。这头在门口，那头铺到哪，你定。", "options": ["就铺到卧推凳", "一路通到领奖台", "铺满整个健身房"], "thought": "三个点子：一是跑去门口把横幅一头踩在脚下，退到房间中间把另一头举过头，让用户定铺到哪；二是把横幅当披风盖在跳箱上当场宣布红毯铺设完毕，结果布滑下来罩住自己；三是跑去门口立正请用户亲自来铺第一脚。挑第一个：彩排还没成功过铺红毯，这次动作看得清，而且决定权交给你，跟你之前\"铺卧推凳\"接得上。", "steps": [{"who": "juno", "do": "run", "to": "door", "how": "fast"}, {"who": "juno", "do": "stomp", "to": "floor", "obj": "banner", "face": "focus"}, {"who": "juno", "do": "walk", "to": "center", "how": "back", "hold": 0.3}, {"who": "juno", "do": "raise", "to": "center", "obj": "banner", "how": "big", "face": "proud", "hold": 1.5}, {"who": "juno", "do": "say", "to": "user"}]}, {"who": "user", "form": "type", "say": "铺到卧推凳吧，摔了有垫子"}]}, {"when": "第 1 周，周六", "kind": "training", "mood": null, "beats": []}, {"when": "第 1 周，周六", "kind": "after", "mood": null, "beats": [{"who": "juno", "form": "keep", "stage": "在横幅上躺平滚到卧推凳边，坐起来把奖杯举高", "say": "合影！你按快门。毯子已经自己认我当模特了。", "options": ["收下", "你留着"], "keep": "最佳安全总监奖：铺红毯前先看了一眼有没有垫子。", "thought": "三个点子：一，躺横幅上滚到卧推凳，卷着毯子坐起来摆合影姿势，毯子当披风；二，站在横幅尽头摆姿势等快门，结果奖杯举太高砸到横幅；三，把喇叭当相机对准用户，喊\"别动\"。选一：滚的动作幅度大、远处看得清，卷着毯子坐起来那一下好笑又不用解释；合影正好把今天的红毯收尾，顺手把用户\"摔了有垫子\"这件小事办成奖。", "steps": [{"who": "juno", "do": "lie", "to": "mat", "how": "big", "face": "happy", "hold": 0.4}, {"who": "juno", "do": "roll_over"}, {"who": "juno", "do": "crawl", "to": "bench", "how": "big"}, {"who": "juno", "do": "pop_up", "to": "bench", "face": "proud"}, {"who": "juno", "do": "pick_up", "to": "bench", "obj": "trophy"}, {"who": "juno", "do": "raise", "obj": "trophy", "face": "proud", "fx": "sparkle", "hold": 1.5}, {"who": "juno", "do": "say", "to": "user"}]}, {"who": "user", "form": "tap", "say": "收下"}, {"who": "juno", "form": "act", "stage": "举水壶冲上领奖台，喊完鞠躬太深摔下台，爬起来把水壶举高", "say": "第六环，谢幕。谢幕词给芮雅：硬币立我水壶盖上，我一口都没敢喝。", "thought": "缩短舞台描写：举着水壶跑上领奖台，朝芮雅喊话，鞠躬太深翻下台，爬起来把水壶举高。控制在30字内。", "steps": [{"who": "juno", "do": "run", "to": "podium", "face": "proud", "hold": 0.6}, {"who": "juno", "do": "raise", "to": "left", "obj": "water", "how": "big", "face": "happy", "fx": "exclaim", "hold": 0.8}, {"who": "juno", "do": "bow", "to": "user", "how": "big", "hold": 0.9}, {"who": "juno", "do": "tremble", "face": "shock", "fx": "sweat", "hold": 0.5}, {"who": "juno", "do": "fall", "to": "floor", "how": "back", "face": "shock", "fx": "impact", "hold": 0.7}, {"who": "juno", "do": "pop_up", "face": "deadpan"}, {"who": "juno", "do": "say", "to": "user"}]}]}, {"when": "第 1 周，周日", "kind": "rest", "mood": null, "beats": []}]}, {"partners": ["noa", "milo"], "user": "程序员，内向，刚开始在家练，容易觉得自己练得不够，回复很短。", "scenes": [{"when": "第 1 周，周一", "kind": "before", "mood": null, "beats": [{"who": "noa", "form": "bet", "stage": "靠着深蹲架坐在地上，笔记本一翻开又合上，推到一边", "say": "头一天不催你。赌你深蹲三组做满，我输了只陪你做一组，保证不多做。", "on": "今天高脚杯深蹲3组都做满10次", "forfeit": "陪你做一组，一个不多做", "thought": "三个点子：一是拿计算器算\"今天最少练多少\"，算出一个荒谬的小数；二是抱着电脑来，宣布\"今天按最小可行版本练\"，然后被自己算得心虚；三是立约——赌用户三组深蹲做满，赌注是\"我只陪你做一组，一个不多做\"，这个约他自己大概率会输，正好是项目梗的延伸，还让用户点一下就参与进来。用户头一次练，立约最轻也最像他：把省力气写成了条款。", "steps": [{"who": "noa", "do": "sit", "to": "rack", "how": "already", "face": "sleepy"}, {"who": "noa", "do": "on_lap", "obj": "laptop"}, {"who": "noa", "do": "flip", "obj": "laptop", "face": "deadpan", "hold": 0.6}, {"who": "noa", "do": "close", "obj": "laptop", "face": "deadpan", "hold": 0.5}, {"who": "noa", "do": "kick", "obj": "laptop", "how": "small", "face": "deadpan"}, {"who": "noa", "do": "sigh", "hold": 0.8}, {"who": "noa", "do": "say", "to": "user"}]}, {"who": "user", "form": "tap", "say": "一言为定"}]}, {"when": "第 1 周，周一", "kind": "training", "mood": null, "beats": [{"who": "noa", "form": "act", "stage": "抱着哑铃蹲下去做一组深蹲，站起来往膝盖上一撑，又蹲下去开始第二组", "thought": "三个点子：1) 先预演输了要陪的那一组深蹲，做完喘口气又蹲下去做第二组，苦笑；2) 坐凳子上戴耳麦做平板，老梗重复；3) 拿计算器算组数把自己算乱。选 1：赌约里说\"输了只陪你做一组\"，他为了\"省事\"先把自己那组预演掉，结果一蹲就蹲了第二组，账当场算歪，画面清楚，也只有他会这么干。", "steps": [{"who": "noa", "do": "train", "obj": "goblet_squat", "face": "strain", "hold": 1.5, "times": 3}, {"who": "noa", "do": "hold_knees", "face": "strain", "fx": "sweat", "hold": 0.8}, {"who": "noa", "do": "stand", "face": "strain", "fx": "sweat", "hold": 0.5}, {"who": "noa", "do": "pant", "face": "strain", "fx": "breath", "hold": 0.7}, {"who": "noa", "do": "train", "obj": "goblet_squat", "face": "focus", "hold": 1.5, "times": 3}, {"who": "noa", "do": "hold_knees", "face": "sad", "fx": "sweat", "hold": 1.2}]}]}, {"when": "第 1 周，周一", "kind": "after", "mood": null, "beats": [{"who": "noa", "form": "ask_user", "stage": "靠着深蹲架坐下来，腿搭上跳箱，计算器按了两下", "say": "第一次来，进门就算交付了。周三三个，你挑一个押。", "options": ["硬拉", "反向弓步", "哑铃推举"], "thought": "三个点子：一，掏出计算器算今天练了几分钟，说这是\"报到打卡\"，轻。二，问用户周三押哪个动作，让用户拍板，把上次作废的约换个新的，正好用户还没定过任何事。三，瘫在跳箱边说\"头一天来了就算赢\"，只做动作不说话——但上一个约刚作废，什么都不说有点凉。挑第二个：用户头一次练，重点让他觉得做得对，同时给他一个能定的小事，比我自己说一句有意思。", "steps": [{"who": "noa", "do": "scoot", "to": "rack", "face": "calm"}, {"who": "noa", "do": "slide_down", "to": "rack", "hold": 0.4}, {"who": "noa", "do": "feet_up", "to": "box", "face": "sleepy"}, {"who": "noa", "do": "hold", "obj": "calculator", "face": "calm"}, {"who": "noa", "do": "tap_keys", "obj": "calculator", "face": "deadpan", "times": 2, "text": "3"}, {"who": "noa", "do": "wait", "face": "sleepy", "hold": 1.2}, {"who": "noa", "do": "say", "to": "user"}]}, {"who": "user", "form": "type", "say": "硬拉吧"}, {"who": "noa", "form": "bet", "stage": "从跳箱上撑起来，走到白板前把周三写了，回身拖凳坐下", "say": "硬拉，好。周三三组做满，我输了就戴耳麦躺垫子上边卷腹边念周报。", "on": "周三哑铃罗马尼亚硬拉3组都做满10次", "forfeit": "戴耳麦躺垫子上做卷腹，边做边念周报", "thought": "三个点子：1）输了就靠垫子边卷腹边用职场话念周报——我的老本行；2）输了坐在垫子上用计算器算\"每组值的KPI\"，念出来；3）输了把毛巾系成围裙，在深蹲架边站着念自己的进度。挑1：卷腹是我的报应（我总想少练），戴耳麦念周报纯粹是我的人设，一看就懂，身体也真做得到。用户第一次来，赌的是他自己挑的硬拉，不催。", "steps": [{"who": "noa", "do": "hold_knees", "to": "box", "how": "already", "hold": 0.5}, {"who": "noa", "do": "get_up", "how": "slow", "face": "sleepy"}, {"who": "noa", "do": "walk", "to": "board", "how": "tired"}, {"who": "noa", "do": "write", "to": "board", "obj": "pen", "face": "focus", "text": "周三"}, {"who": "noa", "do": "turn", "to": "stool"}, {"who": "noa", "do": "sit", "to": "stool", "how": "big", "face": "calm", "hold": 1.5}, {"who": "noa", "do": "say", "to": "user"}]}, {"who": "coach", "form": "say", "say": "第一天三个动作都练完了，缺的都只有一两次，而且都出在后两组。重量没问题，是耐力还没跟上。周三硬拉 14 公斤，前两组省点力气。", "steps": [{"who": "coach", "do": "hands_behind"}, {"who": "coach", "do": "say", "to": "user"}]}]}, {"when": "第 1 周，周三", "kind": "before", "mood": null, "beats": [{"who": "milo", "form": "act", "stage": "从哑铃架拿一只十四公斤哑铃举到胸前，又轻轻放回原位，退一步立正", "say": "前两组的力气我省下来了，一点没动，原封不动留给第三组。", "thought": "点子一：把\"省点力气\"当成存钱，前两组一次都不做，全留到第三组一起用，理由是\"省下来的不能花\"。点子二：把\"前两组省力\"理解成只用右手，左手背在身后，做的时候只用一边。点子三：走到杠铃片那儿，把最重的一片搬开说这就是省下来的力气，搬到墙角存着。选点子一：动作只有一次，别人一眼看明白他误会了\"省\"，而且正好和诺亚押的三组做满撞上——赌是诺亚的，他不用管，只做自己的。", "steps": [{"who": "milo", "do": "walk", "to": "dumbbell_rack", "face": "calm"}, {"who": "milo", "do": "bow", "to": "dumbbell_rack", "how": "small", "face": "calm"}, {"who": "milo", "do": "hold", "to": "self", "obj": "dumbbell", "face": "focus", "hold": 1.5}, {"who": "milo", "do": "put_down", "to": "dumbbell_rack", "obj": "dumbbell", "how": "slow", "face": "calm"}, {"who": "milo", "do": "step_back", "face": "calm"}, {"who": "milo", "do": "attention", "face": "calm", "hold": 1}, {"who": "milo", "do": "say", "to": "user"}]}, {"who": "noa", "form": "act", "stage": "坐到长凳上把耳麦戴上，对着空气点头听了一会儿，摘下来挂脖子，往后一靠", "say": "需求评审会开完了：周三硬拉只批三组，不加项。甲方是我。", "thought": "三个点子：1. 戴上耳麦开电话会，自己向自己汇报周三硬拉预算，会后一句\"甲方就是我，我批了\"。2. 打开电脑给周三硬拉建一个审批表格，填到第三行合上电脑说预算已经批完了。3. 把便签贴在哑铃上写\"预算已批\"，走开。选1：耳麦是赌约的物件，提前用上，职场味最足，而且自己给自己开需求评审会这个反转别人不会做。", "steps": [{"who": "noa", "do": "walk", "to": "bench", "how": "tired"}, {"who": "noa", "do": "flop", "to": "bench", "face": "calm", "hold": 0.5}, {"who": "noa", "do": "wear", "obj": "headset", "hold": 0.5}, {"who": "noa", "do": "nod", "face": "focus", "hold": 1.5, "times": 5}, {"who": "noa", "do": "take_off", "to": "self", "obj": "headset", "hold": 0.4}, {"who": "noa", "do": "lean", "to": "bench", "how": "back", "face": "proud", "hold": 1.5}, {"who": "noa", "do": "say", "to": "user"}]}]}, {"when": "第 1 周，周三", "kind": "training", "mood": null, "beats": [{"who": "noa", "form": "act", "stage": "把耳麦挂上，走到垫子边一头躺平，笔记本摊开盖在脸上，腿搭上跳箱", "thought": "点子一：走过去把耳麦戴上，躺倒在垫子上，笔记本摊在胸口盖住脸，腿搭上跳箱，一动不动——赌约那晚的周报从没念出来。点子二：把耳麦挂脖子上，坐在垫子边按计算器，按到一半头一歪靠在跳箱上睡着。点子三：把笔记本举起来对着镜子当投影仪展示周报，结果镜子里照出他一张累脸。挑点子一：观众一瞥就看懂——说好的周报连个开头都没有，他练完就瘫了，够累够近，不吵不闹。", "steps": [{"who": "noa", "do": "wear", "obj": "headset", "face": "sleepy"}, {"who": "noa", "do": "walk", "to": "mat", "how": "tired", "face": "sleepy"}, {"who": "noa", "do": "lie", "to": "mat", "how": "face_down", "face": "sleepy"}, {"who": "noa", "do": "roll_over", "face": "calm"}, {"who": "noa", "do": "put_down", "to": "face", "obj": "notebook", "face": "calm", "hold": 0.5}, {"who": "noa", "do": "feet_up", "to": "box", "face": "happy", "hold": 1.5}]}]}, {"when": "第 1 周，周三", "kind": "after", "mood": null, "beats": [{"who": "noa", "form": "act", "stage": "戴上耳麦躺上垫子，卷腹起身念一句周报，塌下去又撑起来，念第三句时躺平收尾", "say": "周报：卷腹三组，边做边念，按时交付。项目没延期，我只是躺一会儿。", "thought": "点子一：三组卷腹，每起来一次念周报一条，第三条念到一半塌了，趴着念完。笑话在交付进度和身体预算对不上。点子二：卷腹起来时顺口把报告念成项目复盘，念完发现报告还是空的，只能说明天再提一版。点子三：戴上耳麦一边卷腹一边跟电话里的\"领导\"确认周报，声音随起来落下断续，最后一句躺平说完。挑点子一：完整兑现边做边念，三组真做了，塌下去的那一下正好是笑点和交付失败的账。", "steps": [{"who": "noa", "do": "lie", "to": "mat", "how": "big", "face": "sleepy"}, {"who": "noa", "do": "wear", "obj": "headset", "face": "calm"}, {"who": "noa", "do": "train", "to": "mat", "obj": "plank", "how": "stuck", "face": "strain", "fx": "sweat", "hold": 0.5}, {"who": "noa", "do": "collapse", "face": "deadpan", "hold": 0.8}, {"who": "noa", "do": "get_up", "how": "tired", "face": "strain", "fx": "breath"}, {"who": "noa", "do": "lie", "to": "mat", "how": "face_down", "face": "deadpan", "hold": 1.5}, {"who": "noa", "do": "say", "to": "user"}]}, {"who": "milo", "form": "keep", "stage": "从本子上撕下一页，走到你面前双手递上，退后两步立正", "say": "省下来的力气我原封不动给了第三组，一点没多。第一条，请拍板。", "options": ["过稿", "退稿"], "keep": "省力气：把前两组的力气存着不动，留给第三组。第三组照样没多出来。", "thought": "三个点子：一是拿水壶倒在第三组，二是把纸条叠成纸飞机飞过去，三是撕一张纸走到用户面前双手递上、退后立正。房里没有看得见的\"力气\"可以倒，翻手倒出来观众只看见纸掉下去；纸飞机飞歪了会变成投掷表演。第三个最干净：动作简单看得清，一本正经递交国标草案，用户点头就过稿，光落在用户的判断上。", "steps": [{"who": "milo", "do": "hold", "obj": "notebook", "face": "focus", "hold": 0.6}, {"who": "milo", "do": "tear", "to": "paper", "how": "big", "face": "focus", "hold": 0.4}, {"who": "milo", "do": "walk", "to": "user", "how": "stuck", "face": "focus"}, {"who": "milo", "do": "bow", "to": "user", "how": "small", "face": "calm", "hold": 0.5}, {"who": "milo", "do": "give", "to": "user", "obj": "paper", "face": "calm", "hold": 0.5}, {"who": "milo", "do": "attention", "to": "user", "face": "focus", "fx": "question", "hold": 1.2}, {"who": "milo", "do": "say", "to": "user"}]}, {"who": "user", "form": "tap", "say": "过稿"}, {"who": "milo", "form": "ask_user", "stage": "走到白板前把纸条用胶带贴上，转身正步回原位立正，举手", "say": "第一条立住了。下一条试哪个词，你点名。", "options": ["肌肉记忆", "泵感", "放松肩颈"], "thought": "点子一：把\"过稿\"用胶带贴到白板上，转身迈正步回原位立正，举手让你点名下一个词。点子二：走到本子那条旁边立正，朝本子鞠一躬，再举手等你派词。点子三：直接站到镜子前问你要不要把这个词记在墙上，等你写。选一：白板贴纸是最朴素的公示，立正举手动作大、看得清，问题也顺势接上你刚拍过的板。", "steps": [{"who": "milo", "do": "walk", "to": "board", "how": "big", "face": "focus"}, {"who": "milo", "do": "turn", "to": "board"}, {"who": "milo", "do": "bow", "to": "board", "how": "small", "face": "calm", "hold": 0.8}, {"who": "milo", "do": "stick", "to": "board", "obj": "paper", "face": "focus", "text": "第一条"}, {"who": "milo", "do": "walk", "to": "center", "how": "big"}, {"who": "milo", "do": "attention", "face": "calm", "hold": 0.6}, {"who": "milo", "do": "say", "to": "user"}]}, {"who": "coach", "form": "say", "say": "诺亚的账清了。硬拉三组做满，推举差的那一次留在 7 公斤，先做齐再说。米洛的词，你来点。", "steps": [{"who": "coach", "do": "hands_behind"}, {"who": "coach", "do": "say", "to": "user"}]}]}, {"when": "第 1 周，周六", "kind": "before", "mood": null, "beats": [{"who": "milo", "form": "act", "stage": "走到跳箱前一阶阶踏上去，在顶上立正，低头看脚下", "say": "上强度了。强度只有这么高，再往上没东西了。", "thought": "三个点子：一是把\"上强度\"当成往上爬，踩跳箱上去站在顶上立正，说强度就这么高；二是把\"大重量日\"当成给重量过节，朝哑铃架鞠躬说节日快乐——太像之前鞠躬那条了；三是把\"今天练腿\"当成跟自己的腿打招呼说话——太抽象，观众看不明白。挑第一个：动作远看就懂，三步齐全，误会点在\"上\"字上，结论又正经又歪。", "steps": [{"who": "milo", "do": "walk", "to": "box", "face": "calm"}, {"who": "milo", "do": "bow", "to": "box", "how": "small", "hold": 0.4}, {"who": "milo", "do": "climb", "to": "box", "how": "slow"}, {"who": "milo", "do": "attention", "to": "box", "face": "proud", "hold": 0.8}, {"who": "milo", "do": "look", "to": "floor", "how": "up", "face": "deadpan", "fx": "question", "hold": 2}, {"who": "milo", "do": "raise_hand", "to": "user", "face": "calm", "hold": 1.2}, {"who": "milo", "do": "say", "to": "user"}]}, {"who": "noa", "form": "act", "stage": "拖坐垫到垫子边一屁股坐下，掏出计算器按两下，靠着长凳不动了", "say": "今天需求砍到最低：来了就算交付。你练，我在旁边算我的账。", "thought": "1. 拖坐垫坐下说预算砍到最低，来了就算交付，坐着算自己的账。2. 问用户今天想怎么练（按计划/慢慢来/先歇会儿）——教练说状态不稳，问了会给压力。3. 在凳子上敲计算器算最少练多少，最后扣在凳上说结论是来。挑1：把门槛降下来正好是我该干的事，又不提次数不开玩笑，用户轻松。", "steps": [{"who": "noa", "do": "drag", "to": "mat", "obj": "cushion", "how": "tired", "face": "deadpan", "hold": 0.6}, {"who": "noa", "do": "sit", "to": "mat", "obj": "cushion", "face": "deadpan", "hold": 0.4}, {"who": "noa", "do": "hold", "obj": "calculator", "face": "focus"}, {"who": "noa", "do": "tap_keys", "obj": "calculator", "face": "focus", "times": 2, "text": "0"}, {"who": "noa", "do": "lean", "to": "bench", "how": "slow", "face": "sleepy", "hold": 1.5}, {"who": "noa", "do": "say", "to": "user"}]}]}, {"when": "第 1 周，周六", "kind": "training", "mood": null, "beats": []}, {"when": "第 1 周，周六", "kind": "after", "mood": null, "beats": [{"who": "noa", "form": "keep", "stage": "从地上挪到长凳边坐下，在便签上写一行，起身贴到白板角落", "say": "报告第一行，空了一个月了。你点一下，算批。", "options": ["批准", "打回"], "keep": "计划：短版走个流程就收。实际：每个动作都过了个会，一个没散。", "thought": "点子一：把报告第一行用便签贴白板，让用户抬个手拍板——实在，看得见，也兑现了\"今天坐着写完一行\"这件事。点子二：把坐垫垫在背后当靠椅，躺着念一遍报告，太静，用户刚喘完气，没劲。点子三：拉米洛一起，让他站旁边当验收员，但米洛手里有他自己的手册，抢戏。挑一：一行真的账，白板上一张纸，用户点一下就算成，气氛轻，也不提任何次数。", "steps": [{"who": "noa", "do": "scoot", "to": "bench", "how": "slow", "face": "sleepy"}, {"who": "noa", "do": "sit", "to": "bench", "face": "sleepy", "hold": 0.4}, {"who": "noa", "do": "write", "obj": "sticky", "face": "focus", "text": "第一行 空白一个月"}, {"who": "noa", "do": "hold_knees", "face": "strain", "hold": 0.5}, {"who": "noa", "do": "walk", "to": "board", "how": "tired", "face": "calm"}, {"who": "noa", "do": "stick", "to": "board", "obj": "sticky", "face": "deadpan", "hold": 0.8}, {"who": "noa", "do": "say", "to": "user"}]}, {"who": "user", "form": "tap", "say": "批准"}, {"who": "noa", "form": "act", "stage": "走到白板前把便签按平，回头靠长凳坐下，本子摊膝盖上弯腰写", "say": "批了，立项。今天说好的坐着不躺——我坐这儿写。", "thought": "三个：一是把便签举过头顶绕白板走一圈当立项仪式；二是在长凳上坐下，把报告本子摊在膝盖上真写一行，这回坐着不躺；三是把坐垫拖到白板下方，坐那儿把一张纸贴到白板上当正式立项。选二：兑现\"坐着别躺\"那件答应过的事，今天用户最后有点吃力，安静的正面做法比搞仪式合适。", "steps": [{"who": "noa", "do": "walk", "to": "board", "how": "tired", "face": "sleepy"}, {"who": "noa", "do": "press_down", "obj": "sticky", "face": "focus", "hold": 1.2}, {"who": "noa", "do": "turn", "to": "bench"}, {"who": "noa", "do": "flop", "to": "bench", "face": "deadpan", "fx": "puff", "hold": 1.2}, {"who": "noa", "do": "get_up", "how": "slow", "face": "strain", "hold": 0.4}, {"who": "noa", "do": "write", "obj": "notebook", "how": "slow", "face": "focus", "fx": "breath", "hold": 2}, {"who": "noa", "do": "say", "to": "user"}]}, {"who": "milo", "form": "act", "stage": "跪到垫子边掀开一角朝底下看，又趴低看另一边", "say": "找感觉。垫子底下翻了两遍，没有。", "thought": "三个点子：一，试\"找感觉\"——跪下掀垫子找；二，试\"泵感\"——拿水壶当泵没东西；三，试\"加片\"——把片加到跳箱旁堆着。挑一：字面误会最干净，\"找感觉\"当东西找，掀垫子一看就懂，不用解释，动作也大、一眼看得清。", "steps": [{"who": "milo", "do": "walk", "to": "mat", "face": "focus"}, {"who": "milo", "do": "bow", "to": "mat", "how": "small"}, {"who": "milo", "do": "look_under", "to": "mat", "face": "focus", "hold": 1.5}, {"who": "milo", "do": "look", "to": "mat", "face": "suspicious"}, {"who": "milo", "do": "look_under", "to": "mat", "how": "face_down", "face": "focus", "hold": 1.5}, {"who": "milo", "do": "look", "to": "user", "how": "up", "face": "sad"}, {"who": "milo", "do": "say", "to": "user"}]}, {"who": "coach", "form": "say", "say": "深蹲和划船都做满了，这是这周最实在的进步。卧推连着两次在最后一组差一点，先不加重量，周一硬拉上到 15 公斤。米洛，感觉不在垫子底下，在做满的那一组里。", "board": "周一硬拉 15 公斤", "steps": [{"who": "coach", "do": "write", "to": "board", "text": "周一硬拉 15 公斤"}, {"who": "coach", "do": "say", "to": "user"}]}]}, {"when": "第 1 周，周日", "kind": "rest", "mood": null, "beats": []}]}];
 const KEEPS = {milo:'《健身房生存手册》',rhea:'“没在记”的比分',juno:'奖架',kai:'石子罐',noa:'《最少练多少就够》报告'};
 const NAME = {milo:'米洛',rhea:'芮雅',juno:'朱诺',kai:'阿凯',noa:'诺亚',coach:'教练'};
 const KIND = {before:'练前',training:'训练中，谁都不说话',after:'练完',rest:'休息日',missed:'没来的第二天'};

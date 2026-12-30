@@ -714,7 +714,26 @@ A further week with one squad (Noa and Milo, 19 beats, scored twice) gave 89% by
 repeated joke, though the new check never fired, and only 42% and 53% by moves: this pair moves too much alike. The
 coach again said "only the last rep" when two were missed, so the shortfall of every set is now counted in code and
 handed to the agents. The fact check then held two such lines 12 times out of 12 (0 of 12 before) and two true lines
-never. No full week has been run since that change.
+never.
+
+**Milo and Noa made recognisable.** Bar set first, on development users: each of the two known by moves alone at
+least 85% of the time, nobody else worse. Baseline over 65 stored beats, judged three times: Milo 63%, Noa 88%,
+all 83%. Both were given a way of standing, sitting, walking and lying of their own in the player, about thirty
+moves were added, and partners are told not to borrow each other's signature moves. Three fresh development weeks
+with the live agents (43 beats, judged five times): **Milo 97%, Noa 96%**, Kai 89%, Juno 90%, Rhea 90%, all 93%.
+
+- The judge reads a narration of the picture. It now names how Milo and Noa walk and sit, because the player draws
+  that; part of the gain comes from there. With new scenes and the old narration Milo stood at 74 to 76%.
+- A check that needs no narration: the same 12 scripts played by both, drawn as one identical grey person, and a
+  vision model asked which is which. Old drawing 24 of 36, new drawing 36 of 36, chance 18.
+- Asked to name one of five from a grey figure, the vision model fails (about 40% before and after, nearly every guess
+  is Milo), so that test says nothing either way.
+- The run before the last one had Kai at 78% by moves: others had begun to borrow signature moves.
+- Same weeks: by words 95%, or 88% over five reshuffled rounds (Milo 72%, bar 85% overall); not just chat 63%;
+  pictures match 43/43; lines crossed 0; the same joke again 2.3% and 4.7% (bar 5%). The judge found no wrong
+  facts, reading found one: the coach said "every set" where it was every exercise.
+
+These users were tuned on and each partner has only 6 to 12 beats. Nothing is claimed for new users until a holdout.
 
 ## Gaps this does not close yet
 

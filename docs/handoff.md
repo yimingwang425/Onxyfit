@@ -11,7 +11,7 @@ OnyxFit：给独自训练的上班族用的 AI 健身教练，手机应用，中
 ```
 手机应用 mobile/app ──▶ 后端 backend ──▶ 模型网关 ml-service ──▶ DeepSeek
 Angular 20 + Ionic      Spring Boot        Flask
-Vercel                  Railway+PostgreSQL  Render
+安装包（网页是介绍页）   Railway+PostgreSQL  Render
 ```
 
 - 数字和判断由后端代码算，模型只负责听懂、组织语言、选工具。
@@ -30,7 +30,8 @@ Vercel                  Railway+PostgreSQL  Render
 | 每周回顾 | [weekly-review.md](weekly-review.md) |
 | 所有 AI 功能的评测和首跑结果 | [ai-quality.md](ai-quality.md) |
 | 文案红线、隐私、合规清单 | [compliance.md](compliance.md)、[legal/README.md](legal/README.md) |
-| 部署步骤、环境变量、部署后检查 | [deployment.md](deployment.md) |
+| 部署步骤、环境变量、安装包、部署后检查 | [deployment.md](deployment.md) |
+| 中国大陆正式上线：备案、服务器 | [deployment-cn.md](deployment-cn.md) |
 | 收费、连接其他 AI 助手 | [billing.md](billing.md)、[mcp.md](mcp.md) |
 
 ## 3. 项目负责人已经定了的事
@@ -52,6 +53,8 @@ Vercel                  Railway+PostgreSQL  Render
 **上线**
 - 部署放在改造完成之后。先跑新用户验证，没问题再部署。
 - 模型用 DeepSeek，密钥只放在平台的环境变量里。
+- **先开放中国大陆。** 朋友试用先走现有的海外部署，正式上线换大陆服务器。
+- **网页只做产品介绍，App 装到手机上才能用。** 网页上只留协议、账号（导出、注销）、关闭提醒和管理后台；`/app` 是给自己检查部署用的入口。规则在 `mobile/app/src/app/guards/web.ts`，介绍页在 `mobile/app/site/`。
 
 **还没定，要问负责人**：上线主体是个人还是公司（影响上架和协议）；小队标签页把"我"放在右上角是否合适；休息日搭子要不要更主动一点。
 
@@ -70,7 +73,7 @@ Vercel                  Railway+PostgreSQL  Render
 
 ## 5. 还差什么
 
-**部署时**：照 [deployment.md](deployment.md) 的顺序，先备份数据库；ml-service、后端、前端要一起升级。
+**部署时**：照 [deployment.md](deployment.md) 的顺序。合并到 `main` 会让三个平台自动更新，所以先备份、先配变量，再合并。
 
 **公开推广前**
 - [ ] 协议和隐私政策补上运营者信息，请律师审。
@@ -79,7 +82,9 @@ Vercel                  Railway+PostgreSQL  Render
 - [ ] 小队出现危险信号后的紧急联系人流程，等律师意见。
 
 **上架前**
-- [ ] 生成 Android 工程；在 Mac 上同步 iOS 插件；真机试相机、麦克风、通知。
+- [x] Android 工程和自动打包（`.github/workflows/android.yml`），每次改动在模拟器里装上并打开。
+- [ ] 签名钥匙放进 GitHub Secrets；在 Mac 上同步 iOS 插件；真机试相机、麦克风、通知。
+- [ ] App 里显示备案号的位置。
 - [ ] 收费前：大陆的续费前五日提醒。
 - [ ] 商标检索。
 

@@ -1,20 +1,26 @@
-# 部署配置
+# 部署
+
+两个阶段，同一份代码：
+
+1. **朋友试用（现在）**：用已有的海外部署。网页是产品介绍，App 要装到手机上用。本文讲这个。
+2. **中国大陆正式上线**：换成大陆的服务器和已备案的域名，见 [deployment-cn.md](deployment-cn.md)。
 
 | 服务 | 目录 | 平台 | 地址 |
 |---|---|---|---|
-| 前端 PWA | `mobile/app` | Vercel | https://onyx-fit.app |
+| 产品介绍页，外加少量网页功能 | `mobile/app` | Vercel | https://onyx-fit.app |
 | 后端 | `backend`（Dockerfile，`prod` profile） | Railway + PostgreSQL | https://onyxfit-backend-production.up.railway.app |
 | ml-service（模型网关） | `ml-service` | Render | https://onyxfit-ml.onrender.com |
+| 手机应用 | `mobile/app/android`、`mobile/app/ios` | GitHub Actions 打包 / Xcode | 安装包 |
+
+> ⚠️ **三个平台都会在代码合并到 `main` 时自动更新。** 所以变量和数据库备份必须在合并**之前**做完，不能合并后再补。
 
 密钥只填在平台的环境变量里，不进代码、不进聊天。
 
-## 1. 这次升级要改什么（按顺序做）
+## 1. 合并之前（按顺序）
 
-各服务要一起升级：新后端要用 ml-service 的新接口，新前端要用后端的新接口。
+**第 1 步：备份数据库。** 在 Railway 的 PostgreSQL 里做一次备份。后端启动时会自动改表结构，不能自动退回。
 
-**第 0 步：备份数据库。** 后端启动时 Liquibase 会自动执行新的表结构变更。在 Railway 的 PostgreSQL 里先做一次备份。
-
-**第 1 步：Render（ml-service）**
+**第 2 步：Render（ml-service）**
 
 | 变量 | 值 |
 |---|---|
@@ -22,17 +28,15 @@
 | `LLM_BASE_URL` | `https://api.deepseek.com`（默认值，可不填） |
 | `LLM_MODEL` | `deepseek-flash`（默认值，可不填） |
 | `ML_SERVICE_TOKEN` | 一串长随机字符，和后端**完全一致**。没设时除 `/health` 外全部返回 503 |
-| `GROQ_API_KEY` | 删除，已不再使用 |
+| `GROQ_API_KEY` | 新版跑起来以后删除 |
 
-启动命令用 gunicorn，超时要放宽，因为生成一周餐单可能调用两次模型：
+启动命令改成下面这样，其余参数（单进程、16 线程、150 秒超时）在 `ml-service/gunicorn.conf.py` 里：
 
 ```bash
-gunicorn app:app --timeout 120 --workers 2
+gunicorn app:app
 ```
 
-如果启用多个 worker，`/internal/metrics` 只反映接到请求的那个进程。
-
-**第 2 步：Railway（后端）**
+**第 3 步：Railway（后端）**
 
 | 变量 | 必填 | 说明 |
 |---|---|---|
@@ -46,6 +50,7 @@ gunicorn app:app --timeout 120 --workers 2
 | `ML_SERVICE_TOKEN` | ✅ | 和 Render 上的一致 |
 | `ML_SERVICE_URL` | | 默认 `https://onyxfit-ml.onrender.com` |
 | `PUBLIC_API_URL` | | 后端的公开地址，默认就是现在的 Railway 地址。换了域名要改，否则邮箱自带的“退订”按钮会失效 |
+| `MAIL_FROM` | | 发件人，默认 `OnyxFit <system@onyx-fit.app>`；域名要先在 Resend 验证 |
 | `APP_BASE_URL` | | 邮件里的链接地址，默认 `https://onyx-fit.app` |
 | `BILLING_ENFORCED` | | 默认 `false`：所有人都是 Pro。商店商品上架后再改 `true`，步骤见 [billing.md](billing.md) |
 | `REVENUECAT_WEBHOOK_AUTH` | | 收费前再配 |
@@ -63,12 +68,30 @@ openssl rand -base64 64 | tr -d '\n'
 > ⚠️ 项目模板自带两个密码公开的账号：`admin`/`admin`（管理员）和 `user`/`user`。这次部署会在生产库里自动停用它们（密码已经改过的不动）。
 > 部署之前它们可能一直能登录，所以部署后请在后台看一眼有没有不认识的账号或改动。
 
-**第 3 步：Vercel（前端）。** 根目录 `mobile/app`，构建 `npm run build`，输出 `www`。没有环境变量；
-后端地址和购买链接在 `src/environments/environment.prod.ts`。
+**第 4 步：给后端一个自己的域名。** 在 Railway 后端的 Settings → Networking 加自定义域名 `api.onyx-fit.app`，按提示到域名商加解析记录。
+`*.up.railway.app` 在大陆不一定打得开，而且后端地址会写进安装包，装出去以后改不了。
+域名能打开后，把 `mobile/app/src/environments/environment.prod.ts` 的 `apiUrl` 改成新域名，Railway 上加 `PUBLIC_API_URL=https://api.onyx-fit.app`。
 
-**第 4 步：合并代码并部署**，顺序是 ml-service → 后端 → 前端。
+**第 5 步：安卓签名钥匙。** 只做一次，在自己电脑上、仓库以外的文件夹里运行：
 
-## 2. 部署后检查
+```bash
+sh make-key.sh
+```
+
+脚本在 `mobile/app/android/make-key.sh`。它生成 `onyxfit.p12`（钥匙，**和密码一起保管好，丢了就再也不能更新已装出去的 App**）和 `onyxfit.p12.txt`。
+到 GitHub 仓库 Settings → Secrets and variables → Actions 加两条：
+
+| Secret | 值 |
+|---|---|
+| `ANDROID_KEYSTORE_BASE64` | `onyxfit.p12.txt` 的内容，贴完删掉这个文件 |
+| `ANDROID_KEYSTORE_PASSWORD` | 刚才设的密码 |
+
+**第 6 步：先看介绍页。** Vercel 会给每个分支自动生成预览（Deployments 里状态是 Preview 的那条），不用合并就能看。
+Vercel 的构建命令和输出目录在 `mobile/app/vercel.json` 里，会盖过面板上的设置；根目录仍然是 `mobile/app`，没有环境变量。
+
+## 2. 合并，然后检查
+
+合并后三个平台同时更新，前后约十分钟新旧版本混着，可能报错，等都更新完再试。
 
 ```bash
 curl https://onyxfit-ml.onrender.com/health
@@ -77,6 +100,9 @@ curl https://onyxfit-ml.onrender.com/health
 ```bash
 curl https://onyxfit-backend-production.up.railway.app/management/health
 ```
+
+**不用装 App 也能检查：** 在浏览器打开 `https://onyx-fit.app/app`，这个浏览器就能用完整的 App（只记在这台浏览器里，在网页的账号页退出登录后恢复）。
+这个入口不要对外宣传，电脑上的排版没有适配。
 
 然后用一个**新账号**走一遍：
 
@@ -89,7 +115,12 @@ curl https://onyxfit-backend-production.up.railway.app/management/health
 7. 「我 → 设置」打开周日提醒，到周日确认邮件准时收到，再点邮件里的“关闭提醒”。
 8. 「我 → 连接 AI 助手」生成令牌，在 Claude Code 里问"今天练什么"。
 
-再用一个**老账号**登录，确认旧计划能打开。旧数据和新结构的兼容性在测试里用的是 H2，没有用真实的线上数据验证过。
+再用一个**老账号**登录，确认旧计划能打开。
+
+升级在真的 PostgreSQL 16 上演练过：用旧版建库、写入模拟数据，再用新版启动。数据条数和编号都没变，老用户能登录、能打开旧计划。
+没有用线上的真实数据演练过，所以仍然要先备份。
+
+**网页上还剩什么：** 隐私政策、用户协议、`/account`（导出数据、注销账号）、关闭周日提醒、`/admin`。其他地址都显示介绍页。
 
 ## 3. 常见问题
 
@@ -105,11 +136,34 @@ curl https://onyxfit-backend-production.up.railway.app/management/health
 
 教练和食物估算的部分限额、MCP 限额都计在内存里。后端扩到多实例前，要把这些计数移到数据库或 Redis。
 
-## 5. 上架 App Store / Google Play 之前（还没做）
+## 5. 把 App 装到朋友手机上
 
-- 包名已定为 `app.onyxfit`（对应域名 onyx-fit.app；Android 包名不允许连字符），显示名 `OnyxFit`。**上架后不能再改**，要换就在第一次提交前换。
-- iOS 的相机、相册、麦克风和语音识别用途说明已加，还没在真机上验证。
-- 新增了语音识别和本地通知插件：在 Mac 上到 `mobile/app` 运行 `npm ci && npx cap sync ios`，它会更新 `Podfile.lock`。真机要试：中英文识别、念回的声音、边放音乐边说话；打开周日提醒，确认弹出授权、周日收到通知、点通知能打开回顾页。
-- Android 工程还没生成（`npx cap add android`）。
-- 原生壳的来源（`capacitor://localhost`、`https://localhost`）要加进 CORS。
-- 合规清单见 [compliance.md](compliance.md)：隐私政策、用户协议、数据删除说明的页面；中国大陆分发还需要 App 备案。
+**安卓：不需要任何开发者账号。**
+1. 每次改动后 GitHub 会自动打包：仓库 Actions → Android package → 最新一次 → 页面底部下载 `onyxfit-android-release-…`，解压得到 `app-release.apk`。
+   没加签名钥匙时名字是 `…-test-…`，**不要发给别人**：以后的版本装不上去，只能先卸载。
+2. 把 apk 发给朋友，手机提示“未知来源”时允许安装。微信会把文件名改成 `.apk.1`，用网盘或直接下载链接更省事。
+3. 有了固定的下载地址，填进 `mobile/app/site/site.ts` 的 `LINKS.android`，介绍页的按钮就会亮。
+4. 更新：重新打包、重新发，直接覆盖安装，数据不丢。
+
+每次改动，GitHub 还会在安卓 11 和安卓 15 的模拟器里装上、打开，看第一页有没有出来（`mobile/app/android/try-it.sh`）。
+
+**iPhone：需要付费的 Apple 开发者账号**，用 TestFlight 发给朋友，不用上架。
+1. 注册 Apple Developer Program。个人和公司都可以；个人账号上架后会显示真实姓名。
+2. 在 Mac 上装好 Xcode 和 CocoaPods，到 `mobile/app` 运行：
+
+```bash
+npm ci && npx ng build --configuration production && npx cap sync ios && npx cap open ios
+```
+
+3. Xcode 里选自己的 Team，Product → Archive → Distribute App → App Store Connect。
+4. 在 App Store Connect 的 TestFlight 建一个外部测试组，第一个版本苹果会审核；通过后拿到公开链接，填进 `LINKS.ios`。每个版本 90 天到期，要在那之前传新的。
+
+**发给朋友之前，在真机上试：** 拍食物、动作检查的摄像头、中英文说话识别和念回、边放音乐边说话、周日提醒的授权和点开。模拟器测不了这些。
+安卓的语音识别靠手机自带的服务，没有谷歌服务的国产手机可能用不了，要用实际机型试。
+
+## 6. 上架之前
+
+- 包名 `app.onyxfit`、显示名 `OnyxFit`，**上架后不能再改**。
+- 合规清单见 [compliance.md](compliance.md)，大陆的见 [deployment-cn.md](deployment-cn.md)。
+- Google Play 的新个人账号要先找至少 12 人连续测试 14 天（[官方说明](https://support.google.com/googleplay/android-developer/answer/14151465)）。
+- 安卓的开发者实名验证已在新加坡、泰国、印尼、巴西开始，2027 年推广到全球（[官方说明](https://developer.android.com/developer-verification)）。给这些地方的朋友直接发安装包，可能被拦。

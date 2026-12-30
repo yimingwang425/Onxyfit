@@ -4,7 +4,7 @@
 
 OnyxFit tells you what to eat and how to train each day, in grams and kilograms. When you overeat, miss a session, have 25 minutes or a sore knee, it reworks the plan. Every week it uses your own measurements to say whether it is working.
 
-Web: https://onyx-fit.app · English and Chinese · Ionic/Angular PWA, Spring Boot, Python LLM gateway
+Web: https://onyx-fit.app · English and Chinese · an Ionic/Angular app for Android and iPhone (the website is its product page), Spring Boot, Python LLM gateway
 
 ![Camera form check: set-up, live rep count, and the summary in Chinese and English](docs/img/form-check.png)
 
@@ -67,7 +67,7 @@ These measure the system, not health outcomes: there is no user study yet, and t
 ## Architecture
 
 ```
- Ionic/Angular PWA ──JWT──▶ Spring Boot backend ──shared secret──▶ ml-service (Flask) ──▶ LLM
+ Ionic/Angular app ──JWT──▶ Spring Boot backend ──shared secret──▶ ml-service (Flask) ──▶ LLM
  (pose model on device)      │  plan, training and energy engines    prompts, validation,   (any OpenAI-
                              │  coach orchestration, confirm/undo    food tables, solver,    compatible API)
  Claude, Cursor ──MCP──────▶ │  billing entitlements                 telemetry
@@ -76,7 +76,7 @@ These measure the system, not health outcomes: there is no user study yet, and t
 
 | Folder | What |
 |---|---|
-| [`mobile/app`](mobile/app) | The app |
+| [`mobile/app`](mobile/app) | The app, and the product page in `site` |
 | [`backend`](backend) | API, engines, coach, MCP server, billing |
 | [`ml-service`](ml-service) | LLM gateway, food tables, solver, evals |
 | [`docs`](docs) | Product and design documents |
@@ -97,7 +97,7 @@ cd backend && ML_SERVICE_TOKEN=dev SECRET=$(openssl rand -base64 64 | tr -d '\n'
 cd mobile/app && npm ci && npm start
 ```
 
-The development backend uses a local H2 database with a ready account, `user` / `user` (registering needs a mail server). Set `apiUrl` in `mobile/app/src/environments/environment.ts` to `http://localhost:8080/api`. Production settings are in [docs/deployment.md](docs/deployment.md).
+The development backend uses a local H2 database with a ready account, `user` / `user` (registering needs a mail server). Set `apiUrl` in `mobile/app/src/environments/environment.ts` to `http://localhost:8080/api`. Production settings and the phone packages are in [docs/deployment.md](docs/deployment.md), one server of your own in [`deploy`](deploy).
 
 ## Tests
 

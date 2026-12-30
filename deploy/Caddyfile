@@ -15,6 +15,9 @@ www.{$SITE} {
 		rewrite * /app.html
 		file_server
 	}
+	handle /_vercel/* {
+		respond 404
+	}
 	handle {
 		try_files {path} /index.html
 		file_server

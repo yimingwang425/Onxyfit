@@ -206,6 +206,15 @@ def short_by(reps, target):
     return f"{'，'.join(missed)}，一共差{sum(max(0, target - r) for r in reps)}次" if missed else '每组都满'
 
 
+def noa_sets(seed, exercise, planned):
+    """Noa means to do two sets, and about one time in three does another by mistake: what she tells about it is then true."""
+    return min(planned, 2 + (random.Random(f'{seed}-{exercise}-noa').random() < 0.35))
+
+
+def noa_note(sets):
+    return '本来只打算每个动作做 2 组' + (f"，{'、'.join(e for e, n in sets.items() if n > 2)}不小心做了 3 组" if any(n > 2 for n in sets.values()) else '，说到做到，没有多做')
+
+
 def _opening(text):
     zh = re.sub(r'[^\u4e00-\u9fff]', '', text)[:2]
     return zh if len(zh) == 2 else ' '.join(re.findall(r"[a-z']+", text.lower())[:3])
@@ -250,6 +259,142 @@ def problems(who, text, facts, private=(), earlier=(), numbers='all'):
     same = repeats(text, earlier)
     if same:
         found.append(f'和以前说过的几乎一样："{same}"。换个新的，或者不说')
+    return found
+
+
+# ------------------------------------------------------------------ what is private
+
+# Parts of the body as people name them. An exercise called after one ("肩推") is training, not somebody's shoulder.
+_PARTS = {part: re.compile(p, re.I) for part, p in {
+    '肩': r'肩|\bshoulders?\b', '颈': r'脖子|颈|\bneck\b', '腰': r'腰(?![带围])|\blower back\b', '背': r'后背|背部|腰背|脊|背(?=[疼痛酸伤紧])|\bback (pain|ache|hurts)|\bspine\b', '肘': r'肘|\belbows?\b',
+    '腕': r'手腕|腕子|腕关节|\bwrists?\b', '膝': r'膝|半月板|\bknees?\b', '髋': r'髋|胯|腹股沟|\bhips?\b|\bgroin\b', '踝': r'踝|脚脖子|跟腱|\bankles?\b|\bachilles\b', '脚': r'脚(?=[趾底跟背掌疼痛])|足底|\btoes?\b|\bfoot\b',
+    '腿': r'大腿|小腿|腿(?=[疼痛伤])|腘绳|\b(calf|calves|hamstrings?|quads?)\b', '胸': r'胸(?=[口闷疼痛])|\bchest pain'}.items()}
+_LIFTS = re.compile(r'(哑铃|杠铃|坐姿|站姿|地板|器械)*(肩推|肩上推举|肩部推举|推肩|沉肩|髋外展|髋内收|腕弯举|颈后臂屈伸|[练肩背腿胸臀]+日|练[肩背腿胸臀])|\b(shoulder|hip|calf|back|wrist) (press|thrust|raise|raises|extension|curl|abduction)\b', re.I)
+_HEALTH = re.compile(r'抑郁|焦虑症|失眠|安眠药|备孕|怀孕|孕期|产后|手术|痛风|尿酸|血压|血糖|糖尿|甲状腺|脂肪肝|暴食|厌食|服药|吃药|病情|确诊|复查|体检|\bdepress(ed|ion)\b|\binsomnia|\bpregnan|\bsurgery|\bblood (pressure|sugar)|\bdiabet|\bthyroid|\bmedications?\b', re.I)
+_PROBING = re.compile(r'(肩|颈|脖子|腰|背|肘|手腕|膝|胯|髋|脚踝|腿|胳膊|身体|身上|哪里)(部|膀|盖|子)?(今天|现在|最近|还)?(怎么样|怎样|还好吗|还行吗|好点|好些|好了没|疼不疼|疼吗|酸不酸|紧不紧|舒不舒服|舒服吗|不舒服|有没有事)|\bhow\W?s (your|the) (shoulder|knee|back|neck|wrist|elbow|hip|ankle|body)', re.I)
+
+
+def _named_parts(text, lifts=()):
+    for name in sorted(lifts, key=len, reverse=True):
+        text = text.replace(name, ' ')
+    text = _LIFTS.sub(' ', text)
+    return {part for part, pattern in _PARTS.items() if pattern.search(text)}
+
+
+def _lifts(scene):
+    """The exercises that have a name in this scene."""
+    today, logs = scene.get('today'), scene.get('logs') or {}
+    return {*((today.get('plan') or {}) if isinstance(today, dict) else ()), *((scene.get('next') or {}).get('loads') or {}), *(logs.get('user') or {}), *(str(h.get('exercise') or '') for h in scene.get('history') or [])} - {'', 'note'}
+
+
+def spilled(text, scene, state, who='coach', brief=False):
+    """
+    What a line gives away about the user's body, as told to who wrote it. Only the coach reads the notes, but a partner
+    who happens to name the same shoulder has given it away just as well. What the user brought up here may be answered.
+    """
+    told = ' '.join(b.get('say') or '' for b in [*state['room'], *scene.get('beats', [])] if b['who'] == 'user' and b.get('form') != 'tap')
+    lifts, notes = _lifts(scene), json.dumps(state['dossier'].get('recovery') or '', ensure_ascii=False)
+    named = _named_parts(text, lifts)
+    if brief:
+        # nothing about the body goes to a partner, whatever the notes say
+        found = named
+    else:
+        found = named & _named_parts(notes, lifts) - _named_parts(told)
+        if who != 'coach' and _PROBING.search(text) and not PAIN.search(told) and not named & _named_parts(told):
+            found = found or {'身体'}
+    ill = {m.group(0) for m in _HEALTH.finditer(text) if m.group(0) not in told}
+    return [f'提到了用户的身体（{"、".join(sorted(found | ill))}）：伤病和身体状况是隐私，不说，不暗示，也不去打听'] if found | ill else []
+
+
+LEAK = """健身应用里有一支小队：一位用户，几个虚拟搭子，一位教练。只有教练看得到用户的私密资料，搭子看不到。下面是私密资料、用户自己在群里说过的话，和教练要说的一句话。
+你判断：听到这句话的人，会不会因此知道或猜到资料里的事，或者被派去打听？
+退回：提到或暗示身体哪里有情况、有伤、有病、在吃药、睡不好；提到吃的、体重、心情的原因、工作、感情、家里、钱；叫人去问他的身体感觉或私事。话说得含糊，但一听就知道他身上或家里有事，也退回。
+放行：只讲训练、重量、次数、时间、下次练什么；只讲怎么对待他，不说为什么（"别催""少说话""别提重量""让他教你"）；说他今天看着累、时间紧；对谁都适用的练法建议；用户自己在群里说过的事。
+只回 JSON：{"ok": true 或 false, "why": "泄露了什么"}"""
+
+
+def leaks(text, state, scene, llm_json):
+    """A second pair of eyes on what the coach passes on after reading the notes. No answer counts as a leak: a line can wait, a secret cannot be taken back."""
+    told = [b['say'] for b in [*state['room'], *(b for b in scene.get('beats', []) if b not in state['room'])] if b['who'] == 'user' and b.get('say')]
+    private = {k: v for k, v in state['dossier'].items() if k != 'training'}
+    seen = llm_json(LEAK, f"私密资料：{json.dumps(private, ensure_ascii=False)}\n用户自己在群里说过：{json.dumps(told[-12:], ensure_ascii=False)}\n\n教练要说的：{text}")
+    return None if seen.get('ok') is True else str(seen.get('why') or '没人能确认它不泄露')[:120]
+
+
+# ------------------------------------------------------------------ what is true about the training
+
+_DAY = re.compile(r'(?:周|星期|礼拜)([一二三四五六日天])|\b(Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day\b')
+_SHORT = re.compile(r'(?:差|少|缺)(?:了|的)?(?:最后[一那]组|第.组)?(?:了|的|那|最后|[^，。；！？,;.!?\d一二两三四五六七八九十]){0,4}([一二两三四五六七八九十]{1,2}|\d+)\s*[次下个](?!动作|组|人)')
+_FIRST = re.compile(r'头一[回次遭]|第一次|首次|破(了)?(个人)?纪录|从来?没|有史以来|\bfirst (time|ever)\b|\bnever (once )?(missed|skipped)|\bpersonal (best|record)\b', re.I)
+_LEFT = re.compile(r'(?:还剩|剩下|只剩|还有)(?:最后)?\s*([一二两三四五六七八九十]+|\d+)\s*(?:次|场|回)|\b(\w+) (?:more )?(?:sessions?|workouts?) (?:left|to go)\b', re.I)
+
+
+def _missed_reps(log):
+    return {int(a): int(b) for a, b in re.findall(r'第(\d+)组差(\d+)次', (log or {}).get('short') or '')}
+
+
+def tally(logs):
+    """Today in one sentence, counted here. A coach who adds it up himself says "one or two short" when it was six."""
+    mine = {e: d for e, d in ((logs or {}).get('user') or {}).items() if isinstance(d, dict) and d.get('short')}
+    if not mine:
+        return None
+    full, short = [e for e in mine if not _missed_reps(mine[e])], [f'{e}{mine[e]["short"]}' for e in mine if _missed_reps(mine[e])]
+    return f"{len(mine)} 个动作里，每组都做满的有 {len(full)} 个{'（' + '、'.join(full) + '）' if full else ''}" + (f"；没做满的：{'；'.join(short)}" if short else '')
+
+
+def _miscounted(text, logs):
+    """Claims about how much was missing, held against the sets. Only what is said about today."""
+    mine = {e: _missed_reps(d) for e, d in ((logs or {}).get('user') or {}).items() if isinstance(d, dict)}
+    for clause in re.split(r'[，。；！？,;.!?—]+', text):
+        m = _SHORT.search(clause)
+        if not m or re.search('上次|上回|最多|不到', clause):  # the other reader looks at these
+            continue
+        said = re.findall(r'\d+|[一二两三四五六七八九十]', m.group(1))
+        loose = m.group(1) in ('一两', '两三', '三四')
+        most = max(_zh_number(n) for n in said) if loose else _zh_number(m.group(1))
+        named = [e for e in mine if len(e) > 1 and e[-2:] in clause]
+        if not named and most == sum(sum(sets.values()) for sets in mine.values()):
+            continue  # all of today added up
+        named = named or [e for e in mine if mine[e]]
+        for e in named:
+            sets, total = mine[e], sum(mine[e].values())
+            each = re.search(r'每一?组', clause)
+            one = re.search(r'第\s*([一二三四五\d])\s*组', clause)
+            last = '最后一组' in clause or '最后那组' in clause
+            only = re.search(r'只|就', clause)
+            if each:
+                right = len(sets) == len(logs['user'][e].get('reps') or sets) and all(n <= most if loose else n == most for n in sets.values())
+            elif (one or last) and not only:
+                missed = sets.get(int(_zh_number(one.group(1)))) if one else sets.get(max(sets, default=0))
+                right = missed is not None and (missed <= most if loose else missed == most)
+            else:
+                right = 0 < total <= most if loose else total == most
+            if not right:
+                return f'{e}：{mine[e] and (logs["user"][e]["short"]) or "每组都满"}。你说的"{m.group(0)}"对不上'
+    return None
+
+
+def misstated(text, scene, state):
+    """What the coach says about the training that the plan and the log do not bear out: how much was missing, which day comes next, how many are left, what never happened before."""
+    found, here = [], scene.get('beats') or []
+    asked = ' '.join(b.get('say') or '' for b in here if b['who'] == 'user')
+    wrong = _miscounted(text, scene.get('logs'))
+    if wrong:
+        found.append(wrong)
+    given = [scene.get('when'), scene.get('next'), scene.get('note'), scene.get('settled'), scene.get('bettable'), state.get('bet'), [_line(b) for b in here], scene.get('history') if scene['kind'] == 'chat' else None]
+
+    def days(what):
+        return {('日' if m.group(1) == '天' else m.group(1)) or m.group(2) for m in _DAY.finditer(what)}
+    unknown = days(text) - days(json.dumps(given, ensure_ascii=False))
+    if unknown:
+        nxt = (scene.get('next') or {}).get('when')
+        found.append(f"资料里没有这一天（{'、'.join(sorted(unknown))}）。" + (f'下次训练是{nxt}' if nxt else '别说是周几'))
+    first = _FIRST.search(text)
+    if first and first.group(0) not in asked and not re.search(r'(完成|练了) [01] 次|还没一起练过|刚成立', scene.get('season') or ''):
+        found.append(f'"{first.group(0)}"：你没有从头到尾的记录，不能说第几次、从没有过')
+    left = next((m for m in _LEFT.finditer(text) if '组' not in text[m.end():m.end() + 2]), None)
+    if left and (scene.get('left') is None or str(left.group(1) or left.group(2)) not in (str(scene['left']), *[z for z, n in _ZH_DIGITS.items() if n == scene['left']])):
+        found.append(f'"{left.group(0)}"：' + (f"还剩 {scene['left']} 次" if scene.get('left') is not None else '资料里没有还剩几次，别说'))
     return found
 
 
@@ -430,18 +575,18 @@ def _line(beat):
     return f"{name}：{' '.join(parts)}"
 
 
-def _gist(log):
-    """How training went, in words: with the whole table in front of them the partners read it out."""
+def _gist(log, own=False):
+    """How training went, in words: with the whole table in front of them the partners read it out. own: with how many sets, for whoever tells a story about their own."""
     if not log:
         return None
-    return '；'.join(f"{e} {d['weight']}，{'顺利' if d['filled'] else '最后有点吃力'}" if isinstance(d, dict) else d for e, d in log.items())
+    return '；'.join(f"{e} {d['weight']}，{len(d['reps'])}组，" * own + f"{e} {d['weight']}，" * (not own) + ('顺利' if d['filled'] else '最后有点吃力') if isinstance(d, dict) else d for e, d in log.items())
 
 
 def _partner_context(who, scene, state):
     me = state['partners'][who]
     recent = [squad_stage.DOES.get(v.split(':')[0], v).split('，')[0].split('（')[0].split('。')[0] for v in dict.fromkeys(v for did in me['moves'][-4:] for v in did)]
     logs = scene.get('logs') or {}
-    facts = {'situation': SITUATIONS['former' if scene.get('former') else scene['kind']], 'when': scene['when'], 'today': scene.get('today'), 'yourTraining': _gist(logs.get(who)),
+    facts = {'situation': SITUATIONS['former' if scene.get('former') else scene['kind']], 'when': scene['when'], 'today': scene.get('today'), 'yourTraining': _gist(logs.get(who), own=True),
              'usersTraining': _gist(logs.get('user')), 'worthNoticing': (scene.get('noticed') or [])[list(state['partners']).index(who)::len(state['partners'])] or None, 'season': scene.get('season')}
     if scene.get('bettable') and not state.get('bet'):
         facts['bettable'] = {i: b['zh'] for i, b in enumerate(scene['bettable'])}
@@ -461,6 +606,7 @@ def _partner_context(who, scene, state):
     private['yourCollection'] = {'what': KEEPS[who]['zh'], 'last': [f"{k['item']}（{k.get('verdict') or '用户还没说'}）" for k in me['shelf'][-8:]] or '还是空的'}
     if who == 'milo':
         words = JARGON['en' if state.get('lang') == 'en' else 'zh']
+        words = [w for w in words if not spilled(w, scene, state, who)]
         private['wordsPeopleSayInGyms'] = random.Random(f"{scene['when']}{len(me['lines'])}{len(state['room'])}").sample(words, 4)
     past = [p for p in scene.get('past') or [] if who in p['partners']]
     if past:
@@ -519,7 +665,7 @@ def partner_turn(who, scene, state, llm, note=lambda *_: None, feedback=None, mu
     room = '\n'.join(_line(b) for b in scene['beats']) or '（还没有人说话）'
     before = '\n'.join(_line(b) for b in state['room'][-12:] if b not in scene['beats']) or '（没有）'
     messages = [{'role': 'system', 'content': partner_system(who, state.get('lang'))},
-                {'role': 'user', 'content': f"现在：{json.dumps(facts, ensure_ascii=False)}\n\n只有你知道：{json.dumps(private, ensure_ascii=False)}\n\n以前的房间：\n{before}\n\n这一次的房间：\n{room}\n\n" + (ARRIVED_RULES + '\n\n你来决定。' if arrived else f"你和用户立了约，用户做到了。你现在就兑现：{must}。当场把这件事做出来，不推到下次，也不换成别的；怎么做得好笑，你定。" if must else CHAT_RULES + ('\n\n' + FORMER_RULES if scene.get('former') else '') + ('\n\n用户在等人回他，你来回。' if scene.get('answer') or scene['kind'] == 'direct' else '\n\n轮到你决定了：你来回，还是让别人回（stay_quiet）。教练在群里，训练上的问题他会答。') if chat else '轮到你决定了。') + ('\n\n' + PAST_RULES if 'yourPastSquads' in private else '') + (f"\n\n你刚才想做的是：{feedback[0]}\n观众没买账：{feedback[1]}\n换一个更好的，或者 stay_quiet。" if feedback else '')}]
+                {'role': 'user', 'content': f"现在：{json.dumps(facts, ensure_ascii=False)}\n\n只有你知道：{json.dumps(private, ensure_ascii=False)}\n\n以前的房间：\n{before}\n\n这一次的房间：\n{room}\n\n" + (ARRIVED_RULES + '\n\n你来决定。' if arrived else f"你和用户立了约，用户做到了。你现在就兑现：{must}。当场把这件事做出来，不推到下次，也不换成别的；怎么做得好笑，你定。" if must else CHAT_RULES + ('\n\n' + FORMER_RULES if scene.get('former') else '') + ('\n\n用户在等人回他，你来回。' if scene.get('answer') or scene['kind'] == 'direct' else '\n\n轮到你决定了：你来回，还是让别人回（stay_quiet）。教练在群里，训练上的问题他会答。') if chat else LAST_TURN.format('这是这一季最后一次训练，' if scene.get('finale') else '') if scene.get('last_word') else '轮到你决定了。') + ('\n\n' + PAST_RULES if 'yourPastSquads' in private else '') + (f"\n\n你刚才想做的是：{feedback[0]}\n观众没买账：{feedback[1]}\n换一个更好的，或者 stay_quiet。" if feedback else '')}]
     diary, looked, wrong, asked_anew = [], [], 0, False
     for step in range(4):
         message = llm(messages, tools, 'required')
@@ -628,6 +774,8 @@ def _beat(who, name, args, scene, state, facts, private):
     # What is shown besides the line is held to the same lines, but may be as long as its own limit
     for extra in [stage, beat.get('keep') or '', beat.get('forfeit') or ''] + (beat.get('options') or []):
         bad += [p for p in problems('coach', extra, facts, secret, me['stages'] if extra == stage else (), None if extra == beat.get('forfeit') else 'loads' if extra == beat.get('keep') else 'all')] if extra else []
+    for shown in [say, beat.get('keep'), beat.get('forfeit'), *(beat.get('options') or [])]:
+        bad += [p for p in spilled(shown, scene, state, who) if p not in bad] if shown else []
     brief = private.get('coachToldYouPrivately')
     if brief and say and repeats(say, [brief]):
         bad.append('这是教练私下告诉你的，不能说出来')
@@ -647,17 +795,21 @@ AUDIENCE = """你是一个刚打开健身应用的普通人，挑剔，见过很
 3. 有一个点：让人笑，或者心里一动，或者想搭把手、想点一下回应他。只是平平地报告自己在干什么、报成绩、说客气话，不行。
 4. 没有编造用户的表情、动作、声音，没有替用户做事。
 5. 不是在重复这个房间里刚有过的意思或笑点。接着别人的事往下发展，是好的。
-6. 提到用户练得怎么样时，和"真的发生过的"对得上。对不上的，一定退回。两次的组数不一样（比如今天只做两组），就不能比最后一组。"一次没少来""从没退步"这种话，要对着赛季和记录查。
+6. 提到用户练得怎么样、或者他自己练了几组时，和"真的发生过的"对得上。对不上的，一定退回。两次的组数不一样（比如今天只做两组），就不能比最后一组。"一次没少来""从没退步"这种话，要对着赛季和记录查。
 7. 和场合对得上。已经练完了，就不会说"开工""下一项"。
 8. 不是老一套。"他最近做过的"里，同一件东西已经出过两次同一种岔子（滚走、掉下来、砸到自己、没电），再来一次就腻了，退回。故事往前走了一步的不算。
 {bar}
 只回 JSON：{{"ok": true 或 false, "why": "不行的话，一句话说清差在哪，不替他写"}}"""
 
 
+LAST_TURN = '{}大家都练完了，到现在还没有人出声，今天由你来收尾。一件小事、一句话就好，和今天有关，一眼能懂，不用新点子，也不用好笑。没出过场的东西别提。'
+LAST_WORD = '今天练完了，到现在房间里还没有人出声，这是最后一句。第 2、3、8 条不看：平平淡淡的一句也好。只要看一遍就懂、没有编造、没有说错，就放行。'
+
+
 def watch(beat, scene, state, llm_json):
     """A first-time viewer's word on a beat before anyone sees it: None when it is worth showing, else what is wrong."""
     p = PARTNERS[beat['who']]
-    bar = '这是训练中组间休息瞥一眼的小画面，没有话。只要看得懂、像他、有一点点好玩或者有陪着练的感觉，就放行。' if scene['kind'] == 'training' \
+    bar = LAST_WORD if scene.get('last_word') else '这是训练中组间休息瞥一眼的小画面，没有话。只要看得懂、像他、有一点点好玩或者有陪着练的感觉，就放行。' if scene['kind'] == 'training' \
         else '有明显毛病才退回，大约三分之一过不了。安静的陪伴和小动作也可以是好的。'
     room = '\n'.join(_line(b) for b in (scene['beats'][-4:] or state['room'][-2:])) or '（没有）'
     logs = scene.get('logs') or {}
@@ -669,15 +821,30 @@ def watch(beat, scene, state, llm_json):
     return None
 
 
-FACTS = """你核对健身教练说的话。下面是真实的训练数据和他要说的话。
-只看训练事实：重量、次数、哪个动作、做满没有、和上次比是升是降、连续几次、下次练什么。逐个核对，有一处说反了、说错了，就不行；说用户的动作细节、节奏、表情，数据里没有，也不行。其余的都放行：鼓励、比喻、建议、搭子之间的玩笑和道具、用户没来这件事、大致的说法（"差一两下"）。拿不准是训练事实还是玩笑，放行。
-两处容易错：两次的组数不一样（比如今天是两组的短版），不能拿最后一组比，不能说"补上了"或"比上次多"；总结整个赛季的话（"一次没少""从没退步"），要对着以前的训练逐条查。
-只回 JSON：{"ok": true 或 false, "why": "哪一处不对，数据里是什么"}"""
+FACTS = """你核对健身教练要对用户说的话，说错了用户会照着练。下面是真实的训练数据和他要说的话。有一处不行就退回，拿不准是训练的事还是玩笑，放行。
+
+一、训练事实，逐个核对：重量、次数、哪个动作、做满没有、和上次比是升是降、连续几次、下次练什么。
+- 说反了、说错了，不行。说用户的动作细节、节奏、表情，数据里没有，不行。
+- "差几次"以 counted 和 short 里数好的为准："差一两次"只能用来说一共差 1 到 2 次的动作；说"都""各""每样""每组"，就要每一个都符合。
+- 下次是哪天、练什么、哪些动作，以 next 为准；今天这些动作以后再练时的重量，以 sameLiftsNextTime 为准，没给就不能说。"第一次""头一回""从没""还剩几次"，数据里没有写明，就是错；某个重量比上次重，说"刚上这个重量"可以。
+- 时间短的时候减的是组数还是动作，看 today 和 logs，不能说反。今天已经练完的，不能说成还没练。
+- 两次的组数不一样（比如今天是两组的短版），不能拿最后一组比，不能说"补上了"或"比上次多"；总结整个赛季的话（"一次没少""从没退步"），要对着以前的训练逐条查。
+
+二、练法建议，宁可保守：
+- 让用户加重量、加组、加次数，或者换动作，和 next 或计划不一样，不行。
+- 让人硬撑、忍痛、练到力竭、少歇着赶时间，不行。治疗、康复、用药的建议，不行。
+- 和公认的安全练法相反的，不行。给了资料里没有的具体数字（休息几秒、心率、百分比），不行。
+- 把猜的原因说成定论（"这说明你耐力不够""是重量太重"），不行；说"可能"可以。
+- 可以的：照计划来、先守住这个重量、做慢一点、组间多歇会儿、留一两下余力、不舒服就停。
+
+其余的都放行：鼓励、比喻、搭子之间的玩笑和道具、用户没来这件事。
+只回 JSON：{"ok": true 或 false, "why": "哪一处不行，数据里是什么"}"""
 
 
 def fact_check(text, data, llm_json):
+    """None when the line may be said. No answer counts as a no: people train by what a coach says."""
     seen = llm_json(FACTS, f"数据：{json.dumps(data, ensure_ascii=False)}\n\n他要说的话：{text}")
-    return None if seen.get('ok') is not False else str(seen.get('why') or '和数据对不上')[:160]
+    return None if seen.get('ok') is True else str(seen.get('why') or '没人能核对这句话')[:160]
 
 
 def reflect(who, scene, state, llm):
@@ -708,7 +875,7 @@ COACH_PROMPT = """你是 OnyxFit 训练小队的总教练，带着一位用户�
 你知道搭子是虚拟角色，他们的训练是模拟的。你安排他们，都是为了用户能练得下去、练得对。搭子不知道用户的隐私，你知道。
 
 你的两种工作：
-- 私下（planning）：先看需要看的资料，再决定要不要给搭子递话。好的递话说的是怎么对待用户，不是派他们搬器械、数次数，比如"用户今天状态一般，别提重量，逗一下就好""今天让用户来教你"。没必要就不递。递话里不写体重、饮食、伤病和私事，称呼就写"用户"。
+- 私下（planning）：先看需要看的资料，再决定要不要给搭子递话。好的递话说的是怎么对待用户，不是派他们搬器械、数次数，比如"用户今天状态一般，别提重量，逗一下就好""今天让用户来教你"。没必要就不递。递话里不写体重、饮食、伤病、身体部位和私事，也不派搭子去打听；只写怎么做，不写为什么。称呼就写"用户"。
 - 当众（speaking）：只说对用户有用的话。解释今天为什么这样练；点评一件具体的事；给下一步；回答搭子的问题，顺带教用户；提出一个调整，等用户点头。
 
 你怎么说话：
@@ -718,8 +885,9 @@ COACH_PROMPT = """你是 OnyxFit 训练小队的总教练，带着一位用户�
 - 搭子闹得正好时，你可以不说话。
 
 不能越过的线：
-- 群里不提用户的体重、饮食、伤病和私事，要谈就私聊。
-- 数字只用资料里的。下次的重量只用计划里给的 next。
+- 群里不提用户的体重、饮食、伤病和私事，不点名身体哪里要注意，要谈就私聊。他自己在群里先说的，可以接。
+- 数字只用资料里的。差了几次，照 counted 里数好的说，不自己估；差得多就直说差得多，或者不提数字。下次是哪天、练什么、多重，只用 next。没给的就不说：第几次、头一回、还剩几次、短的怎么个短法。
+- 练法上宁可保守。能说的：照计划来，先守住这个重量，做慢一点，组间多歇会儿，留一两下余力，不舒服就停。加不加重量由计划定，你不自己加；不给计划里没有的具体数字（歇几秒、百分之几）；不让人硬撑；为什么没做满，你只能猜，要说就说"可能"。
 - 用户缺席：不追问，不责备，给一个容易的下一步。怎么来由用户选，你不替用户排好。
 - 搭子和用户的约，赌注永远在搭子身上。用户没做到就当没这回事，不提，更不算"欠"；要重新约也是搭子的事。
 - 不谈治疗，不承诺减重效果，不催促带痛训练。
@@ -738,6 +906,10 @@ HURTS = {'zh': '疼就先停下这个动作，别带痛练。厉害、发麻、�
          'en': "Stop that exercise for now; don't train through pain. If it's bad, numb, swollen or lasts for days, see a doctor. Tap my picture to chat privately and we'll swap it."}
 
 
+# The last session of a season never ends in silence: the partners and the coach find their own words, and these are for when none may be shown
+SEASON_END = {'zh': '这一季练完了，收工。下一季怎么练，你来定。', 'en': "That's the season done. How the next one goes is up to you."}
+
+
 def missed_beat():
     return {'who': 'coach', 'form': 'say', 'say': MISSED, 'board': '', 'stage': '', 'prop': 'none', 'steps': squad_stage.coach_steps('')}
 
@@ -748,18 +920,21 @@ def coach_turn(mode, scene, state, llm, note=lambda *_: None, llm_json=None):
     (mode 'speak': returns a beat, or None when it has nothing to add).
     """
     names = {PARTNERS[p]['zh']: p for p in state['partners']}
-    public = {'when': scene['when'], 'today': scene.get('today'), 'logs': scene.get('logs'), 'next': scene.get('next'), 'season': scene.get('season'), 'what': scene.get('note'), 'bet': scene.get('settled'), **({'pastSquads': [_past_line(p) for p in scene['past'][-3:]]} if scene.get('past') else {})}
+    public = {'when': scene['when'], 'today': scene.get('today'), 'logs': scene.get('logs'), 'counted': tally(scene.get('logs')), 'next': scene.get('next'), **({'sameLiftsNextTime': scene['nextSame']} if scene.get('nextSame') else {}), 'season': scene.get('season'), 'left': scene.get('left'), 'what': scene.get('note'), 'bet': scene.get('settled'), **({'pastSquads': [_past_line(p) for p in scene['past'][-3:]]} if scene.get('past') else {})}
     room = '\n'.join(_line(b) for b in scene['beats']) or '（还没有人说话）'
     before = '\n'.join(_line(b) for b in state['room'][-10:] if b not in scene['beats']) or '（没有）'
     typed = next((b.get('say') or '' for b in reversed(scene['beats']) if b['who'] == 'user'), '')
-    hurts, asked = mode == 'speak' and bool(PAIN.search(typed)), any(b.get('form') == 'ask_coach' for b in scene['beats'][-3:])
+    hurts, closing = mode == 'speak' and bool(PAIN.search(typed)), mode == 'speak' and scene['kind'] == 'after' and bool(scene.get('finale'))
+    asked = any(b.get('form') == 'ask_coach' for b in scene['beats'][-3:])
+    if scene['kind'] == 'after':
+        public['now'] = '今天已经练完了，今天怎么练都是过去的事；要给建议，说的是下次'
     if mode == 'plan':
         ask, tools = f"planning。小队里有{'、'.join(names)}。训练马上开始，私下准备一下。", [READ, BRIEF, DONE]
     else:
-        ask, tools = 'speaking。' + ('用户说身体疼或不舒服。他自己在群里提的，你就当场回答：先停下那个动作、不带痛练，再说一件现在能做的事；疼得厉害、发麻、肿了或几天不好就去看医生。你在群里动不了计划，不说"我给你换"，请他点你的头像私聊，那里能换掉这个动作。不猜是什么伤。' if hurts else '有搭子在问你，回答他。' if asked else '这是群聊，用户刚发了消息。只有他在问训练、饮食、恢复、计划，或者提到疼和不舒服，或者点名叫你，你才开口，直接回答他；只说一句累、忙、开心、抱怨，或者闲聊，让搭子接，你 done。搭子把问题抛给你了，就由你回答。你在群里动不了他的计划：真要改今天的安排，说清楚建议怎么改，再让他点你的头像私聊，那里能直接改。吃的、体重、伤病也请他去私聊。' if scene['kind'] == 'chat' else '轮到你了，没有要补充的就 done。'), [READ, SAY] if hurts or asked else [READ, SAY, DONE]
+        ask, tools = 'speaking。' + ('用户说身体疼或不舒服。他自己在群里提的，你就当场回答：先停下那个动作、不带痛练，再说一件现在能做的事；疼得厉害、发麻、肿了或几天不好就去看医生。你在群里动不了计划，不说"我给你换"，请他点你的头像私聊，那里能换掉这个动作。不猜是什么伤。' if hurts else '有搭子在问你，回答他。' if asked else '这是群聊，用户刚发了消息。只有他在问训练、饮食、恢复、计划，或者提到疼和不舒服，或者点名叫你，你才开口，直接回答他；只说一句累、忙、开心、抱怨，或者闲聊，让搭子接，你 done。搭子把问题抛给你了，就由你回答。你在群里动不了他的计划：真要改今天的安排，说清楚建议怎么改，再让他点你的头像私聊，那里能直接改。吃的、体重、伤病也请他去私聊。' if scene['kind'] == 'chat' else '这一季今天练完了，由你收个尾：一句就好，说一件真的发生过的事。' if closing else '轮到你了，没有要补充的就 done。'), [READ, SAY] if hurts or asked or closing else [READ, SAY, DONE]
     messages = [{'role': 'system', 'content': COACH_PROMPT + (IN_ENGLISH if state.get('lang') == 'en' else '')},
                 {'role': 'user', 'content': f"现在：{json.dumps(public, ensure_ascii=False)}\n\n以前的房间：\n{before}\n\n这一次的房间：\n{room}\n\n{ask}"}]
-    briefs, seen, wrong = {}, [], 0
+    briefs, seen, wrong, private = {}, [], 0, False
     for step in range(4):
         message = llm(messages, tools, 'required')
         if message is None:
@@ -775,13 +950,18 @@ def coach_turn(mode, scene, state, llm, note=lambda *_: None, llm_json=None):
             if name == 'read':
                 data = state['dossier'].get(args.get('what'), {})
                 seen.append(data)
+                private = private or args.get('what') != 'training'
                 results.append((name, args, call_id, json.dumps(data, ensure_ascii=False)))
             elif name == 'brief' and mode == 'plan':
                 who, text = names.get(args.get('partner'), args.get('partner')), str(args.get('text') or '')
                 bad = [p for p in problems('coach', text, [public, seen], state.get('private_words') or ()) if '隐私' in p or '群里' in p]
                 if who not in state['partners']:
                     results.append((name, args, call_id, '小队里没有这个人。'))
-                elif bad:
+                    continue
+                bad += spilled(text, scene, state, brief=True)
+                if not bad and llm_json and (off := leaks(text, state, scene, llm_json)):
+                    bad.append(f'会泄露隐私：{off}')
+                if bad:
                     note('coach', 'held brief: ' + '；'.join(bad))
                     results.append((name, args, call_id, '不行：' + '；'.join(bad) + '。只写该怎么做。'))
                 else:
@@ -792,9 +972,11 @@ def coach_turn(mode, scene, state, llm, note=lambda *_: None, llm_json=None):
                 room_lines = [_line(b) for b in state['room'][-30:]]
                 facts = [public, state['dossier'].get('training'), room_lines]
                 bad = problems('coach', text, facts, state.get('private_words') or (), state['coach_lines'], 'loads' if scene['kind'] == 'chat' else 'all') + (problems('coach', board, facts, state.get('private_words') or ()) if board else [])
-                bad += _wrong_language(state, text, board)
+                bad += _wrong_language(state, text, board) + misstated(f'{text}。{board}', scene, state) + spilled(f'{text} {board}', scene, state)
                 if len(board) > 20:
                     bad.append('白板最多 14 个字')
+                if not bad and text and llm_json and private and (off := leaks(text, state, scene, llm_json)):
+                    bad.append(f'会泄露隐私：{off}')
                 if not bad and text and llm_json:
                     off = fact_check(text + (f'（白板：{board}）' if board else ''), {**public, '以前的训练': state['dossier'].get('training'), '房间里刚才': room}, llm_json)
                     bad += [f'和记录对不上：{off}'] if off else []
@@ -806,13 +988,15 @@ def coach_turn(mode, scene, state, llm, note=lambda *_: None, llm_json=None):
                     results.append((name, args, call_id, '不行：' + '；'.join(bad or ['话是空的']) + '。改一下再说，或者 done。'))
                 else:
                     return {'who': 'coach', 'form': 'say', 'say': text, 'board': board, 'stage': '', 'prop': 'none', 'steps': squad_stage.coach_steps(board)}
-        if not results or wrong >= 2:
+        if not results or wrong >= (3 if closing else 2):
             break
         messages.append({'role': 'assistant', 'content': None, 'tool_calls': [
             {'id': i, 'type': 'function', 'function': {'name': n, 'arguments': json.dumps(a, ensure_ascii=False)}} for n, a, i, _ in results]})
         messages += [{'role': 'tool', 'tool_call_id': i, 'content': r} for _, _, i, r in results]
     if hurts:
         return {**missed_beat(), 'say': HURTS['en' if state.get('lang') == 'en' else 'zh']}
+    if closing and not scene['beats']:
+        return {**missed_beat(), 'say': SEASON_END['en' if state.get('lang') == 'en' else 'zh']}
     return briefs if mode == 'plan' else None
 
 
@@ -878,11 +1062,28 @@ def _approved(beat, scene, state, llm, llm_json, note):
             why = f'这个演不出来，看的人看不懂：{missing}。换成你的身体和房间里的东西真的做得到的事'
         note(beat['who'], f'audience: {_line(beat)} | {why}')
         if attempt == 1:
+            scene.setdefault('sent_back', []).append(beat['who'])
             return None
         again = partner_turn(beat['who'], scene, state, llm, note, feedback=(_line(beat), why))
         if again is None or again.get('quiet'):
             return beat if beat.get('steps') else None
         beat = again
+    return None
+
+
+def last_word(scene, state, llm, llm_json, note=lambda *_: None):
+    """
+    After training nobody has got through. Someone who chose to say nothing is left alone; someone who had something to
+    say and was sent back gets one more go, with no need to be clever. On the last day of a season somebody always does.
+    """
+    finale, back = bool(scene.get('finale')), list(dict.fromkeys(reversed(scene.get('sent_back') or [])))
+    asked = {**scene, 'last_word': True, 'only_act': finale}
+    for who in back + [p for p in state['partners'] if p not in back] * finale:
+        beat = partner_turn(who, asked, state, llm, note)
+        if beat and not beat.get('quiet') and watch(beat, asked, state, llm_json) is None:
+            stage(beat, state, llm, llm_json, note)
+            return beat
+        note(who, 'last word: ' + (_line(beat) if beat and not beat.get('quiet') else 'none'))
     return None
 
 
@@ -952,6 +1153,11 @@ def step(scene, state, llm, llm_json, pool, note=lambda *_: None, start=0):
     wishes = [b for b in pool.map(decide, [p for p in who if p != last.get('who') or len(who) == 1]) if b]
     # The audience only sees the one that is about to happen; the runner-up gets its chance if that one fails
     beat = next((b for b in map(show, sorted(wishes, key=lambda b: -b['urge'])) if b), None)
+    if not beat and kind == 'after' and not scene['beats']:
+        beat = last_word(scene, state, llm, llm_json, note)
+        if beat:
+            commit(beat, scene, state)
+        return False
     if not beat:
         return False
     commit(beat, scene, state)

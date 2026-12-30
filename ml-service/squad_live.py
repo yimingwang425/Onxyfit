@@ -86,13 +86,13 @@ def partner_logs(who, logs, seed):
     out = {}
     for e in logs:
         reps, tired = [], 0
-        for _ in range(2 if who == 'noa' else len(e['reps'])):
+        for _ in range(squad.noa_sets(seed, e['name'], len(e['reps'])) if who == 'noa' else len(e['reps'])):
             tired += rng.random() * tires
             reps.append(max(1, e['target'] - int(tired)))
         kg = e.get('kg') and max(2, round(e['kg'] * p['strength'] / 2.5) * 2.5 if e['kg'] >= 20 else round(e['kg'] * p['strength']))
         out[e['name']] = {'weight': f'{kg:g}公斤' if kg else '自重', 'reps': reps, 'filled': min(reps) >= e['target'], 'short': squad.short_by(reps, e['target'])}
     if who == 'noa':
-        out['note'] = '短版，每个动作 2 组'
+        out['note'] = squad.noa_note({e: len(d['reps']) for e, d in out.items()})
     if who == 'kai':
         out['note'] = '每次下放都数 3 秒'
     return out
@@ -190,7 +190,7 @@ def step(body, llm, llm_json, pool, note=lambda *_: None):
     start = max((i + 1 for i, b in enumerate(beats) if b['who'] == 'user'), default=0)
 
     if kind == 'missed':
-        beat = squad.coach_turn('speak', {**scene, 'note': '用户上次计划的训练没练。给一个容易的下一步。可以给的选择：' + '、'.join(MISSED_OPTIONS[lang])}, state, llm, note, llm_json) or {**squad.missed_beat(), 'say': MISSED[lang]}
+        beat = squad.coach_turn('speak', {**scene, 'note': '用户上次计划的训练没练。给一个容易的下一步。可以给的选择：' + '、'.join(MISSED_OPTIONS[lang]) + '。短的怎么短，由计划来定，你不细说'}, state, llm, note, llm_json) or {**squad.missed_beat(), 'say': MISSED[lang]}
         beat['options'] = MISSED_OPTIONS[lang]
         squad.commit(beat, scene, state)
         more = False

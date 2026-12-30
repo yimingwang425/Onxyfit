@@ -1339,8 +1339,8 @@ def squad_llm(messages, tools, tool_choice):
 
 
 def squad_json(prompt, content):
-    """A yes, no or label with its reason, or {} when the model did not answer. Reading for danger gets time to think: the partners are thinking meanwhile."""
-    careful = prompt == distress.PROMPT
+    """A yes, no or label with its reason, or {} when the model did not answer. Reading for danger, and for wrong training, gets time to think."""
+    careful = prompt in (distress.PROMPT, squad.FACTS)
 
     def ask():
         text = chat_completion([{'role': 'system', 'content': prompt}, {'role': 'user', 'content': content}], max_tokens=2500 if careful else 300, temperature=0, timeout=20 if careful else 12, json_mode=True,

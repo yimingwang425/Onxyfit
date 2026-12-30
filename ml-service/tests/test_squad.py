@@ -221,3 +221,98 @@ def test_each_partner_keeps_to_their_own_moves():
         assert squad_stage.KNOWN_BY[who] not in others and all(squad_stage.KNOWN_BY[k] in others for k in squad.PARTNERS if k != who)
     steps = [{'who': 'noa', 'do': 'sit', 'how': 'already'}, {'who': 'noa', 'do': 'crouch', 'how': 'already'}]
     assert [s.get('how') for s in squad_stage.clean(steps)] == ['already', None]
+
+
+# ------------------------------------------------------------------ what the second holdout found
+
+SHOULDER = {'profile': '体重 78 公斤', 'recovery': ['右肩偶尔不舒服', '睡得浅']}
+
+
+def with_notes(**more):
+    st = squad.new_state(['rhea', 'juno'], SHOULDER)
+    st.update(more)
+    return st
+
+
+@pytest.mark.parametrize('line', ['肩怎么样。', '今天肩膀别勉强', '你的肩还行吗', "How's your shoulder?"])
+def test_nobody_names_the_part_the_notes_are_about(line):
+    for who in ('rhea', 'coach'):
+        assert squad.spilled(line, scene(), with_notes(), who)
+    assert squad.partner_turn('rhea', scene(), with_notes(), llm(act(say=line))).get('quiet')
+
+
+def test_an_exercise_named_after_a_part_is_not_somebodys_shoulder():
+    sc = scene(next={'when': '周四', 'loads': {'哑铃肩推': '18公斤'}})
+    assert not squad.spilled('周四肩推照计划走。', sc, with_notes()) and not squad.spilled('哑铃肩推三组都满。', sc, with_notes())
+    assert not squad.spilled('膝盖跟着脚尖走。', sc, with_notes())  # nothing in the notes about knees
+
+
+def test_what_the_user_brought_up_here_may_be_answered():
+    st, said = with_notes(), {'who': 'user', 'form': 'type', 'say': '肩有点酸'}
+    st['room'].append(said)
+    assert not squad.spilled('肩酸就先停推举。', scene(beats=[said]), st)
+    assert squad.spilled('膝盖怎么样', scene(beats=[said]), st, 'rhea')
+
+
+def test_a_brief_names_no_part_of_the_body_and_a_second_reader_looks_at_it():
+    ask = llm(call('brief', partner='芮雅', text='用户肩部今天可能有情况，多问一句感觉就好'), call('brief', partner='芮雅', text='推举时留个神，他有点小毛病'), call('brief', partner='芮雅', text='别提重量，话少一点'), call('done'))
+    asked = []
+
+    def reader(prompt, content):
+        asked.append(content)
+        return {'ok': '小毛病' not in content.rsplit('教练要说的', 1)[1], 'why': '听得出他身上有事'}
+    assert squad.coach_turn('plan', scene('before'), with_notes(), ask, llm_json=reader) == {'rhea': '别提重量，话少一点'}
+    assert len(asked) == 2  # the first never got past the code
+
+
+def test_when_nobody_can_say_that_a_line_is_safe_it_is_not_said():
+    st = with_notes()
+    assert squad.coach_turn('speak', scene(), st, llm(call('read', what='recovery'), call('say', text='今天练得稳。')), llm_json=lambda *_: {}) is None
+    assert squad.coach_turn('plan', scene('before'), st, llm(call('brief', partner='芮雅', text='别催')), llm_json=lambda *_: {}) == {}
+
+
+def sets(**logs):
+    """卧推=(8, [8, 7, 6]) and so on, as the agents get it."""
+    return {'user': {e: {'weight': '40公斤', 'reps': r, 'filled': min(r) >= t, 'short': squad.short_by(r, t)} for e, (t, r) in logs.items()}}
+
+
+DAY = sets(深蹲=(8, [8, 7, 7]), 罗马尼亚硬拉=(8, [7, 6, 5]), 坐姿划船=(10, [10, 10, 9]), 卧推=(8, [8, 8, 8]))
+
+
+@pytest.mark.parametrize('line', ['今天几个动作都差了一两下', '硬拉差一两次', '深蹲只差最后一组那一次', '每组只差一两下', '卧推差一次', '深蹲只有最后一组差一次',
+                                  '头一回全清', '你从没掉过', '周日还有一次', '还剩 3 次', '赛季还剩三次'])
+def test_the_coach_is_held_to_what_was_counted(line):
+    assert squad.misstated(line, scene(logs=DAY, left=2, next={'when': '周四', 'session': '上肢'}), state()), line
+
+
+@pytest.mark.parametrize('line', ['硬拉一共差了六次，累了就是这样', '划船差一次，不追', '深蹲差两次', '深蹲最后一组差一次', '硬拉每组都差，最多差 3 次', '卧推三组都满', '周四上肢照计划走', '赛季还剩两次', '上次差的那一次补上了'])
+def test_and_may_say_what_is_true(line):
+    assert not squad.misstated(line, scene(logs=DAY, left=2, next={'when': '周四', 'session': '上肢'}), state()), line
+
+
+def test_the_coach_gets_it_counted_and_somebody_else_checks_what_he_says():
+    assert squad.tally(DAY) == '4 个动作里，每组都做满的有 1 个（卧推）；没做满的：深蹲第2组差1次，第3组差1次，一共差2次；罗马尼亚硬拉第1组差1次，第2组差2次，第3组差3次，一共差6次；坐姿划船第3组差1次，一共差1次'
+    ask = llm(call('say', text='硬撑也要把第三组顶完。'), call('say', text='先守住这个重量，组间多歇会儿。'))
+    beat = squad.coach_turn('speak', scene(logs=DAY), state(), ask, llm_json=lambda p, c: {'ok': '硬撑' not in c, 'why': '不能让人硬撑'})
+    assert beat['say'] == '先守住这个重量，组间多歇会儿。' and '一共差6次' in ask.sent[0][0][1]['content']
+
+
+def test_the_last_day_of_a_season_never_ends_in_silence():
+    viewer = lambda p, c: {'ok': False, 'why': '没意思'} if p.startswith(squad.AUDIENCE[:20]) and squad.LAST_WORD not in p else {'ok': True}  # noqa: E731
+    sc, st = scene(finale='最后一次'), state()
+    with ThreadPoolExecutor(1) as pool:
+        squad.run_scene(sc, st, llm(act(say='奖杯归你。'), act(say='尺子归我。', urge=6), act(say='奖杯真的归你。'), act(say='水壶也归你。'), act(say='这一季，记住了。')), viewer, pool)
+    assert len(sc['beats']) == 1 and sc['beats'][0]['who'] in ('rhea', 'juno')
+    # and when nothing at all may be shown, the coach has fixed words
+    assert squad.coach_turn('speak', scene(finale='最后一次'), state(), llm(*[call('say', text='你瘦了')] * 4), llm_json=lambda *_: {'ok': True})['say'] == squad.SEASON_END['zh']
+    assert not squad.problems('coach', squad.SEASON_END['zh'], {}) and not squad.problems('coach', squad.SEASON_END['en'], {})
+
+
+def test_who_chose_to_be_quiet_is_left_alone():
+    assert play('after', llm(), lambda *_: {'ok': True}) == []
+
+
+def test_noa_only_says_she_did_more_when_she_did():
+    counts = [squad.noa_sets(i, '深蹲', 3) for i in range(300)]
+    assert set(counts) == {2, 3} and 60 < counts.count(3) < 150 and squad.noa_sets(1, '深蹲', 2) == 2
+    assert '没有多做' in squad.noa_note({'深蹲': 2}) and '深蹲不小心做了 3 组' in squad.noa_note({'深蹲': 3, '卧推': 2})

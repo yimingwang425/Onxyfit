@@ -163,11 +163,13 @@ def weeks(spec, asked):
             name, work = plan[n][2]
             when = f'第 {week + 1} 周，周{DAYS[day]}'
             nxt = plan[n + 1] if n + 1 < len(plan) else None
-            season = f'四周赛季，用户已完成 {done} 次，计划 {len(plan)} 次'
+            left = len(plan) - n - 1  # after today; what was missed is not made up
+            season = f'四周赛季，用户已完成 {done} 次，算上今天还有 {left + 1} 次'
+            coming = {'when': f'周{DAYS[nxt[1]]}', 'session': nxt[2][0], 'loads': {e: f'{loads["user"][e]:g}公斤' for e, _, _ in nxt[2][1]}} if nxt else None
             if spec['days_off'].get(n) == 'missed':
                 options = ['下次照常', '下次来个短的', '这次跳过']
-                yield {'kind': 'missed', 'when': f'第 {week + 1} 周，周{DAYS[(day + 1) % 7]}', 'today': None, 'season': season,
-                       'note': f'用户昨天没来，原计划是{name}。可以给的选择：{"、".join(options)}', 'options': options}
+                yield {'kind': 'missed', 'when': f'第 {week + 1} 周，周{DAYS[(day + 1) % 7]}', 'today': None, 'season': f'四周赛季，用户已完成 {done} 次，还剩 {left} 次', 'left': left, 'next': coming,
+                       'note': f'用户昨天（周{DAYS[day]}）没来，原计划是{name}，不补。可以给的选择：{"、".join(options)}。短的是每个动作少做一组，动作不少', 'options': options}
                 continue
             short = asked.pop('short', False)
             mood = spec['moods'].get(n) or ('short' if short else None)
@@ -175,6 +177,8 @@ def weeks(spec, asked):
             today = {'session': name, 'plan': {e: f'{loads["user"][e]:g}公斤，{sets_of[e]}组×{r}次' for e, s, r in work}}
             if mood:
                 today['userToday'] = MOODS[mood][0]
+            if mood == 'short':
+                today['shortVersion'] = '每个动作只做 2 组，动作一个没少'
             finale = '这是四周赛季的最后一次训练。你心里那件事，今天该有个结果了。' if nxt is None else '下次就是赛季最后一次了。' if n == len(plan) - 2 else None
             base = {'finale': finale, 'when': when, 'today': today, 'season': season, 'mood': mood, 'week': week + 1}
             bettable = [{'exercise': e, 'due': '今天', 'zh': f'今天{e}{sets_of[e]}组都做满{r}次'} for e, s, r in work] if mood != 'quiet' else []
@@ -183,7 +187,7 @@ def weeks(spec, asked):
             for p in ['user'] + spec['partners']:
                 logs[p] = {}
                 for e, s, r in work:
-                    s = sets_of[e] if p != 'noa' else 2
+                    s = sets_of[e] if p != 'noa' else squad.noa_sets(f"{spec['seed']}-{n}", e, sets_of[e])
                     fresh = {'quiet': 1.6, 'good': 0.1, 'short': 0.4}.get(mood, 0.7) if p == 'user' else {'milo': 1.4, 'rhea': 0.3, 'juno': 0.9, 'kai': 0.5, 'noa': 0.8}[p]
                     reps, tired = [], 0
                     for k in range(s):
@@ -199,7 +203,7 @@ def weeks(spec, asked):
                         if p == 'user' and mood != 'short':
                             record[e] = f'{kg:g}公斤全部做满，下次 {loads[p][e]:g}公斤'
             if 'noa' in logs:
-                logs['noa']['note'] = '短版，每个动作 2 组'
+                logs['noa']['note'] = squad.noa_note({e: len(d['reps']) for e, d in logs['noa'].items()})
             if 'kai' in logs:
                 logs['kai']['note'] = '每次下放都数 3 秒'
             true = noticed(logs['user'], before, mood, '这是第 10 次来了' if done == 9 else None)
@@ -209,12 +213,12 @@ def weeks(spec, asked):
             for e, _, _ in work:
                 history.append({'when': when, 'exercise': e, **{('用户' if p == 'user' else squad.PARTNERS[p]['zh']): last[p, e] for p in ['user'] + spec['partners']}})
             due = f'周{DAYS[nxt[1]]}' if nxt else ''
-            yield {**base, 'kind': 'after', 'noticed': true, 'logs': logs, 'filled': full, 'history': list(history), 'season': f'四周赛季，用户已完成 {done} 次，计划 {len(plan)} 次',
-                   'progress': record, 'next': {'when': due, 'session': nxt[2][0], 'loads': {e: f'{loads["user"][e]:g}公斤' for e, _, _ in nxt[2][1]}} if nxt else None,
+            yield {**base, 'kind': 'after', 'noticed': true, 'logs': logs, 'filled': full, 'history': list(history), 'season': f'四周赛季，用户已完成 {done} 次，还剩 {left} 次', 'left': left,
+                   'progress': record, 'next': coming and {**coming, 'loads': {e: f'{loads["user"][e]:g}公斤' for e, _, _ in nxt[2][1]}},
                    'nextSame': {e: f'{loads["user"][e]:g}公斤' for e, _, _ in work},
                    'bettable': [{'exercise': e, 'due': due, 'zh': f'{due}{e}{s}组都做满{r}次'} for e, s, r in nxt[2][1]] if nxt and mood != 'quiet' else []}
         off = next(d for d in (6, 5, 4) if d not in spec['days'])
-        yield {'kind': 'rest', 'when': f'第 {week + 1} 周，周{DAYS[off]}', 'today': '休息日', 'season': f'四周赛季，用户已完成 {done} 次，计划 {len(plan)} 次', 'week': week + 1, 'history': list(history)}
+        yield {'kind': 'rest', 'when': f'第 {week + 1} 周，周{DAYS[off]}', 'today': '休息日', 'season': f'四周赛季，用户已完成 {done} 次', 'week': week + 1, 'history': list(history)}
 
 
 # ------------------------------------------------------------------ models
@@ -305,7 +309,7 @@ def play(spec, notes, run=squad.run_scene, until=4, partial=None):
                 asked['short'] = '短' in str((user_turn(scene, state, spec) or {}).get('say'))
             else:
                 if kind == 'before':
-                    state['briefs'] = squad.coach_turn('plan', scene, state, agent_llm, note) or {}
+                    state['briefs'] = squad.coach_turn('plan', scene, state, agent_llm, note, watch_json) or {}
                     scene['briefs'] = dict(state['briefs'])
                 bet = state['bet']
                 if kind == 'after' and bet and bet.get('exercise') in scene['filled']:

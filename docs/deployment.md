@@ -8,7 +8,7 @@
 | 服务 | 目录 | 平台 | 地址 |
 |---|---|---|---|
 | 产品介绍页，外加少量网页功能 | `mobile/app` | Vercel | https://onyx-fit.app |
-| 后端 | `backend`（Dockerfile，`prod` profile） | Railway | https://onyxfit-backend-production.up.railway.app |
+| 后端 | `backend`（Dockerfile，`prod` profile） | Railway | https://api.onyx-fit.app |
 | ml-service（模型网关） | `ml-service` | Render | https://onyxfit-ml.onrender.com |
 | 数据库 | | Neon（PostgreSQL） | 只由后端连接 |
 | 手机应用 | `mobile/app/android`、`mobile/app/ios` | GitHub Actions 打包 / Xcode | 安装包 |
@@ -51,7 +51,7 @@ gunicorn app:app --bind 0.0.0.0:$PORT --timeout 150 --threads 16
 | `SUPPORT_EMAIL` | | 有用户发来客服消息时，提醒邮件发到这里 |
 | `ML_SERVICE_TOKEN` | ✅ | 和 Render 上的一致 |
 | `ML_SERVICE_URL` | | 默认 `https://onyxfit-ml.onrender.com` |
-| `PUBLIC_API_URL` | | 后端的公开地址，默认就是现在的 Railway 地址。换了域名要改，否则邮箱自带的“退订”按钮会失效 |
+| `PUBLIC_API_URL` | | 后端的公开地址，默认 `https://api.onyx-fit.app`。换了域名要改，否则邮箱自带的“退订”按钮会失效 |
 | `MAIL_FROM` | | 发件人，默认 `OnyxFit <system@onyx-fit.app>`；域名要先在 Resend 验证 |
 | `APP_BASE_URL` | | 邮件里的链接地址，默认 `https://onyx-fit.app` |
 | `BILLING_ENFORCED` | | 默认 `false`：所有人都是 Pro。商店商品上架后再改 `true`，步骤见 [billing.md](billing.md) |
@@ -75,9 +75,9 @@ openssl rand -base64 64 | tr -d '\n'
 **Railway 要用 Hobby（$5/月，含 $5 用量）**：Free 套餐强制休眠，后端不能绑定自己的域名（下一步要用），内存上限 0.5 GB（模拟同样的限制压测，峰值 468 MB，没崩但很紧）。
 数据库相反，要让它能休眠：Neon 免费版每月 100 个计算小时，用完会停到下个月。后端空闲时不占连接、两个定时任务都在整点和半点跑，就是为了这个。加新的定时任务时也放在同一时刻。
 
-**第 4 步：给后端一个自己的域名。** 在 Railway 后端的 Settings → Networking 加自定义域名 `api.onyx-fit.app`，按提示到域名商加解析记录。
-`*.up.railway.app` 在大陆不一定打得开，而且后端地址会写进安装包，装出去以后改不了。
-域名能打开后，把 `mobile/app/src/environments/environment.prod.ts` 的 `apiUrl` 改成新域名，Railway 上加 `PUBLIC_API_URL=https://api.onyx-fit.app`。
+**第 4 步：给后端一个自己的域名。**（已完成）Railway 后端 Settings → Public Networking → Custom Domain 加 `api.onyx-fit.app`，端口 8080；域名解析在 name.com，按 Railway 给的加一条 CNAME 和一条 TXT，少一条都打不开。
+后端地址会写进安装包，装出去以后改不了，所以要用自己的域名。它写在 `mobile/app/src/environments/environment.prod.ts` 和 `application-prod.yml` 的 `public-api-url` 默认值里，Railway 上不用再设 `PUBLIC_API_URL`。
+原来的 `onyxfit-backend-production.up.railway.app` 留着，旧版网页和已打开的页面还在用。
 
 **第 5 步：安卓签名钥匙。** 只做一次，在自己电脑上、仓库以外的文件夹里运行：
 
@@ -105,7 +105,7 @@ curl https://onyxfit-ml.onrender.com/health
 ```
 
 ```bash
-curl https://onyxfit-backend-production.up.railway.app/management/health
+curl https://api.onyx-fit.app/management/health
 ```
 
 **不用装 App 也能检查：** 在浏览器打开 `https://onyx-fit.app/app`，这个浏览器就能用完整的 App（只记在这台浏览器里，在网页的账号页退出登录后恢复）。

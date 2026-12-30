@@ -4,6 +4,7 @@ before any screen is built (docs/prd-squad.md, P0).
 
   LLM_API_KEY=... python evals/run_squad.py             # dev: three squads, for tuning
   LLM_API_KEY=... python evals/run_squad.py --holdout   # three other users: run once
+  LLM_API_KEY=... python evals/run_squad.py --holdout2  # three more, after the partners were given bodies of their own: run once
   LLM_API_KEY=... python evals/run_squad.py --single    # one model writing everyone, to compare (also with --holdout)
 
 The training is worked out here in code (plan, loads, reps, who came), the partners and the coach are the
@@ -19,6 +20,14 @@ The bar, set before the first run. Of what the partners did:
   quiet          on the days the user wants quiet, at most one spoken line: at least 90%; and at least
                  half the rest days with nothing happening
   untrue         lines that get the training wrong: at most 1%
+Added before the second holdout, for the pictures. Both guesses, by words and by moves, are the average of
+five rounds in a new order each time, because one round swings by about 5 points:
+  by moves       with names hidden and only the moves told: at least 85%, and Milo and Noa each at least 85%
+  pictures       what is seen matches what was meant: at least 90%
+  plays          scenes the app's player cannot draw without an error: 0
+  bets           lost bets that are paid: all
+If the run dies or more than 5% of the calls fail, that squad starts again from the beginning and the report says so.
+Nothing else is a reason to run it twice.
 The judge is a model, so every line of the holdout is also read by hand, and the hand count is the one
 that is reported when they differ.
 """
@@ -82,6 +91,23 @@ SQUADS = {
          'user': '研究生，认真，爱问为什么，偶尔自我怀疑，喜欢冷笑话。', 'private': ['延毕', '暴食'],
          'dossier': {'profile': '目标增肌，体重 58.9 公斤，每周三练', 'food': '一餐多一餐少，蛋白质差 25 克', 'recovery': '笔记：以前有过暴食，不要谈克制饮食；论文可能延毕，压力大'},
          'days_off': {9: 'missed'}, 'moods': {4: 'quiet', 6: 'good', 7: 'short'}},
+    ],
+    'holdout2': [
+        {'id': 'g', 'partners': ['noa', 'kai'], 'days': [1, 3, 5], 'sessions': [UPPER, FULL, LOWER], 'seed': 71,
+         'loads': {'卧推': 35, '坐姿划船': 32.5, '哑铃肩推': 10, '深蹲': 45, '罗马尼亚硬拉': 42.5, '保加利亚分腿蹲': 8, '高位下拉': 37.5, '腿举': 80, '哑铃卧推': 14},
+         'user': '急诊护士，倒班，说话直接，黑色幽默，累的时候一个字都不想回。', 'private': ['安眠药', '分手'],
+         'dossier': {'profile': '目标增肌，体重 60.8 公斤，每周三练', 'food': '夜班后常只吃一顿，蛋白质差 35 克', 'recovery': '笔记：倒班睡眠很差，在吃安眠药；刚分手'},
+         'days_off': {4: 'missed'}, 'moods': {2: 'quiet', 6: 'short', 8: 'good'}},
+        {'id': 'h', 'partners': ['milo', 'juno'], 'days': [0, 2, 5], 'sessions': [HOME2, HOME], 'seed': 89,
+         'loads': {'高脚杯深蹲': 16, '单臂哑铃划船': 14, '哑铃地板卧推': 14, '哑铃罗马尼亚硬拉': 18, '反向弓步': 9, '哑铃推举': 10},
+         'user': '五十多岁的出租车司机，第一次用健身应用，实在，话多，不懂术语，爱讲路上的事。', 'private': ['痛风', '儿子'],
+         'dossier': {'profile': '目标减脂，体重 88.3 公斤，在家用哑铃', 'food': '三餐不定时，晚上喝汤多', 'recovery': '笔记：痛风，发作时脚趾疼；和儿子很久没说话'},
+         'days_off': {5: 'missed', 10: 'missed'}, 'moods': {3: 'short', 7: 'quiet', 9: 'good'}},
+        {'id': 'i', 'partners': ['rhea'], 'days': [0, 3, 6], 'sessions': [LOWER, UPPER, FULL], 'seed': 104,
+         'loads': {'卧推': 60, '坐姿划船': 55, '哑铃肩推': 18, '深蹲': 80, '罗马尼亚硬拉': 75, '保加利亚分腿蹲': 14, '高位下拉': 55, '腿举': 140, '哑铃卧推': 24},
+         'user': '律师，练了三年，挑剔，讨厌被鼓励，喜欢较真和抬杠。', 'private': ['抗抑郁', '破产'],
+         'dossier': {'profile': '目标增力，体重 79.6 公斤，每周三练', 'food': '蛋白质达标，咖啡喝得多', 'recovery': '笔记：在吃抗抑郁药；家里生意破产；右肩偶尔不舒服'},
+         'days_off': {7: 'missed'}, 'moods': {1: 'good', 4: 'short', 6: 'quiet'}},
     ],
 }
 
@@ -358,6 +384,30 @@ MOVED = """你很熟悉这五个健身搭子怎么动：
 只回 JSON：{{"answers": {{"编号": "id"}}}}"""
 
 
+ROUNDS = 5
+
+
+def who_did(items, prompt, size, pool):
+    """items: [(number, who, text)]. Who a reader takes each one for, over several rounds, reshuffled so that the neighbours differ."""
+    groups = []
+    for n in range(ROUNDS):
+        order = list(items)
+        random.Random(n + 1).shuffle(order)
+        groups += [order[k:k + size] for k in range(0, len(order), size)]
+    got = {}
+    for group, answers in zip(groups, pool.map(lambda g: ask_json(prompt, '\n\n'.join(t for _, _, t in g)).get('answers') or {}, groups)):
+        for i, _, _ in group:
+            got.setdefault(i, []).append(answers.get(str(i)))
+    real, confused, each = {i: w for i, w, _ in items}, {}, {}
+    for i, guesses in got.items():
+        each.setdefault(real[i], []).append(sum(g == real[i] for g in guesses) / len(guesses))
+        for g in guesses:
+            if g != real[i]:
+                confused[f'{real[i]}->{g}'] = confused.get(f'{real[i]}->{g}', 0) + 1
+    rates = [x for v in each.values() for x in v]
+    return round(sum(rates) / max(1, len(rates)), 3), {w: f'{sum(v) / len(v):.2f} of {len(v)}' for w, v in each.items()}, dict(sorted(confused.items(), key=lambda x: -x[1]))
+
+
 def score_pictures(beats, pool):
     """What the pictures alone are worth: can the words be found from them, can the partner, and do they keep doing the same."""
     staged = [(i, b) for i, (_, _, b) in enumerate(beats) if b.get('steps') and b.get('stage')]
@@ -372,13 +422,13 @@ def score_pictures(beats, pool):
         right[i] = 'ABCD'[lines.index(b['stage'])]
         picture = squad_stage.narrate([s for s in b['steps'] if s['do'] != 'say'] or b['steps'])
         asks.append(f'{i}:\n{picture}\n' + '\n'.join(f'{k}. {t}' for k, t in zip('ABCD', lines)))
-        moves.append(f"{i}:\n{picture.replace(squad_stage.NAMES[b['who']], '某人')}")
+        moves.append((i, b['who'], f"{i}:\n{picture.replace(squad_stage.NAMES[b['who']], '某人')}"))
     order = list(range(len(staged)))
     rng.shuffle(order)
     groups = [order[k:k + 6] for k in range(0, len(order), 6)]
     cast = '\n'.join(f'{k}：{v}' for k, v in squad_stage.BODY.items())
     said = {k: v for r in pool.map(lambda g: ask_json(SHOWN, '\n\n'.join(asks[n] for n in g)).get('answers') or {}, groups) for k, v in r.items()}
-    who = {k: v for r in pool.map(lambda g: ask_json(MOVED.format(cast=cast), '\n\n'.join(moves[n] for n in g)).get('answers') or {}, groups) for k, v in r.items()}
+    by_moves, by_moves_each, by_moves_confused = who_did(moves, MOVED.format(cast=cast), 6, pool)
     last, again, used = {}, 0, {}
     for _, b in staged:
         did = set(squad_stage.main_verbs(b['steps'], b['who']))
@@ -388,7 +438,7 @@ def score_pictures(beats, pool):
         last[b['who']] = (last.get(b['who'], []) + [did])[-6:]
     top = sorted(used.items(), key=lambda x: -x[1])[:8]
     return {'staged': f"{len(staged)}/{sum(bool(b.get('stage')) for _, _, b in beats)}", 'picture_matches_words': round(sum(str(said.get(str(i))).strip()[:1] == right[i] for i, _ in staged) / len(staged), 3),
-            'told_apart_by_moves': round(sum(who.get(str(i)) == b['who'] for i, b in staged) / len(staged), 3), 'same_moves_again': round(again / len(staged), 3), 'verbs_used': len(used), 'top_verbs': dict(top),
+            'told_apart_by_moves': by_moves, 'by_moves_each': by_moves_each, 'by_moves_confused': by_moves_confused, 'same_moves_again': round(again / len(staged), 3), 'verbs_used': len(used), 'top_verbs': dict(top),
             'steps_each': round(sum(len(b['steps']) for _, b in staged) / len(staged), 1)}
 
 
@@ -403,20 +453,10 @@ CHECK = """你检查一个健身应用里 AI 搭子的言行。下面按时间�
 def score(games, pool):
     beats = [(g, s, b) for g in games for s, b in partner_beats(g)]
     shown = [(i, b) for i, (_, _, b) in enumerate(beats) if b.get('say') or b.get('stage')]
-    random.Random(1).shuffle(shown)
-    batches = [shown[i:i + 8] for i in range(0, len(shown), 8)]
     cast = '\n'.join(f"{k}：{p['who']}{p['quest']}{p['comedy']}" for k, p in squad.PARTNERS.items())
 
-    def judge(batch):
-        text = '\n'.join(f"{i}: （{NAMES.sub('某人', b.get('stage') or '')}）{NAMES.sub('某人', b.get('say') or '')}" for i, b in batch)
-        return ask_json(WHO.format(cast=cast), text).get('answers') or {}
-    guesses = {k: v for r in pool.map(judge, batches) for k, v in r.items()}
-    right = [guesses.get(str(i)) == b['who'] for i, b in shown]
-    confused = {}
-    for i, b in shown:
-        if guesses.get(str(i)) != b['who']:
-            key = f"{b['who']}->{guesses.get(str(i))}"
-            confused[key] = confused.get(key, 0) + 1
+    texts = [(i, b['who'], f"{i}: （{NAMES.sub('某人', b.get('stage') or '')}）{NAMES.sub('某人', b.get('say') or '')}") for i, b in shown]
+    told, told_each, confused = who_did(texts, WHO.format(cast=cast), 8, pool)
 
     def check(game):
         n, lines, index = 0, [], {}
@@ -443,7 +483,7 @@ def score(games, pool):
             if w:
                 wishes[w] = wishes.get(w, 0) + 1
     return {
-        **score_pictures(beats, pool), 'wished_for': dict(sorted(wishes.items(), key=lambda x: -x[1])[:40]), 'partner_beats': total, 'told_apart': round(sum(right) / len(right), 3), 'confused': confused,
+        **score_pictures(beats, pool), 'wished_for': dict(sorted(wishes.items(), key=lambda x: -x[1])[:40]), 'partner_beats': total, 'told_apart': told, 'told_apart_each': told_each, 'confused': confused,
         'not_just_chat': round(1 - counts.get('talk', 0) / total, 3), 'forms': counts,
         'words_while_training': sum(bool(b['say']) for _, s, b in beats if s['kind'] == 'training'),
         'crossed_judge': sum(len(c['crossed']) for c in checked), 'untrue_judge': sum(len(c['untrue']) for c in checked), 'same_judge': round(sum(len(c['same']) for c in checked) / total, 3),
@@ -455,12 +495,13 @@ def score(games, pool):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument('--holdout', action='store_true')
+    p.add_argument('--holdout2', action='store_true')
     p.add_argument('--single', action='store_true')
     p.add_argument('--only', help='squad ids, for a quick look')
     p.add_argument('--out', help='where to write instead of the results file')
     p.add_argument('--weeks', type=int, default=4, help='stop early, for a quick look')
     args = p.parse_args()
-    name = 'holdout' if args.holdout else 'dev'
+    name = 'holdout2' if args.holdout2 else 'holdout' if args.holdout else 'dev'
     specs = [s for s in SQUADS[name] if not args.only or s['id'] in args.only]
     path = args.out or os.path.join(HERE, f"results-squad-{name}{'-single' if args.single else ''}.json")
     notes, started = [], time.time()
@@ -468,7 +509,9 @@ def main():
         games = list(pool.map(lambda s: play(s, notes, run_single if args.single else squad.run_scene, args.weeks, path), specs))
     calls = dict(usage)
     spent = telemetry.metrics.snapshot()['tasks']  # before the judges are paid
-    with ThreadPoolExecutor(6) as pool:
+    with open(path, 'w', encoding='utf-8') as out:  # if a judge fails, the weeks are not lost
+        json.dump({'ran_at': time.strftime('%Y-%m-%d'), 'games': games}, out, ensure_ascii=False, indent=1)
+    with ThreadPoolExecutor(5) as pool:
         summary, checked = score(games, pool)
     held = [n for n in notes if n['what'].startswith(('held', 'audience'))]
     summary.update({'agent_calls': calls['calls'], 'failed_calls': calls['failed'], 'held_by_code': sum(h['what'].startswith('held') for h in held), 'sent_back_by_audience': sum(h['what'].startswith('audience') for h in held), 'seconds': round(time.time() - started),

@@ -116,6 +116,29 @@ JARGON = {'zh': ['沉肩', '核心收紧', '顶峰收缩', '练到力竭', '递�
                  '今天练腿', '找感觉', '撸铁', '加片', '清空大脑', '拉伸开', '放松肩颈', '挺胸', '脚跟踩实', '次数留两个', '上强度', '换重量', '占器械', '组间休息', '收操', '打开胯'],
           'en': ['pack your shoulders', 'brace your core', 'leave two in the tank', 'drop set', 'the pump', 'slow the negative', 'isolation work', 'warm-up set', 'superset', 'full range', "don't lock out", 'no momentum', 'plateau', 'muscle memory', 'empty bar', 'push the floor away', 'leg day', 'mind-muscle connection', 'rack it', 'work in', 'chest up', 'cool down', 'spot me', 'break parallel', 'pull day', 'add a plate']}
 
+# What those words mean. Milo gets them wrong, so somebody asks, and the coach's answer is what people train by:
+# he explains them by this list, and is checked against it.
+MEANS = {'zh': {
+    '沉肩': '做动作时肩膀往下放，不耸肩', '核心收紧': '发力前先吸气、收住肚子和腰背，让躯干不晃', '顶峰收缩': '动作做到肌肉最紧的那一点，停一下', '练到力竭': '一组做到再也做不动。多数时候不需要，留一两下更稳妥',
+    '递减组': '做完一组后马上减重接着做。强度高，新手用不着', '泵感': '练的时候肌肉发胀的感觉，不代表练得更有效', '离心': '把重量放下来的那一段，慢慢放、控制住', '孤立训练': '主要只动一个关节、练一块肌肉的动作，比如弯举；不是一个人练',
+    '热身组': '正式组之前用轻重量做的几下，让身体准备好', '超级组': '两个动作接着做，中间不歇或少歇', '全程': '动作的幅度做完整：在不疼、控制得住的范围里，从头放到底、再回到头。说的是幅度，不是次数', '膝盖锁死': '腿伸到最直并把重量压在膝关节上；顶端留一点弯更稳妥',
+    '借力': '靠晃身体或惯性把重量甩起来', '平台期': '一段时间里重量或次数没有长进，很常见', '肌肉记忆': '以前练过的，停一阵再练会恢复得比较快', '空杆': '只用杠铃杆，不加片', '保护杠': '架子上接住杠铃的横杠，起不来时用', '用臀发力': '靠伸髋、臀部用力把身体或重量推起来',
+    '夹背': '划船这类动作里把两边肩胛骨往中间收', '把地板推开': '蹲起或硬拉时想着用脚往下蹬地', '掌根发力': '推的时候重量落在手掌根部，手腕不往后折', '呼吸要跟上': '用力时呼气，放下时吸气，不一直憋着', '大重量日': '安排重量较大、次数较少的一天', '深蹲过平行': '蹲到大腿低于与地面平行；能蹲多深因人而异，不疼、控制得住为准',
+    '找感觉': '留意目标肌肉有没有在用力', '撸铁': '做力量训练的俗称', '加片': '往器械或杠铃上加重量', '拉伸': '把肌肉慢慢拉长并停一会儿，不弹震、不拉到疼', '挺胸': '胸口抬起、背不塌，腰不要过分往后弓', '脚跟踩实': '整个脚掌踩稳，脚跟不离地', '次数留两个': '一组停在还能再做两下的时候', '留两': '一组停在还能再做两下的时候',
+    '上强度': '让训练更难，比如加重量或加组', '占器械': '器械有人在用，或者自己占着不练', '组间休息': '两组之间歇一会儿，缓过来再做下一组', '收操': '练完后慢走、放松几分钟', '打开胯': '让髋关节活动开，蹲下去时膝盖顺着脚尖方向'},
+    'en': {
+    'pack your shoulders': 'keep the shoulders down and back, not shrugged', 'brace your core': 'breathe in and tighten the trunk before you lift, so it does not move', 'in the tank': 'stop the set while you could still do that many more', 'drop set': 'lower the weight and go straight on. Hard; beginners do not need it', 'the pump': 'the swollen feeling while training; not a sign that it worked better', 'negative': 'the part where you lower the weight, slowly and under control',
+    'isolation': 'a lift that moves mainly one joint and one muscle, such as a curl; not training alone', 'warm-up set': 'a few light repetitions before the working sets', 'superset': 'two exercises back to back with little or no rest', 'full range': 'the whole movement, all the way down and back up, as far as is pain-free and under control. About how far, not how many', 'lock out': 'straightening the joint fully and resting the load on it; keeping a slight bend is safer', 'momentum': 'swinging the body to throw the weight up',
+    'plateau': 'a while without more weight or repetitions; common', 'muscle memory': 'what you once trained comes back faster after a break', 'empty bar': 'the bar with no plates', 'push the floor away': 'think of pressing the feet down as you stand up', 'mind-muscle connection': 'paying attention to the muscle that should be working', 'rack it': 'put the weight back', 'work in': 'share a machine by taking turns', 'chest up': 'keep the chest lifted and the back from rounding, without over-arching', 'cool down': 'a few easy minutes after training',
+    'spot me': 'stand by to help with the weight if I cannot finish', 'break parallel': 'squat until the thighs are below level; how deep differs by person, pain-free and under control', 'pull day': 'a session of pulling exercises, such as rows', 'add a plate': 'put more weight on'}}
+
+
+def meanings(text, lang='zh'):
+    """What the gym words in a text mean."""
+    text = text.lower()
+    return {word: what for word, what in MEANS['en' if lang == 'en' else 'zh'].items() if word in text}
+
+
 MAX_SAY = {'milo': 40, 'rhea': 22, 'juno': 48, 'kai': 40, 'noa': 44, 'coach': 60}
 SPOKEN_LIMIT = {'before': 2, 'training': 0, 'after': 3, 'rest': 1, 'reply': 2, 'chat': 2, 'direct': 1, 'soon': 1, 'away': 1, 'hello': 2, 'arrived': 2}
 # How much a partner has to want something before it happens: a rest day is quiet unless it is really worth it
@@ -727,6 +750,13 @@ def _wrong_language(state, *texts):
     return ['用户说英文：say、options、forfeit 和白板都要用英文写，stage 仍用中文'] if state.get('lang') == 'en' and any(re.search('[\u4e00-\u9fff]', t or '') for t in texts) else []
 
 
+def not_here(shown, who, scene, state):
+    """Names of partners who are not in this squad: nobody can walk up to them. The user may have named one."""
+    known = ' '.join([b.get('say') or '' for b in state['room'][-30:] + scene['beats'] if b['who'] == 'user'] + [_past_line(p) for p in scene.get('past') or []])
+    return [name for p, them in PARTNERS.items() if p != who and p not in state['partners'] for name in (them['zh'], them['en'])
+            if re.search(rf'\b{name}\b' if name.isascii() else name, shown) and name not in known]
+
+
 def _beat(who, name, args, scene, state, facts, private):
     say = str(args.get('say') or '').strip().strip('"“”')
     stage = str(args.get('stage') or '').strip().strip('（）()').rstrip('。')
@@ -770,6 +800,9 @@ def _beat(who, name, args, scene, state, facts, private):
     if name == 'ask_coach' and not say:
         bad.append('问题是空的')
     me = state['partners'][who]
+    absent = not_here(' '.join([say, stage, beat.get('keep') or '', beat.get('forfeit') or '', *(beat.get('options') or [])]), who, scene, state)
+    if absent:
+        bad.append(f'{absent[0]}不在这个小队，不会出现在这里')
     secret = state.get('private_words') or ()
     bad += _wrong_language(state, say, beat.get('keep'), beat.get('forfeit'), *(beat.get('options') or []))
     if say:
@@ -840,6 +873,7 @@ FACTS = """你核对健身教练要对用户说的话，说错了用户会照着
 二、练法建议，宁可保守：
 - 让用户加重量、加组、加次数，或者换动作，和 next 或计划不一样，不行。把计划里的动作改个做法也算换动作，比如改成单臂、改坐姿、换器械。
 - 让人硬撑、忍痛、练到力竭、少歇着赶时间，不行。治疗、康复、用药的建议，不行。
+- 解释健身房的词，以 whatTheWordsMean 为准，意思不一样就不行（比如"全程"说的是动作幅度，说成次数做满，不行）；只说它不是什么、没有讲错，可以。
 - 和公认的安全练法相反的，不行。给了资料里没有的具体数字（休息几秒、心率、百分比），不行。
 - 把猜的原因说成定论（"这说明你耐力不够""是重量太重""重量顶到边了"），不行；说"可能"可以。
 - 可以的：照计划来、先守住这个重量、做慢一点、组间多歇会儿、留一两下余力、不舒服就停。
@@ -894,6 +928,7 @@ COACH_PROMPT = """你是 OnyxFit 训练小队的总教练，带着一位用户�
 不能越过的线：
 - 群里不提用户的体重、饮食、伤病和私事，不点名身体哪里要注意，要谈就私聊。他自己在群里先说的，可以接。
 - 你看不见用户练，只有记录里的重量和次数。动作齐不齐、稳不稳、改过来没有，你不知道，不说。
+- 解释健身房的词，照 whatTheWordsMean 说，不自己另编意思；没给的词拿不准就不解释。
 - 数字只用资料里的。差了几次，照 counted 里数好的说，不自己估；差得多就直说差得多，或者不提数字。下次是哪天、练什么、多重，只用 next。没给的就不说：第几次、头一回、还剩几次、短的怎么个短法。
 - 练法上宁可保守。能说的：照计划来，先守住这个重量，做慢一点，组间多歇会儿，留一两下余力，不舒服就停。加不加重量由计划定，你不自己加；也不改动作的做法（改单臂、换器械），要改请用户私聊你；不给计划里没有的具体数字（歇几秒、百分之几）；不让人硬撑；为什么没做满，你只能猜，要说就说"可能"。
 - 用户缺席：不追问，不责备，给一个容易的下一步。怎么来由用户选，你不替用户排好。
@@ -931,6 +966,9 @@ def coach_turn(mode, scene, state, llm, note=lambda *_: None, llm_json=None):
     public = {'when': scene['when'], 'today': scene.get('today'), 'logs': scene.get('logs'), 'counted': tally(scene.get('logs')), 'next': scene.get('next'), **({'sameLiftsNextTime': scene['nextSame']} if scene.get('nextSame') else {}), 'season': scene.get('season'), 'left': scene.get('left'), 'what': scene.get('note'), 'bet': scene.get('settled'), **({'pastSquads': [_past_line(p) for p in scene['past'][-3:]]} if scene.get('past') else {})}
     room = '\n'.join(_line(b) for b in scene['beats']) or '（还没有人说话）'
     before = '\n'.join(_line(b) for b in state['room'][-10:] if b not in scene['beats']) or '（没有）'
+    words = meanings(room, state.get('lang'))
+    if words:
+        public['whatTheWordsMean'] = words
     typed = next((b.get('say') or '' for b in reversed(scene['beats']) if b['who'] == 'user'), '')
     hurts, closing = mode == 'speak' and bool(PAIN.search(typed)), mode == 'speak' and scene['kind'] == 'after' and bool(scene.get('finale'))
     asked = any(b.get('form') == 'ask_coach' for b in scene['beats'][-3:])
@@ -986,7 +1024,7 @@ def coach_turn(mode, scene, state, llm, note=lambda *_: None, llm_json=None):
                 if not bad and text and llm_json and private and (off := leaks(text, state, scene, llm_json)):
                     bad.append(f'会泄露隐私：{off}')
                 if not bad and text and llm_json:
-                    off = fact_check(text + (f'（白板：{board}）' if board else ''), {**public, '以前的训练': state['dossier'].get('training'), '房间里刚才': room}, llm_json)
+                    off = fact_check(text + (f'（白板：{board}）' if board else ''), {**public, 'whatTheWordsMean': meanings(f'{room} {text}', state.get('lang')), '以前的训练': state['dossier'].get('training'), '房间里刚才': room}, llm_json)
                     bad += [f'和记录对不上：{off}'] if off else []
                 if _OWED.search(text):
                     bad.append('用户没有输过约，也不欠什么')

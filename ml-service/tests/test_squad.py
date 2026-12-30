@@ -339,3 +339,34 @@ def test_the_characters_are_as_approved():
     """
     who = [squad.PARTNERS, squad.KEEPS, squad_stage.BODY, squad_stage.KNOWN_BY, squad_stage.MANNER]
     assert hashlib.sha256(json.dumps(who, ensure_ascii=False, sort_keys=True).encode()).hexdigest()[:16] == 'f855374585667b6d'
+
+
+def test_nobody_from_another_squad_walks_in():
+    st = squad.new_state(['milo'], {})
+    scene = {'kind': 'before', 'when': '周一', 'beats': []}
+    send = {'say': '我跟诺亚借的，做完就还了。', 'stage': '走到诺亚旁边站定，跟着他推了一次'}
+    assert any('不在这个小队' in b for b in squad._beat('milo', 'send', send, scene, st, [], {})[1])
+    assert squad.not_here('Noa pushed it', 'milo', scene, st) and not squad.not_here('noandroid 米洛', 'milo', scene, st)
+    # the user brought them up, or they were in a squad before
+    assert not squad.not_here('诺亚？', 'milo', {**scene, 'beats': [{'who': 'user', 'form': 'type', 'say': '诺亚呢'}]}, st)
+    assert not squad.not_here('诺亚', 'rhea', scene, squad.new_state(['rhea', 'noa'], {}))
+
+
+def test_gym_words_are_explained_by_the_list():
+    assert '幅度' in squad.meanings('全程：一组要从这头蹲到那头')['全程'] and squad.meanings('你好') == {}
+    assert 'how far' in squad.meanings('Full range?', 'en')['full range']
+    for lang, words in squad.JARGON.items():
+        missing = [w for w in words if not squad.meanings(w, lang)]
+        assert missing in ([], ['今天练腿', '清空大脑', '放松肩颈', '换重量'], ['leg day']), missing
+    st, seen = squad.new_state(['milo'], {}), []
+    scene = {'kind': 'before', 'when': '周一', 'beats': [{'who': 'milo', 'form': 'ask_coach', 'say': '教练，什么叫全程？', 'stage': ''}]}
+
+    def llm(messages, *_):
+        seen.append(messages[1]['content'])
+        return {'tool_calls': [{'id': '1', 'function': {'name': 'say', 'arguments': '{"text": "全程是动作幅度做完整。"}'}}]}
+
+    def check(system, text):
+        seen.append(text)
+        return {'ok': True}
+    assert squad.coach_turn('speak', scene, st, llm, llm_json=check)
+    assert all('whatTheWordsMean' in s and '说的是幅度' in s for s in seen)

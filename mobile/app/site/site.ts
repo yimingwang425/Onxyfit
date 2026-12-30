@@ -26,7 +26,7 @@ const PHONES: [string, Two, Two][] = [
   ['review', ['练了一周，到底有没有用', 'So, is it working?'], ['体重没动，不一定是白练。每周它会把原因讲清楚，再让你选一件下周要做的事。', 'The scale can stand still while things change. Each week it explains, and you pick one thing to do next.']],
 ];
 const VERSUS: [Two, Two][] = [
-  [['问聊天 AI', 'Asking a chatbot'], ['用 OnyxFit', 'Using OnyxFit']],
+  [['使用通用模型', 'A general AI model'], ['使用 OnyxFit', 'OnyxFit']],
   [['计划给得很快，你练没练它不知道', 'Writes a plan in seconds, then has no idea whether you did it'], ['练了哪几天、漏了哪天，都有记录', 'Has a record of the days you trained and the ones you missed']],
   [['经常要从头说一遍自己的情况', 'You often have to explain yourself from the start'], ['你上次举了多重它记着，这次的重量直接给你定好', 'It has your last weights and sets today’s from them']],
   [['一般你问了它才说', 'Usually waits for you to ask'], ['漏练了或者吃多了，它会先来问你怎么调，你同意了才改', 'Miss a workout or eat a lot and it comes to you with a fix. Nothing changes until you say yes']],

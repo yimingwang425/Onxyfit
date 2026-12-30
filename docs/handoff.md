@@ -11,7 +11,7 @@ OnyxFit：给独自训练的上班族用的 AI 健身教练，手机应用，中
 ```
 手机应用 mobile/app ──▶ 后端 backend ──▶ 模型网关 ml-service ──▶ DeepSeek
 Angular 20 + Ionic      Spring Boot        Flask
-安装包（网页是介绍页）   Railway+PostgreSQL  Render
+安装包（网页是介绍页）   Railway（库在 Neon）  Render
 ```
 
 - 数字和判断由后端代码算，模型只负责听懂、组织语言、选工具。

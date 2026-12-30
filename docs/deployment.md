@@ -8,8 +8,9 @@
 | 服务 | 目录 | 平台 | 地址 |
 |---|---|---|---|
 | 产品介绍页，外加少量网页功能 | `mobile/app` | Vercel | https://onyx-fit.app |
-| 后端 | `backend`（Dockerfile，`prod` profile） | Railway + PostgreSQL | https://onyxfit-backend-production.up.railway.app |
+| 后端 | `backend`（Dockerfile，`prod` profile） | Railway | https://onyxfit-backend-production.up.railway.app |
 | ml-service（模型网关） | `ml-service` | Render | https://onyxfit-ml.onrender.com |
+| 数据库 | | Neon（PostgreSQL） | 只由后端连接 |
 | 手机应用 | `mobile/app/android`、`mobile/app/ios` | GitHub Actions 打包 / Xcode | 安装包 |
 
 > ⚠️ **三个平台都会在代码合并到 `main` 时自动更新。** 所以变量和数据库备份必须在合并**之前**做完，不能合并后再补。
@@ -18,7 +19,9 @@
 
 ## 1. 合并之前（按顺序）
 
-**第 1 步：备份数据库。** 在 Railway 的 PostgreSQL 里做一次备份。后端启动时会自动改表结构，不能自动退回。
+**第 1 步：备份数据库。** 数据库在 [Neon](https://console.neon.tech)，不在 Railway 里。打开项目 → Backup & Restore → **Create snapshot**。免费版只能留 1 个手动快照。
+后端启动时会自动改表结构，不能自动退回，所以在合并**当天**再确认一次快照是最新的。
+Railway 的 `DATABASE_URL` 指向 Neon，地址结尾保留 `?sslmode=require`。
 
 **第 2 步：Render（ml-service）**
 

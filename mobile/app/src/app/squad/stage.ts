@@ -865,6 +865,9 @@ export class Clip {
     this.box = [mid - half, mid + half]; this.tall = Math.min(330, top + 44);
   }
 
+  /** The part of the stage the scene needs, for pages that place the camera themselves. */
+  get view(): { box: [number, number]; tall: number } { return { box: this.box, tall: this.tall }; }
+
   /** One frame, as the inside of an <svg> of the given size. Pass Infinity for the last picture. */
   render(time: number, W = 390, H = 290): string {
     const T = Math.min(Math.max(0, time * this.rate), this.length), scale = Math.min(W / (this.box[1] - this.box[0]), H / this.tall), cx = (this.box[0] + this.box[1]) / 2, floorY = H - 34 * scale - (H - this.tall * scale) * .32;

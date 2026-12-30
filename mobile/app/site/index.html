@@ -60,9 +60,10 @@
   .cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
   .cta .pill { min-height: 54px; padding: 0 28px; border-radius: 27px; font-size: 17px; }
   .walls { flex: 1; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); min-height: 400px; margin-top: clamp(64px, 6.4vw, 104px); }
-  .wall { position: relative; display: block; background: var(--c); text-decoration: none; clip-path: inset(-60% 0 0 0); }
+  .wall { position: relative; display: block; background: var(--c); text-decoration: none; z-index: var(--z); clip-path: inset(-60% -20% 0 -20%); } /* hair may lean over the neighbour, shoulders may not */
   .wall:focus-visible { outline-offset: -8px; outline-color: #000; }
   .wall svg { position: absolute; top: -4.4vw; left: 0; width: 100%; overflow: visible; }
+  .wall svg svg { position: static; overflow: hidden; }
   .wall > span { position: absolute; left: 12%; right: 12%; bottom: clamp(18px, 2.4vw, 40px); display: block; color: #000; text-align: center; font: 700 clamp(17px, 1.42vw, 23px)/1.25 var(--big); letter-spacing: -.01em; text-wrap: balance; }
   .wall b { display: block; margin-bottom: 6px; font-size: 15px; font-weight: 600; letter-spacing: 0; }
   @keyframes rise { from { transform: translateY(102%); } }
@@ -162,8 +163,8 @@
   @media (max-width: 860px) and (orientation: portrait) {
     .wall svg { top: -7vw; }
     .walls { grid-template-columns: repeat(6, minmax(0, 1fr)); grid-template-rows: 1.25fr 1fr; min-height: max(400px, 98vw); margin-top: calc(11vw + 6px); }
-    .wall { grid-column: span 2; z-index: 1; }
-    .wall:nth-child(-n+2) { grid-column: span 3; z-index: 0; }
+    .wall { grid-column: span 2; }
+    .wall:nth-child(-n+2) { grid-column: span 3; }
     .wall:nth-child(-n+2) > span { bottom: 12vw; }
     .live #today .in { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); padding-block: 36px 0; }
     .live .shots { position: relative; height: 104px; margin-top: 18px; padding: 0; overflow: visible; }

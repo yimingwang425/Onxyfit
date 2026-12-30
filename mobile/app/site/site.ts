@@ -41,7 +41,7 @@ const screens = (id: string, title: Two) => ['zh', 'en'].map((l, n) => `<img lan
 $('shots').innerHTML = PHONES.map(([id, title, text]) => `<div>${still ? screens(id, title) : ''}<h3>${two(title)}</h3><p>${two(text)}</p></div>`).join('');
 if (!still) $('glass').innerHTML = PHONES.map(([id, title]) => `<div>${screens(id, title)}</div>`).join('');
 const said = (line: Two): Two => [`“${line[0]}”`, `“${line[1]}”`];
-$('walls').innerHTML = CAST.map(([k, name, line], i) => `<a href="#${k}" class="wall" style="--c:${LOOKS[k].top};--i:${i}" aria-label="${name.join(' ')}"><svg viewBox="0 0 76 100" aria-hidden="true"></svg><span><b>${two(name)}</b>${two(line)}</span></a>`).join('');
+$('walls').innerHTML = CAST.map(([k, name, line], i) => `<a href="#${k}" class="wall" style="--c:${LOOKS[k].top};--i:${i};--z:${i < 2 ? 1 - i : 6 - i}" aria-label="${name.join(' ')}"><svg viewBox="0 0 76 100" aria-hidden="true"></svg><span><b>${two(name)}</b>${two(line)}</span></a>`).join('');
 $('pin').innerHTML = CAST.map(([k, name, line, about]) => `<article class="act" id="${k}" style="--c:${LOOKS[k].top}"><svg aria-hidden="true"></svg><div class="says"><h3>${two(said(line))}</h3><p>${two([`${name[0]}：${about[0]}`, `${name[1]}. ${about[1]}`])}</p></div></article>`).join('');
 
 const store = (name: Two, link: string, ready: Two, soon: Two) => `<${link ? `a href="${link}"` : 'div'} class="store"><b>${two(name)}</b><span>${two(link ? ready : soon)}</span></${link ? 'a' : 'div'}>`;
@@ -111,7 +111,7 @@ class Bust {
   }
   draw(body = true): string {
     const x = clamp(this.x, -1.2, 1.2), y = clamp(this.y, -1.2, 1.2);
-    return (body ? `<path d="M50 400H6V132C6 92 20 82 50 82s44 10 44 50V400z" fill="${LOOKS[this.who].top}" stroke="#000" stroke-width="2.600"/><path d="M42 68v14q8 7 16 0V68" fill="#fff" stroke="#000" stroke-width="2.600"/>` : '')
+    return (body ? `<svg x="12" width="76" height="400" viewBox="12 0 76 400"><path d="M50 400H6V132C6 92 20 82 50 82s44 10 44 50V400z" fill="${LOOKS[this.who].top}" stroke="#000" stroke-width="2.600"/><path d="M42 68v14q8 7 16 0V68" fill="#fff" stroke="#000" stroke-width="2.600"/></svg>` : '')
       + `<g transform="translate(${(x * 3).toFixed(2)} ${(y * 1.8).toFixed(2)}) rotate(${(x * 3).toFixed(2)} 50 80)">${headArt(this.who, 'front', this.face, { dx: x * (this.who === 'kai' ? 2.6 : this.who === 'milo' ? 3.6 : 4.6), // a beard cannot slide far across a face
          dy: y * (y > 0 ? 6 : 5), bow: y * .4, blink: this.blinks < 0, open: this.open }).replace(EDGED, '')}</g>`;
   }

@@ -126,6 +126,8 @@ Evals against a real model are run by hand before a prompt or model change; see 
 | [Coach PRD](docs/prd-coach.md) | Chinese |
 | [Food logging PRD](docs/prd-food-log.md) | English |
 | [Training squad PRD](docs/prd-squad.md) | Chinese |
+| [The squad characters: looks, humour, how to keep them](docs/squad-characters.md) | Chinese |
+| [Handover: decisions, state, what is left](docs/handoff.md) | Chinese |
 | [Ordering PRD](docs/prd-order.md) · [Content rules, privacy and licences](docs/compliance.md) | Chinese |
 | [Training engine](docs/training-engine.md) · [Energy model](docs/energy-model.md) · [Weekly review](docs/weekly-review.md) · [Form guidance and diet–training coupling](docs/form-and-coupling.md) | Chinese |
 | [Subscription](docs/billing.md) · [MCP server](docs/mcp.md) · [Deployment](docs/deployment.md) | Chinese |

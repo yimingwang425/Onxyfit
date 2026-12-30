@@ -1,3 +1,4 @@
+import hashlib
 import json
 from concurrent.futures import ThreadPoolExecutor
 
@@ -329,3 +330,12 @@ def test_the_audience_knows_what_was_agreed():
     st['bet'] = {'who': 'rhea', 'on': '周日高位下拉3组都做满10次', 'forfeit': '顶水壶蹲十个', 'prop': 'none'}
     squad.watch({'who': 'rhea', 'form': 'act', 'say': '少一下，我就蹲十个。', 'stage': '', 'prop': 'none'}, scene(), st, lambda p, c: seen.append(c) or {'ok': True})
     assert '如果周日高位下拉3组都做满10次，芮雅就顶水壶蹲十个' in seen[0]
+
+
+def test_the_characters_are_as_approved():
+    """
+    The owner likes these five as they are. A red test here is a question, not a bug: was the change meant, and agreed?
+    Then update docs/squad-characters.md and this fingerprint together.
+    """
+    who = [squad.PARTNERS, squad.KEEPS, squad_stage.BODY, squad_stage.KNOWN_BY, squad_stage.MANNER]
+    assert hashlib.sha256(json.dumps(who, ensure_ascii=False, sort_keys=True).encode()).hexdigest()[:16] == 'f855374585667b6d'

@@ -12,7 +12,7 @@ import { FAST_MS, SLOW_MS, SquadChatPage } from './chat.page';
 import { helpLines } from './help-card.component';
 import { SquadNoteComponent } from './note.component';
 import { SquadPage } from './squad.page';
-import { CharacterId, drawBody, headArt, LOOKS, solve, STAND } from './rig';
+import { CharacterId, drawBody, headArt, LOOKS, portrait, solve, STAND } from './rig';
 import { Clip, Step } from './stage';
 import { breakDue } from './time-spent';
 
@@ -275,6 +275,16 @@ describe('Squad', () => {
     const shown = (k: CharacterId, pose: Partial<typeof STAND>) => drawBody(k, solve({ ...STAND, ...pose }, LOOKS[k]), 'calm').map(p => p.svg).join('');
     // What only the back of a head has: its hair, and no eyes or mouth
     const back = (k: CharacterId) => headArt(k, 'back', 'calm');
+
+    // The owner likes the six as they are. Red here is a question, not a bug: was the change meant, and agreed? Then redraw
+    // the pictures of docs/squad-characters.md, look at them next to the old ones, and put the new number here.
+    it('draws the six as approved', () => {
+      const looks = everyone.map(k => portrait(k) + portrait(k, 'strain') + [0, 40, 90, 180].map(yaw => shown(k, { yaw })).join('')).join('');
+      const moves = PARTNER_IDS.map(k => { const c = new Clip({ cast: [k], steps: INTRO[k] }); return Array.from({ length: 12 }, (_, i) => c.render(c.duration * i / 12)).join(''); }).join('');
+      let print = 0;
+      for (const c of looks + moves) print = Math.imul(print ^ c.charCodeAt(0), 16777619) >>> 0;
+      expect(print).withContext('the characters look different').toBe(277841328);
+    });
 
     it('keeps the face in view however deep somebody bends towards us', () => {
       for (const k of everyone) for (const yaw of [-40, 0, 40]) for (let pitch = 0; pitch <= 100; pitch += 10) for (const headPitch of [-20, 0, 25]) expect(shown(k, { yaw, pitch, headPitch, hip: 50, back: 14 })).withContext(`${k} ${yaw} ${pitch} ${headPitch}`).not.toContain(back(k));

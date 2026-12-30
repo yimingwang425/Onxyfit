@@ -22,15 +22,20 @@ public class ResendMailClient {
 
     private static final Logger LOG = LoggerFactory.getLogger(ResendMailClient.class);
 
-    private static final String FROM = "OnyxFit <system@onyx-fit.app>";
-
     private final HttpClient httpClient = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
 
     private final ObjectMapper objectMapper;
 
     private final String apiKey;
 
-    public ResendMailClient(ObjectMapper objectMapper, @Value("${RESEND_API_KEY:}") String apiKey) {
+    private final String from;
+
+    public ResendMailClient(
+        ObjectMapper objectMapper,
+        @Value("${RESEND_API_KEY:}") String apiKey,
+        @Value("${MAIL_FROM:OnyxFit <system@onyx-fit.app>}") String from
+    ) {
+        this.from = from;
         this.objectMapper = objectMapper;
         this.apiKey = apiKey;
     }
@@ -46,7 +51,7 @@ public class ResendMailClient {
      */
     public boolean send(String toEmail, String subject, String htmlContent, Map<String, String> headers, String idempotencyKey) {
         try {
-            Map<String, Object> body = new HashMap<>(Map.of("from", FROM, "to", List.of(toEmail), "subject", subject, "html", htmlContent));
+            Map<String, Object> body = new HashMap<>(Map.of("from", from, "to", List.of(toEmail), "subject", subject, "html", htmlContent));
             if (!headers.isEmpty()) body.put("headers", headers);
             String jsonBody = objectMapper.writeValueAsString(body);
 

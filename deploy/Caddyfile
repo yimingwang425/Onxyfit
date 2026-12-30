@@ -1,0 +1,25 @@
+{$API} {
+	reverse_proxy backend:8080
+}
+
+www.{$SITE} {
+	redir https://{$SITE}{uri} permanent
+}
+
+# The same addresses as mobile/app/vercel.json
+{$SITE} {
+	root * /srv
+	encode zstd gzip
+	@app path /privacy /terms /account /admin /app /auth/* /reminder-off/*
+	handle @app {
+		rewrite * /app.html
+		file_server
+	}
+	handle {
+		try_files {path} /index.html
+		file_server
+	}
+	@built path_regexp ^/(chunk|main|polyfills|styles)-[A-Z0-9]+\.
+	header @built Cache-Control "public, max-age=31536000, immutable"
+	header ?Cache-Control "no-cache"
+}

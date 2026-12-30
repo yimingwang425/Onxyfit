@@ -1,0 +1,28 @@
+#!/bin/bash
+# bash try-it.sh <android api level> <apk>: on a GitHub runner, starts an emulator, installs the app and opens it.
+# Fails when it crashes or its first page does not come up; says what it saw in the run's annotations.
+API=$1; APK=$2
+SDK=${ANDROID_HOME:-/usr/local/lib/android/sdk}; export PATH="$SDK/cmdline-tools/latest/bin:$SDK/platform-tools:$SDK/emulator:$PATH"
+IMAGE="system-images;android-$API;google_apis;x86_64"
+sudo chmod 666 /dev/kvm
+yes | sdkmanager --install "$IMAGE" emulator platform-tools > /dev/null
+echo no | avdmanager create avd -n phone -k "$IMAGE" -d pixel_5 > /dev/null
+emulator -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > emulator.log 2>&1 &
+timeout 420 adb wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done' || { tail -20 emulator.log; echo "::error::the emulator did not start"; exit 1; }
+AAPT=$(ls -d "$SDK"/build-tools/*/aapt | tail -1)
+echo "::notice title=package::$("$AAPT" dump badging "$APK" | grep -E "^package|dkVersion|uses-permission" | tr '\n' ' ')"
+echo "::notice title=webview::$(adb shell dumpsys webviewupdate | grep 'Current WebView' | tr -d '\r')"
+adb install "$APK" || exit 1
+adb logcat -c
+adb shell am start -W -n app.onyxfit/.MainActivity
+for i in $(seq 1 20); do
+  sleep 5
+  adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1
+  SEEN=$(adb shell cat /sdcard/ui.xml 2>/dev/null | grep -oE '(text|content-desc)="[^"]+"' | cut -d'"' -f2 | tr '\n' '|')
+  case "$SEEN" in *OnyxFit*"|"*"|"*) break;; esac
+done
+adb exec-out screencap -p > "screen-$API.png"
+echo "::notice title=screen::$SEEN"
+CRASH=$(adb logcat -d | grep -E "FATAL EXCEPTION|Capacitor/Console.*Error" -A4 | head -12 | tr '\n' ' ')
+[ -n "$CRASH" ] && { echo "::error title=crash::$CRASH"; exit 1; }
+case "$SEEN" in *OnyxFit*"|"*"|"*) ;; *) echo "::error::the first page did not come up"; exit 1;; esac

@@ -198,3 +198,18 @@ def test_a_line_that_starts_like_the_last_ones_is_said_another_way_once():
 def test_what_was_missed_is_counted_for_the_agents():
     assert squad.short_by([10, 9, 9], 10) == '第2组差1次，第3组差1次，一共差2次'
     assert squad.short_by([10, 11, 10], 10) == '每组都满'
+
+
+def test_the_watcher_is_told_what_is_really_in_the_picture():
+    def told(**step):
+        return squad_stage.narrate([{'who': 'noa', **step}])
+    assert told(do='sit', to='bench') == '1. 诺亚往下一瘫，半躺着坐到长凳上'  # it used to be read as the lift
+    assert squad_stage.narrate([{'who': 'rhea', 'do': 'sit', 'to': 'bench'}, {'who': 'milo', 'do': 'walk', 'to': 'bench'}]) == '1. 芮雅坐到长凳上\n2. 米洛抬高膝盖迈着正步走到长凳'
+    assert '卧推' in told(do='train', obj='bench') and '长凳' not in told(do='train', obj='bench')
+    assert told(do='write', to='board', text='三组') == '1. 诺亚写字，写在白板上（上面写着“三组”）'
+    assert told(do='scoot', to='water') == '1. 诺亚坐在地上不起来，一点一点挪到水壶'
+    assert told(do='push', obj='phone') == '1. 诺亚推手机'
+    for verb in squad_stage.DOES:  # whatever is left out, a sentence is left
+        for more in ({}, {'to': 'box'}, {'obj': 'phone'}, {'to': 'box', 'obj': 'phone'}):
+            line = told(do=verb, **more)
+            assert '[' not in line and '{' not in line and ' to' not in line and ' obj' not in line, line

@@ -22,14 +22,16 @@ export interface Look {
   top: string; height: number; wide: number; shorts: boolean; shoe: string;
   /** How it moves. tempo: time taken; size: how far; slump: how the back hangs; snap: 0 floats, 1 snaps. */
   tempo: number; size: number; slump: number; snap: number;
+  /** Two of them are known by how they carry themselves: 'drill' as if on parade, 'limp' as if at the end of a very long day. */
+  manner?: 'drill' | 'limp';
 }
 
 export const LOOKS: Record<CharacterId, Look> = {
-  milo: { top: '#F2B84B', height: .94, wide: .9, shorts: true, shoe: '#fff', tempo: 1, size: .85, slump: 5, snap: .3 },
+  milo: { top: '#F2B84B', height: .94, wide: .9, shorts: true, shoe: '#fff', tempo: .95, size: .85, slump: -4, snap: .6, manner: 'drill' },
   rhea: { top: '#D9563F', height: 1.03, wide: .94, shorts: false, shoe: '#fff', tempo: .72, size: .8, slump: -3, snap: 1 },
   juno: { top: '#3E7BFA', height: .98, wide: 1, shorts: false, shoe: '#F2B84B', tempo: .8, size: 1.25, slump: 0, snap: .7 },
   kai: { top: '#3E9B6E', height: 1.06, wide: 1.16, shorts: true, shoe: '#000', tempo: 1.75, size: 1, slump: 0, snap: 0 },
-  noa: { top: '#8A6BD1', height: 1, wide: .96, shorts: false, shoe: '#fff', tempo: 1.2, size: .85, slump: 11, snap: .1 },
+  noa: { top: '#8A6BD1', height: 1, wide: .96, shorts: false, shoe: '#fff', tempo: 1.2, size: .85, slump: 15, snap: .1, manner: 'limp' },
   coach: { top: '#000', height: 1.08, wide: 1.1, shorts: false, shoe: '#fff', tempo: 1, size: .9, slump: -2, snap: .4 },
 };
 

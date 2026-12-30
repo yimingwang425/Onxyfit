@@ -331,6 +331,35 @@ describe('Squad', () => {
       for (const leg of [body.legL, body.legR]) expect(leg[1][1]).toBeGreaterThan((leg[0][1] + leg[2][1]) / 2);
     });
 
+    it('tells Milo and Noa apart by how they stand, sit and walk, whatever they do', () => {
+      const steps = (who: CharacterId): Step[] => [{ who, do: 'walk', to: 'mat' }, { who, do: 'sit', to: 'mat' }];
+      const [milo, noa] = (['milo', 'noa'] as CharacterId[]).map(who => open(steps(who), who).actors[0].pose);
+      expect(noa.headPitch - milo.headPitch).toBeGreaterThan(20); // one looks straight ahead, the other's head hangs
+      expect(milo.footL[2]).toBeLessThan(0); // on the shins
+      expect(noa.footL[2]).toBeGreaterThan(40); // legs flung out
+      const lift = (who: CharacterId) => { const c = open([{ who, do: 'walk', to: 'right' }, { who, do: 'walk', to: 'right' }], who); return Math.max(...Array.from({ length: 200 }, (_, i) => c.bodyAt(c.actors[0], c.length * i / 200).body.legL[2][1])); };
+      expect(lift('milo')).toBeGreaterThan(lift('noa') + 12);
+    });
+
+    it('knows every newer move, and leaves nobody bent into the floor', () => {
+      const moves: Omit<Step, 'who'>[] = [{ do: 'tread' }, { do: 'pace_out', to: 'box' }, { do: 'crawl', to: 'bench' }, { do: 'scoot', to: 'box' }, { do: 'drag', obj: 'stool', to: 'box' }, { do: 'curl_up' }, { do: 'flop', to: 'bench' }, { do: 'slide_down', to: 'box' }, { do: 'feet_up', to: 'box' },
+        { do: 'mimic', to: 'rack' }, { do: 'look_under', to: 'mat' }, { do: 'listen', to: 'floor' }, { do: 'reach', to: 'clock' }, { do: 'take', obj: 'wall_clock' }, { do: 'hold_knees' }, { do: 'tense' }, { do: 'embrace' }, { do: 'on_lap', obj: 'laptop' }, { do: 'stroke', to: 'rack' }, { do: 'pat_down' }, { do: 'pockets' }];
+      for (const who of ['milo', 'noa', 'juno'] as CharacterId[]) for (const move of moves) for (const down of ['sit', 'lie']) {
+        const clip = new Clip({ cast: [who], steps: [{ who, do: down }, { who, do: 'sigh' }, { who, ...move }, { who, do: 'yawn' }] });
+        expect(clip.problems).withContext(`${who} ${move.do}`).toEqual([]);
+        for (let i = 0; i <= 12; i++) expect(clip.render(clip.duration * i / 12)).withContext(`${who} ${move.do}`).not.toContain('NaN');
+      }
+      const lying = open([{ who: 'noa', do: 'lie', how: 'face_down' }, { who: 'noa', do: 'sigh' }], 'noa');
+      expect(lying.bodyAt(lying.actors[0], lying.length).body.head[1]).toBeGreaterThan(0);
+    });
+
+    it('takes up a weight from the seat, and nobody lifts with a laptop in one hand', () => {
+      const curl = open([{ who: 'milo', do: 'sit', to: 'stool' }, { who: 'milo', do: 'pick_up', obj: 'dumbbell' }, { who: 'milo', do: 'train', obj: 'curl', times: 1 }], 'milo');
+      expect(curl.actors[0].pose.hip).toBeLessThan(45);
+      const lift = open([{ who: 'noa', do: 'hold', obj: 'laptop' }, { who: 'noa', do: 'train', obj: 'deadlift', times: 1 }], 'noa');
+      expect(lift.propAt('laptop', lift.length).pos[1]).toBeLessThan(30);
+    });
+
     it('starts the legs under the shirt when somebody stands, walks or lowers themselves in front of us', () => {
       for (const k of everyone) for (const yaw of [-35, 0, 35]) for (const pose of [{}, { hip: 60, back: 6 }, { footL: [12, 14, 16], footR: [-12, 4, -10] }] as Partial<typeof STAND>[]) {
         const parts = drawBody(k, solve({ ...STAND, yaw, ...pose }, LOOKS[k]), 'calm').sort((p, q) => p.z - q.z).map(p => p.svg);

@@ -18,7 +18,7 @@ type Patch = Partial<Omit<Pose, 'handL' | 'handR'>> & { hl?: Hand; hr?: Hand };
 type Extra = (u: number, t: number, p: Pose) => void;
 interface Seg { t0: number; t1: number; from: Pose; to: Pose; ease: number; extra?: Extra }
 interface Mark<T> { t0: number; t1: number; v: T }
-type Grip = 'L' | 'R' | 'both' | 'worn' | 'head' | 'foot' | 'under';
+type Grip = 'L' | 'R' | 'both' | 'worn' | 'head' | 'foot' | 'under' | 'lap';
 interface PropKey { t0: number; t1: number; by?: Actor; grip?: Grip; pos?: V3; arc?: number; turns?: number; rot?: number; hidden?: boolean; bounce?: number; wobble?: number; broken?: boolean; swing?: boolean; waist?: boolean; blind?: boolean; spin?: boolean; drape?: boolean; sled?: boolean }
 
 const PARTNERS = Object.keys(LOOKS);
@@ -28,13 +28,13 @@ const POCKET = ['notebook', 'pen', 'paper', 'coin', 'key', 'phone', 'tape', 'med
 const TALL: Record<string, number> = { umbrella: 92, balloon: 84, sign: 66 };
 /** Feet on the plate of the leg press: 0 knees to the chest, 1 pushed out, but not locked. */
 const SOLES = (u: number): Patch => { const y = mix(60, 86, u), z = mix(22, 50, u); return { footL: [9, y, z], footR: [-9, y - 3, z], heel: -1, knees: .1 }; };
-const HEAVY = ['dumbbell', 'kettlebell'], SMALL = ['trophy', 'medal', 'water', 'cup', 'coin', 'egg', 'notebook', 'laptop', 'jar', 'metronome', 'flower', 'stopwatch', 'calculator'];
+const HEAVY = ['dumbbell', 'kettlebell', 'two_dumbbells', 'dumbbell_pile'], SMALL = ['trophy', 'medal', 'water', 'cup', 'coin', 'egg', 'notebook', 'laptop', 'jar', 'metronome', 'flower', 'stopwatch', 'calculator'];
 const WEIGHTS = ['barbell', 'barbell_back', 'dumbbells', 'pulley'];
 /** What a pair of hands that hold something big can go on doing; for anything else it is put down first. */
-const ONE_THING = ['walk', 'run', 'tiptoe', 'turn', 'step_back', 'stomp', 'jog', 'spin', 'jump', 'climb', 'step_down', 'stand', 'get_up', 'pop_up', 'sit', 'lie', 'crouch', 'kneel', 'bow', 'nod', 'shake_head', 'look', 'peek', 'ignore', 'sway', 'tremble', 'sigh', 'sleep', 'wait', 'stay', 'freeze', 'dance', 'say', 'blow', 'read', 'cheer'];
+const ONE_THING = ['walk', 'run', 'tiptoe', 'turn', 'step_back', 'stomp', 'jog', 'spin', 'jump', 'climb', 'step_down', 'stand', 'get_up', 'pop_up', 'sit', 'lie', 'crouch', 'kneel', 'bow', 'nod', 'shake_head', 'look', 'peek', 'ignore', 'sway', 'tremble', 'sigh', 'sleep', 'wait', 'stay', 'freeze', 'dance', 'say', 'blow', 'read', 'cheer', 'attention', 'tread', 'pace_out', 'scoot', 'slide_down', 'roll_over', 'feet_up', 'tap_foot', 'mimic', 'rest_head'];
 /** What "stand" with a place means getting up on. */
 const UPON = ['podium', 'box', 'scale'];
-const WITH_IT = ['put_down', 'place', 'hold', 'hug', 'show', 'raise', 'give', 'throw', 'toss', 'drop', 'wear', 'put_on', 'balance', 'fall', 'trip', 'type', 'unroll', 'write', 'take', 'pick_up', 'train', 'flip', 'hide', 'shout', 'close', 'lower', 'measure'];
+const WITH_IT = ['put_down', 'place', 'hold', 'hug', 'show', 'raise', 'give', 'throw', 'toss', 'drop', 'wear', 'put_on', 'balance', 'fall', 'trip', 'type', 'unroll', 'write', 'take', 'pick_up', 'train', 'flip', 'hide', 'shout', 'close', 'lower', 'measure', 'reach', 'drag', 'look_under'];
 const clone = (p: Pose): Pose => ({ ...p, footL: [...p.footL], footR: [...p.footR], handL: [...p.handL], handR: [...p.handR] });
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 
@@ -72,7 +72,7 @@ function hand(p: Pose, h: Hand, s: 1 | -1, w: number): V3 {
   const spots: Record<string, () => V3> = {
     side: () => { const q = T(sh + 1, 37, 0), lying = Math.abs(p.tilt) > 45; return lying ? T(sh + 8, -14, 0) : [q[0] + 6 * s, q[1] - 51, q[2] + 4]; },
     hip: () => T(18, 4, 4), chest: () => T(5, 25, 19), belly: () => T(4, 8, 18), cross: () => T(-11, 22, 16), desk: () => T(7, 15, 27), mouth: () => T(3, 55, 24), eyes: () => T(6, 69, 25),
-    brow: () => T(16, 75, 15), crown: () => T(6, 103, 2), ear: () => T(26, 68, 4), nape: () => T(12, 60, -16), chin: () => T(3, 49, 21), up: () => T(17, 106, 5), upout: () => T(44, 92, 4), out: () => T(66, 36, 4),
+    brow: () => T(16, 75, 15), crown: () => T(6, 103, 2), ear: () => T(26, 68, 4), nape: () => T(12, 60, -16), chin: () => T(3, 49, 21), pocket: () => T(15, -3, 7), cheek: () => T(17, 54, 15), wall: () => T(20, 52, 40), up: () => T(17, 106, 5), upout: () => T(44, 92, 4), out: () => T(66, 36, 4),
     fwd: () => T(10, 38, 52), fwdup: () => T(30, 62, 34), tell: () => T(33, 37, 30), low: () => T(12, 8, 44), behind: () => T(4, 6, -13), knee: () => [14 * s, 40, 26], floor: () => [13 * s, 8, 36], floorside: () => [40 * s, 8, 4], toes: () => [11 * s, 12, 14],
     point: () => T(2, 38, 56), high: () => T(27, 88, 28), press: () => T(16, 34, 54), rackpos: () => T(17, 38, 12),
   };
@@ -86,20 +86,27 @@ class Actor {
   leant = false;
   hl: Hand = 'side'; hr: Hand = 'side'; locked = false; posture = 'stand'; mood: Face = 'calm'; holding: Partial<Record<Grip, string>> = {};
   constructor(public id: CharacterId, public home: number, public look: Look = LOOKS[id]) {
-    this.pose = clone(STAND); this.pose.x = home; Object.assign(this.pose, this.rest()); this.resolve();
+    this.pose = clone(STAND); this.pose.x = home; Object.assign(this.pose, this.rest(), this.feet()); this.resolve();
   }
   /** How this one stands when nothing is asked of it. */
   rest(stand = this.posture === 'stand'): Patch {
     if (this.leant) { const { hip, back, pitch, headPitch } = this.pose; return { hip, back, pitch, headPitch }; }
     if (!stand) { const { hip, back, pitch, headPitch } = POSTURES[this.posture](this) as Pose; return { hip, back, pitch, headPitch }; } // sitting people settle back into sitting
-    const s = this.look.slump; return { pitch: s * .7, headPitch: s * .7, hip: 73 - Math.max(0, s) * .15, back: Math.max(0, s) * .3 };
+    const s = this.look.slump; return { pitch: s * .7, headPitch: s * .7, hip: 73 - Math.max(0, s) * .15, back: Math.max(0, s) * .3, ...(this.look.manner === 'limp' ? { side: 5, headRoll: -8, hip: 70 } : {}) };
   }
+  /** Where the feet are when this one just stands. */
+  feet(): Pick<Pose, 'footL' | 'footR'> { const m = this.look.manner; return m === 'drill' ? { footL: [6, 4, 0], footR: [-6, 4, 0] } : m === 'limp' ? { footL: [13, 4, 6], footR: [-9, 4, -2] } : { footL: [10, 4, 0], footR: [-10, 4, 0] }; }
   resolve(): void { this.pose.handL = hand(this.pose, this.hl, 1, this.look.wide); this.pose.handR = hand(this.pose, this.hr, -1, this.look.wide); }
   /** Moves to a changed posture in `d` seconds, at this character's own speed. */
   to(d: number, patch: Patch, o: { ease?: number; extra?: Extra; raw?: boolean } = {}): this {
     const from = clone(this.pose), { hl: wantL, hr: wantR, ...rest } = patch, hl = this.locked ? undefined : wantL, hr = this.locked ? undefined : wantR, before = d * (o.raw ? 1 : this.look.tempo);
+    for (const k of Object.keys(rest) as (keyof typeof rest)[]) if (rest[k] === undefined) delete rest[k]; // not every posture has a view on everything
     if (this.leant && rest.pitch !== undefined) rest.pitch = Math.min(rest.pitch, -24);
     Object.assign(this.pose, rest);
+    // Lying down, nobody bends into the floor: a sigh or a yawn only lifts them off it
+    if (rest.pitch !== undefined && Math.abs(this.pose.tilt) > 45) this.pose.pitch = this.pose.tilt < 0 ? Math.max(0, rest.pitch) : Math.min(0, rest.pitch);
+    if (rest.headPitch !== undefined && Math.abs(this.pose.tilt) > 45) this.pose.headPitch = this.pose.tilt < 0 ? Math.max(0, rest.headPitch) : Math.min(4, rest.headPitch);
+    if (this.posture === 'flop' && rest.hip === undefined && rest.pitch !== undefined) this.pose.pitch = clamp(rest.pitch, 104, 126); // over the bench until they get up
     const seen = (h: Hand): Hand => this.leant && (h === 'upout' || h === 'up') ? [22, 118, 46] : h; // seen from the side, arms straight up would cross the face
     if (hl !== undefined) this.hl = seen(hl);
     if (hr !== undefined) this.hr = seen(hr);
@@ -120,6 +127,8 @@ class Actor {
     if (Math.abs(this.pose.tilt) > 45) { if (Math.abs(Math.sin(yaw * DEG)) < .5) return this; yaw = Math.sin(yaw * DEG) > 0 ? 90 : -90; }
     // Leaning back in a machine only the head turns
     if (this.leant) return this.to(d, { headYaw: clamp(yaw - this.pose.yaw, -55, 55), headPitch: 14 });
+    // How these two sit only shows from the side: they turn their head
+    if (this.look.manner && ['sit', 'seat'].includes(this.posture) && Math.abs(Math.sin(yaw * DEG)) < .75) { const s = Math.sign(Math.sin(this.pose.yaw * DEG)) || 1, y = 52 * s; return this.to(d, { yaw: y, headYaw: clamp(yaw - y, -62, 62) }); }
     let y = yaw; while (y - this.pose.yaw > 180) y -= 360; while (y - this.pose.yaw < -180) y += 360;
     // Turning right round goes past us, not away from us
     if (Math.abs(y - this.pose.yaw) > 100 && Math.cos((y + this.pose.yaw) / 2 * DEG) < -.05 && Math.cos(y * DEG) > -.7 && Math.cos(this.pose.yaw * DEG) > -.7) y += y > this.pose.yaw ? -360 : 360;
@@ -141,13 +150,26 @@ const shuffle: Extra = (u, t, p) => { p.footL[1] += Math.max(0, Math.sin(t * 22)
 const at = <T>(marks: Mark<T>[], t: number): T | undefined => { let v: T | undefined; for (const m of marks) if (t >= m.t0 && t < m.t1) v = m.v; return v; };
 
 const POSTURES: Record<string, (a: Actor) => Patch> = {
-  stand: a => ({ ...a.rest(true), y: 0, tilt: 0, roll: 0, side: 0, twist: 0, headYaw: 0, headRoll: 0, footL: [10, 4, 0], footR: [-10, 4, 0], knees: .15, heel: 0 }),
+  stand: a => ({ y: 0, tilt: 0, roll: 0, side: 0, twist: 0, headYaw: 0, headRoll: 0, knees: .15, heel: 0, ...a.rest(true), ...a.feet() }),
   crouch: () => ({ tilt: 0, roll: 0, hip: 26, back: 12, pitch: 30, side: 0, twist: 0, headPitch: -16, footL: [14, 4, 3], footR: [-14, 4, 3], knees: .55, heel: 0, hl: 'knee', hr: 'knee' }),
-  sit: a => ({ y: 0, tilt: 0, roll: 0, hip: 13, back: 4, pitch: 6 + Math.max(0, a.look.slump), side: 0, twist: 0, headPitch: a.look.slump * .5, footL: [-13, 6, 25], footR: [13, 6, 30], knees: 1, heel: 0, hl: [28, 18, 22], hr: [28, 18, 22] }),
-  seat: a => ({ tilt: 0, roll: 0, hip: 42, back: 0, pitch: 4 + Math.max(0, a.look.slump), side: 0, twist: 0, headPitch: a.look.slump * .5, footL: [12, 4, 32], footR: [-12, 4, 32], knees: .25, heel: 0, hl: [14, 46, 24], hr: [14, 46, 24] }),
+  sit: a => a.look.manner === 'drill'
+    // on the shins, back straight, hands on the knees
+    ? { y: 0, tilt: 0, roll: 0, hip: 24, back: 8, pitch: -3, side: 0, twist: 0, headPitch: 0, headRoll: 0, footL: [8, 5, -36], footR: [-8, 5, -36], knees: 0, heel: 0, hl: [13, 30, 24], hr: [13, 30, 24] }
+    : a.look.manner === 'limp'
+    // legs straight out where they fell, propped up on the hands
+    ? { y: 0, tilt: 0, roll: 0, hip: 12, back: 6, pitch: -16, side: 6, twist: 0, headPitch: 30, headRoll: -12, footL: [20, 6, 58], footR: [-14, 6, 62], knees: .3, heel: 0, hl: [27, 6, -20], hr: [27, 6, -20] }
+    : ({ y: 0, tilt: 0, roll: 0, hip: 13, back: 4, pitch: 6 + Math.max(0, a.look.slump), side: 0, twist: 0, headPitch: a.look.slump * .5, footL: [-13, 6, 25], footR: [13, 6, 30], knees: 1, heel: 0, hl: [28, 18, 22], hr: [28, 18, 22] }),
+  seat: a => a.look.manner === 'drill'
+    ? { tilt: 0, roll: 0, hip: 42, back: 0, pitch: -3, side: 0, twist: 0, headPitch: 0, headRoll: 0, footL: [6, 4, 32], footR: [-6, 4, 32], knees: 0, heel: 0, hl: [9, 46, 30], hr: [9, 46, 30] }
+    : a.look.manner === 'limp'
+    // slid down until the head is almost where the back should be
+    ? { tilt: 0, roll: 0, hip: 40, back: -8, pitch: -20, side: 5, twist: 0, headPitch: 32, headRoll: -10, footL: [20, 4, 58], footR: [-15, 4, 52], knees: .3, heel: 0, hl: [30, 30, 0], hr: [30, 30, 0] }
+    : ({ tilt: 0, roll: 0, hip: 42, back: 0, pitch: 4 + Math.max(0, a.look.slump), side: 0, twist: 0, headPitch: a.look.slump * .5, footL: [12, 4, 32], footR: [-12, 4, 32], knees: .25, heel: 0, hl: [14, 46, 24], hr: [14, 46, 24] }),
   kneel: () => ({ tilt: 0, roll: 0, hip: 37, back: 0, pitch: 4, side: 0, twist: 0, headPitch: 0, footL: [12, 4, 22], footR: [-11, 5, -30], knees: .1, heel: 0 }),
-  lie: () => ({ y: 0, tilt: -90, roll: 0, hip: 72, back: 0, pitch: 0, side: 0, twist: 0, headPitch: 0, headYaw: 0, footL: [10, 4, 0], footR: [-10, 4, 0], knees: .15, hl: 'side', hr: 'side' }),
+  lie: a => a.look.manner === 'limp' ? { y: 0, tilt: -90, roll: 0, hip: 72, back: 0, pitch: 0, side: 0, twist: 0, headPitch: 0, headYaw: 14, headRoll: 0, footL: [12, 30, 0], footR: [-16, 4, 0], knees: .1, hl: [38, 142, 0], hr: 'belly' }
+    : ({ y: 0, tilt: -90, roll: 0, hip: 72, back: 0, pitch: 0, side: 0, twist: 0, headPitch: 0, headYaw: 0, footL: [10, 4, 0], footR: [-10, 4, 0], knees: .15, hl: 'side', hr: 'side' }),
   prone: () => ({ y: 0, tilt: 90, roll: 0, hip: 72, back: 0, pitch: 0, side: 0, twist: 0, headPitch: -45, headYaw: 0, footL: [10, 4, 0], footR: [-10, 4, 0], hl: [24, 104, 14], hr: [24, 104, 14] }),
+  flop: a => ({ hl: a.hl, hr: a.hr }), // however they fell
   allfours: () => ({ y: 0, tilt: 0, roll: 0, hip: 38, back: 26, pitch: 84, side: 0, twist: 0, headPitch: -50, footL: [10, 5, -52], footR: [-10, 5, -52], knees: 0, hl: [17, 6, 14], hr: [17, 6, 14] }),
 };
 
@@ -168,6 +190,9 @@ export class Clip {
   private spots: Record<string, { x: number; z: number; flip: number; mover?: PropKey[] }> = {};
   private insets: Inset[] = [];
   private board: Mark<string>[] = [];
+  /** When a corner of the mat is off the floor. */
+  private lifted: Mark<number>[] = [];
+  private clockGone = Infinity;
   private box: [number, number] = [0, 0];
   private tall = 232;
   private signs: Record<string, string> = {};
@@ -184,7 +209,7 @@ export class Clip {
   }
 
   private build(scene: Scene, pace: number): void {
-    this.things = {}; this.spots = {}; this.insets = []; this.board = []; this.signs = {}; this.cutAt = Infinity; this.sled = undefined; this.missing.length = 0;
+    this.things = {}; this.spots = {}; this.insets = []; this.board = []; this.signs = {}; this.cutAt = Infinity; this.sled = undefined; this.lifted = []; this.clockGone = Infinity; this.missing.length = 0;
     const look = (c: CharacterId): Look => ({ ...LOOKS[c], tempo: LOOKS[c].tempo * pace });
     const seen = scene.steps.flatMap(s => [s.who, s.to]).filter((n): n is string => !!n && PARTNERS.includes(n));
     const cast = scene.cast.filter(c => seen.includes(c)).concat(seen.filter(c => !scene.cast.includes(c as CharacterId)).filter((c, i, l) => l.indexOf(c) === i) as CharacterId[]);
@@ -260,6 +285,7 @@ export class Clip {
     if (name === 'right') return { x: (a?.pose.x ?? 0) + 70, z: 0, reach: 0, yaw: 90 };
     if (name === 'center') return { x: 0, z: 10, reach: 0 };
     if (name === 'home') return { x: a?.home ?? 0, z: 0, reach: 0, yaw: 0 };
+    if (name === 'wall_clock' && !this.things[name]) name = 'clock'; // still on its nail
     if (name === 'floor') return { x: a?.pose.x ?? 0, z: 30, reach: 0 };
     const other = this.actors.find(x => x.id === name);
     if (other) return { x: other.pose.x, z: other.pose.z, reach: 72 };
@@ -290,21 +316,38 @@ export class Clip {
     this.descend(a, x);
     const dx = x - a.pose.x, dz = z - a.pose.z, dist = Math.hypot(dx, dz * .6);
     if (dist < 8) return;
-    const run = how === 'fast', sneak = how === 'sneaky', tired = how === 'tired';
-    const speed = run ? 190 : sneak ? 48 : tired ? 58 : 92, d = d0 || clamp(dist / speed, .4, 2.6) * Math.sqrt(a.look.tempo);
-    const yaw = Math.abs(dx) < 10 ? (dz > 0 ? 0 : 180) : Math.sign(dx) * 90, steps = Math.max(1, Math.round(dist / (run ? 46 : sneak ? 24 : 34)));
-    const stride = run ? 26 : sneak ? 15 : 18, lift = run ? 16 : sneak ? 20 : tired ? 3 : 8, free = { l: a.hl === 'side', r: a.hr === 'side' };
-    a.turnTo(yaw, .22);
-    a.to(d, { x, z, pitch: run ? 16 : sneak ? 14 : tired ? 20 : a.look.slump * .7 + 3, ...(sneak ? { hl: 'chest', hr: 'chest' } : {}) }, {
+    const run = how === 'fast', sneak = how === 'sneaky', tired = how === 'tired', heel = how === 'heel', stiff = how === 'stiff', away = how === 'back', own = !run && !sneak && !tired && !heel && !stiff;
+    const drill = own && a.look.manner === 'drill', limp = (own || tired) && a.look.manner === 'limp';
+    const speed = run ? 190 : sneak ? 48 : tired ? 58 : heel ? 40 : stiff ? 60 : limp ? 72 : away ? 66 : 92, d = d0 || clamp(dist / speed, .4, 2.6) * Math.sqrt(a.look.tempo);
+    const yaw = (Math.abs(dx) < 10 ? (dz > 0 ? 0 : 180) : Math.sign(dx) * 90) + (away ? 180 : 0), steps = Math.max(1, Math.round(dist / (run ? 46 : sneak || heel ? 24 : limp ? 27 : 34)));
+    const stride = (run ? 26 : sneak ? 15 : heel ? 12 : stiff ? 15 : limp ? 14 : drill ? 21 : 18) * (away ? -1 : 1), lift = run ? 16 : sneak ? 20 : heel ? 9 : stiff ? 5 : limp ? 1 : tired ? 3 : drill ? 27 : 8, free = { l: a.hl === 'side', r: a.hr === 'side' }, apart = heel ? 1.5 : drill ? 6 : 9;
+    a.turnTo(Math.abs(yaw) > 180 ? yaw - 360 * Math.sign(yaw) : yaw, .22);
+    a.to(d, { x, z, pitch: run ? 16 : sneak ? 14 : tired ? 20 : limp ? 17 : drill || stiff ? -3 : a.look.slump * .7 + 3, ...(sneak ? { hl: 'chest', hr: 'chest' } : heel ? { hl: 'out', hr: 'out', headPitch: 26 } : limp ? { headPitch: 22 } : {}), ...(stiff ? { hip: 73, back: 0, headPitch: 0 } : {}) }, {
       raw: true, ease: 0, extra: (u, _t, p) => {
         const f = u * steps * Math.PI, soft = Math.min(1, Math.sin(Math.PI * u) * 2.2);
-        p.footL = [9, 4 + Math.max(0, -Math.sin(f)) * lift * soft, Math.cos(f) * stride * soft]; p.footR = [-9, 4 + Math.max(0, Math.sin(f)) * lift * soft, -Math.cos(f) * stride * soft];
-        p.hip -= (2 + Math.abs(Math.cos(f)) * 3) * soft; if (run) p.y += Math.abs(Math.sin(f)) * 7 * soft; if (sneak) p.heel = 1;
-        if (free.l && !sneak) p.handL[2] += -Math.cos(f) * (run ? 26 : 15) * soft; if (free.r && !sneak) p.handR[2] += Math.cos(f) * (run ? 26 : 15) * soft;
+        p.footL = [apart, 4 + Math.max(0, -Math.sin(f)) * lift * soft, Math.cos(f) * stride * soft]; p.footR = [-apart, 4 + Math.max(0, Math.sin(f)) * lift * soft, -Math.cos(f) * stride * soft];
+        // a knee that comes up brings the foot up under it
+        if (drill) { p.footL[2] += Math.max(0, -Math.sin(f)) * 10 * soft; p.footR[2] += Math.max(0, Math.sin(f)) * 10 * soft; }
+        if (stiff) { p.side += Math.sin(f) * 9 * soft; p.hip += 2 * soft; } else p.hip -= (drill ? 1 : limp ? 6 : 2 + Math.abs(Math.cos(f)) * 3) * soft;
+        if (limp) { p.side += Math.sin(f) * 6 * soft; p.headRoll += Math.sin(f) * 5 * soft; } if (run) p.y += Math.abs(Math.sin(f)) * 7 * soft; if (sneak) p.heel = 1;
+        const swing = run ? 26 : drill ? 32 : limp || stiff ? 3 : 15;
+        if (free.l && !sneak && !heel) p.handL[2] += -Math.cos(f) * swing * soft + (limp ? 9 * soft : 0); if (free.r && !sneak && !heel) p.handR[2] += Math.cos(f) * swing * soft + (limp ? 9 * soft : 0);
+        if (drill) { p.handL[1] += Math.abs(Math.cos(f)) * 7 * soft; p.handR[1] += Math.abs(Math.cos(f)) * 7 * soft; }
         if (run) { p.handL[1] += 24 * soft; p.handR[1] += 24 * soft; }
       },
     });
-    a.to(.15, { ...a.rest(), ...(sneak ? { hl: 'side', hr: 'side' } : {}) }, { raw: true, ease: 0 });
+    a.to(.15, { ...a.rest(), ...a.feet(), ...(sneak || heel ? { hl: 'side', hr: 'side' } : {}) }, { raw: true, ease: 0 });
+    if (drill) a.to(.09, { heel: 1, hip: 76 }, { raw: true }).to(.09, { heel: 0, hip: 73 }, { raw: true }); // heels together
+  }
+
+  /** Pulls a stool or a box along behind, to wherever it is wanted. */
+  private haul(a: Actor, name: string, target?: string): void {
+    const spot = this.spots[name] ?? this.furnish(name, a), w = target && target !== name ? this.where(target, a) : null, half = SET[name].wide / 2;
+    const end = clamp(w ? (target === 'mat' ? w.x : w.x - (Math.sign(w.x - spot.x) || 1) * (w.reach ? w.reach + half : half + 30)) : spot.x + (spot.x > 0 ? -70 : 70), -140, 140), d = Math.sign(end - spot.x) || 1, gap = half + 26;
+    this.walk(a, spot.x + d * gap, 10); a.turnTo(-90 * d, .25).to(.3, { hip: 56, back: 14, pitch: 38, headPitch: 4, hl: [9, 40, 32], hr: [9, 40, 32] });
+    const far = Math.abs(end - spot.x), t = clamp(far / 50, .6, 2.2), steps = Math.max(1, Math.round(far / 22)); (spot.mover ??= [{ t0: 0, t1: 0, pos: [spot.x, 0, spot.z] }]).push({ t0: a.t, t1: a.t + t, pos: [end, 0, spot.z], wobble: 1 }); spot.x = end;
+    a.to(t, { x: end + d * gap }, { raw: true, ease: 0, extra: (u, _t, p) => { const f = u * steps * Math.PI; p.footL[1] += Math.max(0, Math.sin(f)) * 4; p.footR[1] += Math.max(0, -Math.sin(f)) * 4; p.footL[2] += Math.cos(f) * 10; p.footR[2] -= Math.cos(f) * 10; } });
+    a.to(.35, { ...a.rest(), back: 0, hl: 'side', hr: 'side' });
   }
 
   /** Off the box or podium somebody stands on, before they go anywhere: nobody walks on air. */
@@ -320,7 +363,7 @@ export class Clip {
     if (near && !(SET[name ?? '']?.top && a.pose.y > 4 && Math.abs(a.pose.x - w.x) < 40)) {
       const from = Math.sign(a.pose.x - w.x) || -Math.sign(w.x) || 1, x = w.reach ? w.x + from * w.reach : w.x;
       const z = name === 'user' ? 34 : SET[name ?? '']?.back ? -16 : name === 'away' ? -30 : w.reach ? clamp(w.z, -10, 26) : clamp(w.z, -10, 30);
-      this.walk(a, x, z, how);
+      this.walk(a, x, z, how); if (how === 'back') return;
     }
     a.turnTo(this.facing(a, name));
   }
@@ -330,6 +373,7 @@ export class Clip {
     if (this.sled?.by === a && name !== 'seat') this.sled.t1 = a.t;
     a.leant = false;
     if (name === 'stand' && (a.posture === 'lie' || a.posture === 'prone')) a.to(.45, { ...POSTURES['crouch'](a), tilt: 0, y: 0, hl: 'floorside', hr: 'floorside' });
+    if (name === 'stand' && a.look.manner === 'limp' && ['lie', 'prone', 'sit'].includes(a.posture)) a.to(.4, { hip: 54, back: 16, pitch: 52, side: 0, headPitch: 16, headRoll: 0, footL: [14, 4, 2], footR: [-14, 4, 2], knees: .3, ...(a.holding.both ? {} : { hl: 'knee', ...(a.holding.R ? {} : { hr: 'knee' }) }) }).wait(.15); // in two goes, by way of the knees
     const patch = POSTURES[name](a);
     if ((name === 'lie' || name === 'prone') && Math.abs(Math.sin(a.pose.yaw * DEG)) < .8) { a.turnTo(a.home > 0 ? (name === 'lie' ? 90 : -90) : (name === 'lie' ? -90 : 90), .25); patch.yaw = a.pose.yaw; }
     if ((name === 'lie' || name === 'prone') && this.actors.length > 1 && !more.y && Math.abs(a.pose.x) < 96) { patch.x = Math.sign(a.home || 1) * 100; patch.z = a.home > 0 ? 6 : -14; }
@@ -337,6 +381,9 @@ export class Clip {
     a.to(d, { ...patch, ...(name === 'stand' ? { ...(free(a.hl) ? { hl: 'side' } : {}), ...(free(a.hr) ? { hr: 'side' } : {}) } : { ...(a.holding.L || a.holding.both ? { hl: a.hl } : {}), ...(a.holding.R || a.holding.both ? { hr: a.hr } : {}) }), ...more });
     a.posture = name;
   }
+
+  /** Three quarters round, towards the middle of the picture. */
+  private aside(a: Actor): number { const s = Math.sin(a.pose.yaw * DEG); return 52 * (Math.abs(s) > .5 ? Math.sign(s) : a.home > 0 ? -1 : 1); }
 
   /** Into the seat of the leg press, feet on the plate. */
   private recline(a: Actor): void {
@@ -393,6 +440,9 @@ export class Clip {
   // ---------------------------------------------------------------- what people do
 
   private perform(a: Actor, s: Step): void {
+    if (s.how === 'already') { // that is how the picture opens
+      const t = a.t, first = !a.segs.length; this.perform(a, { ...s, how: undefined }); if (first) { a.segs = []; a.t = t + .35; } return;
+    }
     if (s.obj === 'sign' && s.text) this.signs['sign'] = s.text;
     const how = s.how ?? '', slow = how === 'slow' ? 1.8 : how === 'fast' ? .6 : 1, big = (how === 'big' ? 1.35 : how === 'small' ? .55 : 1) * a.look.size, times = clamp(s.times ?? 0, 0, 8);
     const obj = s.obj && (PROPS[s.obj] || SET[s.obj]) ? s.obj : undefined, prop = obj && PROPS[obj] ? obj : undefined, target = s.to ?? undefined;
@@ -401,17 +451,36 @@ export class Clip {
     const up = () => { if (a.posture !== 'stand') this.posture(a, 'stand'); };
     const shaky: Extra = (_u, t, p) => { const k = Math.sin(t * 46) * 1.5; p.hip += k * .5; p.handL[0] += k; p.handR[0] -= k; p.headRoll += k; p.pitch += k * .6; };
     const extra = how === 'shaky' ? shaky : undefined;
-    const back = (d = .35) => a.to(d, a.posture === 'stand' ? { ...a.rest(), side: 0, twist: 0, headYaw: 0, headRoll: 0, back: 0, knees: .15, ...this.free(a) } : { headYaw: 0, headRoll: 0, side: 0, headPitch: 0, ...this.free(a) });
+    const back = (d = .35) => a.to(d, a.posture === 'stand' ? { side: 0, twist: 0, headYaw: 0, headRoll: 0, ...a.rest(), back: 0, knees: .15, ...this.free(a) } : { headYaw: 0, headRoll: 0, side: 0, headPitch: 0, ...(a.look.manner === 'limp' ? { headPitch: a.pose.headPitch > 0 ? a.pose.headPitch : 14 } : {}), ...this.free(a) });
 
     const big2 = a.holding.both, weight = !!big2 && WEIGHTS.includes(big2);
     a.locked = !!big2 && ONE_THING.includes(s.do);
     if (big2 && !a.locked && !(WITH_IT.includes(s.do) && !weight) && !(s.do === 'train')) { this.setDown(a, big2); up(); }
+    if (prop === 'wall_clock' && !this.things['wall_clock'] && s.do !== 'put_down') { // up on the toes, off its nail
+      up(); this.go(a, 'clock'); a.turnTo(180, .25); a.to(.35 * slow, { hl: 'up', hr: 'up', heel: 1, hip: 75, headPitch: -24 }); this.clockGone = a.t; this.thing(prop, { t0: 0, t1: 0, hidden: true }); this.key(prop, { t0: a.t, t1: a.t, by: a, grip: 'both' }); a.holding.both = prop; a.wait(.25).to(.45, { ...a.rest(), heel: 0, hl: 'desk', hr: 'desk' }); a.turnTo(0);
+      if (['take', 'pick_up'].includes(s.do)) { a.wait(.2); return; }
+    }
     switch (s.do) {
       // ---- getting about
       case 'walk': case 'run': case 'tiptoe': case 'drag': {
         if (prop) this.have(a, prop, 'R');
-        this.go(a, target ?? 'center', s.do === 'run' ? 'fast' : s.do === 'tiptoe' ? 'sneaky' : how); break;
+        if (s.do === 'drag' && obj && SET[obj] && !SET[obj].back) { this.haul(a, obj, target); break; }
+        if (how === 'back' && target && !SET[target]?.back && a.pose.yaw === 0 && Math.abs((this.where(target, a)?.x ?? 0) - a.pose.x) < 40) { this.walk(a, a.pose.x + (a.home > 0 ? 62 : -62), -8, how); break; } // there already: backs off from it
+        this.go(a, target ?? 'center', s.do === 'run' ? 'fast' : s.do === 'tiptoe' ? 'sneaky' : how === 'stuck' ? 'stiff' : how);
+        if (s.do === 'drag' && prop && [...HEAVY, 'plate', 'bag', 'foam_roller'].includes(prop)) { this.setDown(a, prop); up(); } break; // that is where it was wanted
       }
+      case 'pace_out': { // heel to toe, counting
+        up(); const w = this.where(target ?? 'right', a)!, d = Math.sign(w.x - a.pose.x) || 1; if (Math.abs(w.x - a.pose.x) < 70) this.walk(a, w.x - d * 96, clamp(w.z, -10, 26)); this.go(a, target ?? 'right', 'heel'); break; }
+      case 'tread': { // walks and gets nowhere
+        up(); if (target && target !== 'user') { this.go(a, target); if (SET[target]?.back) a.turnTo(180); a.to(.25, { hl: 'wall', hr: 'wall', pitch: 12 }); } else face(); const k0 = a.look.manner === 'drill' ? 26 : a.look.manner === 'limp' ? 5 : 15;
+        a.act(clamp(s.hold ?? 2, 1.2, 4), (u, t, p) => { const f = t * (how === 'slow' ? 5 : 8), k = Math.min(1, Math.sin(Math.PI * u) * 5); p.footL = [p.footL[0], 4 + Math.max(0, -Math.sin(f)) * k0 * k, Math.max(0, -Math.sin(f)) * 16 * k]; p.footR = [p.footR[0], 4 + Math.max(0, Math.sin(f)) * k0 * k, Math.max(0, Math.sin(f)) * 16 * k]; p.hip -= 2 * k; if (a.hl === 'side') p.handL[2] += Math.sin(f) * 22 * k; if (a.hr === 'side') p.handR[2] -= Math.sin(f) * 22 * k; }); s.hold = 0; back(); break; }
+      case 'crawl': { const w = this.where(target ?? 'center', a)!, d = Math.sign(w.x - a.pose.x) || 1, x = w.reach ? w.x - d * (w.reach + 14) : w.x; if (Math.abs(a.pose.tilt) > 45) this.posture(a, 'crouch', .4); a.turnTo(90 * d, .25); this.posture(a, 'allfours', .5);
+        const far = Math.max(24, Math.abs(x - a.pose.x)); a.to(clamp(far / 48, .7, 2.6), { x: a.pose.x + d * far, z: clamp(w.z, -10, 24) }, { raw: true, ease: 0, extra: (u, t, p) => { const f = t * 7, k = Math.min(1, Math.sin(Math.PI * u) * 4), l = Math.sin(f) * 13 * k; p.handL[2] += l; p.handR[2] -= l; p.handL[1] += Math.max(0, Math.cos(f)) * 7 * k; p.handR[1] += Math.max(0, -Math.cos(f)) * 7 * k; p.footL[2] -= l; p.footR[2] += l; p.side += Math.sin(f) * 5 * k; } }); break; }
+      case 'scoot': { // gets there without getting up
+        const w = this.where(target ?? 'center', a)!, d = Math.sign(w.x - a.pose.x) || 1, far = Math.max(20, Math.abs(w.x - a.pose.x) - (w.reach ? w.reach * .8 : 0)), n = clamp(Math.round(far / 20), 2, 6); if (!['sit', 'seat'].includes(a.posture)) this.posture(a, 'sit', .55 * slow);
+        a.to(.3, { yaw: 52 * d, headYaw: 0, ...(a.locked ? {} : { hl: 'floorside', hr: 'floorside' }) });
+        for (let i = 0; i < n; i++) a.to(.2, { footL: [a.pose.footL[0], a.pose.footL[1], a.pose.footL[2] + 6], footR: [a.pose.footR[0], a.pose.footR[1], a.pose.footR[2] + 6], pitch: a.pose.pitch + 10 }, { raw: true, ease: 0 }).to(.24, { x: a.pose.x + d * far / n, footL: [a.pose.footL[0], a.pose.footL[1], a.pose.footL[2] - 6], footR: [a.pose.footR[0], a.pose.footR[1], a.pose.footR[2] - 6], pitch: a.pose.pitch - 10 }, { raw: true, ease: 0, extra: (u, _t, p) => { p.hip += Math.sin(Math.PI * u) * 6; } });
+        a.to(.2, this.free(a)); break; }
       case 'turn': face(); if (!target) a.turnTo(a.pose.yaw + 180); break;
       case 'spin': up(); a.to(.75 * slow, { yaw: a.pose.yaw + 360 * (times || 1), hl: 'out', hr: 'out' }, { ease: 0, extra: shuffle }); back(); break;
       case 'jump': { up(); const w = target && target !== 'user' ? this.where(target, a) : null, top = SET[target ?? '']?.top ?? 0;
@@ -438,15 +507,35 @@ export class Clip {
         this.posture(a, 'stand', (s.do === 'get_up' ? .7 : .5) * slow); face(); break;
       case 'sit': {
         const on = [target, obj].find(n => n && SET[n]?.top);
-        if (on) { const w = this.where(on, a)!; if (Math.abs(w.x - a.pose.x) > 12) this.walk(a, w.x, w.z + 8, how); a.turnTo(0); this.posture(a, 'seat', .5 * slow, { y: (SET[on].top ?? 38) - 36, footL: [12, 40 - (SET[on].top ?? 38), 32], footR: [-12, 40 - (SET[on].top ?? 38), 32] }); }
-        else { if (target && target !== 'floor') this.go(a, target, how); if (prop) { this.under(a, prop); } if (prop === 'ball') this.posture(a, 'seat', .5 * slow, { y: 16, footL: [12, -12, 32], footR: [-12, -12, 32] }); else this.posture(a, 'sit', .55 * slow, prop ? { y: 9 } : {}); }
+        if (on) { const w = this.where(on, a)!; if (Math.abs(w.x - a.pose.x) > 12) this.walk(a, w.x, w.z + 8, how); const low = 40 - (SET[on].top ?? 38), f = (POSTURES['seat'](a) as Pose); a.turnTo(a.look.manner ? this.aside(a) : 0); this.posture(a, 'seat', .5 * slow, { y: -low + 4, footL: [f.footL[0], low, f.footL[2]], footR: [f.footR[0], low, f.footR[2]] }); }
+        else { if (target && target !== 'floor') this.go(a, target, how); if (a.look.manner) a.turnTo(this.aside(a)); if (prop) { this.under(a, prop); } if (prop === 'ball') this.posture(a, 'seat', .5 * slow, { y: 16, footL: [12, -12, 32], footR: [-12, -12, 32] }); else this.posture(a, 'sit', .55 * slow, prop ? { y: 9 } : {}); }
         break; }
       case 'lie': if (target === 'legpress') { this.recline(a); break; } {
         const on = [target, obj].find(n => n === 'bench'); up();
         if (on) { const w = this.where(on, a)!; this.walk(a, w.x, w.z + 8); a.turnTo(90); this.posture(a, 'lie', .6 * slow, { y: 34, footL: [13, 32, -34], footR: [-13, 32, -34] }); }
-        else this.posture(a, how === 'face_down' || s.how === 'front' ? 'prone' : 'lie', .7 * slow);
+        else this.posture(a, how === 'face_down' || s.how === 'front' ? 'prone' : 'lie', .7 * slow, how === 'big' ? { footL: [48, 12, 0], footR: [-48, 12, 0], hl: [74, 134, 0], hr: [74, 134, 0], headYaw: 0 } : {});
         break; }
       case 'crouch': up(); if (target) this.go(a, target, how, !!this.where(target, a)?.reach); this.posture(a, 'crouch', .45 * slow, prop && PROPS[prop] ? {} : {}); break;
+      case 'attention': up(); a.turnTo(target && target !== 'user' ? this.facing(a, target) : 0, .25); a.to(.18, { heel: 1, hip: 76, pitch: -4, headPitch: -4, side: 0, headRoll: 0, back: 0, footL: [5, 4, 0], footR: [-5, 4, 0], ...this.free(a) }, { raw: true }).to(.09, { heel: 0, hip: 73 }, { raw: true }); a.fx.push({ t0: a.t, t1: a.t + .3, v: 'shake' }); a.wait(clamp(s.hold ?? .9, .5, 4)); s.hold = 0; break;
+      case 'curl_up': if (a.posture !== 'sit') this.posture(a, 'sit', .4); a.to(.4 * slow, { hip: 13, back: 4, pitch: 44, side: 0, headPitch: 34, headRoll: 0, footL: [8, 5, 24], footR: [-8, 5, 24], knees: 0, hl: [5, 34, 38], hr: [5, 34, 38] }).wait(clamp(s.hold ?? .9, .5, 4)); s.hold = 0; break;
+      case 'flop': { // folded over it like a towel
+        const on = [target, obj].find(n => n && (SET[n]?.top || n === 'ball')) ?? 'bench', top = SET[on]?.top ?? 54; if (top < 32) { this.go(a, on); a.turnTo(90); this.posture(a, 'prone', .5); break; } up(); const w = this.where(on, a)!, d = Math.sign(w.x - a.pose.x) || (a.home > 0 ? -1 : 1); this.walk(a, w.x - d * 34, clamp(w.z, -4, 8) + 6); a.turnTo(90 * d, .25);
+        a.to(.3, { hip: 62, pitch: 40 }).to(.4 * slow, { x: w.x - d * 20, hip: top + 22, back: -6, pitch: 122, headPitch: 26, footL: [13, 4, -22], footR: [-13, 4, -26], heel: .6, hl: [16, Math.max(8, top - 26), 50], hr: [16, Math.max(8, top - 26), 46], side: 0, headRoll: 0 }, { ease: 0 }); a.posture = 'flop'; a.act(.5, (u, t, p) => { p.handL[2] += Math.sin(t * 9) * 5 * (1 - u); p.handR[2] += Math.sin(t * 9 + 1) * 5 * (1 - u); }); break; }
+      case 'slide_down': { // down along something until sitting
+        const w = target ? this.where(target, a) : null; if (w) { this.go(a, target); const d = Math.sign(a.pose.x - w.x) || 1; if (SET[target!]?.back) a.to(.3, { z: Math.min(a.pose.z, w.z + 14) }); else a.to(.25, { x: w.x + d * Math.max(26, (SET[target!]?.wide ?? 30) / 2 + 10) }); a.turnTo(SET[target!]?.back ? 0 : 52 * d); } else up();
+        a.to(.3, { pitch: -8, headPitch: 6, ...this.free(a) }).to(.9 * slow, { ...POSTURES['sit'](a), pitch: -6, yaw: a.look.manner ? 52 * (Math.sign(Math.sin(a.pose.yaw * DEG)) || (a.home > 0 ? -1 : 1)) : a.pose.yaw, ...(a.locked ? { hl: a.hl, hr: a.hr } : { hl: [30, 10, 8], hr: [30, 10, 8] }) }, { ease: 0 }); a.posture = 'sit'; break; }
+      case 'feet_up': { // on the floor, legs up on something
+        const on = target && SET[target]?.top ? target : 'box', set = SET[on], top = set.top!, w = this.where(on, a)!; up(); const d = Math.sign(w.x - a.pose.x) || 1, x = w.x - d * (set.wide / 2 - 14) + d * 34;
+        this.walk(a, w.x - d * (set.wide / 2 + 26), 14); a.turnTo(90 * d, .25); a.to(.35, { ...POSTURES['crouch'](a), hl: 'floorside', hr: 'floorside' }).to(.5 * slow, { ...POSTURES['lie'](a), x, z: 10, footL: [9, 34, top], footR: [-9, 38, top], knees: 0, hl: [34, 74, -4], hr: [34, 74, -4] }, { ease: 0 }); a.posture = 'lie'; break; }
+      case 'roll_over': { // half a turn about the long axis: on the back becomes on the front
+        if (a.posture !== 'lie' && a.posture !== 'prone') this.posture(a, 'lie', .6); for (let i = 0; i < (times || 1); i++) {
+          const down = a.posture === 'lie', to = down ? 'prone' : 'lie'; a.to(.7 * slow, { roll: 180, headPitch: 0, headYaw: 0, footL: [10, 4, 0], footR: [-10, 4, 0], ...(a.locked ? {} : { hl: 'side', hr: 'side' }), z: a.pose.z + (down ? 8 : -8) }, { ease: 0 });
+          Object.assign(a.pose, { roll: 0, tilt: down ? 90 : -90, yaw: a.pose.yaw + (a.pose.yaw > 0 ? -180 : 180) }); a.resolve(); a.posture = to; const { headPitch = 0, footL, footR, hl, hr } = POSTURES[to](a); a.to(.35, { headPitch, footL: footL!, footR: footR!, ...(a.locked ? {} : { hl, hr }) }); } break; }
+      case 'mimic': { // the same shape as somebody else, one arm not quite
+        const mate = this.actors.find(x => x !== a && (!target || x.id === target)); if (!mate) { this.perform(a, { ...s, do: 'attention' }); break; }
+        up(); const gap = mate.posture === 'stand' ? 104 : 142, off = Math.abs(mate.pose.x - a.pose.x); if (off > gap + 26 || off < gap - 16) this.walk(a, mate.pose.x + (Math.sign(a.pose.x - mate.pose.x) || 1) * gap, a.pose.z); a.turnTo(this.facing(a, mate.id)).wait(.35); a.t = Math.max(a.t, Math.min(mate.t, a.t + 1.2));
+        const q = mate.pose, legs = { hip: q.hip, back: q.back, tilt: q.tilt, y: q.y, footL: [...q.footL] as V3, footR: [...q.footR] as V3, knees: q.knees }; if (Math.abs(q.tilt) < 45) a.turnTo(q.yaw); else { a.turnTo(Math.sign(q.yaw || 1) * 90); }
+        a.to(.7 * slow, { ...legs, pitch: q.pitch, side: q.side, headPitch: q.headPitch, headYaw: q.headYaw, headRoll: q.headRoll, hl: [...q.handL] as V3, hr: [q.handR[0] - 0, q.handR[1] + (q.tilt ? 0 : 16), q.handR[2] + 6].map((v, i) => i ? v : -v) as V3 }); a.posture = mate.posture; a.wait(clamp(s.hold ?? 1, .6, 3)); s.hold = 0; break; }
       case 'kneel': up(); face(); this.posture(a, 'kneel', .5 * slow); break;
       case 'lean': { up(); if (target) this.go(a, target, how); const d = Math.sign(Math.sin(a.pose.yaw * DEG)) || (a.home > 0 ? 1 : -1); a.turnTo(0).to(.45, { side: 12 * d, hip: 72, footL: [10 - 14 * d, 4, 0], footR: [-10 - 14 * d, 4, 4], ...(d > 0 ? { hl: 'out' } : { hr: 'out' }) }); break; }
       // ---- the whole body
@@ -463,7 +552,9 @@ export class Clip {
         const y = this.facing(a, target) - a.pose.yaw, w = target ? this.where(target, a) : null, down = target && PROPS[target] && w ? 22 : target === 'floor' ? 34 : how === 'up' ? -28 : 0;
         a.to(.25 * slow, { headYaw: clamp(((y + 540) % 360) - 180, -75, 75), headPitch: down }); a.wait(.5); break; }
       case 'peek': { const w = this.where(target, a), d = w ? Math.sign(w.x - a.pose.x) || 1 : a.home > 0 ? -1 : 1; if (a.posture === 'stand') a.to(.4 * slow, { side: d * 22 * Math.max(.8, big), headYaw: d * 42, headRoll: 0, twist: d * 14 }).wait(.7).to(.18, { side: 0, headYaw: -d * 35, twist: 0, headPitch: -10 }); else a.to(.35 * slow, { headYaw: d * 60, side: d * 10 }).wait(.6).to(.15, { headYaw: -d * 30, side: 0 }); break; }
-      case 'stretch': up(); a.to(.6 * slow, { hl: 'up', hr: 'up', pitch: -8, headPitch: -14, heel: 1, hip: 75 }, { ease: 0 }).to(.6, { side: 18 }, { ease: 0 }).to(.8, { side: -18 }, { ease: 0 }); back(.5); break;
+      case 'stretch': if (a.posture !== 'stand') { // where they are
+          a.to(.6 * slow, a.posture === 'lie' ? { hl: [74, 134, 0], hr: [74, 134, 0], footL: [48, 12, 0], footR: [-48, 12, 0] } : { hl: 'up', hr: 'up', pitch: -8, headPitch: -14 }, { ease: 0 }).wait(clamp(s.hold ?? .9, .5, 4)); s.hold = 0; if (a.posture !== 'lie') back(.5); break;
+        } up(); a.to(.6 * slow, { hl: 'up', hr: 'up', pitch: -8, headPitch: -14, heel: 1, hip: 75 }, { ease: 0 }).to(.6, { side: 18 }, { ease: 0 }).to(.8, { side: -18 }, { ease: 0 }); back(.5); break;
       case 'tremble': a.act(clamp(s.hold ?? 1.4, .6, 4), shaky); s.hold = 0; break;
       case 'sway': a.act(1.8, (u, t, p) => { p.side += Math.sin(t * 3.5) * 12 * Math.sin(Math.PI * u); p.headRoll -= Math.sin(t * 3.5) * 8; }); break;
       case 'shrug': a.to(.22, { hl: [44, 92, 22], hr: [44, 92, 22], headRoll: 10 }).wait(.55); back(); break;
@@ -501,6 +592,28 @@ export class Clip {
       case 'salute': up(); face(); a.to(.2, { hr: 'brow', pitch: -4, hip: 74, hl: a.holding.L ? a.hl : 'side' }).wait(.8); back(); break;
       case 'flex': up(); a.turnTo(0).to(.35, { hl: [34, 126, 4], hr: [34, 126, 4], pitch: -4 }).wait(.9); back(); break;
       case 'cheer': up(); face(); a.to(.2, { hl: 'upout', hr: 'upout', pitch: -5 }).act(.9, (_u, t, p) => { p.y += Math.abs(Math.sin(t * 9)) * 11 * big; }); back(); break;
+      case 'yawn': a.faces.push({ t0: a.t, t1: a.t + 1.7, v: 'shut' }); a.talk.push({ t0: a.t + .25, t1: a.t + 1.4, v: 1.2 }); a.to(.45, { headPitch: -20, pitch: a.posture === 'stand' ? -8 : a.pose.pitch - 6, ...(a.holding.R || a.holding.both ? {} : { hr: 'mouth' }), ...(a.holding.L || a.holding.both || Math.abs(a.pose.tilt) > 45 ? {} : { hl: 'up' }) }, { ease: 0 }).wait(1).to(.5, { headPitch: 14, ...this.free(a) }, { ease: 0 }); back(); break;
+      case 'arms_out': a.turnTo(a.look.manner && a.posture === 'sit' ? a.pose.yaw : 0); a.to(.4 * slow, { hl: 'out', hr: 'out', ...(a.posture === 'stand' ? { pitch: 0, side: 0 } : {}) }); for (let i = 0; i < times; i++) a.to(.3, { headYaw: i % 2 ? -58 : 58 }).wait(.3); if (times) a.to(.25, { headYaw: 0 }); a.wait(clamp(s.hold ?? .8, .3, 4)); s.hold = 0; break;
+      case 'hold_knees': up(); a.to(.35 * slow, { hip: 60, back: 15, pitch: 44, side: 0, headPitch: -18, headRoll: 0, knees: .1, hl: [11, 40, 14], hr: [11, 40, 14] }).wait(clamp(s.hold ?? .9, .4, 4)); s.hold = 0; break;
+      case 'tense': a.to(.3, { ...(a.posture === 'stand' ? { hip: 71, pitch: 4, side: 0 } : {}), headPitch: 6, headRoll: 0, ...(a.locked || a.holding.both ? {} : { hl: [19, a.pose.hip + 30, 20], ...(a.holding.R ? {} : { hr: [19, a.pose.hip + 30, 20] }) }) }).act(clamp(s.hold ?? 1.6, .8, 4), (_u, t, p) => { const k = Math.sin(t * 52) * .9; p.handL[0] += k; p.handR[0] += k; p.headRoll += k; p.hip += k * .4; }); s.hold = 0; break;
+      case 'embrace': { if (target) face(); const y = a.pose.hip; a.to(.4 * slow, { hl: [-3, y + 22, 40], hr: [-3, y + 30, 40], headPitch: 10 }).act(clamp(s.hold ?? 1.2, .6, 4), (_u, t, p) => { p.side += Math.sin(t * 2.6) * 3; }); s.hold = 0; break; }
+      case 'fist_pump': face(); a.to(.18, { hr: [15, a.pose.hip + 46, 30] }, { raw: true }).to(.12, { hr: [15, a.pose.hip + 18, 16], pitch: a.pose.pitch + 5 }, { raw: true }).wait(.35); back(.25); break;
+      case 'on_lap': if (prop) { if (!['sit', 'seat', 'lie'].includes(a.posture)) { this.have(a, prop, 'both'); a.locked = true; this.posture(a, 'sit', .5); a.locked = false; } else this.have(a, prop, 'both'); this.open(prop, a.t); a.to(.3, { hl: 'desk', hr: 'desk' }); this.key(prop, { t0: a.t, t1: a.t + .25, by: a, grip: 'lap' }); this.let(prop); a.holding.lap = prop; a.to(.3, { ...this.free(a), headPitch: 20 }); } break;
+      case 'raise_hand': face(); a.to(.25, { hr: 'up', ...(a.holding.L || a.holding.both ? {} : { hl: a.posture === 'stand' ? 'side' : a.hl }), pitch: a.posture === 'stand' ? -3 : a.pose.pitch, side: 0, headRoll: 0 }).wait(clamp(s.hold ?? 1, .6, 4)); s.hold = 0; back(); break;
+      case 'pockets': face(); a.to(.35, { hl: 'pocket', hr: 'pocket', ...(a.posture === 'stand' ? { pitch: Math.max(6, a.look.slump * .8), headPitch: 6 } : {}) }).wait(.6); break;
+      case 'pat_down': { a.turnTo(0); const y = 6; a.to(.2, { hl: [22, a.pose.hip + y, 8], hr: [22, a.pose.hip + y, 8], headPitch: 20 }); for (let i = 0; i < (times || 3); i++) a.to(.1, { hl: [30, a.pose.hip + y, 10], hr: [30, a.pose.hip + y, 10] }, { raw: true }).to(.1, { hl: [18, a.pose.hip + y - (i % 2) * 8, 8], hr: [18, a.pose.hip + y - (i % 2) * 8, 8] }, { raw: true }); a.to(.3, { hl: [32, 78, 24], hr: [32, 78, 24], headPitch: 14 }).wait(.6); back(); break; }
+      case 'touch': case 'stroke': { const it = target ?? obj, w = this.where(it, a); if (w && it !== 'user') this.go(a, it); const low = !!it && (!!PROPS[it] || (SET[it]?.top ?? 99) < 60 || it === 'mat'), rack = it === 'rack'; if (low && a.posture === 'stand') this.posture(a, 'crouch', .4);
+        const y = low ? (SET[it!]?.top ?? 6) + 6 : rack ? 108 : 0, at0: Hand = y ? [12, y, low ? 34 : 30] : 'wall'; a.to(.3 * slow, { hl: at0, hr: at0, ...(low ? { headPitch: 10 } : {}) });
+        if (s.do === 'stroke') { const n = times || 2, wide = rack ? 34 : 24; a.act(1.05 * n * Math.min(1.4, slow), (u, _t, p) => { const k = Math.sin(u * n * Math.PI * 2) * wide; p.handL[0] += k; p.handR[0] += k; p.twist += k * .35; p.side += k * .18; }); } else { a.wait(clamp(s.hold ?? 1, .5, 4)); s.hold = 0; } if (a.posture === 'stand') back(); break; }
+      case 'listen': { const it = target ?? obj; if (it && it !== 'user') this.go(a, it); const low = !!it && (!!PROPS[it] || (SET[it]?.top ?? 99) < 60 || it === 'floor' || it === 'mat'), side = Math.sign(Math.sin(a.pose.yaw * DEG)) || 1; if (low) { if (Math.abs(a.pose.yaw) < 40) a.turnTo(66 * side); this.posture(a, 'allfours', .5); }
+        a.to(.4 * slow, low ? { pitch: it && SET[it]?.top ? 74 : 100, headRoll: 24 * side, headPitch: -4 } : { pitch: 12, back: 0, headRoll: 26 * side, headPitch: 0, hl: 'ear' }).wait(clamp(s.hold ?? 1.3, .8, 4)); s.hold = 0; a.to(.3, low ? { headRoll: 0, pitch: 84 } : { headRoll: 0, pitch: 4, headPitch: 0, back: 0, ...this.free(a) }); break; }
+      case 'reach': { // as far as the arm goes, and it is not enough
+        const it = target ?? prop, w = this.where(it, a), lying = Math.abs(a.pose.tilt) > 45; if (w && it !== 'user' && !lying) { const d = Math.sign(w.x - a.pose.x) || 1; if (a.posture === 'stand' && Math.abs(w.x - a.pose.x) > 120) this.walk(a, w.x - d * 96, a.pose.z); a.turnTo(a.look.manner && a.posture === 'sit' ? 52 * d : Math.abs(w.x - a.pose.x) < 6 ? 0 : 80 * d); } else if (!lying) face();
+        const high = how === 'up' || it === 'clock'; a.to(.5 * slow, high ? { hr: 'up', heel: a.posture === 'stand' ? 1 : a.pose.heel, headPitch: -22, side: 8 } : lying ? (w && (w.x - a.pose.x) * Math.sin(a.pose.yaw * DEG) * -Math.sign(a.pose.tilt) > 0 ? { pitch: 22, headPitch: 14, hr: [6, 52, 46] } : { hr: [14, 172, 14] }) : { hr: [2, a.pose.hip + 30, 66], pitch: a.pose.pitch + 26, headPitch: -10 }).act(clamp(s.hold ?? 1.2, .8, 4), (_u, t, p) => { const k = Math.sin(t * 9) * 4; p.handR[1] += k * .5; p.handR[2] += k; }); s.hold = 0; a.to(.4, { ...a.rest(), heel: 0, headPitch: 12, ...this.free(a) }); break; }
+      case 'tap_foot': if (!['stand', 'seat', 'sit'].includes(a.posture)) up(); a.act(clamp(s.hold ?? (times ? times * .4 : 1.6), .8, 4), (_u, t, p) => { const k = Math.max(0, Math.sin(t * (how === 'slow' ? 9 : 15))); p.footR[1] += k * 9; p.footR[2] += 3; }); s.hold = 0; break;
+      case 'rest_head': { const w = target && target !== 'user' ? this.where(target, a) : null; if (w) { if (a.posture === 'stand') this.go(a, target); const d = Math.sign(w.x - a.pose.x) || 1; const behind = a.posture !== 'stand' && Math.sin(a.pose.yaw * DEG) * d < -.5; if (a.posture === 'stand') a.turnTo(20 * d); a.to(.6 * slow, behind ? { headPitch: -20, pitch: a.pose.pitch - 6, headRoll: 0 } : { side: d * 12, headRoll: d * 16, headPitch: 10 }, { ease: 0 }); } else a.to(.45 * slow, { hr: 'cheek', headRoll: -20, headPitch: 12, pitch: a.pose.pitch + 8 }, { ease: 0 }); a.wait(clamp(s.hold ?? 1, .6, 4)); s.hold = 0; break; }
+      case 'look_under': { const it = target ?? obj ?? 'mat'; up(); this.go(a, it); const w = this.where(it, a)!, d = Math.sign(w.x - a.pose.x) || 1; if (it === 'mat') this.walk(a, w.x - 56, 12); a.turnTo(it === 'mat' ? 62 : 72 * d); this.posture(a, 'allfours', .45 * slow, { hip: 40, pitch: 78, headPitch: -8, hr: it === 'mat' ? [2, 8, 42] : [17, 6, 14] });
+        if (it === 'mat') { this.lifted.push({ t0: a.t, t1: a.t + 1.6, v: 1 }); a.to(.35, { hr: [2, 34, 44] }, { raw: true }).wait(.3).to(.35, { headRoll: 16, headPitch: 14 }).wait(.6).to(.3, { hr: 'floor', headRoll: 0 }, { raw: true }); } else a.to(.35, { pitch: 98, headPitch: 6, headRoll: 18 }).wait(1.1).to(.3, { pitch: 80, headRoll: 0 }); break; }
       case 'think': a.to(.3, { hr: 'chin', hl: 'cross', headPitch: 8, headRoll: 8 }).wait(1.1); break;
       case 'scratch_head': a.to(.25, { hr: 'nape', headRoll: 8, headPitch: 6 }).act(.9, (_u, t, p) => { p.handR[1] += Math.sin(t * 20) * 3; }); back(); break;
       case 'count': { const n = times || (a.repeats ? 1 : 3); a.to(.25, { hr: [16, 100, 34], hl: a.holding.L ? a.hl : 'belly', headPitch: 4 }); a.counted = a.lastDid === 'count' ? a.counted : 0; for (let i = 0; i < n; i++) { a.fx.push({ t0: a.t, t1: a.t + .75 * slow, v: `n${Math.min(9, ++a.counted)}` as Fx }); a.to(.18, { hr: [16, 108, 38] }, { raw: true }).to(.57 * slow, { hr: [16, 100, 34] }, { raw: true, ease: 0 }); } break; }
@@ -514,15 +627,18 @@ export class Clip {
           a.to(.25, { pitch: 34, headPitch: 16, hr: 'floor' }); for (let i = 0; i < (times || 2); i++) a.to(.13, { hr: [-6, 24, 30] }, { raw: true }).to(.09, { hr: 'floor' }, { raw: true }); a.wait(.2); a.to(.3, { ...(POSTURES[a.posture]?.(a) ?? {}), pitch: 4, headPitch: 0 }); break;
         } a.to(.2, { hr: target && PROPS[target] ? 'low' : 'fwd' }); for (let i = 0; i < (times || 3); i++) a.to(.09, { hr: target && PROPS[target] ? 'desk' : 'high' }, { raw: true }).to(.09, { hr: target && PROPS[target] ? 'low' : 'fwd' }, { raw: true }); back(); break; }
       // ---- with things
-      case 'pick_up': if (prop) { if (!this.things[prop]) this.where(prop, a); up(); this.have(a, prop, prop === 'banner' || prop === 'laptop' || prop === 'ball' ? 'both' : 'R'); a.to(.2, { hr: 'desk' }); } break;
+      case 'pick_up': if (prop) { if (!this.things[prop]) this.where(prop, a);
+        if (['sit', 'seat'].includes(a.posture) && !big2 && !['banner', 'laptop', 'ball', 'two_dumbbells', 'dumbbell_pile', 'wall_clock'].includes(prop) && !this.last(prop).by && Math.abs((this.where(prop, a)?.x ?? 999) - a.pose.x) < 80) { // within reach of the seat
+          a.to(.4 * slow, { pitch: 48, headPitch: 6, hr: [16, 14, 40] }); this.key(prop, { t0: a.t - .1, t1: a.t + .1, by: a, grip: 'R' }); this.let(prop); a.holding.R = prop; a.to(.35 * slow, { ...POSTURES[a.posture](a), y: a.pose.y, yaw: a.pose.yaw, footL: a.pose.footL, footR: a.pose.footR, hl: a.hl, hr: 'desk' }); break;
+        } up(); this.have(a, prop, ['banner', 'laptop', 'ball', 'two_dumbbells', 'dumbbell_pile', 'wall_clock'].includes(prop) ? 'both' : 'R'); a.to(.2, { hr: 'desk' }); } break;
       case 'put_down': case 'place': if (prop && target === 'legpress') { this.load(a, prop); break; } if (prop) {
         this.have(a, prop, a.holding.both === prop ? 'both' : 'R'); const w = target ? this.where(target, a) : null, set = target && SET[target]; if (w && w.reach) this.go(a, target);
         const top = set && SET[target!].top ? SET[target!].top! : 0, stand = a.posture === 'stand', beside = !!w && !!set && !w.reach && top > 20 && stand, d = beside ? Math.sign(w!.x - a.pose.x) || (a.home > 0 ? -1 : 1) : 0;
         if (beside) { this.walk(a, w!.x - d * 64, 4); a.turnTo(70 * d); } // stands beside it, or their legs hide what is on it
-        const p: V3 = w && target !== 'user' && target !== 'floor' ? (PARTNERS.includes(target!) ? [w.x - Math.sign(w.x - a.pose.x) * 30, 0, w.z + 22] : [w.x - d * 26, 0, w.z + (top ? 2 : 8)]) : this.ahead(a, 30);
+        const p: V3 = w && target !== 'user' && target !== 'floor' ? (PARTNERS.includes(target!) ? [w.x - Math.sign(w.x - a.pose.x) * 30, 0, w.z + 22] : [w.x - d * (target === 'podium' ? 8 : 26), 0, w.z + (top ? 2 : 8)]) : this.ahead(a, 30); if (prop === 'wall_clock' && !w?.reach && Math.abs(Math.sin(a.pose.yaw * DEG)) < .5) p[0] += a.home > 0 ? 38 : -38; // as wide as they are
         if (stand && top < 20) a.to(.45 * slow, { hip: 36, back: 14, pitch: 46, hr: 'floor', hl: 'knee', knees: .3 }); else a.to(.35 * slow, { hr: top ? 'low' : 'floor' });
         a.t = this.land(prop, a.t, [p[0], PROPS[prop].foot + top, p[2]], { d: .16, rot: 0 }); if (s.do === 'place') a.to(.18, { hr: stand ? 'floor' : 'low' }); if (stand) a.to(.4, { ...a.rest(), back: 0, knees: .15, hl: 'side', hr: 'side' }); else a.to(.25, POSTURES[a.posture]?.(a) ?? {}); break; } break;
-      case 'hold': case 'hug': if (prop) { const both = s.do === 'hug' || ['banner', 'laptop', 'foam_roller', 'cushion', 'plate', 'ball', 'bag'].includes(prop); this.have(a, prop, both ? 'both' : 'R'); a.to(.3, both ? { hl: s.do === 'hug' ? 'cross' : 'desk', hr: s.do === 'hug' ? 'cross' : 'desk' } : { hr: 'desk' }).wait(.4); } break;
+      case 'hold': case 'hug': if (prop) { const both = s.do === 'hug' || ['banner', 'laptop', 'foam_roller', 'cushion', 'plate', 'ball', 'bag', 'two_dumbbells', 'dumbbell_pile', 'wall_clock'].includes(prop); this.have(a, prop, both ? 'both' : 'R'); a.to(.3, both ? { hl: s.do === 'hug' ? 'cross' : 'desk', hr: s.do === 'hug' ? 'cross' : 'desk' } : { hr: 'desk' }).wait(.4); } break;
       case 'show': case 'raise': if (prop) { const both = ['banner', 'laptop', 'plate', 'foam_roller', 'ball', 'sign'].includes(prop) || s.do === 'raise' && prop === 'trophy'; this.have(a, prop, both ? 'both' : 'R'); face(); if (!target) a.turnTo(0); a.to(.35 * slow, s.do === 'raise' ? { hl: both ? 'up' : a.hl, hr: 'up', pitch: -4, headPitch: -12 } : { hl: both ? 'fwd' : a.hl, hr: 'fwd' }); this.write(prop, s.text, a.t - .1); a.wait(s.text ? 1.8 : .8); } break;
       case 'give': if (prop) { this.have(a, prop, 'R'); const other = this.actors.find(x => x.id === target && x !== a); if (other) this.go(a, target); else a.turnTo(0); a.to(.35 * slow, { hr: 'fwd', hl: 'fwd', pitch: 12 }); if (other) { other.t = Math.max(other.t, a.t - .3); other.turnTo(this.facing(other, a.id)).to(.3, { hr: 'fwd' }); a.t = other.t = Math.max(a.t, other.t); this.key(prop, { t0: a.t, t1: a.t + .2, by: other, grip: 'R' }); this.let(prop); other.holding.R = prop; other.wait(.2).to(.3, { hr: 'desk' }); a.wait(.25); back(); } else a.wait(1); } break;
       case 'take': if (prop) { const from = this.actors.find(x => x.id === target && x !== a); if (from) { this.have(from, prop); this.go(a, target); a.to(.25, { hr: 'fwd' }); from.t = Math.max(from.t, a.t); this.key(prop, { t0: a.t, t1: a.t + .15, by: a, grip: 'R' }); this.let(prop); a.holding.R = prop; a.to(.25, { hr: 'desk' }); from.to(.25, { hr: 'side' }); } else this.have(a, prop); } break;
@@ -638,15 +754,18 @@ export class Clip {
       }
     };
     const bar = (n: string) => { if (a.holding.both && a.holding.both !== n) this.setDown(a, a.holding.both); if (a.holding.both !== n) { if (this.things[n]) { this.key(n, { t0: a.t, t1: a.t + .1, by: a, grip: 'both' }); this.let(n); } else { const late = n === 'pulley' || a.t > .9; this.thing(n, { t0: 0, t1: 0, by: a, grip: 'both', hidden: late }); if (late) { this.key(n, { t0: a.t, t1: a.t, by: a, grip: 'both' }); } } a.holding.both = n; } };
-    const bells = () => bar('dumbbells'), stand = () => { if (a.posture !== 'stand') this.posture(a, 'stand'); };
+    const clear = () => { for (const h of ['R', 'L'] as const) if (a.holding[h] && !HEAVY.includes(a.holding[h]!)) this.setDown(a, a.holding[h]!); }; // nobody deadlifts with a laptop in one hand
+    const one = () => a.holding.R === 'dumbbell' || a.holding.both === 'dumbbell';
+    const bells = () => { clear(); for (const h of ['R', 'L', 'both'] as const) if (HEAVY.includes(a.holding[h] ?? '')) { this.key(a.holding[h]!, { t0: a.t, t1: a.t, by: a, grip: h, hidden: true }); delete a.holding[h]; } bar('dumbbells'); }, stand = () => { if (a.posture !== 'stand') this.posture(a, 'stand'); };
     switch (kind) {
       case 'squat': case 'goblet_squat': stand(); if (kind === 'squat') bar('barbell_back'); else if (!a.holding.both) this.have(a, 'dumbbell', 'both'); a.turnTo(side * .72); { const h: Hand = kind === 'squat' ? 'rackpos' : 'chest'; rep({ hip: 28, back: 17, pitch: 38, headPitch: -26, knees: .3, hl: h, hr: h }, { hip: 72, back: 0, pitch: 5, headPitch: -2, footL: [14, 4, 0], footR: [-14, 4, 0], hl: h, hr: h }); } break;
-      case 'deadlift': case 'rdl': stand(); bar('barbell'); a.turnTo(side * .8); rep({ hip: kind === 'rdl' ? 58 : 46, back: 24, pitch: 72, headPitch: -28, hl: [17, kind === 'rdl' ? 34 : 24, 8], hr: [17, kind === 'rdl' ? 34 : 24, 8] }, { hip: 72, back: 0, pitch: 2, headPitch: 0, hl: [17, 60, 14], hr: [17, 60, 14] }); break;
+      case 'deadlift': case 'rdl': stand(); clear(); if (one() || a.holding.both === 'two_dumbbells') bells(); else bar('barbell'); a.turnTo(side * .8); rep({ hip: kind === 'rdl' ? 58 : 46, back: 24, pitch: 72, headPitch: -28, hl: [17, kind === 'rdl' ? 34 : 24, 8], hr: [17, kind === 'rdl' ? 34 : 24, 8] }, { hip: 72, back: 0, pitch: 2, headPitch: 0, hl: [17, 60, 14], hr: [17, 60, 14] }); break;
       case 'split_squat': case 'lunge': stand(); bells(); a.turnTo(side * .85); rep({ hip: 36, footL: [9, 4, 24], footR: [-9, 6, -34], pitch: 10, hl: [23, 26, 4], hr: [23, 26, 4], knees: 0 }, { hip: 61, footL: [9, 4, 24], footR: [-9, 6, -34], pitch: 6, hl: [23, 50, 4], hr: [23, 50, 4], knees: 0 }); break;
       case 'bench': case 'floor_press': case 'dumbbell_bench': stand(); { const y = kind === 'floor_press' ? 0 : 34; if (y) { const w = this.where('bench', a)!; this.walk(a, w.x, w.z + 6); } a.turnTo(90); this.posture(a, 'lie', .5, y ? { y, footL: [13, 32, -34], footR: [-13, 32, -34] } : { footL: [12, 28, 2], footR: [-12, 28, 2] }); if (kind === 'bench') bar('barbell'); else bells(); rep({ hl: 'rackpos', hr: 'rackpos' }, { hl: 'press', hr: 'press' }); } break;
       case 'row': stand(); bar(s.text === 'dumbbells' ? 'dumbbells' : 'barbell'); a.turnTo(side * .8); { const base: Patch = { hip: 58, back: 20, pitch: 62, headPitch: -22 }; rep({ ...base, hl: 'belly', hr: 'belly' }, { ...base, hl: [17, 34, 14], hr: [17, 34, 14] }); } break;
       case 'press': case 'shoulder_press': stand(); bells(); a.turnTo(0); rep({ hl: [38, 116, 8], hr: [38, 116, 8] }, { hl: [27, 172, 2], hr: [27, 172, 2], pitch: -2 }); break;
-      case 'curl': stand(); bells(); a.turnTo(side * .4); rep({ hl: [20, 60, 14], hr: [20, 60, 14] }, { hl: [19, 98, 24], hr: [19, 98, 24] }); break;
+      case 'curl': { const sat = ['sit', 'seat'].includes(a.posture), single = one(); if (!sat) stand(); if (single) { clear(); if (a.holding.both) { this.key('dumbbell', { t0: a.t, t1: a.t + .1, by: a, grip: 'R' }); this.let('dumbbell'); delete a.holding.both; a.holding.R = 'dumbbell'; } } else bells(); if (!sat) a.turnTo(side * .4);
+        const y = a.pose.hip + (sat ? 8 : 0), low: Hand = [20, y - 13, 14], high: Hand = [19, y + 25, 24]; rep(single ? { hr: low } : { hl: low, hr: low }, single ? { hr: high } : { hl: high, hr: high }); break; }
       case 'pulldown': stand(); { const w = this.where('machine', a)!; this.walk(a, w.x, -8); a.turnTo(0); this.posture(a, 'seat', .4, { y: -2 }); a.to(.3, { hl: [34, 132, 10], hr: [34, 132, 10] }); bar('pulley'); rep({ hl: [30, 98, 14], hr: [30, 98, 14], pitch: -8 }, { hl: [34, 132, 10], hr: [34, 132, 10], pitch: 0 }); } break;
       case 'leg_press': this.recline(a); { rep(SOLES(0), SOLES(1)); } break;
       case 'seated_row': stand(); { const w = this.where('rower', a)!, f = this.spots['rower'].flip; this.walk(a, w.x - 36 * f, 4); a.turnTo(90 * f); this.posture(a, 'seat', .4, { y: -8, footL: [11, 30, 60], footR: [-11, 30, 60], hl: 'low', hr: 'low' }); if (!this.things['handle']) this.thing('handle', { t0: 0, t1: 0, by: a, grip: 'both', hidden: true }); this.key('handle', { t0: a.t, t1: a.t, by: a, grip: 'both' }); a.holding.both = 'handle'; rep({ pitch: -10, hl: 'belly', hr: 'belly' }, { pitch: 20, hl: [9, 70, 62], hr: [9, 70, 62] }); this.key('handle', { t0: a.t, t1: a.t, by: a, grip: 'both', hidden: true }); this.let('handle'); } break;
@@ -714,6 +833,10 @@ export class Clip {
       if (key.grip === 'L') return { pos: add(L, [0, 2, 5]), rot: key.rot ?? 0 };
       if (key.grip === 'both') return { pos: mid[1] > b.head[1] ? add(mid, [0, 8, 26]) : mid, rot: key.rot ?? (name === 'banner' ? Math.atan2(-(b.armL[2][1] - b.armR[2][1]), b.armL[2][0] - b.armR[2][0]) / DEG * (Math.abs(L[0] - R[0]) > 20 ? 1 : 0) : 0) };
       if (key.grip === 'head') { const top = add(b.head, b.headUp, 25 * s + PROPS[name].foot); return { pos: add(top, [0, 0, 2]), rot: lean }; }
+      if (key.grip === 'lap') { // on the thighs; the second thing on top of the first
+        const below = Object.keys(this.things).filter(n => n !== name && PROPS[n] && this.things[n].keys.some(q => q.grip === 'lap' && q.by === key.by && q.t0 < key.t0 && q.t0 <= t) && this.things[n].keys.filter(q => q.t0 <= t).pop()?.grip === 'lap').reduce((h, n) => h + PROPS[n].foot + 8, 0), k: V3 = [(b.legL[1][0] + b.legR[1][0]) / 2, (b.legL[1][1] + b.legR[1][1]) / 2, (b.legL[1][2] + b.legR[1][2]) / 2];
+        return { pos: add([mix(b.hip[0], k[0], .62), Math.max(b.hip[1], mix(b.hip[1], k[1], .62)) + 6 + PROPS[name].foot + below, mix(b.hip[2], k[2], .62) + 6], [0, 0, 0]), rot: 0 };
+      }
       if (key.grip === 'under') return { pos: [p.x, PROPS[name].foot - 2, p.z + 2], rot: 0 };
       return { pos: add(R, [0, 2, 5]), rot: key.rot ?? (name === 'balloon' ? -30 * (b.armR[0][0] <= b.neck[0] ? 1 : -1) : 0) };
     };
@@ -748,8 +871,9 @@ export class Clip {
     for (const [n, s] of Object.entries(this.spots)) {
       const m = s.mover; let x = m ? m[0].pos![0] : s.x, rot = 0;
       if (m) for (let i = 1; i < m.length; i++) if (T >= m[i].t0) { const u = m[i].t1 > m[i].t0 ? clamp((T - m[i].t0) / (m[i].t1 - m[i].t0), 0, 1) : 1; x = mix(m[i - 1].pos![0], m[i].pos![0], u); rot = mix(m[i - 1].rot ?? 0, m[i].rot ?? 0, u * u); if (m[i].wobble && u < 1) rot += Math.sin(T * 26) * 3; }
+      if (n === 'clock' && T >= this.clockGone) continue;
       const flat = ['mat', 'carpet', 'hoop'].includes(n), front = n === 'ribbon';
-      put([x, 0, s.z], SET[n].art(s.flip, n === 'board' ? text : n === 'ribbon' ? (T >= this.cutAt ? 'cut' : undefined) : this.things['pulley'] ? 'busy' : undefined), flat ? -90 : front ? 60 : s.z - (n === 'bench' || n === 'stool' || n === 'box' ? 6 : 12), rot);
+      put([x, 0, s.z], SET[n].art(s.flip, n === 'board' ? text : n === 'ribbon' ? (T >= this.cutAt ? 'cut' : undefined) : this.things['pulley'] ? 'busy' : n === 'mat' && at(this.lifted, T) ? 'lifted' : undefined), flat ? -90 : front ? 60 : s.z - (n === 'bench' || n === 'stool' || n === 'box' ? 6 : 12), rot);
     }
     if (this.spots['legpress']) { const q = this.sledAt(T); put([q.x, q.y, 0], `<g transform="scale(${q.flip} 1)">${SLED.art}</g>`, this.spots['legpress'].z - 11); }
     let marks = '';

@@ -10,10 +10,11 @@ export const INTRO: Record<PartnerId, Step[]> = {
     { who: 'podium', do: 'fall' },
   ],
   milo: [
-    { who: 'milo', do: 'walk', to: 'mirror' },
-    { who: 'milo', do: 'bow', to: 'mirror', how: 'big', hold: 0.6 },
-    { who: 'milo', do: 'write', obj: 'notebook', face: 'focus' },
-    { who: 'milo', do: 'look', to: 'user', face: 'happy' },
+    { who: 'milo', do: 'walk', to: 'rack' },
+    { who: 'milo', do: 'bow', to: 'rack', hold: 0.4 },
+    { who: 'milo', do: 'stroke', to: 'rack', times: 1, face: 'focus' },
+    { who: 'milo', do: 'attention' },
+    { who: 'milo', do: 'raise_hand', to: 'user', face: 'happy' },
   ],
   kai: [
     { who: 'kai', do: 'lower', obj: 'dumbbell', how: 'stuck' },
@@ -26,8 +27,10 @@ export const INTRO: Record<PartnerId, Step[]> = {
     { who: 'rhea', do: 'peek', to: 'user', face: 'suspicious' },
   ],
   noa: [
-    { who: 'noa', do: 'jog', to: 'treadmill', hold: 2 },
-    { who: 'noa', do: 'type', obj: 'laptop' },
-    { who: 'noa', do: 'shrug', to: 'user' },
+    { who: 'noa', do: 'walk', to: 'bench', face: 'sleepy' },
+    { who: 'noa', do: 'sit', to: 'bench' },
+    { who: 'noa', do: 'on_lap', obj: 'laptop' },
+    { who: 'noa', do: 'yawn' },
+    { who: 'noa', do: 'look', to: 'user', face: 'deadpan' },
   ],
 };

@@ -356,7 +356,7 @@ def partner_system(who, lang='zh'):
 你心里的事：{p['quest']}
 你为什么能打动用户：{p['hook']}
 你的笑点：{p['comedy']}
-你的身体：{squad_stage.BODY[who]}
+你的身体：{squad_stage.BODY[who]}{squad_stage.not_theirs(who)}
 你怎么说话：{p['voice']} 最多 {MAX_SAY[who]} 个字。
 你从不：{p['never']}
 

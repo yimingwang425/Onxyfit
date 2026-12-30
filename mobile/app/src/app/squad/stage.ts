@@ -220,13 +220,15 @@ export class Clip {
     for (const said of scene.steps) {
       const step = said.hold ? { ...said, hold: said.hold * pace } : { ...said };
       if (!step.together) start = end;
+      if (step.who === 'wall_clock' && !this.things['wall_clock']) step.who = 'clock';
       const began = start, a = this.actors.find(x => x.id === step.who);
       if (a) {
         a.t = Math.max(a.t, began);
         if (step.face) { a.mood = step.face; a.faces.push({ t0: a.t, t1: 1e9, v: step.face }); }
         const t0 = a.t;
         a.repeats = step.do === 'count' && scene.steps.filter(x => x.who === step.who && x.do === 'count').length > 1;
-        this.perform(a, step); a.lastDid = step.do;
+        try { this.perform(a, step); } catch { this.missing.push(step.do); a.wait(.5); } // one step nobody foresaw is skipped, and the message still shows
+        a.lastDid = step.do;
         if (step.hold) a.wait(clamp(step.hold, 0, 4));
         if (step.fx) a.fx.push({ t0: step.fx === 'impact' || step.fx === 'stars' ? Math.max(t0, a.t - .9) : t0 + .1, t1: a.t + .7, v: step.fx });
         end = Math.max(end, a.t);
@@ -285,7 +287,6 @@ export class Clip {
     if (name === 'right') return { x: (a?.pose.x ?? 0) + 70, z: 0, reach: 0, yaw: 90 };
     if (name === 'center') return { x: 0, z: 10, reach: 0 };
     if (name === 'home') return { x: a?.home ?? 0, z: 0, reach: 0, yaw: 0 };
-    if (name === 'wall_clock' && !this.things[name]) name = 'clock'; // still on its nail
     if (name === 'floor') return { x: a?.pose.x ?? 0, z: 30, reach: 0 };
     const other = this.actors.find(x => x.id === name);
     if (other) return { x: other.pose.x, z: other.pose.z, reach: 72 };
@@ -371,6 +372,7 @@ export class Clip {
   private posture(a: Actor, name: string, d = .5, more: Patch = {}): void {
     if (a.posture === name && !Object.keys(more).length) return;
     if (this.sled?.by === a && name !== 'seat') this.sled.t1 = a.t;
+    if (name !== 'sit' && name !== 'seat') for (const n of Object.keys(this.things)) { const k = this.last(n); if (k.by === a && k.grip === 'lap') { const p = this.ahead(a, 34); this.land(n, a.t, [p[0], PROPS[n]?.foot ?? 10, p[2]], { d: .25, rot: 0 }); delete a.holding.lap; } } // off the lap before getting up
     a.leant = false;
     if (name === 'stand' && (a.posture === 'lie' || a.posture === 'prone')) a.to(.45, { ...POSTURES['crouch'](a), tilt: 0, y: 0, hl: 'floorside', hr: 'floorside' });
     if (name === 'stand' && a.look.manner === 'limp' && ['lie', 'prone', 'sit'].includes(a.posture)) a.to(.4, { hip: 54, back: 16, pitch: 52, side: 0, headPitch: 16, headRoll: 0, footL: [14, 4, 2], footR: [-14, 4, 2], knees: .3, ...(a.holding.both ? {} : { hl: 'knee', ...(a.holding.R ? {} : { hr: 'knee' }) }) }).wait(.15); // in two goes, by way of the knees
@@ -445,7 +447,7 @@ export class Clip {
     }
     if (s.obj === 'sign' && s.text) this.signs['sign'] = s.text;
     const how = s.how ?? '', slow = how === 'slow' ? 1.8 : how === 'fast' ? .6 : 1, big = (how === 'big' ? 1.35 : how === 'small' ? .55 : 1) * a.look.size, times = clamp(s.times ?? 0, 0, 8);
-    const obj = s.obj && (PROPS[s.obj] || SET[s.obj]) ? s.obj : undefined, prop = obj && PROPS[obj] ? obj : undefined, target = s.to ?? undefined;
+    const obj = s.obj && (PROPS[s.obj] || SET[s.obj]) ? s.obj : undefined, prop = obj && PROPS[obj] ? obj : undefined, target = s.to === 'wall_clock' && !this.things['wall_clock'] ? 'clock' : s.to ?? undefined; // until somebody takes it down it is on the wall
     if (s.obj && !obj && s.do !== 'train') this.missing.push(s.obj);
     const face = () => { if (target) a.turnTo(this.facing(a, target)); };
     const up = () => { if (a.posture !== 'stand') this.posture(a, 'stand'); };
@@ -711,7 +713,7 @@ export class Clip {
       case 'tear': { const n = prop ?? 'paper'; this.have(a, n, 'L'); a.to(.25, { hl: 'desk', hr: 'desk' }); if (n === 'notebook') this.have(a, 'paper', 'R'); a.to(.25 * slow, { hr: [34, 92, 30], hl: [14, 70, 30] }).wait(.4); break; }
       case 'hide': if (prop) { this.have(a, prop, 'R'); a.to(.22, { hr: 'behind', hl: 'behind', headPitch: -6 }).wait(.7); } else { const w = this.where(target, a); if (w) this.walk(a, w.x, -24, 'sneaky'); a.turnTo(0); this.posture(a, 'crouch', .3); } break;
       case 'blow': a.to(.2, { headPitch: 10, pitch: 10, ...(a.holding.L || a.holding.R ? { hr: 'chin' } : {}) }); a.talk.push({ t0: a.t, t1: a.t + .7, v: .5 }); a.fx.push({ t0: a.t, t1: a.t + .8, v: 'breath' }); a.wait(.8); back(); break;
-      case 'unroll': { const n = obj === 'banner' ? 'banner' : 'carpet'; if (n === 'banner') { this.have(a, 'banner', 'both'); a.turnTo(0).to(.35, { hl: 'fwd', hr: 'fwd' }); this.write('banner', s.text, a.t); a.wait(s.text ? 1.8 : .8); } else { this.furnish('carpet', a); up(); this.posture(a, 'crouch', .35); a.to(.6, { x: a.pose.x + (a.home > 0 ? -50 : 50), hl: 'floor', hr: 'floor' }, { extra: shuffle }); } break; }
+      case 'unroll': if (prop === 'towel') { this.perform(a, { ...s, do: 'show', to: s.to ?? 'user' }); break; } { const n = obj === 'banner' ? 'banner' : 'carpet'; if (n === 'banner') { this.have(a, 'banner', 'both'); a.turnTo(0).to(.35, { hl: 'fwd', hr: 'fwd' }); this.write('banner', s.text, a.t); a.wait(s.text ? 1.8 : .8); } else { this.furnish('carpet', a); up(); this.posture(a, 'crouch', .35); a.to(.6, { x: a.pose.x + (a.home > 0 ? -50 : 50), hl: 'floor', hr: 'floor' }, { extra: shuffle }); } break; }
       case 'say': case 'shout': if (prop) { this.have(a, prop, 'R'); if (prop === 'megaphone' || prop === 'phone') a.to(.25, { hr: [6, 114, 34] }); } face(); a.talk.push({ t0: a.t, t1: a.t + (s.hold ?? 1.2), v: s.do === 'shout' ? 1 : .55 }); a.to(.2, { hr: a.holding.R ? a.hr : s.do === 'shout' ? 'mouth' : 'tell', headPitch: s.do === 'shout' ? -12 : 0 }).wait(clamp(s.hold ?? 1.1, .6, 4)); s.hold = 0; back(.25); break;
       case 'ignore': a.turnTo(a.pose.yaw > 0 ? -50 : 50, .25).to(.3, { headPitch: -14, ...(a.holding.R ? {} : { hl: 'behind', hr: 'behind' }) }).wait(.7); break;
       case 'sleep': this.posture(a, a.posture === 'stand' ? 'sit' : a.posture); a.faces.push({ t0: a.t, t1: 1e9, v: 'sleepy' }); a.to(.9, { headPitch: 30, pitch: 18 }, { ease: 0 }).wait(1); break;

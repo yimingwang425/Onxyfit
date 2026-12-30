@@ -48,6 +48,14 @@ BODY = {
     'noa': '全身往下掉，永远用最省力的办法：能坐不站，能躺不坐，坐下了就不起来，挪着去、伸手够、拿脚勾，凳子拖到跟前。靠着什么就顺着滑下去，碰到凳子就整个人挂上去，躺下就把腿搭起来。叹气、打哈欠、头一歪。抱着电脑手机，边练边办公。最后总是撑着膝盖爬起来，把活干了。',
 }
 
+# What each is known by. Borrowed by another, it is worth nothing to either.
+KNOWN_BY = {'milo': '迈正步、立正、朝东西欠身', 'rhea': '抱臂或背着手一动不动', 'juno': '跑着进场、转圈、张开双臂亮相', 'kai': '极慢地往下放、放到一半停住听', 'noa': '拖着脚走、坐在地上挪、瘫下去、靠着东西滑坐下去'}
+
+
+def not_theirs(who):
+    return '别人的招牌动作不要借来用，除非就是在学他：' + '；'.join(f'{v}是{NAMES[k]}的' for k, v in KNOWN_BY.items() if k != who) + '。'
+
+
 STEP = {'type': 'object', 'properties': {
     'who': {'type': 'string', 'description': '谁或什么东西在动。人用英文 id，东西用它的英文名'},
     'do': {'type': 'string'}, 'to': {'type': 'string'}, 'obj': {'type': 'string'}, 'how': {'type': 'string', 'enum': list(HOWS)},
@@ -140,11 +148,15 @@ def playable(steps, who):
 def clean(steps):
     """Only what the player reads, within its limits."""
     out = []
+    begun = set()
     for s in steps[:MAX_STEPS]:
         step = {k: s[k] for k in ('who', 'do', 'to', 'obj') if isinstance(s.get(k), str) and s[k]}
         for key, words in (('how', HOWS), ('face', FACES), ('fx', FXS)):
             if s.get(key) in words:
                 step[key] = s[key]
+        if step.get('how') == 'already' and step['who'] in begun:  # only the first picture can open on it
+            del step['how']
+        begun.add(step.get('who'))
         for key, top in (('hold', 3), ('times', 6)):
             if isinstance(s.get(key), (int, float)) and s[key] > 0:
                 step[key] = min(top, round(s[key], 1)) if key == 'hold' else min(top, int(s[key]))
@@ -260,7 +272,7 @@ def direct(beat, llm, llm_json, note=lambda *_: None, lately=(), wears=None):
     who, stage = beat['who'], beat.get('stage') or ''
     if not stage:
         return speaking(who, [], beat), None
-    ask = f"角色：{NAMES[who]}（{who}）\n他的身体：{BODY[who]}\n他要做的：{stage}\n" + (f"他同时说：{beat['say']}\n" if beat.get('say') else '') \
+    ask = f"角色：{NAMES[who]}（{who}）\n他的身体：{BODY[who]}{not_theirs(who)}\n他要做的：{stage}\n" + (f"他同时说：{beat['say']}\n" if beat.get('say') else '') \
         + (f"身上戴着：{wears}\n" if wears else '') + (f"最近用过的动作：{'、'.join(lately)}\n" if lately else '')
     messages = [{'role': 'system', 'content': DIRECTOR}, {'role': 'user', 'content': ask}]
     best = missing = spare = None

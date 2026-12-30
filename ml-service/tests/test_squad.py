@@ -213,3 +213,11 @@ def test_the_watcher_is_told_what_is_really_in_the_picture():
         for more in ({}, {'to': 'box'}, {'obj': 'phone'}, {'to': 'box', 'obj': 'phone'}):
             line = told(do=verb, **more)
             assert '[' not in line and '{' not in line and ' to' not in line and ' obj' not in line, line
+
+
+def test_each_partner_keeps_to_their_own_moves():
+    for who in squad.PARTNERS:
+        others = squad_stage.not_theirs(who)
+        assert squad_stage.KNOWN_BY[who] not in others and all(squad_stage.KNOWN_BY[k] in others for k in squad.PARTNERS if k != who)
+    steps = [{'who': 'noa', 'do': 'sit', 'how': 'already'}, {'who': 'noa', 'do': 'crouch', 'how': 'already'}]
+    assert [s.get('how') for s in squad_stage.clean(steps)] == ['already', None]

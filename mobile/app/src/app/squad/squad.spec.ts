@@ -353,6 +353,17 @@ describe('Squad', () => {
       expect(lying.bodyAt(lying.actors[0], lying.length).body.head[1]).toBeGreaterThan(0);
     });
 
+    it('finds the clock on the wall until somebody takes it down, and skips a step it cannot play', () => {
+      const clip = new Clip({ cast: ['milo'], steps: [{ who: 'milo', do: 'bow', to: 'wall_clock' }, { who: 'milo', do: 'straighten', to: 'wall_clock' }, { who: 'milo', do: 'take', obj: 'wall_clock' }, { who: 'milo', do: 'lower', obj: 'wall_clock' }] });
+      expect(clip.problems).toEqual([]);
+      expect(new Clip({ cast: ['noa'], steps: [{ who: 'noa', do: 'scoot', to: 'nowhere' }, { who: 'noa', do: 'yawn' }] }).duration).toBeGreaterThan(1);
+    });
+
+    it('puts what was on the lap down before standing up', () => {
+      const clip = open([{ who: 'noa', do: 'sit' }, { who: 'noa', do: 'on_lap', obj: 'laptop' }, { who: 'noa', do: 'train', obj: 'row', times: 1 }], 'noa');
+      expect(clip.propAt('laptop', clip.length).pos[1]).toBeLessThan(30);
+    });
+
     it('takes up a weight from the seat, and nobody lifts with a laptop in one hand', () => {
       const curl = open([{ who: 'milo', do: 'sit', to: 'stool' }, { who: 'milo', do: 'pick_up', obj: 'dumbbell' }, { who: 'milo', do: 'train', obj: 'curl', times: 1 }], 'milo');
       expect(curl.actors[0].pose.hip).toBeLessThan(45);

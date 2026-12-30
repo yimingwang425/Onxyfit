@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <title>OnyxFit</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="练什么、吃什么，每天一张清单，具体到公斤和克。一个人练，也有小队陪着。 What to train and what to eat today, down to the kilo and the gram, with a squad for company.">
+<meta name="description" content="每天给你排好练什么、用多重、吃什么，还可以挑一两个 AI 搭子陪你练。 What to train, how heavy to go and what to eat, worked out for you every day.">
 <meta name="theme-color" content="#ffffff">
 <meta property="og:title" content="OnyxFit">
-<meta property="og:description" content="练什么、吃什么，每天一张清单。一个人练，也有小队陪着。">
+<meta property="og:description" content="每天给你排好练什么、用多重、吃什么，还可以挑一两个 AI 搭子陪你练。">
 <link rel="preload" href="/site/font/inter-tight.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" type="image/png" href="/assets/icons/icon-192x192.png">
 <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
@@ -200,10 +200,10 @@
 </head>
 <body>
 <div class="note" id="moved" role="status"><div class="in">
-  <span lang="zh">网页版已经换成手机 App。用原来的邮箱登录 App，你的记录都在。</span><span lang="en">The web version has moved to the phone app. Sign in there with the same email and everything is as you left it.</span>
+  <span lang="zh">网页版停用了，现在用手机 App。用原来的邮箱登录，记录都还在。</span><span lang="en">The web version is closed. Use the phone app and sign in with the same email; your records are all there.</span>
   <a href="/account"><span lang="zh">管理账号</span><span lang="en">Manage account</span></a>
 </div></div>
-<div class="note" id="inapp" role="status"><div class="in"><span lang="zh">这一页要在手机 App 里打开。</span><span lang="en">This page opens in the phone app.</span></div></div>
+<div class="note" id="inapp" role="status"><div class="in"><span lang="zh">这个页面要在手机 App 里看。</span><span lang="en">This page only opens in the phone app.</span></div></div>
 
 <header id="top"><div class="in">
   <a href="/" style="margin-right:auto"><img src="/assets/img/onyxfit-logo.svg" width="104" height="29" alt="OnyxFit"></a>
@@ -214,12 +214,12 @@
 <main>
 <section class="hero">
   <div class="in">
-    <h1><span lang="zh">计划好写，<br>难的是练下去。</span><span lang="en">Making a plan is easy. Keeping it up is hard.</span></h1>
+    <h1><span lang="zh">健身卡办了，<br>然后呢？</span><span lang="en">You joined a gym.<br>Now what?</span></h1>
     <div>
-      <p><span lang="zh">OnyxFit 每天告诉你练什么、吃什么，具体到公斤和克。生活打乱了计划，它帮你改。一个人练，也有小队陪着。</span><span lang="en">OnyxFit tells you what to train and what to eat today, down to the kilo and the gram. When life gets in the way, it reworks the plan. And you never train alone.</span></p>
+      <p><span lang="zh">练什么、用多重、吃什么，OnyxFit 每天给你排好，照着做就行。哪天没去成，它会问你要不要挪一天。一个人练没意思，还可以叫上一两个 AI 搭子。</span><span lang="en">OnyxFit works out what to train, how heavy to go and what to eat, every day. Miss a workout and it asks if you want to move it. If training alone gets dull, bring an AI partner or two.</span></p>
       <div class="cta">
         <a class="pill dark" href="#get"><span lang="zh">下载 App</span><span lang="en">Get the app</span></a>
-        <a class="pill" href="#today"><span lang="zh">看看怎么用</span><span lang="en">See how it works</span></a>
+        <a class="pill" href="#today"><span lang="zh">先看看</span><span lang="en">Have a look first</span></a>
       </div>
     </div>
   </div>
@@ -227,36 +227,36 @@
 </section>
 
 <section class="black" id="today"><div class="pin"><div class="in band">
-  <h2><span lang="zh">打开就知道，今天做什么</span><span lang="en">Open it and know what to do today</span></h2>
+  <h2><span lang="zh">App 里长这样</span><span lang="en">This is what’s inside</span></h2>
   <div class="shots" id="shots"></div>
-  <p class="small"><span lang="zh">画面来自 App，数据是示例。</span><span lang="en">Screens from the app, with sample data.</span></p>
+  <p class="small"><span lang="zh">都是 App 里的真实画面，数据是示例。</span><span lang="en">Real screens from the app, with sample data.</span></p>
   <div class="phone" id="phone" aria-hidden="true"><div class="glass" id="glass"></div></div>
 </div></div></section>
 
 <section class="band"><div class="in">
-  <h2 class="lit"><span lang="zh">和问聊天 AI，有什么不同</span><span lang="en">How it differs from asking a chatbot</span></h2>
+  <h2 class="lit"><span lang="zh">直接问聊天 AI 不行吗？</span><span lang="en">Can’t I just ask a chatbot?</span></h2>
   <div class="versus" id="versus"></div>
 </div></section>
 
 <section id="squad">
-  <div class="in meet"><h2 class="lit"><span lang="zh">挑一两个搭子，组成你的小队</span><span lang="en">Pick one or two partners and you have a squad</span></h2></div>
+  <div class="in meet"><h2 class="lit"><span lang="zh">这五个，挑一两个陪你练</span><span lang="en">Pick one or two of these five to train with</span></h2></div>
   <div id="acts"><div class="pin" id="pin"></div></div>
   <div class="band together">
     <div class="in cols">
-      <div class="up"><h3><span lang="zh">五个人，五种脾气</span><span lang="en">Five people, five tempers</span></h3><p><span lang="zh">每位搭子都是独立的 AI 角色，有自己的心事，会记得你们之间的事。</span><span lang="en">Each partner is an AI character of its own, with something on its mind and a memory of what you two have been through.</span></p></div>
-      <div class="up"><h3><span lang="zh">会来找你，也懂得安静</span><span lang="en">They come to you, and know when not to</span></h3><p><span lang="zh">你到了健身房点一下，他们可能会冒出来。训练时全程不打扰，也可以随时静音。</span><span lang="en">Tap when you reach the gym and they may turn up. While you train they keep quiet, and you can mute them any time.</span></p></div>
-      <div class="up"><h3><span lang="zh">玩笑归玩笑，练什么听教练的</span><span lang="en">Jokes aside, the coach decides</span></h3><p><span lang="zh">动作、组数和重量来自你的计划。搭子不会让你加重量，也不会催你。</span><span lang="en">Exercises, sets and weights come from your plan. Partners never push you to add weight or hurry.</span></p></div>
+      <div class="up"><h3><span lang="zh">他们是 AI，不过都挺忙的</span><span lang="en">They’re AI, and they’re all busy</span></h3><p><span lang="zh">有人在筹备颁奖典礼，有人在写健身房手册，有人在攒石子。你们之间发生过的事，他们也记得。</span><span lang="en">One is planning an awards show, one is writing a gym handbook, one collects pebbles. They also remember what has happened between you.</span></p></div>
+      <div class="up"><h3><span lang="zh">你练的时候，没人吵你</span><span lang="en">Nobody bothers you while you train</span></h3><p><span lang="zh">到了健身房点一下“我到了”，他们可能会来跟你说两句，也可能不来。嫌吵的话，可以让他们今天安静。</span><span lang="en">Tap “I’m here” when you get to the gym and they might say something, or might not. If it’s too much, set them to quiet for the day.</span></p></div>
+      <div class="up"><h3><span lang="zh">练什么，还是听教练的</span><span lang="en">What you train is still up to the coach</span></h3><p><span lang="zh">动作、组数和重量都按你的计划来。搭子不会劝你加重量，也不会催你。</span><span lang="en">Exercises, sets and weights follow your plan. The partners won’t talk you into adding weight, and they won’t rush you.</span></p></div>
     </div>
     <svg id="crowd" aria-hidden="true"></svg>
   </div>
 </section>
 
 <section class="band calm"><div class="in">
-  <h2 class="lit"><span lang="zh">你的数据，你说了算</span><span lang="en">Your data, your call</span></h2>
+  <h2 class="lit"><span lang="zh">还有几件事要说清楚</span><span lang="en">A few things you should know</span></h2>
   <div class="cols">
-    <div><h3><span lang="zh">先问过你，再用 AI</span><span lang="en">Asked first, then AI</span></h3><p><span lang="zh">你亲手勾选同意之后，数据才会发给 AI 模型。不同意，训练计划和记录照样能用。</span><span lang="en">Nothing goes to an AI model until you tick the box yourself. Say no, and your training plan and log still work.</span></p></div>
-    <div><h3><span lang="zh">随时带走，随时删除</span><span lang="en">Take it with you, or delete it</span></h3><p><span lang="zh">所有记录可以导出成一个文件，账号可以自己删除。</span><span lang="en">Export everything as one file, and delete your account yourself.</span></p></div>
-    <div><h3><span lang="zh">不是医疗产品</span><span lang="en">Not a medical product</span></h3><p><span lang="zh">这里提供的是一般性健身建议。孕期、慢性病、受伤或有进食障碍史，请先咨询医生。小队只对 18 岁以上开放。</span><span lang="en">This is general fitness advice. If you are pregnant, injured, or have a chronic condition or a history of eating disorders, ask a doctor first. The squad is for adults only.</span></p></div>
+    <div><h3><span lang="zh">用 AI 之前会先问你</span><span lang="en">We ask before using AI</span></h3><p><span lang="zh">要你自己打了勾，数据才会发给 AI 模型。不同意也没关系，训练计划和记录照样能用。</span><span lang="en">Your data goes to an AI model only after you tick the box yourself. If you’d rather not, your training plan and log still work.</span></p></div>
+    <div><h3><span lang="zh">不想用了，数据可以带走</span><span lang="en">If you leave, your data can come with you</span></h3><p><span lang="zh">所有记录能导出成一个文件，账号也可以自己注销，不用找客服。</span><span lang="en">You can export everything as one file and delete the account yourself, without asking support.</span></p></div>
+    <div><h3><span lang="zh">身体有情况的，先问医生</span><span lang="en">If something’s wrong, see a doctor first</span></h3><p><span lang="zh">OnyxFit 不是医疗产品，给的是一般性健身建议。怀孕、有慢性病、有伤，或者有过进食障碍，请先咨询医生。小队只对 18 岁以上开放。</span><span lang="en">OnyxFit is not a medical product. It gives general fitness advice. If you are pregnant, injured, or have a chronic condition or a history of eating disorders, ask a doctor first. The squad is for adults only.</span></p></div>
   </div>
 </div>
   <svg id="peek" aria-hidden="true"></svg>
@@ -264,10 +264,10 @@
 
 <section class="black band" id="get"><div class="in get">
   <div>
-    <h2><span lang="zh">装到手机上，明天就能练</span><span lang="en">Put it on your phone and train tomorrow</span></h2>
+    <h2><span lang="zh">健身房见</span><span lang="en">See you at the gym</span></h2>
     <div class="stores" id="stores"></div>
   </div>
-  <div class="qr"><img src="/site/img/qr.svg" width="152" height="152" alt="onyx-fit.app"><span lang="zh">用手机扫码打开本页</span><span lang="en">Scan to open this page on your phone</span></div>
+  <div class="qr"><img src="/site/img/qr.svg" width="152" height="152" alt="onyx-fit.app"><span lang="zh">手机扫一下，打开这个页面</span><span lang="en">Scan to open this page on your phone</span></div>
 </div></section>
 </main>
 

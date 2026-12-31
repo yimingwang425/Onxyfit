@@ -531,7 +531,7 @@ export class Clip {
           if (how !== 'dive') return;
           // over once, about the middle of the body: head first, and round on to the feet
           const turn = clamp((u - .04) / .72, 0, 1) * 360, t = turn * DEG, f = Math.abs(Math.sin(t)), tuck = Math.sin(clamp((u - .3) / .5, 0, 1) * Math.PI);
-          p.tilt = turn; p.y += (62 - 62 * (1 - f) * Math.cos(t)) * k - 11 * f; p.x -= 62 * (1 - f) * Math.sin(t) * k * Math.sin(p.yaw * DEG);
+          p.tilt = turn % 360; p.y += (62 - 62 * (1 - f) * Math.cos(t)) * k - 11 * f; p.x -= 62 * (1 - f) * Math.sin(t) * k * Math.sin(p.yaw * DEG);
           p.footL[1] += tuck * 30; p.footR[1] += tuck * 30; p.footL[2] += tuck * 16; p.footR[2] += tuck * 16; p.pitch += tuck * 30; p.handL = [mix(p.handL[0], 12, tuck), mix(p.handL[1], 52, tuck), mix(p.handL[2], 24, tuck)]; p.handR = [mix(p.handR[0], -12, tuck), mix(p.handR[1], 52, tuck), mix(p.handR[2], 24, tuck)];
         };
         a.pose.yaw = ((a.pose.yaw + 540) % 360) - 180; this.hits.push(a.t);

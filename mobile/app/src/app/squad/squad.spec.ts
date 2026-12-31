@@ -401,7 +401,7 @@ describe('Squad', () => {
     });
 
     it('can play every part, and each begins where the last one ended', () => {
-      type Inside = { actors: { pose: typeof STAND; sample(t: number): typeof STAND }[]; length: number };
+      type Inside = { rate: number; actors: { pose: typeof STAND; sample(t: number): typeof STAND }[]; length: number };
       for (const who of PARTNER_IDS) {
         const { enter, idle, poked } = GREET[who], ledge = { x: 40, under: 300, top: 345 }, clip = (steps: Step[]) => new Clip({ cast: [who], steps, ledge });
         const start = clip(enter), parts = [start, clip(idle), clip(poked)], inside = (c: Clip) => c as unknown as Inside;
@@ -409,6 +409,8 @@ describe('Squad', () => {
         expect(inside(start).actors[0].sample(0).y).withContext(who).toBeGreaterThan(100);
         expect(inside(start).actors[0].pose.y).withContext(who).toBe(0);
         expect(start.hits[0]).withContext(who).toBeLessThan(4);
+        // nobody goes head first through the button
+        for (let t = start.hits[0] - 0.12; t < start.hits[0] + 0.3; t += 0.02) expect(Math.abs(inside(start).actors[0].sample(t * inside(start).rate).tilt)).withContext(who).toBeLessThan(who === 'noa' ? 100 : 1);
         expect(start.left).withContext(who).toBeGreaterThan(0);
         for (const p of parts) {
           expect(p.problems).withContext(who).toEqual([]);

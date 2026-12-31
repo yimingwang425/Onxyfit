@@ -19,6 +19,10 @@ export function whoGreets(random = Math.random, last = localStorage.getItem(LAST
 /** The logo as it is on the splash screen, so that it is the same one that moves on from there. */
 const WIDTH = 220, HEIGHT = WIDTH * 532 / 1933;
 const SLIDE = 0.5;
+/** Once they have landed, the logo goes to where it looks best: after this long, taking this long. */
+const SETTLE = 0.5, HOME = 0.8;
+/** Slow, fast, slow, from 0 to 1. */
+const ease = (u: number) => { const v = Math.min(1, Math.max(0, u)); return v * v * (3 - 2 * v); };
 
 /**
  * The logo, and one of the squad who comes down from it on to the button. The bottom edge of this element is the
@@ -61,6 +65,8 @@ export class SquadGreeterComponent implements AfterViewInit, OnDestroy {
   /** From there to here, in pixels. */
   private way = [0, 0];
   private middle = [0, 0];
+  /** From here to the middle of the screen, a third of the way down. */
+  private home = [0, 0];
   /** Not from 0: the first moment is still the way from standing to hanging or lying. */
   private t = 0.06;
   private last = 0;
@@ -97,6 +103,8 @@ export class SquadGreeterComponent implements AfterViewInit, OnDestroy {
     // no bigger than in the app's own scenes: drawn larger, the limbs look coarse. Room to hang, and to stand on top
     this.scale = Math.max(0.5, Math.min(1.25, under / 200, (floor - over) / 192));
     this.x = w * land;
+    // on a short screen a little higher, clear of their head
+    this.home = [this.way[0], Math.min(screen / 3, floor - 196 * this.scale - 16 - HEIGHT / 2) - this.middle[1]];
     if (this.entering) {
       this.clip = new Clip({ cast: [this.who], steps: this.plan.enter, ledge: { x: (left + WIDTH * from - this.x) / this.scale, under: under / this.scale - 4, top: over / this.scale - 4 } });
       if (this.calm) this.t = this.clip.duration;
@@ -154,9 +162,9 @@ export class SquadGreeterComponent implements AfterViewInit, OnDestroy {
   private draw() {
     const clip = this.clip;
     if (!clip) return;
-    const u = this.slide / SLIDE, k = u * u * (3 - 2 * u), sag = this.sag();
+    const k = ease(this.slide / SLIDE), sag = this.sag(), back = this.entering ? ease((this.t - (clip.hits[0] ?? 0) - SETTLE) / HOME) : 1;
     this.air().nativeElement.style.transform = k ? `translate(${(this.way[0] * k).toFixed(1)}px, ${(this.way[1] * k).toFixed(1)}px)` : '';
-    this.logo().nativeElement.style.transform = sag ? `rotate(${sag.toFixed(2)}deg)` : '';
+    this.logo().nativeElement.style.transform = back ? `translate(${(this.home[0] * back).toFixed(1)}px, ${(this.home[1] * back).toFixed(1)}px)` : sag ? `rotate(${sag.toFixed(2)}deg)` : '';
     // they lean with it, and straighten up just after leaving it
     const lean = !this.entering || this.calm ? 0 : this.t < clip.left ? sag : this.plan.logo.sag[1] * Math.max(0, 1 - (this.t - clip.left) / 0.3);
     // no shadow while there is nothing under them. Our own drawing, without any words in it

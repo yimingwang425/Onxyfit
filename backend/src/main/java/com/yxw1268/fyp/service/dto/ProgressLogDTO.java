@@ -20,6 +20,8 @@ public class ProgressLogDTO implements Serializable {
 
     private BigDecimal weightKg;
 
+    private BigDecimal waistCm;
+
     @NotNull
     private Boolean completedWorkout;
 
@@ -77,6 +79,14 @@ public class ProgressLogDTO implements Serializable {
 
     public void setLogDate(LocalDate logDate) {
         this.logDate = logDate;
+    }
+
+    public BigDecimal getWaistCm() {
+        return waistCm;
+    }
+
+    public void setWaistCm(BigDecimal waistCm) {
+        this.waistCm = waistCm;
     }
 
     public BigDecimal getWeightKg() {

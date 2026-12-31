@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { I18n, TPipe } from '../../i18n/i18n.service';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { 
@@ -17,7 +18,7 @@ import { fitnessOutline, barbellOutline } from 'ionicons/icons';
   templateUrl: './welcome.page.html',
   styleUrls: ['./welcome.page.scss'],
   standalone: true,
-  imports: [
+  imports: [TPipe, 
     IonIcon,
     IonHeader, 
     IonToolbar, 
@@ -29,6 +30,7 @@ import { fitnessOutline, barbellOutline } from 'ionicons/icons';
   ]
 })
 export class WelcomePage {
+  readonly i18n = inject(I18n);
   constructor() {
     addIcons({ fitnessOutline, barbellOutline });
   }

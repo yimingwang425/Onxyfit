@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { I18n, TPipe } from '../../i18n/i18n.service';
 import { CommonModule } from '@angular/common';
 import {
   IonHeader, IonToolbar, IonTitle, IonContent,
@@ -18,7 +19,7 @@ import { eyeOutline, eyeOffOutline } from 'ionicons/icons';
   selector: 'app-register-password-confirm',
   templateUrl: './register-password-confirm.page.html',
   standalone: true,
-  imports: [
+  imports: [TPipe, 
     CommonModule,
     IonHeader, IonToolbar, IonTitle, IonContent,
     IonItem, IonLabel, IonInput, IonButton, IonText,
@@ -28,6 +29,7 @@ import { eyeOutline, eyeOffOutline } from 'ionicons/icons';
   styleUrls: ['../auth-shared.scss']
 })
 export class RegisterPasswordConfirmPage {
+  readonly i18n = inject(I18n);
   form = this.fb.group({
     confirmPassword: ['', [Validators.required]]
   });
@@ -53,22 +55,21 @@ export class RegisterPasswordConfirmPage {
     this.error = '';
     if (this.form.invalid) {
       this.form.markAllAsTouched();
-      this.error = 'Please confirm your password';
+      this.error = this.i18n.t('auth.confirmRequired');
       return;
     }
 
-    const savedPw = this.registerService.tempPassword
-      || localStorage.getItem('temp_register_password') || '';
+    const savedPw = this.registerService.tempPassword || '';
 
     const confirm = this.form.value.confirmPassword as string || '';
 
     if (!savedPw) {
-      this.error = 'Original password missing. Please re-enter password.';
+      this.error = this.i18n.t('auth.passwordMissing');
       return;
     }
 
     if (savedPw !== confirm) {
-      this.error = 'Passwords do not match';
+      this.error = this.i18n.t('auth.mismatch');
       return;
     }
 
@@ -94,20 +95,21 @@ export class RegisterPasswordConfirmPage {
       };
 
       await lastValueFrom(this.auth.login(loginCreds));
+      this.registerService.tempPassword = undefined;
       
       console.log('Automatic login successful');
 
       localStorage.setItem('registered_email', regEmail);
       try { window.dispatchEvent(new CustomEvent('profile-updated', { detail: { email: regEmail } })); } catch {}
 
-      await this.router.navigateByUrl('/auth/setup-name', { replaceUrl: true });
+      await this.router.navigateByUrl('/onboarding', { replaceUrl: true });
 
     } catch (err: any) {
       console.error('Failed to register or log in:', err);
       if (err.status === 400 && err.error?.type === 'login-already-used') {
-        this.error = 'This email is already registered. Please log in.';
+        this.error = this.i18n.t('auth.alreadyRegistered');
       } else {
-        this.error = 'Registration failed. Please try again.';
+        this.error = this.i18n.t('auth.registerFailed');
       }
     } finally {
       this.loading = false;

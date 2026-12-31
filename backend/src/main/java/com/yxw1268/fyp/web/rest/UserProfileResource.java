@@ -112,6 +112,10 @@ public class UserProfileResource {
         if (userProfileDTO.getId() != null) {
             throw new BadRequestAlertException("A new userProfile cannot already have an ID", ENTITY_NAME, "idexists");
         }
+        // body and health data: nothing is stored before the user has agreed to it
+        if (userProfileDTO.getHealthConsent() == null || userProfileDTO.getHealthConsent().isBlank()) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Agree to the use of your health data first.");
+        }
         if (userProfileDTO.getCreatedAt() == null) {
             userProfileDTO.setCreatedAt(java.time.Instant.now());
         }
@@ -276,6 +280,10 @@ public class UserProfileResource {
      * than silently cleared.
      */
     private static void applyDietaryRestrictions(UserProfileDTO dto, UserProfile existing) {
+        // only the two languages the server writes in are kept
+        if (dto.getLocale() != null) {
+            dto.setLocale(dto.getLocale().toLowerCase(java.util.Locale.ROOT).startsWith("zh") ? "zh" : "en");
+        }
         if (dto.getAllergies() != null) {
             dto.setAllergies(DietaryRestrictions.normalizeAllergies(dto.getAllergies()));
         } else if (existing != null) {

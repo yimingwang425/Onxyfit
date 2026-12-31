@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!--
+        What the user ate: one row per logged meal or snack, with its items. Photos are never stored,
+        only what was read from them. Deleted with the account.
+    -->
+    <changeSet id="20261215000000-1" author="yxw1268">
+        <createTable tableName="food_log">
+            <column name="id" type="bigint">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="profile_id" type="bigint">
+                <constraints nullable="false"/>
+            </column>
+            <column name="log_date" type="date">
+                <constraints nullable="false"/>
+            </column>
+            <column name="slot" type="varchar(16)"/>
+            <column name="title" type="varchar(120)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="source" type="varchar(16)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="items_json" type="varchar(4000)"/>
+            <column name="kcal" type="integer">
+                <constraints nullable="false"/>
+            </column>
+            <column name="protein_g" type="double"/>
+            <column name="carb_g" type="double"/>
+            <column name="fat_g" type="double"/>
+            <column name="from_table" type="double"/>
+            <column name="created_at" type="${datetimeType}">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <addForeignKeyConstraint baseColumnNames="profile_id" baseTableName="food_log"
+                                 constraintName="fk_food_log__profile_id"
+                                 referencedColumnNames="id" referencedTableName="user_profile"/>
+        <createIndex tableName="food_log" indexName="idx_food_log_profile_date">
+            <column name="profile_id"/>
+            <column name="log_date"/>
+        </createIndex>
+    </changeSet>
+</databaseChangeLog>

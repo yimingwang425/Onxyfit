@@ -43,7 +43,20 @@ class AdaptationSimulationTest {
      * @param weighInsPerWeek average number of weigh-ins a week
      * @param scaleNoiseKg day-to-day fluctuation of measured body weight
      */
-    private record Scenario(String name, double maintenanceSd, double intakeBiasMean, double intakeBiasSd, double weighInsPerWeek, double scaleNoiseKg) {}
+    private record Scenario(
+        String name,
+        double maintenanceSd,
+        double intakeBiasMean,
+        double intakeBiasSd,
+        double weighInsPerWeek,
+        double scaleNoiseKg,
+        double foodLogShare,
+        double underLogging
+    ) {
+        Scenario(String name, double maintenanceSd, double intakeBiasMean, double intakeBiasSd, double weighInsPerWeek, double scaleNoiseKg) {
+            this(name, maintenanceSd, intakeBiasMean, intakeBiasSd, weighInsPerWeek, scaleNoiseKg, 0, 0);
+        }
+    }
 
     private record Outcome(double[][] errorByWeek) {
         double median(int week) {
@@ -113,47 +126,7 @@ class AdaptationSimulationTest {
         System.out.println(report);
     }
 
-    /**
-     * How strongly to correct each week is a trade-off: a high gain reaches the right level sooner
-     * but keeps chasing noise once there. This prints both sides of it for a range of gains.
-     */
-    @Test
-    void gainSweep() {
-        Scenario formulaOff = new Scenario("formula off by 10% SD", 0.10, 0.0, 0.0, 3, 0.4);
-        Scenario formulaRight = new Scenario("formula right", 0.0, 0.0, 0.0, 3, 0.4);
-        Scenario sparse = new Scenario("formula off, 2 weigh-ins/week", 0.10, 0.0, 0.0, 2, 0.6);
-
-        StringBuilder report = new StringBuilder("\n=== Gain sweep: median energy-balance error, kcal/day ===\n");
-        report.append("  gain | formula off        | formula right | sparse, noisy\n");
-        report.append("       | week 4    week 12  | week 12       | week 12\n");
-        for (double gain : new double[] { Double.NaN, 0.5, 0.35, 0.25, 0.15 }) {
-            Outcome off = simulate(formulaOff, gain);
-            Outcome right = simulate(formulaRight, gain);
-            Outcome noisy = simulate(sparse, gain);
-            report.append(
-                String.format(
-                    Locale.ROOT,
-                    "  %4s | %6.0f    %7.0f  | %7.0f       | %7.0f%n",
-                    Double.isNaN(gain) ? "off" : String.valueOf(gain),
-                    off.median(4),
-                    off.median(WEEKS),
-                    right.median(WEEKS),
-                    noisy.median(WEEKS)
-                )
-            );
-        }
-        System.out.println(report);
-    }
-
     private static Outcome simulate(Scenario scenario, boolean adapt) {
-        return simulate(scenario, adapt ? PlanEngine.ADAPTATION_GAIN : Double.NaN);
-    }
-
-    /**
-     * @param gain the share of the weight-trend error corrected per week; NaN switches adaptation off
-     */
-    private static Outcome simulate(Scenario scenario, double gain) {
-        boolean adapt = !Double.isNaN(gain);
         // the same seed for both runs: the adaptive and the baseline user are the same person
         Random random = new Random(42);
         double[][] errors = new double[USERS][WEEKS + 1];
@@ -178,9 +151,20 @@ class AdaptationSimulationTest {
                 Instant now = START.plus(7L * week, ChronoUnit.DAYS);
                 if (week > 0) {
                     AdaptiveState state = adapt
-                        ? PlanEngine.adapt(plan.details(), plan.caloriesKcal(), planCreatedAt, logs, now, gain)
+                        ? PlanEngine.adapt(plan.details(), planCreatedAt, logs, now)
                         : AdaptiveState.INITIAL;
-                    plan = PlanEngine.build(input(age, heightCm, measuredWeight, male, activity, goal), state);
+                    PlanTargets next = PlanEngine.build(input(age, heightCm, measuredWeight, male, activity, goal), state);
+                    // as PlanService does: the new plan remembers what the old ones asked for
+                    List<PlanDetails.PastWeek> history = plan.details().historyAfter(LocalDate.ofInstant(planCreatedAt, ZoneOffset.UTC));
+                    plan = new PlanTargets(
+                        next.caloriesKcal(),
+                        next.proteinG(),
+                        next.carbsG(),
+                        next.fatG(),
+                        next.workoutType(),
+                        next.workoutIntensity(),
+                        next.details().withHistory(history)
+                    );
                     planCreatedAt = now;
                 }
 
@@ -196,6 +180,10 @@ class AdaptationSimulationTest {
                     double eaten = target * intakeFactor + random.nextGaussian() * 150;
                     double burned = formulaMaintenance(age, heightCm, weight, male, activity, goal) * maintenanceFactor;
                     weight += (eaten - burned) / PlanEngine.KCAL_PER_KG;
+                    if (random.nextDouble() < scenario.foodLogShare()) {
+                        double logged = eaten * (1 - scenario.underLogging()) + random.nextGaussian() * 0.10 * eaten;
+                        logs.add(new LogEntry(monday.plusDays(day), null, false, null, logged));
+                    }
                     if (random.nextDouble() < scenario.weighInsPerWeek() / 7) {
                         measuredWeight = weight + random.nextGaussian() * scenario.scaleNoiseKg();
                         logs.add(new LogEntry(monday.plusDays(day + 1), measuredWeight, false));

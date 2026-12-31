@@ -4,6 +4,11 @@ import com.yxw1268.fyp.config.Constants;
 import com.yxw1268.fyp.domain.Authority;
 import com.yxw1268.fyp.domain.User;
 import com.yxw1268.fyp.repository.AuthorityRepository;
+import com.yxw1268.fyp.repository.AgentTokenRepository;
+import com.yxw1268.fyp.repository.ReviewReminderRepository;
+import com.yxw1268.fyp.repository.SubscriptionRepository;
+import com.yxw1268.fyp.repository.SquadRepository;
+import com.yxw1268.fyp.repository.SupportThreadRepository;
 import com.yxw1268.fyp.repository.UserRepository;
 import com.yxw1268.fyp.security.AuthoritiesConstants;
 import com.yxw1268.fyp.security.SecurityUtils;
@@ -40,16 +45,35 @@ public class UserService {
 
     private final CacheManager cacheManager;
 
+    private final SubscriptionRepository subscriptionRepository;
+
+    private final AgentTokenRepository agentTokenRepository;
+    private final ReviewReminderRepository reviewReminderRepository;
+
+    private final SupportThreadRepository supportThreadRepository;
+
+    private final SquadRepository squadRepository;
+
     public UserService(
         UserRepository userRepository,
         PasswordEncoder passwordEncoder,
         AuthorityRepository authorityRepository,
-        CacheManager cacheManager
+        CacheManager cacheManager,
+        SubscriptionRepository subscriptionRepository,
+        AgentTokenRepository agentTokenRepository,
+        ReviewReminderRepository reviewReminderRepository,
+        SupportThreadRepository supportThreadRepository,
+        SquadRepository squadRepository
     ) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.authorityRepository = authorityRepository;
         this.cacheManager = cacheManager;
+        this.subscriptionRepository = subscriptionRepository;
+        this.agentTokenRepository = agentTokenRepository;
+        this.reviewReminderRepository = reviewReminderRepository;
+        this.supportThreadRepository = supportThreadRepository;
+        this.squadRepository = squadRepository;
     }
 
     public Optional<User> activateRegistration(String key) {
@@ -92,7 +116,7 @@ public class UserService {
             });
     }
 
-    public User registerUser(AdminUserDTO userDTO, String password) {
+    public User registerUser(AdminUserDTO userDTO, String password, String termsVersion) {
         userRepository
             .findOneByLogin(userDTO.getLogin().toLowerCase())
             .ifPresent(existingUser -> {
@@ -121,6 +145,7 @@ public class UserService {
         }
         newUser.setImageUrl(userDTO.getImageUrl());
         newUser.setLangKey(userDTO.getLangKey());
+        newUser.acceptTerms(termsVersion);
         
         newUser.setActivated(true);
         newUser.setActivationKey(null);
@@ -236,6 +261,11 @@ public class UserService {
         userRepository
             .findOneByLogin(login)
             .ifPresent(user -> {
+                subscriptionRepository.deleteByUserId(user.getId());
+                agentTokenRepository.deleteByUserId(user.getId());
+                reviewReminderRepository.deleteByUserId(user.getId());
+                supportThreadRepository.deleteByUserId(user.getId());
+                squadRepository.deleteByUserId(user.getId());
                 userRepository.delete(user);
                 this.clearUserCaches(user);
                 LOG.debug("Deleted User: {}", user);

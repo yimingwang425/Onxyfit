@@ -9,6 +9,7 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import java.io.Serializable;
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.HashSet;
 import java.util.Locale;
 import java.util.Set;
@@ -82,6 +83,16 @@ public class User extends AbstractAuditingEntity<Long> implements Serializable {
     @Column(name = "reset_date")
     private Instant resetDate = null;
 
+    /** The version of the terms of use this user agreed to, and when. */
+    @Size(max = 20)
+    @Column(name = "terms_version", length = 20)
+    @JsonIgnore
+    private String termsVersion;
+
+    @Column(name = "terms_accepted_at")
+    @JsonIgnore
+    private Instant termsAcceptedAt;
+
     @JsonIgnore
     @ManyToMany
     @JoinTable(
@@ -92,6 +103,21 @@ public class User extends AbstractAuditingEntity<Long> implements Serializable {
     @Cache(usage = CacheConcurrencyStrategy.NONSTRICT_READ_WRITE)
     @BatchSize(size = 20)
     private Set<Authority> authorities = new HashSet<>();
+
+    public String getTermsVersion() {
+        return termsVersion;
+    }
+
+    public Instant getTermsAcceptedAt() {
+        return termsAcceptedAt;
+    }
+
+    /** Keeps the date of the first agreement to a version. */
+    public void acceptTerms(String version) {
+        if (version == null || version.isBlank() || version.equals(termsVersion)) return;
+        this.termsVersion = version;
+        this.termsAcceptedAt = Instant.now().truncatedTo(ChronoUnit.SECONDS);
+    }
 
     public Long getId() {
         return id;

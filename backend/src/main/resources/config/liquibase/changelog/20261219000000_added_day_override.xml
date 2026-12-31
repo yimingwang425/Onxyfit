@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <!-- How one day's session was adjusted: less time, a joint to spare, equipment that is taken (JSON). -->
+    <changeSet id="20261219000000-1" author="onyxfit">
+        <addColumn tableName="progress_log">
+            <column name="day_override" type="varchar(500)"/>
+        </addColumn>
+    </changeSet>
+</databaseChangeLog>

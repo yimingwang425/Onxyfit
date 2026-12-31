@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>训练小队样片</title>
+<meta name="claude:search" content="训练小队的样片：几组 AI 健身搭子和模拟用户练习的聊天记录，每条消息带一小段线条动画，滚动到就播放，点一下重播。可以切换小队，打开幕后看搭子当时在想什么。白底黑字，像聊天应用。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#000);--ink:light-dark(#000,#fff);--dim:light-dark(#5e5e5e,#a6a6a6);--fill:light-dark(#f3f3f3,#1c1c1c);--line:light-dark(#e2e2e2,#333)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans SC",sans-serif;overflow-x:clip}
+main,header>div{max-width:620px;margin:0 auto;padding:0 16px}
+h1{font-size:32px;line-height:1.1;letter-spacing:-.02em;margin:22px 0 6px}
+p{margin:0}.sub{color:var(--dim);font-size:15px}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:start;padding:0}
+button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.top{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line);margin-top:16px}
+.bar{display:flex;gap:8px;align-items:center;padding-block:10px;overflow-x:auto;scrollbar-width:none}
+.pill{flex:none;min-height:44px;border-radius:99px;background:var(--fill);padding:0 14px 0 8px;font-size:15px;font-weight:600;display:flex;align-items:center;gap:6px}
+.pill[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.pill svg{width:30px;height:30px;border-radius:50%;background:#fff;margin-inline-end:-10px}.pill svg:last-of-type{margin-inline-end:0}
+.h{display:flex;align-items:center;justify-content:space-between;margin-top:18px}.h h1{margin:0}#behind{padding:0 16px}
+.day{font-size:20px;font-weight:700;margin:30px 0 2px}.kind{color:var(--dim);font-size:14px;margin:18px 0 8px}
+.m{display:flex;gap:10px;margin:0 0 16px}.m>svg{flex:none;width:38px;height:38px;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 1px var(--line)}
+.m>div{flex:1}.n{font-size:13px;font-weight:700;margin-bottom:4px}.n small{font-weight:400;color:var(--dim);border:1px solid var(--line);border-radius:4px;padding:0 4px;margin-inline-start:6px;font-size:13px}
+.clip{display:block;position:relative;width:100%;max-width:440px;aspect-ratio:390/290;background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.clip svg{position:absolute;inset:0;width:100%;height:100%}
+.say{display:inline-block;background:var(--fill);border-radius:18px;padding:9px 14px;margin-top:6px}
+.do{color:var(--dim);font-size:14px;margin-top:6px}
+.o{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.o span{border:1px solid var(--line);border-radius:99px;padding:5px 12px;font-size:14px}.o .on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.you{justify-content:flex-end}.you p{background:var(--ink);color:var(--bg);border-radius:18px;padding:9px 14px}
+.bet{border:1.5px solid var(--ink);border-radius:14px;padding:10px 12px;margin-top:8px;font-size:15px;max-width:440px}.bet b{display:block}.keep{font-weight:600}.keep b{font-size:13px;color:var(--dim);margin-bottom:3px}
+.th{display:none;margin-top:8px;font-size:14px;color:var(--dim);border-top:1px solid var(--line);padding-top:6px;max-width:440px}.behind .th{display:block}
+.none{color:var(--dim);font-size:15px}
+footer{padding:30px 0 60px;color:var(--dim);font-size:14px}
+</style></head><body>
+<header><div><div class="h"><h1>训练小队样片</h1><button class="pill" id="behind" aria-pressed="false">幕后</button></div><p class="sub">用户是模拟的。搭子和教练说什么、做什么，由 AI 现场决定，一字未改。动画滚到就播，点一下重播。</p></div></header>
+<div class="top"><main class="bar" id="bar"></main></div>
+<main id="list"></main>
+<script>
+/*PLAYER*/
+</script>
+<script>
+{
+const DATA = /*DATA*/;
+const KEEPS = {milo:'《健身房生存手册》',rhea:'“没在记”的比分',juno:'奖架',kai:'石子罐',noa:'《最少练多少就够》报告'};
+const NAME = {milo:'米洛',rhea:'芮雅',juno:'朱诺',kai:'阿凯',noa:'诺亚',coach:'教练'};
+const KIND = {before:'练前',training:'训练中，谁都不说话',after:'练完',rest:'休息日',missed:'没来的第二天'};
+const MOOD = {quiet:'，用户今天很累',short:'，只有 25 分钟',good:'，用户状态很好'};
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = id => document.getElementById(id);
+let on = 0, clips = [];
+
+function message(b, next, partners, board){
+  if (b.who === 'user') return b.form === 'tap' ? '' : `<div class="m you"><p>${esc(b.say || '碰个拳')}</p></div>`;
+  const picked = next && next.who === 'user' && next.form === 'tap' ? next.say : '';
+  const options = b.form === 'bet' ? ['一言为定','这次算了'] : b.options || [];
+  let clip = '';
+  if (b.steps && b.steps.length) { clips.push({cast: [b.who], steps: b.steps, board: b.steps.some(s => s.to === 'board') ? board : undefined}); clip = `<button class="clip" data-c="${clips.length - 1}" aria-label="重播：${esc(b.stage || NAME[b.who])}"><svg viewBox="0 0 390 290"></svg></button>`; }
+  return `<div class="m">${Squad.portrait(b.who, 'calm')}<div><div class="n">${NAME[b.who]}<small>AI</small></div>${clip}`
+    + (b.say ? `<p class="say">${esc(b.say)}</p>` : '')
+    + (b.form === 'bet' ? `<div class="bet"><b>你做到：${esc(b.on)}</b>${NAME[b.who]}就：${esc(b.forfeit)}</div>` : '')
+    + (b.keep ? `<div class="bet keep"><b>${KEEPS[b.who]}</b>${esc(b.keep)}</div>` : '')
+    + (options.length ? `<div class="o">${options.map(o => `<span class="${o === picked ? 'on' : ''}">${esc(o)}</span>`).join('')}</div>` : '')
+    + (b.stage || b.thought ? `<div class="th">${b.stage ? `<p>本来想演：${esc(b.stage)}</p>` : ''}${b.thought ? `<p>心里想：${esc(b.thought)}</p>` : ''}</div>` : '') + '</div></div>';
+}
+
+function show(){
+  const g = DATA[on]; clips = [];
+  $('bar').innerHTML = DATA.map((d, i) => `<button class="pill" data-g="${i}" aria-pressed="${i === on}">${d.partners.map(p => Squad.portrait(p, 'calm')).join('')}${d.partners.map(p => NAME[p]).join('、')}</button>`).join('');
+  let day = '', board = '', h = `<p class="none" style="margin-top:18px">模拟用户：${esc(g.user)}</p>`;
+  for (const s of g.scenes) {
+    if (s.when !== day) { day = s.when; h += `<h2 class="day">${esc(day)}</h2>`; }
+    h += `<div class="kind">${KIND[s.kind]}${MOOD[s.mood] || ''}</div>`;
+    if (!s.beats.length) h += '<p class="none">没有人出声。</p>';
+    s.beats.forEach((b, i) => { h += message(b, s.beats[i + 1], g.partners, board); if (b.board) board = b.board; });
+  }
+  $('list').innerHTML = h + '<footer>人物、动作和道具都是原创绘制。</footer>';
+  document.querySelectorAll('.clip').forEach(c => { draw(c, Infinity); watch.observe(c); });
+}
+
+const made = new Map(), playing = new Map();
+function clip(c){ const k = on + '/' + c.dataset.c; if (!made.has(k)) made.set(k, new Squad.Clip(clips[+c.dataset.c])); return made.get(k); }
+function draw(c, t){ c.firstElementChild.innerHTML = clip(c).render(t).replace(/glass/g, 'glass' + c.dataset.c); }
+function play(c){ if (still) return; if (!playing.size) requestAnimationFrame(tick); playing.set(c, performance.now()); }
+function tick(now){
+  for (const [c, t0] of playing) { const t = Math.max(0, (now - t0) / 1000); if (!c.isConnected || t > clip(c).duration) { playing.delete(c); if (c.isConnected) draw(c, Infinity); } else draw(c, t); }
+  if (playing.size) requestAnimationFrame(tick);
+}
+const watch = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting && !e.target.dataset.seen) { e.target.dataset.seen = 1; play(e.target); } }), {threshold: .6});
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.g) { on = +b.dataset.g; show(); scrollTo(0, 0); }
+  else if (b.id === 'behind') { document.body.classList.toggle('behind'); b.setAttribute('aria-pressed', document.body.classList.contains('behind')); }
+  else if (b.dataset.c) play(b);
+});
+show();
+}
+</script></body></html>

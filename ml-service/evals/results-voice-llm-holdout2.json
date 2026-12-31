@@ -1,0 +1,1273 @@
+{
+ "model": "deepseek flash, thinking off",
+ "median_s": 0.72,
+ "p95_s": 1.02,
+ "failed": 2,
+ "heard": {
+  "七十公斤做了八个": {
+   "do": "set",
+   "weight": 70,
+   "reps": 8,
+   "sure": true
+  },
+  "我刚刚用十公斤做了十二个": {
+   "do": "set",
+   "weight": 10,
+   "reps": 12,
+   "sure": true
+  },
+  "十二公斤做了十个": {
+   "do": "set",
+   "weight": 12,
+   "reps": 10,
+   "sure": true
+  },
+  "十二公斤八次": {
+   "do": "set",
+   "weight": 12,
+   "reps": 8,
+   "sure": true
+  },
+  "十三下": {
+   "do": "set",
+   "reps": 13
+  },
+  "九": {
+   "do": "none"
+  },
+  "做完了 就按屏幕上的来": {
+   "do": "set",
+   "sure": true
+  },
+  "刚刚做完九十五磅六次": {
+   "do": "set",
+   "weight": 95,
+   "reps": 6,
+   "sure": true
+  },
+  "做了四十秒撑不住了": {
+   "do": "set",
+   "seconds": 40,
+   "sure": true
+  },
+  "下一组二十二点五公斤": {
+   "do": "weight",
+   "weight": 22.5,
+   "sure": true
+  },
+  "刚才是七个不是八个": {
+   "do": "fix",
+   "reps": 7,
+   "sure": true
+  },
+  "七十公斤腰疼了": {
+   "do": "pain",
+   "place": "lower_back"
+  },
+  "再休息六十秒": {
+   "do": "rest",
+   "seconds": 60
+  },
+  "好了开始下一组吧 六十公斤八次": {
+   "do": "set",
+   "weight": 60,
+   "reps": 8,
+   "sure": true
+  },
+  "十二点五公斤十次做完了换下一个动作": {
+   "do": "set",
+   "weight": 12.5,
+   "reps": 10,
+   "sure": true
+  },
+  "这个器械有人用了 换个动作吧 24公斤10次这组先不做": {
+   "do": "swap",
+   "sure": true
+  },
+  "哎呀刚才那个十二公斤十下我记错了帮我撤一下": {
+   "do": "undo",
+   "sure": true
+  },
+  "下一组还是十公斤做十次吗": {
+   "do": "plan"
+  },
+  "这个腿举我还要做几组啊": {
+   "do": "left"
+  },
+  "这个哑铃划船十五公斤做十次的时候背要怎么发力才对": {
+   "do": "ask"
+  },
+  "练完吃啥啊 这组十二点五公斤八次做完了吧": {
+   "do": "set",
+   "weight": 12.5,
+   "reps": 8,
+   "sure": true
+  },
+  "我今晚加班到十点才能回家吃饭": {
+   "do": "none"
+  },
+  "呃这个12.5公斤 我打算做8个": {
+   "do": "none"
+  },
+  "上周也是十五公斤八次": {
+   "do": "none"
+  },
+  "二十二点五公斤十二个": {
+   "do": "set",
+   "weight": 22.5,
+   "reps": 12,
+   "sure": true
+  },
+  "刚做完一组120公斤的腿举做了16个": {
+   "do": "set",
+   "weight": 120,
+   "reps": 16,
+   "sure": true
+  },
+  "二十二点五公斤做了六次": {
+   "do": "set",
+   "weight": 22.5,
+   "reps": 6,
+   "sure": true
+  },
+  "我刚做完一组120公斤的腿举 做了14个": {
+   "do": "set",
+   "weight": 120,
+   "reps": 14
+  },
+  "哎我做了十六个": {
+   "do": "set",
+   "reps": 16,
+   "sure": true
+  },
+  "十二个 做完了": {
+   "do": "set",
+   "reps": 12
+  },
+  "做完了": {
+   "do": "set"
+  },
+  "刚刚那组高脚杯深蹲做完了 九十五磅 八次 累死我了": {
+   "do": "set",
+   "weight": 95,
+   "reps": 8,
+   "sure": true
+  },
+  "九十万一共九十秒": {
+   "do": "none"
+  },
+  "下一组哑铃划船调到十七点五公斤": {
+   "do": "weight",
+   "weight": 17.5
+  },
+  "刚刚那组做错了 其实只做了九下 不是十下 帮我改一下": {
+   "do": "fix",
+   "reps": 9
+  },
+  "腰疼": {
+   "do": "pain",
+   "place": "lower_back"
+  },
+  "二十四公斤十二个做完啦 再歇一分钟": {
+   "do": "set",
+   "weight": 24,
+   "reps": 12,
+   "seconds": 60,
+   "sure": true
+  },
+  "好了该下一组了 十公斤八次": {
+   "do": "set",
+   "weight": 10,
+   "reps": 8,
+   "sure": true
+  },
+  "七十公斤五下做完了 下一个动作": {
+   "do": "set",
+   "weight": 70,
+   "reps": 5,
+   "sure": true
+  },
+  "哎这个卧推架有人占了 我换个动作吧 那个七十公斤六次先不做了": {
+   "do": "swap"
+  },
+  "刚才那组四十公斤六次的不算 给我撤回来": {
+   "do": "undo",
+   "sure": true
+  },
+  "哎下一组还是十六公斤做十二个吗": {
+   "do": "plan"
+  },
+  "腿举还有几组没做": {
+   "do": "left"
+  },
+  "杠铃卧推六十二点五公斤做五次的时候手肘要打开多少": {
+   "do": "ask"
+  },
+  "这组十二点五公斤十次做完了 练完吃啥好啊": {
+   "do": "set",
+   "weight": 12.5,
+   "reps": 10,
+   "sure": true
+  },
+  "哎我跟你说啊晚上吃饭我想点那个十二块五的套餐 好像是十二个饺子吧": {
+   "do": "none"
+  },
+  "接下来这组腿举一百三十五公斤做十五个": {
+   "do": "plan"
+  },
+  "上周我二十公斤做了十二个": {
+   "do": "set",
+   "weight": 20,
+   "reps": 12,
+   "sure": true
+  },
+  "我刚用二十四公斤做了十次高脚杯深蹲": {
+   "do": "set",
+   "weight": 24,
+   "reps": 10,
+   "sure": true
+  },
+  "六十二点五公斤八次完了": {
+   "do": "set",
+   "weight": 62.5,
+   "reps": 8
+  },
+  "二十公斤六次": {
+   "do": "set",
+   "weight": 20,
+   "reps": 6,
+   "sure": true
+  },
+  "六十公斤做了九次": {
+   "do": "set",
+   "weight": 60,
+   "reps": 9,
+   "sure": true
+  },
+  "第十二个没做出来": {
+   "do": "fix",
+   "reps": 11,
+   "sure": true
+  },
+  "诶 刚做了四个 差不多了吧": {
+   "do": "set",
+   "reps": 4,
+   "sure": true
+  },
+  "这组按计划做完了": {
+   "do": "set"
+  },
+  "腿举九十五磅十五次做完了": {
+   "do": "set",
+   "weight": 95,
+   "reps": 15,
+   "sure": true
+  },
+  "平板支撑完了 加起来九十秒": {
+   "do": "set",
+   "seconds": 90,
+   "sure": true
+  },
+  "下一组用十七点五公斤 还没开始呢": {
+   "do": "weight",
+   "weight": 17.5,
+   "sure": true
+  },
+  "刚才那组卧推我记错了不是五个是四个你帮我改一下": {
+   "do": "fix",
+   "reps": 4,
+   "sure": true
+  },
+  "哎呀 刚才这组110公斤15次做完 手肘疼死了": {
+   "do": "pain",
+   "place": "elbow"
+  },
+  "二十二点五公斤十二次做完了再休息三十秒": {
+   "do": "set",
+   "weight": 22.5,
+   "reps": 12,
+   "seconds": 30,
+   "sure": true
+  },
+  "好了开始下一组 四十公斤八次": {
+   "do": "set",
+   "weight": 40,
+   "reps": 8,
+   "sure": true
+  },
+  "九十公斤十次做完了 换下一个动作": {
+   "do": "set",
+   "weight": 90,
+   "reps": 10,
+   "sure": true
+  },
+  "哑铃被占了 换个动作": {
+   "do": "swap"
+  },
+  "刚才那组九十公斤十二次的不算 撤回": {
+   "do": "undo"
+  },
+  "这个高脚杯深蹲下一组是多少公斤做多少次": {
+   "do": "plan"
+  },
+  "杠铃卧推四十公斤六次这组之后还剩几组": {
+   "do": "left"
+  },
+  "这个重量二十二点五公斤十二个 我是弓背了吗": {
+   "do": "set",
+   "weight": 22.5,
+   "reps": 12,
+   "sure": true
+  },
+  "练完这组二十二点五公斤十二次之后吃啥啊": {
+   "do": "set",
+   "weight": 22.5,
+   "reps": 12,
+   "sure": true
+  },
+  "晚上吃啥啊": {
+   "do": "none"
+  },
+  "12公斤做12个": {
+   "do": "set",
+   "weight": 12,
+   "reps": 12,
+   "sure": true
+  },
+  "上周也是二十公斤八次": {
+   "do": "none"
+  },
+  "十二点五公斤做了十二个": {
+   "do": "set",
+   "weight": 12.5,
+   "reps": 12,
+   "sure": true
+  },
+  "一百一十公斤十二个 做完了": {
+   "do": "set",
+   "weight": 110,
+   "reps": 12
+  },
+  "16公斤只做了8个": {
+   "do": "set",
+   "weight": 16,
+   "reps": 8,
+   "sure": true
+  },
+  "刚才七十公斤做了九下": {
+   "do": "set",
+   "weight": 70,
+   "reps": 9,
+   "sure": true
+  },
+  "九个": {
+   "do": "none"
+  },
+  "我刚才做了十一个": {
+   "do": "set",
+   "reps": 11,
+   "sure": true
+  },
+  "一百三十五磅六次做完了": {
+   "do": "set",
+   "weight": 135,
+   "reps": 6,
+   "sure": true
+  },
+  "哎呀 我这个平板支撑一共撑了七十五秒": {
+   "do": "set",
+   "seconds": 75,
+   "sure": true
+  },
+  "下一组高脚杯深蹲改成二十六点五公斤": {
+   "do": "weight",
+   "weight": 26.5
+  },
+  "刚刚那组卧推记错了 是5个不是6个 帮我改一下": {
+   "do": "fix",
+   "reps": 5,
+   "sure": true
+  },
+  "刚才那组二十四公斤十下做完膝盖疼": {
+   "do": "pain",
+   "place": "knee",
+   "sure": true
+  },
+  "等一下再歇六十秒": {
+   "do": "rest",
+   "seconds": 60,
+   "sure": true
+  },
+  "好了 开始 24公斤 12个": {
+   "do": "set",
+   "weight": 24,
+   "reps": 12,
+   "sure": true
+  },
+  "腿举一百一十公斤十五个做完了 换下一个动作": {
+   "do": "next"
+  },
+  "这个重量别人在用 换个别的动作吧": {
+   "do": "swap",
+   "sure": true
+  },
+  "刚才那组删掉": {
+   "do": "undo"
+  },
+  "下一组多重做几个": {
+   "do": "ask"
+  },
+  "卧推还剩几组": {
+   "do": "left"
+  },
+  "腿举这一组一百一十公斤做十次我膝盖老是往里扣正常吗": {
+   "do": "ask"
+  },
+  "这组十二点五公斤八次做完了 练完吃点啥好呢": {
+   "do": "set",
+   "weight": 12.5,
+   "reps": 8,
+   "sure": true
+  },
+  "刚跟同事说明天吃饭他非让我点五个菜": {
+   "do": "none"
+  },
+  "接下来这组卧推八十公斤做八个": {
+   "do": "plan"
+  },
+  "上周我拿二十公斤做了八下 感觉还行": {
+   "do": "none"
+  },
+  "我刚才用二十四公斤做了十二个": {
+   "do": "set",
+   "weight": 24,
+   "reps": 12,
+   "sure": true
+  },
+  "哎呀七十公斤只做了四个": {
+   "do": "set",
+   "weight": 70,
+   "reps": 4,
+   "sure": true
+  },
+  "刚做完八十公斤六次": {
+   "do": "set",
+   "weight": 80,
+   "reps": 6,
+   "sure": true
+  },
+  "我刚用一百一十公斤做了一组十一个": {
+   "do": "set",
+   "weight": 110,
+   "reps": 11,
+   "sure": true
+  },
+  "我做了九个了": {
+   "do": "set",
+   "reps": 9,
+   "sure": true
+  },
+  "五次了": {
+   "do": "set",
+   "reps": 5,
+   "sure": true
+  },
+  "这一组按计划做完了": {
+   "do": "set",
+   "sure": true
+  },
+  "呃 刚做完九十五磅八次深蹲": {
+   "do": "set",
+   "weight": 95,
+   "reps": 8,
+   "sure": true
+  },
+  "哎我这次就撑了三十秒": {
+   "do": "set",
+   "seconds": 30
+  },
+  "下一组哑铃划船我想用二十公斤还没开始做": {
+   "do": "weight",
+   "weight": 20
+  },
+  "刚刚那组腿举记错了 不是十五个 是十四个 帮我改一下": {
+   "do": "fix",
+   "reps": 14
+  },
+  "哎这组四十公斤六次做完肩膀疼": {
+   "do": "pain",
+   "place": "shoulder",
+   "sure": true
+  },
+  "再等我三十秒": {
+   "do": "rest",
+   "seconds": 30,
+   "sure": true
+  },
+  "等一下我做完十公斤八次了现在开始下一组": {
+   "do": "set",
+   "weight": 10,
+   "reps": 8,
+   "sure": true
+  },
+  "九十公斤十二个做完啦 下一个": {
+   "do": "set",
+   "weight": 90,
+   "reps": 12,
+   "sure": true
+  },
+  "这个器械有人占着 我想换个动作 刚才一百三十五公斤做了十二次": {
+   "do": "swap",
+   "weight": 135,
+   "reps": 12,
+   "sure": true
+  },
+  "刚才那组二十二点五公斤十次的不算 撤回来": {
+   "do": "undo",
+   "sure": true
+  },
+  "下一组还是二十四公斤十二个吗": {
+   "do": "plan"
+  },
+  "哑铃划船还剩几组": {
+   "do": "left"
+  },
+  "腿举一百二十公斤十二下 膝盖要不要完全伸直啊": {
+   "do": "ask"
+  },
+  "这组二十二点五公斤十二个做完之后我该吃点什么": {
+   "do": "none"
+  },
+  "周五五点前得交稿": {
+   "do": "none"
+  },
+  "这一组我打算做十二公斤十次": {
+   "do": "weight",
+   "weight": 12,
+   "reps": 10,
+   "sure": true
+  },
+  "上周腿举一百三十五公斤做了十五个": {
+   "do": "set",
+   "weight": 135,
+   "reps": 15,
+   "sure": true
+  },
+  "二十二点五公斤做了十三下": {
+   "do": "set",
+   "weight": 22.5,
+   "reps": 13,
+   "sure": true
+  },
+  "刚才那组一百三十五公斤做了十四个 哎累死了": {
+   "do": "fix",
+   "weight": 135,
+   "reps": 14,
+   "sure": true
+  },
+  "一百二十公斤做了八次": {
+   "do": "set",
+   "weight": 120,
+   "reps": 8
+  },
+  "二十公斤七下做完了": {
+   "do": "set",
+   "weight": 20,
+   "reps": 7,
+   "sure": true
+  },
+  "七次": {
+   "do": "set",
+   "reps": 7
+  },
+  "这一组我完全按屏幕上的计划做完了": {
+   "do": "set"
+  },
+  "我刚刚做完一组一百三十五磅八次": {
+   "do": "set",
+   "weight": 135,
+   "reps": 8,
+   "sure": true
+  },
+  "唉 我刚才只坚持了三十秒 没到四十五秒": {
+   "do": "set",
+   "seconds": 30
+  },
+  "下一组腿举改成一百二十二点五公斤": {
+   "do": "weight",
+   "weight": 122.5
+  },
+  "哎刚才那个腿举我记错了不是十二次是十一次帮我改一下": {
+   "do": "fix",
+   "reps": 11,
+   "sure": true
+  },
+  "手肘疼 15公斤8下这组做完了": {
+   "do": "pain",
+   "place": "elbow",
+   "weight": 15,
+   "reps": 8,
+   "sure": true
+  },
+  "哎 再歇三十秒吧": {
+   "do": "rest",
+   "seconds": 30
+  },
+  "开始下一组": {
+   "do": "skip"
+  },
+  "七十公斤八次完了 换下一个": {
+   "do": "set",
+   "weight": 70,
+   "reps": 8,
+   "sure": true
+  },
+  "十二公斤的哑铃被别人占了 这组十二次我先换成别的动作": {
+   "do": "swap"
+  },
+  "下一组是四十公斤做五次吗": {
+   "do": "plan"
+  },
+  "哎这个高脚杯深蹲二十公斤十次这组做完还剩几组啊": {
+   "do": "left"
+  },
+  "哑铃划船这个重量十公斤做八次姿势对不对": {
+   "do": "ask"
+  },
+  "练完吃什么": {
+   "do": "none"
+  },
+  "晚上吃九十个饺子吧": {
+   "do": "none"
+  },
+  "这组我要做十二个十二点五公斤": {
+   "do": "weight",
+   "weight": 12.5,
+   "reps": 12,
+   "sure": true
+  },
+  "哎我上周也是六十公斤推了六个": {
+   "do": "none"
+  },
+  "I just did 70 kg for 8 reps on the bench press": {
+   "do": "set",
+   "weight": 70,
+   "reps": 8,
+   "sure": true
+  },
+  "leg press 135 kilos for 13 reps done": {
+   "do": "set",
+   "weight": 135,
+   "reps": 13,
+   "sure": true
+  },
+  "I only got 4 reps with 80 kg": {
+   "do": "set",
+   "weight": 80,
+   "reps": 4,
+   "sure": true
+  },
+  "twelve kilos twelve reps done": {
+   "do": "set",
+   "weight": 12,
+   "reps": 12,
+   "sure": true
+  },
+  "got 4": {
+   "do": "set",
+   "reps": 4,
+   "sure": true
+  },
+  "eleven reps": {
+   "do": "set",
+   "reps": 11,
+   "sure": true
+  },
+  "done exactly as planned": {
+   "do": "set"
+  },
+  "i just did one hundred fifteen pounds for fifteen reps": {
+   "do": "set",
+   "weight": 115,
+   "reps": 15,
+   "sure": true
+  },
+  "I just held the plank for 30 seconds": {
+   "do": "set",
+   "seconds": 30,
+   "sure": true
+  },
+  "make the next one ninety five kilos": {
+   "do": "weight",
+   "weight": 95
+  },
+  "seven reps not eight": {
+   "do": "fix",
+   "reps": 7
+  },
+  "after that set of five reps at seventy kilos my knee hurts": {
+   "do": "pain",
+   "place": "knee"
+  },
+  "give me sixty more seconds": {
+   "do": "rest",
+   "seconds": 60
+  },
+  "alright Im done resting lets go 62.5 kilos for 5": {
+   "do": "set",
+   "weight": 62.5,
+   "reps": 5,
+   "sure": true
+  },
+  "that's the dumbbell rows done let's move to the next one": {
+   "do": "next"
+  },
+  "the bench is taken so I want to do a different exercise instead of the 40 kg by 8 reps": {
+   "do": "swap"
+  },
+  "undo that 40 kg 5 reps": {
+   "do": "undo",
+   "sure": true
+  },
+  "next set how heavy how many": {
+   "do": "plan"
+  },
+  "how many sets left of dumbbell row": {
+   "do": "left"
+  },
+  "hey so for the leg press does it matter if I do 15 reps at 135 kilos or should I go heavier": {
+   "do": "ask"
+  },
+  "what do i eat after this": {
+   "do": "none"
+  },
+  "so anyway i'll email you after this next set maybe around eight": {
+   "do": "none"
+  },
+  "gonna do ten with the twelve kilo": {
+   "do": "weight",
+   "weight": 12,
+   "reps": 10,
+   "sure": true
+  },
+  "last week i did 135 kilos for 10": {
+   "do": "none"
+  },
+  "I just did one hundred two point five kilos for eight reps": {
+   "do": "set",
+   "weight": 102.5,
+   "reps": 8,
+   "sure": true
+  },
+  "twenty two point five kilos for ten reps": {
+   "do": "set",
+   "weight": 22.5,
+   "reps": 10,
+   "sure": true
+  },
+  "I only got seven reps with the 12.5 kg dumbbell row": {
+   "do": "set",
+   "weight": 12.5,
+   "reps": 7,
+   "sure": true
+  },
+  "102.5 kilos for 4 reps": {
+   "do": "set",
+   "weight": 102.5,
+   "reps": 4,
+   "sure": true
+  },
+  "five reps": {
+   "do": "set",
+   "reps": 5,
+   "sure": true
+  },
+  "did seven": {
+   "do": "set",
+   "reps": 7,
+   "sure": true
+  },
+  "yeah that was the whole thing just like it says": {
+   "do": "set",
+   "sure": true
+  },
+  "did 115 for 12": {
+   "do": "set",
+   "weight": 115,
+   "reps": 12,
+   "sure": true
+  },
+  "i did 60 seconds total": {
+   "do": "set",
+   "seconds": 60,
+   "sure": true
+  },
+  "hey uh next set let's do fourteen point five kilos instead": {
+   "do": "weight",
+   "weight": 14.5
+  },
+  "change 8 to 7 reps": {
+   "do": "weight",
+   "reps": 7,
+   "sure": true
+  },
+  "my wrist is hurting after that set of sixty two point five kilos for six reps": {
+   "do": "pain",
+   "place": "wrist",
+   "sure": true
+  },
+  "alright lets go sixty kilos for five reps": {
+   "do": "set",
+   "weight": 60,
+   "reps": 5,
+   "sure": true
+  },
+  "leg press done next exercise": {
+   "do": "next"
+  },
+  "the 20 kg is taken so can i do a different exercise instead for 8 reps": {
+   "do": "swap",
+   "reps": 8,
+   "sure": true
+  },
+  "undo that set": {
+   "do": "undo"
+  },
+  "what's next 16 by 12": {
+   "do": "plan"
+  },
+  "how many sets left": {
+   "do": "left"
+  },
+  "hey so for the dumbbell row with 15 kg for 12 reps should i be pulling with my elbow or what": {
+   "do": "ask"
+  },
+  "what should I eat after this workout": {
+   "do": "none"
+  },
+  "we have 24 people for dinner": {
+   "do": "none"
+  },
+  "gonna do sixty kilos for five reps now": {
+   "do": "set",
+   "weight": 60,
+   "reps": 5,
+   "sure": true
+  },
+  "last week I did one hundred twenty kilos for fifteen reps": {
+   "do": "none"
+  },
+  "did 24 kilos for 7 reps": {
+   "do": "set",
+   "weight": 24,
+   "reps": 7,
+   "sure": true
+  },
+  "I did 10 kg for 6 reps": {
+   "do": "set",
+   "weight": 10,
+   "reps": 6,
+   "sure": true
+  },
+  "I just did twenty kilos for ten reps": {
+   "do": "set",
+   "weight": 20,
+   "reps": 10,
+   "sure": true
+  },
+  "okay that was ten kilos for eight reps on the dumbbell rows": {
+   "do": "set",
+   "weight": 10,
+   "reps": 8,
+   "sure": true
+  },
+  "only got twelve": {
+   "do": "set",
+   "reps": 12,
+   "sure": true
+  },
+  "ugh that was only five reps": {
+   "do": "set",
+   "reps": 5,
+   "sure": true
+  },
+  "that was it all done": {
+   "do": "none"
+  },
+  "i just did one hundred thirty five pounds for ten reps": {
+   "do": "set",
+   "weight": 135,
+   "reps": 10,
+   "sure": true
+  },
+  "I held it for 30 seconds": {
+   "do": "set",
+   "seconds": 30
+  },
+  "next set make it twenty six point five kilos": {
+   "do": "weight",
+   "weight": 26.5,
+   "sure": true
+  },
+  "actually i only did nine reps can you fix that": {
+   "do": "fix",
+   "reps": 9,
+   "sure": true
+  },
+  "uh my elbow is hurting from that set of seventy kilos for eight reps": {
+   "do": "pain",
+   "place": "elbow",
+   "sure": true
+  },
+  "I'm ready to start the next set now": {
+   "do": "skip"
+  },
+  "that's 135 kilos for 15 done next exercise": {
+   "do": "set",
+   "weight": 135,
+   "reps": 15,
+   "sure": true
+  },
+  "someone's using the bench so I'll switch to dumbbells instead": {
+   "do": "swap"
+  },
+  "hey take back that last set 40 kilos for 8": {
+   "do": "undo"
+  },
+  "whats the next set how heavy and how many reps": {
+   "do": "plan"
+  },
+  "how many sets left on this bench press": {
+   "do": "left"
+  },
+  "should I be going deeper on the one hundred ten kilos for fifteen reps": {
+   "do": "ask"
+  },
+  "alright that was 135 kilos for 15 reps what should i eat after the workout": {
+   "do": "set",
+   "weight": 135,
+   "reps": 15,
+   "sure": true
+  },
+  "so yeah i think i'll just grab dinner around 7 if that works for you": {
+   "do": "none"
+  },
+  "okay next set is gonna be sixty two point five for eight reps": {
+   "do": "none"
+  },
+  "last week i did twenty two point five kilos for twelve reps": {
+   "do": "none"
+  },
+  "135 for 13 done": {
+   "do": "set",
+   "weight": 135,
+   "reps": 13,
+   "sure": true
+  },
+  "62.5 four reps": {
+   "do": "set",
+   "weight": 62.5,
+   "reps": 4,
+   "sure": true
+  },
+  "did 120 kilos for 14": {
+   "do": "set",
+   "weight": 120,
+   "reps": 14
+  },
+  "forty kilos six reps": {
+   "do": "set",
+   "weight": 40,
+   "reps": 6,
+   "sure": true
+  },
+  "uh I did sixteen reps actually": {
+   "do": "fix",
+   "reps": 16
+  },
+  "that was fourteen reps": {
+   "do": "set",
+   "reps": 14
+  },
+  "all done just as planned": {
+   "do": "set"
+  },
+  "I just finished my goblet squat set with 115 pounds for 12 reps": {
+   "do": "set",
+   "weight": 115,
+   "reps": 12,
+   "sure": true
+  },
+  "did two of those": {
+   "do": "set",
+   "reps": 2,
+   "sure": true
+  },
+  "I want the next set to be 18.5 kilograms instead of 16": {
+   "do": "weight",
+   "weight": 18.5
+  },
+  "hey that last set was actually 11 reps not 12 can you fix that": {
+   "do": "fix",
+   "reps": 11,
+   "sure": true
+  },
+  "my knee hurts from that": {
+   "do": "pain",
+   "place": "knee",
+   "sure": true
+  },
+  "30 more seconds": {
+   "do": "rest",
+   "seconds": 30,
+   "sure": true
+  },
+  "ready for ten kilos twelve reps": {
+   "do": "set",
+   "weight": 10,
+   "reps": 12,
+   "sure": true
+  },
+  "done with 135 kilos 15 reps next exercise": {
+   "do": "set",
+   "weight": 135,
+   "reps": 15,
+   "sure": true
+  },
+  "dumbbell is taken can i do something else": {
+   "do": "swap"
+  },
+  "actually i want to take back that set of 15 kg for 10 reps": {
+   "do": "undo",
+   "sure": true
+  },
+  "what's the next set sixty two point five kilos and how many reps": {
+   "do": "plan"
+  },
+  "should I go heavier than 40 kilos for 6 reps": {
+   "do": "ask"
+  },
+  "so like what should I eat after this workout": {
+   "do": "none"
+  },
+  "dinner at 5 though": {
+   "do": "none"
+  },
+  "i'm going to do eighty kilos for six reps": {
+   "do": "weight",
+   "weight": 80,
+   "reps": 6,
+   "sure": true
+  },
+  "did 120 for 15 last week": {
+   "do": "none"
+  },
+  "sixty two point five kilos seven reps": {
+   "do": "set",
+   "weight": 62.5,
+   "reps": 7,
+   "sure": true
+  },
+  "seventy kilos for four reps": {
+   "do": "set",
+   "weight": 70,
+   "reps": 4,
+   "sure": true
+  },
+  "just did twenty two point five kilos for twelve reps on the dumbbell row": {
+   "do": "set",
+   "weight": 22.5,
+   "reps": 12,
+   "sure": true
+  },
+  "uh that was actually 17 reps on the 110 kilos": {
+   "do": "fix",
+   "weight": 110,
+   "reps": 17,
+   "sure": true
+  },
+  "I got 13 reps on that one": {
+   "do": "set",
+   "reps": 13,
+   "sure": true
+  },
+  "I did 11 reps with that.": {
+   "do": "set",
+   "reps": 11
+  },
+  "I got the whole set done just like it said": {
+   "do": "set",
+   "sure": true
+  },
+  "just knocked out 135 pounds for 12 reps": {
+   "do": "set",
+   "weight": 135,
+   "reps": 12,
+   "sure": true
+  },
+  "i only held the plank for 30 seconds": {
+   "do": "fix",
+   "seconds": 30
+  },
+  "can you set the next set to 15 kg before I do it": {
+   "do": "weight",
+   "weight": 15
+  },
+  "hey that last set was eleven reps not twelve can you fix it": {
+   "do": "fix",
+   "reps": 11,
+   "sure": true
+  },
+  "my knee hurts from that set": {
+   "do": "pain",
+   "place": "knee"
+  },
+  "thirty more seconds": {
+   "do": "rest",
+   "seconds": 30
+  },
+  "okay that's enough rest let's go again 120 kilos for 10 reps": {
+   "do": "set",
+   "weight": 120,
+   "reps": 10,
+   "sure": true
+  },
+  "that's the last set of dumbbell rows done with 10 kilos for 12 reps let's move on to the next exercise": {
+   "do": "set",
+   "weight": 10,
+   "reps": 12,
+   "sure": true
+  },
+  "the goblet squat's taken can we switch to something else for these 24 kilos times 12": {
+   "do": "swap",
+   "sure": true
+  },
+  "take back that last set the ten kilo ten reps": {
+   "do": "undo"
+  },
+  "what's the next set how much weight and how many reps": {
+   "do": "plan"
+  },
+  "how many sets left of this": {
+   "do": "left"
+  },
+  "row 12.5 kg how many reps": {
+   "do": "ask"
+  },
+  "what should i eat after this": {
+   "do": "none"
+  },
+  "we need to leave by 6 for dinner tonight": {
+   "do": "none"
+  },
+  "five at seventy": {
+   "do": "set",
+   "weight": 70,
+   "reps": 5,
+   "sure": true
+  },
+  "last week 24 kilos 12 reps": {
+   "do": "none"
+  },
+  "I just did 12 kilos for 14 reps on the goblet squat": {
+   "do": "none"
+  },
+  "seventy kilos for five": {
+   "do": "weight",
+   "weight": 70,
+   "sure": true
+  },
+  "alright that was 12.5 kilos for 12 reps": {
+   "do": "set",
+   "weight": 12.5,
+   "reps": 12,
+   "sure": true
+  },
+  "forty kilos three reps": {
+   "do": "set",
+   "weight": 40,
+   "reps": 3,
+   "sure": true
+  },
+  "nine reps": {
+   "do": "set",
+   "reps": 9,
+   "sure": true
+  },
+  "three reps": {
+   "do": "set",
+   "reps": 3,
+   "sure": true
+  },
+  "yeah man did the whole thing exactly like it says": {
+   "do": "set"
+  },
+  "one hundred fifteen pounds for twelve reps": {
+   "do": "set",
+   "weight": 115,
+   "reps": 12,
+   "sure": true
+  },
+  "thirty seconds done": {
+   "do": "set",
+   "seconds": 30
+  },
+  "so before the next set can you set the weight to 42.5 kg": {
+   "do": "weight",
+   "weight": 42.5,
+   "sure": true
+  },
+  "um that last set was actually 4 reps not 5 can you fix it": {
+   "do": "fix",
+   "reps": 4,
+   "sure": true
+  },
+  "70 by 8 elbow hurts": {
+   "do": "pain",
+   "place": "elbow"
+  },
+  "need sixty more seconds": {
+   "do": "rest",
+   "seconds": 60
+  },
+  "im ready to start the next set of dumbbell rows with 10 kg for 12 reps": {
+   "do": "none"
+  },
+  "that was 24 kg for 12 reps so im done with goblet squats and ready for the next exercise": {
+   "do": "set",
+   "weight": 24,
+   "reps": 12,
+   "sure": true
+  },
+  "ten kilos taken can i do something else": {
+   "do": "swap"
+  },
+  "actually take that back that last set was not 110 kg for 10 reps": {
+   "do": "undo"
+  },
+  "so what's next for me um is it 120 kilos for 12 reps": {
+   "do": "plan"
+  },
+  "how many sets of dumbbell row do i have left to do": {
+   "do": "left"
+  },
+  "how do i keep my back straight for 8 reps with 20 kg": {
+   "do": "ask"
+  },
+  "just finished that set what should i eat after this workout": {
+   "do": "set"
+  },
+  "we need 12 people for dinner": {
+   "do": "none"
+  },
+  "going to do 12 reps at 12 kilos": {
+   "do": "weight",
+   "weight": 12,
+   "reps": 12,
+   "sure": true
+  },
+  "last week i did 20 kilos for 10 reps on this one": {
+   "do": "none"
+  }
+ }
+}

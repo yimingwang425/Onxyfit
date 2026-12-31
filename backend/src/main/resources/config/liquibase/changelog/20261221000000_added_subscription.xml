@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <!--
+        One row per account: the free trial and, once paid, what the store last told us. billing_id is
+        the only identifier the payment provider sees (no login or email). Deleted with the account.
+    -->
+    <changeSet id="20261221000000-1" author="onyxfit">
+        <createTable tableName="subscription">
+            <column name="id" type="bigint">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="user_id" type="bigint">
+                <constraints nullable="false" unique="true" uniqueConstraintName="ux_subscription__user_id"/>
+            </column>
+            <column name="billing_id" type="varchar(36)">
+                <constraints nullable="false" unique="true" uniqueConstraintName="ux_subscription__billing_id"/>
+            </column>
+            <column name="status" type="varchar(16)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="product" type="varchar(64)"/>
+            <column name="store" type="varchar(24)"/>
+            <column name="trial_ends_at" type="${datetimeType}">
+                <constraints nullable="false"/>
+            </column>
+            <column name="period_ends_at" type="${datetimeType}"/>
+            <column name="will_renew" type="boolean"/>
+            <column name="last_event_at" type="${datetimeType}"/>
+            <column name="updated_at" type="${datetimeType}">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <addForeignKeyConstraint baseColumnNames="user_id" baseTableName="subscription"
+                                 constraintName="fk_subscription__user_id"
+                                 referencedColumnNames="id" referencedTableName="jhi_user"
+                                 onDelete="CASCADE"/>
+    </changeSet>
+</databaseChangeLog>

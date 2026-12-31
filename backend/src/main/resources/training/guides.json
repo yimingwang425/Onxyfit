@@ -1,0 +1,6945 @@
+{
+ "back_squat": {
+  "setup": {
+   "en": "Set the rack pins at mid-chest height and the safety pins just below your bottom position. Step under the bar with feet shoulder-width, toes slightly out, and the bar resting on your upper back below the neck.",
+   "zh": "把杠铃架挂钩调到胸口高度，保护杆调到最低点略下方。双脚与肩同宽、脚尖略外展，钻到杠下，让杠铃压在斜方肌上部、脖子下方。"
+  },
+  "steps": {
+   "en": [
+    "Brace your core and unrack the bar, then step back and set your feet.",
+    "Sit down and back between your heels, keeping your chest up and knees tracking over your toes.",
+    "Drive through your whole foot to stand up, keeping your core braced."
+   ],
+   "zh": [
+    "收紧核心，顶起杠铃出架，后退两步站稳。",
+    "臀部向后向下坐在两脚之间，胸口挺起，膝盖与脚尖同向。",
+    "全脚掌发力站起，全程保持核心收紧。"
+   ]
+  },
+  "mistakes": [
+   {
+    "id": "knees_cave_in",
+    "en": "Knees collapse inward on the way up.",
+    "zh": "起身时膝盖向内扣。",
+    "fix": {
+     "en": "Push your knees out over your toes as you drive up.",
+     "zh": "起身时主动把膝盖向外顶，对准脚尖方向。"
+    }
+   },
+   {
+    "id": "heels_lift",
+    "en": "Heels lift off the floor and weight shifts to the toes.",
+    "zh": "脚跟离地，重心跑到前脚掌。",
+    "fix": {
+     "en": "Sit back into your heels and keep the whole foot planted.",
+     "zh": "臀部向后坐，重心压到脚跟，全脚掌踩实地面。"
+    }
+   },
+   {
+    "id": "lower_back_rounds",
+    "en": "Lower back rounds and the chest drops at the bottom.",
+    "zh": "蹲到底时腰背弓起、胸口塌下。",
+    "fix": {
+     "en": "Brace hard before each rep and stop the depth where your back stays neutral.",
+     "zh": "每次下蹲前先收紧核心，蹲到腰背还能保持中立的位置就停。"
+    }
+   }
+  ],
+  "target": [
+   "quads",
+   "glutes"
+  ],
+  "wrongFeel": [
+   {
+    "where": "lower_back",
+    "cause": {
+     "en": "Core is not braced and the hips shoot back too far, loading the spine.",
+     "zh": "核心没收紧，臀部过度后移，压力全落在腰上。"
+    },
+    "fix": {
+     "en": "Brace your core before descending and keep your chest up.",
+     "zh": "下蹲前先收紧核心，保持胸口挺起。"
+    }
+   },
+   {
+    "where": "knee",
+    "cause": {
+     "en": "Knees cave inward or drift too far forward over the toes.",
+     "zh": "膝盖内扣或过度前移超过脚尖。"
+    },
+    "fix": {
+     "en": "Track your knees over your toes and sit back slightly more.",
+     "zh": "让膝盖对准脚尖方向，臀部再向后坐一点。"
+    }
+   },
+   {
+    "where": "neck",
+    "cause": {
+     "en": "Head tilts up or down, straining the neck under the bar.",
+     "zh": "头部过度上仰或低头，脖子在杠下受力。"
+    },
+    "fix": {
+     "en": "Keep your gaze forward and your chin slightly tucked.",
+     "zh": "目视前方，下巴微微内收。"
+    }
+   }
+  ],
+  "breathing": {
+   "en": "Take a big breath and brace before descending, hold through the bottom, and exhale as you stand up.",
+   "zh": "下蹲前深吸一口气收紧核心，蹲到底时屏住，起身时呼气。"
+  },
+  "tempo": [
+   3,
+   1,
+   1
+  ],
+  "settings": [
+   "stance",
+   "rack_height",
+   "safety_pins"
+  ]
+ },
+ "leg_press": {
+  "setup": {
+   "en": "Set the back pad so your hips and lower back stay flat against it. Place feet shoulder-width on the platform, toes slightly out, and start with knees slightly bent, not locked.",
+   "zh": "调整靠背，让臀部和下背全程贴紧靠垫。双脚与肩同宽踩在踏板上，脚尖略微外展，起始时膝盖微屈，不要锁死。"
+  },
+  "steps": {
+   "en": [
+    "Brace your core and press the platform up, keeping knees slightly bent at the top.",
+    "Lower slowly by bending your knees and hips, keeping your back and hips on the pad.",
+    "Stop when your hips are about to lift off the pad, then press back up without locking your knees."
+   ],
+   "zh": [
+    "核心收紧，发力将踏板推起，顶端膝盖保持微屈不锁死。",
+    "屈膝屈髋缓慢下放，背部和臀部始终贴紧靠垫。",
+    "下放到臀部即将离开靠垫时停止，再发力推起，膝盖不锁死。"
+   ]
+  },
+  "mistakes": [
+   {
+    "id": "hips_lifting_off_pad",
+    "en": "Letting the hips roll up off the pad at the bottom.",
+    "zh": "下放到底时臀部卷起离开靠垫。",
+    "fix": {
+     "en": "Stop the descent earlier and keep your lower back pressed into the pad.",
+     "zh": "提前停止下放，下背始终压紧靠垫。"
+    }
+   },
+   {
+    "id": "knees_locking",
+    "en": "Locking the knees hard at the top.",
+    "zh": "推起顶端膝盖完全锁死。",
+    "fix": {
+     "en": "Stop just short of lockout and keep a slight bend in the knees.",
+     "zh": "推到接近伸直就停，膝盖保持微屈。"
+    }
+   },
+   {
+    "id": "knees_caving",
+    "en": "Letting the knees cave inward during the press.",
+    "zh": "推起时膝盖向内扣。",
+    "fix": {
+     "en": "Push your knees out in line with your toes throughout the rep.",
+     "zh": "全程让膝盖对准脚尖方向向外推。"
+    }
+   }
+  ],
+  "target": [
+   "quads",
+   "glutes",
+   "hamstrings"
+  ],
+  "wrongFeel": [
+   {
+    "where": "lower_back",
+    "cause": {
+     "en": "Going too deep so the hips lift off the pad and the lower back rounds.",
+     "zh": "下放过深，臀部离开靠垫，下背弓起。"
+    },
+    "fix": {
+     "en": "Reduce the range and stop before the hips start to lift.",
+     "zh": "减小下放幅度，在臀部开始抬起前停止。"
+    }
+   },
+   {
+    "where": "knee",
+    "cause": {
+     "en": "Feet placed too high or too low on the platform, or knees caving in.",
+     "zh": "脚踩的位置过高或过低，或膝盖内扣。"
+    },
+    "fix": {
+     "en": "Set feet mid-platform shoulder-width and track knees over toes.",
+     "zh": "双脚踩在踏板中部、与肩同宽，膝盖对准脚尖。"
+    }
+   },
+   {
+    "where": "hip_flexors",
+    "cause": {
+     "en": "Pulling the knees up with the hip flexors instead of pressing with the legs.",
+     "zh": "用髋屈肌把膝盖往上拉，而不是用腿部发力推。"
+    },
+    "fix": {
+     "en": "Drive through the whole foot and keep the hips down on the pad.",
+     "zh": "全脚掌发力蹬，臀部压住靠垫。"
+    }
+   }
+  ],
+  "breathing": {
+   "en": "Inhale as you lower, brace, and exhale as you press up.",
+   "zh": "下放时吸气并收紧核心，推起时呼气。"
+  },
+  "tempo": [
+   3,
+   1,
+   1
+  ],
+  "settings": [
+   "seat",
+   "back_pad",
+   "foot_position"
+  ]
+ },
+ "goblet_squat": {
+  "setup": {
+   "en": "Stand with feet shoulder-width apart, toes slightly out. Hold one dumbbell vertically against your chest with both hands cupping the top end, elbows tucked in.",
+   "zh": "双脚与肩同宽站立，脚尖略微外展。双手托住一只哑铃的上端，竖直抱在胸前，手肘内收。"
+  },
+  "steps": {
+   "en": [
+    "Brace your core and sit your hips back and down.",
+    "Lower until your elbows pass inside your knees, chest up.",
+    "Drive through your whole foot to stand tall."
+   ],
+   "zh": [
+    "核心收紧，髋部向后向下坐。",
+    "下蹲到手肘位于膝盖内侧，保持挺胸。",
+    "全脚掌发力站起，身体站直。"
+   ]
+  },
+  "mistakes": [
+   {
+    "id": "heels_lift",
+    "en": "Heels lift off the floor at the bottom.",
+    "zh": "蹲到底时脚跟离地。",
+    "fix": {
+     "en": "Widen your stance slightly and push your knees out over your toes.",
+     "zh": "稍微加宽站距，膝盖向外推，对准脚尖方向。"
+    }
+   },
+   {
+    "id": "chest_collapse",
+    "en": "Chest drops and the dumbbell pulls you forward.",
+    "zh": "胸口塌下去，哑铃把身体往前带。",
+    "fix": {
+     "en": "Keep the dumbbell tight to your chest and lift your chest before descending.",
+     "zh": "哑铃贴紧胸口，下蹲前先挺胸。"
+    }
+   },
+   {
+    "id": "knees_cave",
+    "en": "Knees cave inward on the way up.",
+    "zh": "起身时膝盖内扣。",
+    "fix": {
+     "en": "Push your knees out against an imaginary band as you stand.",
+     "zh": "起身时想象膝盖向外顶开一条弹力带。"
+    }
+   }
+  ],
+  "target": [
+   "quads",
+   "glutes",
+   "abs"
+  ],
+  "wrongFeel": [
+   {
+    "where": "lower_back",
+    "cause": {
+     "en": "Hips shoot back too far or the torso leans forward, loading the lower back.",
+     "zh": "髋部过度后移或上身过度前倾，压力落到下背。"
+    },
+    "fix": {
+     "en": "Keep the torso more upright and sit straight down between your feet.",
+     "zh": "上身保持更直立，直接在两脚之间向下坐。"
+    }
+   },
+   {
+    "where": "knee",
+    "cause": {
+     "en": "Knees track inward or the stance is too narrow.",
+     "zh": "膝盖内扣或站距太窄。"
+    },
+    "fix": {
+     "en": "Widen your stance and track your knees over your toes.",
+     "zh": "加宽站距，让膝盖对准脚尖方向。"
+    }
+   },
+   {
+    "where": "forearms",
+    "cause": {
+     "en": "Gripping the dumbbell too hard and holding it away from the chest.",
+     "zh": "握哑铃太紧，且哑铃离胸口太远。"
+    },
+    "fix": {
+     "en": "Cup the dumbbell loosely against your chest and let your arms relax.",
+     "zh": "哑铃轻贴胸口，手臂放松，不要死握。"
+    }
+   }
+  ],
+  "breathing": {
+   "en": "Inhale and brace before descending, exhale as you drive up.",
+   "zh": "下蹲前吸气并收紧核心，起身时呼气。"
+  },
+  "tempo": [
+   3,
+   1,
+   1
+  ],
+  "settings": [
+   "stance",
+   "foot_position"
+  ]
+ },
+ "kb_goblet_squat": {
+  "setup": {
+   "en": "Stand with feet shoulder-width apart, toes slightly out. Hold the kettlebell by the horns tight to your chest, elbows tucked down, weight on your heels.",
+   "zh": "双脚与肩同宽站立，脚尖微微外展。双手握住壶铃把手，把壶铃贴紧胸口，肘部收在身体两侧，重心放在脚跟。"
+  },
+  "steps": {
+   "en": [
+    "Brace your core and keep your chest up.",
+    "Push your hips back and down, sitting between your heels.",
+    "Drive through your whole foot to stand tall, keeping the bell at your chest."
+   ],
+   "zh": [
+    "核心收紧，挺胸。",
+    "臀部向后向下坐，坐到两脚之间。",
+    "全脚掌发力站起，壶铃始终贴紧胸口。"
+   ]
+  },
+  "mistakes": [
+   {
+    "id": "knees_caving_in",
+    "en": "Knees cave inward on the way up.",
+    "zh": "起身时膝盖向内扣。",
+    "fix": {
+     "en": "Push your knees out over your toes as you stand.",
+     "zh": "起身时膝盖主动向外推，对准脚尖方向。"
+    }
+   },
+   {
+    "id": "heels_lifting",
+    "en": "Heels lift off the floor at the bottom.",
+    "zh": "蹲到底时脚跟离地。",
+    "fix": {
+     "en": "Sit back onto your heels and stop at the depth you can hold.",
+     "zh": "臀部向后坐，重心压在脚跟，蹲到能稳住的高度即可。"
+    }
+   },
+   {
+    "id": "bell_drifting_forward",
+    "en": "The kettlebell drifts away from your chest.",
+    "zh": "壶铃离开胸口向前飘。",
+    "fix": {
+     "en": "Keep your elbows tucked and the bell pressed against your chest.",
+     "zh": "肘部收紧，把壶铃始终贴紧胸口。"
+    }
+   }
+  ],
+  "target": [
+   "quads",
+   "glutes",
+   "abs"
+  ],
+  "wrongFeel": [
+   {
+    "where": "lower_back",
+    "cause": {
+     "en": "Chest collapses forward and the hips shoot back too far.",
+     "zh": "胸口塌下去，臀部过度向后。"
+    },
+    "fix": {
+     "en": "Keep your chest up and sit straight down between your heels.",
+     "zh": "挺胸，臀部垂直向下坐到两脚之间。"
+    }
+   },
+   {
+    "where": "knee",
+    "cause": {
+     "en": "Knees travel too far forward past the toes with weight on the balls of the feet.",
+     "zh": "膝盖过度前移超过脚尖，重心落在前脚掌。"
+    },
+    "fix": {
+     "en": "Sit back onto your heels and push your knees out over your toes.",
+     "zh": "臀部向后坐，重心压在脚跟，膝盖向外对准脚尖。"
+    }
+   },
+   {
+    "where": "forearms",
+    "cause": {
+     "en": "Gripping the horns too hard and holding the bell away from the body.",
+     "zh": "把手握得太死，壶铃离身体太远。"
+    },
+    "fix": {
+     "en": "Rest the bell against your chest and keep a relaxed grip.",
+     "zh": "让壶铃靠在胸口，握把手放松一些。"
+    }
+   }
+  ],
+  "breathing": {
+   "en": "Inhale and brace at the top, hold your breath through the descent, exhale as you stand up.",
+   "zh": "站直时吸气并收紧核心，下蹲过程中屏住呼吸，起身时呼气。"
+  },
+  "tempo": [
+   3,
+   1,
+   1
+  ],
+  "settings": [
+   "stance",
+   "grip"
+  ]
+ },
+ "bw_squat": {
+  "setup": {
+   "en": "Stand with feet shoulder-width apart, toes turned out slightly. Brace your core and keep your weight over mid-foot before the first rep.",
+   "zh": "双脚与肩同宽站立，脚尖略微外展。收紧核心，重心放在脚掌中部，再开始第一次下蹲。"
+  },
+  "steps": {
+   "en": [
+    "Push hips back and bend knees, lowering as low as comfortable.",
+    "Keep heels down, knees tracking over toes, chest up.",
+    "Drive through mid-foot and squeeze glutes to stand tall."
+   ],
+   "zh": [
+    "臀部向后推、屈膝，下蹲到舒适的深度。",
+    "脚跟不离地，膝盖对准脚尖方向，胸口挺起。",
+    "脚掌中部发力蹬起，夹紧臀部站直。"
+   ]
+  },
+  "mistakes": [
+   {
+    "id": "heels_lift",
+    "en": "Heels lift off the floor at the bottom.",
+    "zh": "蹲到底时脚跟离地。",
+    "fix": {
+     "en": "Shift weight to mid-foot and limit depth until heels stay down.",
+     "zh": "重心移到脚掌中部，先减小下蹲深度，保证脚跟不离地。"
+    }
+   },
+   {
+    "id": "knees_cave",
+    "en": "Knees collapse inward during the descent.",
+    "zh": "下蹲时膝盖向内扣。",
+    "fix": {
+     "en": "Actively push knees out over the toes throughout the rep.",
+     "zh": "全程主动把膝盖向外推，对准脚尖方向。"
+    }
+   },
+   {
+    "id": "back_rounds",
+    "en": "Lower back rounds and chest drops forward.",
+    "zh": "下背部弓起，胸口向前塌。",
+    "fix": {
+     "en": "Brace the core and keep the chest lifted, squatting only as deep as you can hold a neutral spine.",
+     "zh": "收紧核心、挺起胸口，只蹲到能保持脊柱中立位的深度。"
+    }
+   }
+  ],
+  "target": [
+   "quads",
+   "glutes"
+  ],
+  "wrongFeel": [
+   {
+    "where": "lower_back",
+    "cause": {
+     "en": "Hips shoot back too far or the torso leans forward, loading the lower back.",
+     "zh": "臀部过度后移或上身过度前倾，下背部代偿受力。"
+    },
+    "fix": {
+     "en": "Keep the chest up and lower straight down more, with the core braced.",
+     "zh": "挺起胸口，更多向下蹲，同时收紧核心。"
+    }
+   },
+   {
+    "where": "knee",
+    "cause": {
+     "en": "Knees cave inward or weight shifts onto the toes.",
+     "zh": "膝盖内扣或重心前移到脚尖。"
+    },
+    "fix": {
+     "en": "Push knees out over the toes and keep weight on mid-foot.",
+     "zh": "膝盖向外推对准脚尖，重心保持在脚掌中部。"
+    }
+   },
+   {
+    "where": "hip_flexors",
+    "cause": {
+     "en": "Squatting too shallow with hips barely moving back.",
+     "zh": "下蹲太浅，臀部几乎没有向后坐。"
+    },
+    "fix": {
+     "en": "Sit back and down to a comfortable depth, letting the hips travel back first.",
+     "zh": "先让臀部向后坐，再向下蹲到舒适的深度。"
+    }
+   }
+  ],
+  "breathing": {
+   "en": "Inhale and brace on the way down, exhale as you stand up.",
+   "zh": "下蹲时吸气并收紧核心，站起时呼气。"
+  },
+  "tempo": [
+   3,
+   1,
+   1
+  ],
+  "settings": [
+   "stance"
+  ]
+ },
+ "pause_squat": {
+  "setup": {
+   "en": "Stand with feet shoulder-width apart, toes slightly out. Brace your core and keep your chest up before the first rep.",
+   "zh": "双脚与肩同宽站立，脚尖略微外展。第一次下蹲前先收紧核心，挺起胸口。"
+  },
+  "steps": {
+   "en": [
+    "Push hips back and bend knees, lowering until thighs are parallel to the floor.",
+    "Hold the bottom position for 3 seconds, keeping knees tracking over toes.",
+    "Drive through the whole foot to stand up, squeezing glutes at the top."
+   ],
+   "zh": [
+    "臀部向后坐，屈膝下蹲，直到大腿与地面平行。",
+    "在最低点停住 3 秒，膝盖对准脚尖方向。",
+    "全脚掌发力站起，顶端夹紧臀部。"
+   ]
+  },
+  "mistakes": [
+   {
+    "id": "knees_cave_in",
+    "en": "Knees collapse inward at the bottom.",
+    "zh": "最低点膝盖向内扣。",
+    "fix": {
+     "en": "Push knees out over the toes and keep them tracking with the feet.",
+     "zh": "膝盖向外顶，始终对准脚尖方向。"
+    }
+   },
+   {
+    "id": "heels_lift",
+    "en": "Heels lift off the floor during the pause.",
+    "zh": "停顿的时候脚跟离地。",
+    "fix": {
+     "en": "Shift weight to mid-foot and sit back slightly more with the hips.",
+     "zh": "重心放到脚掌中部，臀部再向后坐一点。"
+    }
+   },
+   {
+    "id": "rounded_back",
+    "en": "Lower back rounds and chest drops at the bottom.",
+    "zh": "最低点塌腰、含胸。",
+    "fix": {
+     "en": "Brace the core and keep the chest lifted throughout the hold.",
+     "zh": "全程收紧核心，保持挺胸。"
+    }
+   }
+  ],
+  "target": [
+   "quads",
+   "glutes"
+  ],
+  "wrongFeel": [
+   {
+    "where": "lower_back",
+    "cause": {
+     "en": "Hips shift too far back or the torso leans too far forward.",
+     "zh": "臀部过度后移，或躯干前倾太多。"
+    },
+    "fix": {
+     "en": "Keep the torso more upright and brace the core before descending.",
+     "zh": "躯干保持更直立，下蹲前先收紧核心。"
+    }
+   },
+   {
+    "where": "knee",
+    "cause": {
+     "en": "Knees cave in or weight shifts onto the toes.",
+     "zh": "膝盖内扣，或重心压到脚尖。"
+    },
+    "fix": {
+     "en": "Push knees out and keep weight over the mid-foot.",
+     "zh": "膝盖向外顶，重心保持在脚掌中部。"
+    }
+   }
+  ],
+  "breathing": {
+   "en": "Inhale and brace before descending, hold through the 3-second pause, and exhale as you stand up.",
+   "zh": "下蹲前吸气并收紧核心，停顿 3 秒时屏住呼吸，站起时呼气。"
+  },
+  "tempo": [
+   2,
+   3,
+   1
+  ],
+  "settings": [
+   "stance"
+  ]
+ },
+ "box_pistol": {
+  "setup": {
+   "en": "Stand facing away from a sturdy box or chair, feet hip-width apart. Place one foot flat on the box behind you, heel down, and shift your weight onto the standing leg.",
+   "zh": "背对稳固的箱子或椅子站立，双脚与髋同宽。一只脚平放在身后的箱面上，脚跟踩实，重心移到支撑腿。"
+  },
+  "steps": {
+   "en": [
+    "Brace your core and keep your chest up, eyes forward.",
+    "Sit back and down slowly until your butt lightly touches the box.",
+    "Drive through the whole standing foot to stand tall, knee tracking over toes."
+   ],
+   "zh": [
+    "核心收紧，挺胸，目视前方。",
+    "臀部向后向下慢慢坐，直到轻触箱面。",
+    "支撑脚全脚掌发力站起，膝盖对准脚尖方向。"
+   ]
+  },
+  "mistakes": [
+   {
+    "id": "knee_cave",
+    "en": "Letting the standing knee collapse inward on the way down or up.",
+    "zh": "下蹲或站起时支撑腿膝盖向内扣。",
+    "fix": {
+     "en": "Push the knee out over the middle toes throughout the rep.",
+     "zh": "全程把膝盖向外推，对准第二、三脚趾方向。"
+    }
+   },
+   {
+    "id": "rocking_off_box",
+    "en": "Rocking back and bouncing off the box to stand up.",
+    "zh": "向后靠、借箱面反弹起身。",
+    "fix": {
+     "en": "Touch the box lightly, pause, then stand using only the standing leg.",
+     "zh": "轻触箱面后停顿一下，只用支撑腿发力站起。"
+    }
+   },
+   {
+    "id": "heel_lift",
+    "en": "Lifting the standing heel or losing balance forward.",
+    "zh": "支撑脚脚跟离地或身体前倾失去平衡。",
+    "fix": {
+     "en": "Keep the whole foot planted and sit back, not forward.",
+     "zh": "全脚掌踩实，臀部向后坐而不是向前。"
+    }
+   }
+  ],
+  "target": [
+   "quads",
+   "glutes"
+  ],
+  "wrongFeel": [
+   {
+    "where": "knee",
+    "cause": {
+     "en": "Knee caving inward or sitting too far forward over the toes.",
+     "zh": "膝盖内扣，或身体过度前倾压在脚尖上。"
+    },
+    "fix": {
+     "en": "Sit back toward the box and push the knee out over the toes.",
+     "zh": "臀部向后坐向箱面，膝盖向外对准脚尖。"
+    }
+   },
+   {
+    "where": "hip_flexors",
+    "cause": {
+     "en": "Rocking back and relying on the box instead of controlling the descent.",
+     "zh": "向后靠、依赖箱面，没有控制下蹲过程。"
+    },
+    "fix": {
+     "en": "Lower slowly under control and touch the box lightly.",
+     "zh": "缓慢控制下蹲，轻触箱面即可。"
+    }
+   },
+   {
+    "where": "lower_back",
+    "cause": {
+     "en": "Rounding the lower back or leaning the torso too far forward.",
+     "zh": "下背部弓起，或躯干过度前倾。"
+    },
+    "fix": {
+     "en": "Brace the core and keep the chest tall through the whole rep.",
+     "zh": "核心收紧，全程保持挺胸。"
+    }
+   }
+  ],
+  "breathing": {
+   "en": "Inhale and brace on the way down, exhale as you stand up.",
+   "zh": "下蹲时吸气并收紧核心，站起时呼气。"
+  },
+  "tempo": [
+   3,
+   1,
+   1
+  ],
+  "settings": [
+   "stance"
+  ]
+ },
+ "deadlift": {
+  "setup": {
+   "en": "Set the bar over your midfoot with feet hip-width apart and toes slightly out. Hinge and grip just outside your legs, then pull the slack out so your shins touch the bar and your back is flat.",
+   "zh": "双脚与髋同宽，脚尖略外展，杠铃放在脚掌中部上方。屈髋俯身，双手握在腿外侧，先拉紧杠铃消除间隙，让小腿贴住杠铃，背部保持挺直。"
+  },
+  "steps": {
+   "en": [
+    "Take a big breath, brace your core, and pull the slack out of the bar.",
+    "Push the floor away with your legs, keeping the bar close to your body.",
+    "Stand tall and squeeze your glutes at the top, then lower the bar back to the floor."
+   ],
+   "zh": [
+    "深吸一口气，核心收紧，先把杠铃拉紧消除间隙。",
+    "用腿蹬地发力，让杠铃贴着身体向上拉起。",
+    "站直后夹紧臀部，再控制杠铃放回地面。"
+   ]
+  },
+  "mistakes": [
+   {
+    "id": "rounded_back",
+    "en": "Rounding your lower back as the bar leaves the floor.",
+    "zh": "杠铃离地时下背部弓起。",
+    "fix": {
+     "en": "Pull the slack out and brace before you push, keeping your chest up and back flat.",
+     "zh": "先拉紧杠铃并收紧核心再蹬地，胸口抬起，背部保持平直。"
+    }
+   },
+   {
+    "id": "bar_away_from_body",
+    "en": "Letting the bar drift forward away from your legs.",
+    "zh": "杠铃离腿太远，向前飘。",
+    "fix": {
+     "en": "Keep the bar in contact with your shins and thighs throughout the pull.",
+     "zh": "全程让杠铃贴着小腿和大腿向上走。"
+    }
+   },
+   {
+    "id": "jerking_off_floor",
+    "en": "Jerking the bar off the floor with your back instead of your legs.",
+    "zh": "用背部猛拽杠铃离地，而不是用腿发力。",
+    "fix": {
+     "en": "Take the slack out first, then push the floor away with your legs.",
+     "zh": "先拉紧杠铃，再用腿蹬地把杠铃推离地面。"
+    }
+   }
+  ],
+  "target": [
+   "glutes",
+   "hamstrings"
+  ],
+  "wrongFeel": [
+   {
+    "where": "lower_back",
+    "cause": {
+     "en": "Starting with the bar too far forward or a rounded back, so the lower back takes the load.",
+     "zh": "起始时杠铃离身体太远或背部弓起，导致下背部代偿受力。"
+    },
+    "fix": {
+     "en": "Set the bar over your midfoot, brace, and keep it close to your legs.",
+     "zh": "把杠铃放在脚掌中部上方，收紧核心，全程贴腿。"
+    }
+   },
+   {
+    "where": "quads",
+    "cause": {
+     "en": "Squatting too low and pushing with the knees instead of hinging at the hips.",
+     "zh": "蹲得太低，用膝盖发力而不是屈髋。"
+    },
+    "fix": {
+     "en": "Set your hips higher and hinge back, letting your hamstrings and glutes drive the lift.",
+     "zh": "把髋部抬高一些，向后屈髋，让腘绳肌和臀部主导发力。"
+    }
+   },
+   {
+    "where": "forearms",
+    "cause": {
+     "en": "Gripping too hard or letting the bar roll out of your hands.",
+     "zh": "握得太紧或杠铃在手里打滑。"
+    },
+    "fix": {
+     "en": "Grip firmly just outside your legs and keep your wrists neutral.",
+     "zh": "双手握在腿外侧，握紧但手腕保持中立。"
+    }
+   }
+  ],
+  "breathing": {
+   "en": "Inhale and brace before you pull, hold through the lift, and exhale at the top or after lowering the bar.",
+   "zh": "拉起前吸气并收紧核心，全程憋住，到顶端或放下杠铃后再呼气。"
+  },
+  "tempo": [
+   2,
+   1,
+   1
+  ],
+  "settings": [
+   "grip",
+   "stance",
+   "rack_height"
+  ]
+ },
+ "barbell_rdl": {
+  "setup": {
+   "en": "Set the bar on the rack at mid-thigh height, grip just outside your legs with a double overhand grip, and stand with feet hip-width apart, bar against your thighs.",
+   "zh": "把杠铃放在深蹲架大腿中部高度，双手正握略宽于腿，双脚与髋同宽站立，杠铃贴住大腿。"
+  },
+  "steps": {
+   "en": [
+    "Brace your core and keep your back flat.",
+    "Push your hips back with soft knees, sliding the bar down your thighs.",
+    "Stop when you feel a hamstring stretch, then drive your hips forward to stand."
+   ],
+   "zh": [
+    "核心收紧，保持背部平直。",
+    "膝盖微屈，臀部向后推，杠铃贴着大腿下滑。",
+    "大腿后侧有拉伸感时停住，臀部向前发力站起。"
+   ]
+  },
+  "mistakes": [
+   {
+    "id": "rounding_back",
+    "en": "Rounding the lower back as the bar lowers.",
+    "zh": "下放时下背部弓起。",
+    "fix": {
+     "en": "Stop the descent earlier and keep your chest proud and core braced.",
+     "zh": "提前停止下放，挺胸、核心收紧。"
+    }
+   },
+   {
+    "id": "bar_drifting_away",
+    "en": "Letting the bar drift away from the legs.",
+    "zh": "杠铃离开腿部向前飘。",
+    "fix": {
+     "en": "Keep the bar in contact with your thighs and shins the whole way.",
+     "zh": "全程让杠铃贴着大腿和小腿。"
+    }
+   },
+   {
+    "id": "squatting_down",
+    "en": "Bending the knees too much and squatting the weight down.",
+    "zh": "膝盖弯得太多，变成下蹲。",
+    "fix": {
+     "en": "Keep knees only slightly bent and push the hips straight back.",
+     "zh": "膝盖只微屈，臀部直接向后推。"
+    }
+   }
+  ],
+  "target": [
+   "hamstrings",
+   "glutes"
+  ],
+  "wrongFeel": [
+   {
+    "where": "lower_back",
+    "cause": {
+     "en": "Hinging with a rounded back or letting the bar drift forward.",
+     "zh": "弓背屈髋，或杠铃向前飘。"
+    },
+    "fix": {
+     "en": "Brace your core, keep the bar against your legs, and reduce the range.",
+     "zh": "核心收紧，杠铃贴腿，减小下放幅度。"
+    }
+   },
+   {
+    "where": "quads",
+    "cause": {
+     "en": "Bending the knees too much, turning the hinge into a squat.",
+     "zh": "膝盖弯得太多，把屈髋做成了下蹲。"
+    },
+    "fix": {
+     "en": "Keep the knees only slightly bent and push the hips back.",
+     "zh": "膝盖只微屈，臀部向后推。"
+    }
+   }
+  ],
+  "breathing": {
+   "en": "Inhale and brace before lowering, exhale as you drive up.",
+   "zh": "下放前吸气并收紧核心，站起时呼气。"
+  },
+  "tempo": [
+   3,
+   1,
+   1
+  ],
+  "settings": [
+   "grip",
+   "stance",
+   "rack_height"
+  ]
+ },
+ "db_rdl": {
+  "setup": {
+   "en": "Stand with feet hip-width apart, dumbbells in each hand at your sides, palms facing your thighs. Set shoulders back and down, brace your core, and start with the weights in front of your thighs.",
+   "zh": "双脚与髋同宽站立，双手各握一只哑铃垂于体侧，掌心朝向大腿。肩胛后收下沉，核心收紧，哑铃起始位置在大腿前侧。"
+  },
+  "steps": {
+   "en": [
+    "Keep knees slightly bent and push your hips straight back.",
+    "Lower the dumbbells close to your legs until you feel a stretch in your hamstrings.",
+    "Drive your hips forward and squeeze your glutes to stand tall."
+   ],
+   "zh": [
+    "膝盖微屈，臀部向后推。",
+    "哑铃贴腿下放，直到大腿后侧有拉伸感。",
+    "臀部向前推，夹臀站直。"
+   ]
+  },
+  "mistakes": [
+   {
+    "id": "rounding_lower_back",
+    "en": "Rounding the lower back as the weights lower.",
+    "zh": "下放时下背部弓起。",
+    "fix": {
+     "en": "Stop lowering once your torso is near parallel to the floor and keep your ribs down.",
+     "zh": "躯干接近与地面平行时就停止下放，肋骨保持下沉。"
+    }
+   },
+   {
+    "id": "squatting_the_movement",
+    "en": "Bending the knees too much and turning the hinge into a squat.",
+    "zh": "屈膝过多，把髋铰链做成了深蹲。",
+    "fix": {
+     "en": "Keep shins nearly vertical and push your hips back, not down.",
+     "zh": "小腿保持接近垂直，臀部向后推而不是向下坐。"
+    }
+   },
+   {
+    "id": "weights_drifting_forward",
+    "en": "Letting the dumbbells drift away from your legs.",
+    "zh": "哑铃离开腿部向前飘。",
+    "fix": {
+     "en": "Keep the dumbbells brushing your thighs and shins throughout the rep.",
+     "zh": "全程让哑铃贴着大腿和小腿移动。"
+    }
+   }
+  ],
+  "target": [
+   "hamstrings",
+   "glutes"
+  ],
+  "wrongFeel": [
+   {
+    "where": "lower_back",
+    "cause": {
+     "en": "Hinging too far down or losing a neutral spine, so the lower back takes the load.",
+     "zh": "下放过深或脊柱失去中立位，负荷转移到下背部。"
+    },
+    "fix": {
+     "en": "Shorten the range, brace your core, and stop when your hamstrings stretch.",
+     "zh": "缩短下放幅度，核心收紧，大腿后侧有拉伸感就停。"
+    }
+   },
+   {
+    "where": "quads",
+    "cause": {
+     "en": "Knees bending too much, making it a squat instead of a hinge.",
+     "zh": "屈膝过多，做成了深蹲而不是髋铰链。"
+    },
+    "fix": {
+     "en": "Keep knees slightly bent and push your hips back.",
+     "zh": "膝盖保持微屈，臀部向后推。"
+    }
+   },
+   {
+    "where": "forearms",
+    "cause": {
+     "en": "Gripping the dumbbells too hard or letting the wrists bend.",
+     "zh": "握哑铃过紧或手腕弯曲。"
+    },
+    "fix": {
+     "en": "Keep wrists neutral and grip just firm enough to hold the weights.",
+     "zh": "手腕保持中立，握力刚好能拿住哑铃即可。"
+    }
+   }
+  ],
+  "breathing": {
+   "en": "Inhale as you lower the dumbbells, then exhale as you drive your hips forward to stand.",
+   "zh": "下放哑铃时吸气，臀部向前推站起时呼气。"
+  },
+  "tempo": [
+   3,
+   1,
+   1
+  ],
+  "settings": [
+   "stance",
+   "grip"
+  ]
+ },
+ "kb_swing": {
+  "setup": {
+   "en": "Stand with feet slightly wider than shoulder width, bell on the floor about a foot in front of you. Hinge at the hips, grip the handle with both hands, and hike the bell back between your legs to start.",
+   "zh": "双脚略宽于肩站立，壶铃放在身前约一脚距离的地面上。屈髋俯身，双手握住把手，把壶铃向后甩到两腿之间作为起始位置。"
+  },
+  "steps": {
+   "en": [
+    "Hike the bell back between your legs with a flat back, shins near vertical.",
+    "Snap your hips forward hard and squeeze your glutes to drive the bell up.",
+    "Let the bell float to chest height, then guide it back down into the next hinge."
+   ],
+   "zh": [
+    "保持背部平直，小腿接近垂直，把壶铃向后甩到两腿之间。",
+    "用力快速伸髋，夹紧臀部，把壶铃向上顶起。",
+    "让壶铃自然荡到胸口高度，再顺着下落回到下一次屈髋。"
+   ]
+  },
+  "mistakes": [
+   {
+    "id": "squatting_the_swing",
+    "en": "Bending the knees too much and turning the swing into a squat.",
+    "zh": "膝盖弯得太多，把摆荡做成了深蹲。",
+    "fix": {
+     "en": "Push your hips back like a deadlift, keep shins near vertical, and let the knees bend only slightly.",
+     "zh": "像硬拉一样把髋向后推，小腿保持接近垂直，膝盖只微微弯曲。"
+    }
+   },
+   {
+    "id": "lifting_with_arms",
+    "en": "Lifting the bell with the arms and shoulders instead of the hips.",
+    "zh": "用胳膊和肩膀把壶铃抬起来，而不是靠髋部发力。",
+    "fix": {
+     "en": "Keep arms relaxed like ropes and let the hip snap throw the bell up.",
+     "zh": "手臂放松像绳子一样，让伸髋的力量把壶铃甩上去。"
+    }
+   },
+   {
+    "id": "rounding_lower_back",
+    "en": "Rounding the lower back at the bottom of the hinge.",
+    "zh": "屈髋到底时下背部弓起。",
+    "fix": {
+     "en": "Stop the hike when you feel your hamstrings tighten, keep your chest up and core braced.",
+     "zh": "后甩到感觉大腿后侧绷紧就停，胸口抬起，核心收紧。"
+    }
+   }
+  ],
+  "target": [
+   "glutes",
+   "hamstrings"
+  ],
+  "wrongFeel": [
+   {
+    "where": "lower_back",
+    "cause": {
+     "en": "Rounding the spine or using the back to lift instead of the hips.",
+     "zh": "脊柱弓起，或者用背部而不是髋部发力。"
+    },
+    "fix": {
+     "en": "Hinge deeper with a flat back and drive the movement from the hips.",
+     "zh": "保持背部平直，屈髋更深，用髋部驱动动作。"
+    }
+   },
+   {
+    "where": "front_delts",
+    "cause": {
+     "en": "Lifting the bell with the arms and shrugging the shoulders.",
+     "zh": "用胳膊抬壶铃，肩膀耸起。"
+    },
+    "fix": {
+     "en": "Keep shoulders down and arms loose; let the hips do the work.",
+     "zh": "肩膀下沉，手臂放松，让髋部发力。"
+    }
+   },
+   {
+    "where": "quads",
+    "cause": {
+     "en": "Bending the knees too much and squatting the swing.",
+     "zh": "膝盖弯得太多，把摆荡做成了深蹲。"
+    },
+    "fix": {
+     "en": "Push the hips back and keep the shins near vertical.",
+     "zh": "把髋向后推，小腿保持接近垂直。"
+    }
+   }
+  ],
+  "breathing": {
+   "en": "Inhale as you hike the bell back, then exhale sharply as you snap your hips forward.",
+   "zh": "壶铃后甩时吸气，伸髋发力时短促呼气。"
+  },
+  "tempo": [
+   1,
+   0,
+   1
+  ],
+  "settings": [
+   "stance",
+   "grip"
+  ]
+ },
+ "sl_rdl": {
+  "setup": {
+   "en": "Stand tall on one foot, soft knee, holding a dumbbell in the opposite hand. Set the free leg slightly behind you and brace your core before the first rep.",
+   "zh": "单脚站立，膝盖微屈，对侧手拿哑铃。另一条腿稍微向后放，开始前先收紧核心。"
+  },
+  "steps": {
+   "en": [
+    "Push hips back and hinge forward, letting the free leg reach straight back.",
+    "Lower until the torso is near parallel to the floor, keeping hips level and back flat.",
+    "Drive through the standing heel and squeeze the glute to return to standing."
+   ],
+   "zh": [
+    "髋部向后推，向前俯身，同时另一条腿向后伸直。",
+    "下放到躯干接近与地面平行，髋部保持水平，背部挺直。",
+    "站立脚脚跟发力，臀部收紧，回到站立。"
+   ]
+  },
+  "mistakes": [
+   {
+    "id": "hip_rotation",
+    "en": "Letting the free-side hip drop or rotate open.",
+    "zh": "自由腿一侧的髋部下沉或向外打开。",
+    "fix": {
+     "en": "Keep both hip bones pointing at the floor and square to the front.",
+     "zh": "两侧髋骨都朝向地面，骨盆保持正对前方。"
+    }
+   },
+   {
+    "id": "rounded_back",
+    "en": "Rounding the lower back to reach the weight down.",
+    "zh": "为了把重量放低而弓下背。",
+    "fix": {
+     "en": "Stop the descent when the back starts to round; hinge only as far as you can keep it flat.",
+     "zh": "背部一开始弓就停止下放，只俯身到能保持背部挺直的范围。"
+    }
+   },
+   {
+    "id": "knee_dominant",
+    "en": "Bending the standing knee too much and squatting instead of hinging.",
+    "zh": "站立腿膝盖弯太多，变成下蹲而不是髋铰链。",
+    "fix": {
+     "en": "Keep a slight, fixed knee bend and push the hips straight back.",
+     "zh": "膝盖保持微屈固定，髋部直接向后推。"
+    }
+   }
+  ],
+  "target": [
+   "hamstrings",
+   "glutes"
+  ],
+  "wrongFeel": [
+   {
+    "where": "lower_back",
+    "cause": {
+     "en": "Hinging too far with a rounded back or losing core tension.",
+     "zh": "俯身过深、背部弓起或核心松懈。"
+    },
+    "fix": {
+     "en": "Shorten the range and brace the core hard before each rep.",
+     "zh": "缩小动作幅度，每次开始前用力收紧核心。"
+    }
+   },
+   {
+    "where": "hip_flexors",
+    "cause": {
+     "en": "Lifting the free leg with the hip flexor instead of letting it trail from the hinge.",
+     "zh": "用髋屈肌主动抬腿，而不是让腿随髋铰链自然向后。"
+    },
+    "fix": {
+     "en": "Relax the free leg and let it hang back as the hips move.",
+     "zh": "放松自由腿，让髋部后移时腿自然向后。"
+    }
+   },
+   {
+    "where": "knee",
+    "cause": {
+     "en": "Standing knee collapsing inward or bending too much.",
+     "zh": "站立腿膝盖内扣或弯曲过多。"
+    },
+    "fix": {
+     "en": "Keep the knee tracking over the middle toes with a slight fixed bend.",
+     "zh": "膝盖对准第二脚趾方向，保持微屈固定。"
+    }
+   }
+  ],
+  "breathing": {
+   "en": "Inhale and brace as you hinge down, exhale as you drive back up.",
+   "zh": "俯身下放时吸气并收紧核心，起身时呼气。"
+  },
+  "tempo": [
+   3,
+   1,
+   1
+  ],
+  "settings": [
+   "stance",
+   "grip"
+  ]
+ },
+ "db_split_squat": {
+  "setup": {
+   "en": "Set a flat bench behind you and stand about two feet in front of it. Place the top of your rear foot on the bench, front foot flat and hip-width, and hold a dumbbell in each hand at your sides.",
+   "zh": "把平凳放在身后，站在凳子前方约两步远。后脚脚背搭在凳面上，前脚踩实、与髋同宽，双手各握一只哑铃自然垂于体侧。"
+  },
+  "steps": {
+   "en": [
+    "Brace your core and keep your torso tall, chest up.",
+    "Lower straight down until the back knee is just above the floor.",
+    "Drive through the front heel to stand, squeezing the front glute."
+   ],
+   "zh": [
+    "核心收紧，躯干保持直立，挺胸。",
+    "后膝垂直下沉，直到接近地面。",
+    "前脚跟发力蹬起，前侧臀部收紧。"
+   ]
+  },
+  "mistakes": [
+   {
+    "id": "front_heel_lifts",
+    "en": "Front heel lifts off the floor at the bottom.",
+    "zh": "底部时前脚跟离地。",
+    "fix": {
+     "en": "Move the front foot slightly forward and sit back into the heel.",
+     "zh": "前脚稍微往前放，重心往后坐，压住前脚跟。"
+    }
+   },
+   {
+    "id": "torso_leans_forward",
+    "en": "Torso collapses forward and the back rounds.",
+    "zh": "躯干前倾塌陷，背部弓起。",
+    "fix": {
+     "en": "Keep the chest up and lower the back knee straight down, not forward.",
+     "zh": "挺胸，后膝垂直向下沉，不要往前送。"
+    }
+   },
+   {
+    "id": "rear_foot_too_close",
+    "en": "Rear foot is too close to the bench, so the front knee shoots far past the toes.",
+    "zh": "后脚离凳子太近，前膝过度超过脚尖。",
+    "fix": {
+     "en": "Step the front foot further forward so the shin stays near vertical.",
+     "zh": "前脚再往前站一些，让小腿接近垂直。"
+    }
+   }
+  ],
+  "target": [
+   "quads",
+   "glutes"
+  ],
+  "wrongFeel": [
+   {
+    "where": "lower_back",
+    "cause": {
+     "en": "Torso leaning forward with a rounded back under load.",
+     "zh": "负重时躯干前倾、背部弓起。"
+    },
+    "fix": {
+     "en": "Brace the core, keep the chest up, and reduce the weight.",
+     "zh": "核心收紧、挺胸，减轻重量。"
+    }
+   },
+   {
+    "where": "knee",
+    "cause": {
+     "en": "Front foot too close to the bench, pushing the knee far past the toes.",
+     "zh": "前脚离凳子太近，膝盖过度前顶。"
+    },
+    "fix": {
+     "en": "Step the front foot forward and sit back into the heel.",
+     "zh": "前脚往前站，重心往后坐，压住前脚跟。"
+    }
+   },
+   {
+    "where": "hip_flexors",
+    "cause": {
+     "en": "Rear hip flexor stretching hard because the rear foot is placed too far back.",
+     "zh": "后脚放得太靠后，后侧髋屈肌被拉得过紧。"
+    },
+    "fix": {
+     "en": "Bring the rear foot closer to the bench and shorten the range.",
+     "zh": "后脚往凳子方向收一点，缩小下蹲幅度。"
+    }
+   }
+  ],
+  "breathing": {
+   "en": "Inhale as you lower, exhale as you drive up through the front heel.",
+   "zh": "下蹲时吸气，前脚跟蹬起时呼气。"
+  },
+  "tempo": [
+   3,
+   1,
+   1
+  ],
+  "settings": [
+   "foot_position",
+   "stance"
+  ]
+ },
+ "db_reverse_lunge": {
+  "setup": {
+   "en": "Stand tall with feet hip-width apart, holding a dumbbell in each hand at your sides. Brace your core and set your shoulders back and down before the first rep.",
+   "zh": "双脚与髋同宽站直，双手各握一只哑铃自然垂于体侧。核心收紧，肩胛后收下沉，再开始第一次动作。"
+  },
+  "steps": {
+   "en": [
+    "Step one foot straight back and land on the ball of the foot.",
+    "Lower until both knees are near 90°, front shin roughly vertical.",
+    "Drive through the front foot to stand, bringing the back foot forward."
+   ],
+   "zh": [
+    "一只脚向正后方撤步，前脚掌落地。",
+    "下蹲到两膝约 90°，前侧小腿基本垂直地面。",
+    "前脚发力站起，后脚收回并拢。"
+   ]
+  },
+  "mistakes": [
+   {
+    "id": "torso_lean_forward",
+    "en": "Leaning the torso forward over the front leg.",
+    "zh": "上身向前倾，压在前腿上。",
+    "fix": {
+     "en": "Keep the chest tall and stack the ribs over the hips.",
+     "zh": "胸口保持挺起，肋骨叠在髋部正上方。"
+    }
+   },
+   {
+    "id": "front_knee_collapse",
+    "en": "Front knee caving inward during the descent.",
+    "zh": "下蹲时前膝向内扣。",
+    "fix": {
+     "en": "Push the front knee out in line with the toes.",
+     "zh": "前膝朝脚尖方向向外顶，与脚尖对齐。"
+    }
+   },
+   {
+    "id": "short_step_back",
+    "en": "Stepping back too short, so the front knee travels far past the toes.",
+    "zh": "后撤步太短，前膝过度超过脚尖。",
+    "fix": {
+     "en": "Step back far enough that the front shin stays near vertical at the bottom.",
+     "zh": "后撤步迈够距离，让最低点时前侧小腿接近垂直。"
+    }
+   }
+  ],
+  "target": [
+   "quads",
+   "glutes",
+   "hamstrings"
+  ],
+  "wrongFeel": [
+   {
+    "where": "lower_back",
+    "cause": {
+     "en": "Losing core brace and letting the torso tip forward.",
+     "zh": "核心没收紧，上身向前塌。"
+    },
+    "fix": {
+     "en": "Brace the abs and keep the chest tall through the whole rep.",
+     "zh": "全程收紧腹部，胸口保持挺起。"
+    }
+   },
+   {
+    "where": "knee",
+    "cause": {
+     "en": "Front knee tracking inward or stepping back too short.",
+     "zh": "前膝内扣，或后撤步太短。"
+    },
+    "fix": {
+     "en": "Step back further and push the front knee out over the toes.",
+     "zh": "后撤步迈远一点，前膝向外顶到脚尖上方。"
+    }
+   },
+   {
+    "where": "hip_flexors",
+    "cause": {
+     "en": "Pushing the hips forward and letting the back leg do the work.",
+     "zh": "髋部前顶，后腿在发力。"
+    },
+    "fix": {
+     "en": "Sink straight down and drive up through the front foot.",
+     "zh": "垂直向下蹲，用前脚发力站起。"
+    }
+   }
+  ],
+  "breathing": {
+   "en": "Inhale as you step back and lower, exhale as you drive up through the front foot.",
+   "zh": "后撤下蹲时吸气，前脚发力站起时呼气。"
+  },
+  "tempo": [
+   2,
+   1,
+   1
+  ],
+  "settings": [
+   "stance",
+   "grip"
+  ]
+ },
+ "db_step_up": {
+  "setup": {
+   "en": "Hold a dumbbell in each hand at your sides, arms straight. Stand facing a bench set at knee height, one full foot flat on the bench, toes pointing forward.",
+   "zh": "双手各握一只哑铃自然垂于体侧，手臂伸直。面对与膝盖同高的凳子站立，一只脚整只踩实凳面，脚尖朝前。"
+  },
+  "steps": {
+   "en": [
+    "Lean the torso slightly forward and brace your core.",
+    "Drive through the whole front foot to stand up on that leg.",
+    "Lower the back foot to the floor under control, then repeat."
+   ],
+   "zh": [
+    "躯干略微前倾，核心收紧。",
+    "整只前脚发力踩实，用这条腿站起。",
+    "后脚有控制地落回地面，再重复。"
+   ]
+  },
+  "mistakes": [
+   {
+    "id": "push_off_back_foot",
+    "en": "Pushing off the floor with the back foot to help you up.",
+    "zh": "后脚蹬地借力站起。",
+    "fix": {
+     "en": "Keep the back foot light and let the front leg do all the work.",
+     "zh": "后脚放松不发力，让前腿完成全部发力。"
+    }
+   },
+   {
+    "id": "heel_off_bench",
+    "en": "Rising onto the toes of the front foot, heel lifting off the bench.",
+    "zh": "前脚脚跟离凳，只用前脚掌踩。",
+    "fix": {
+     "en": "Plant the whole foot and push through the heel.",
+     "zh": "整只脚踩实，用脚跟发力。"
+    }
+   },
+   {
+    "id": "knee_caving",
+    "en": "The front knee collapsing inward as you stand up.",
+    "zh": "站起时前膝向内扣。",
+    "fix": {
+     "en": "Track the knee over the middle toes and keep the hip steady.",
+     "zh": "膝盖对准第二脚趾方向，髋部保持稳定。"
+    }
+   }
+  ],
+  "target": [
+   "quads",
+   "glutes"
+  ],
+  "wrongFeel": [
+   {
+    "where": "lower_back",
+    "cause": {
+     "en": "Leaning too far forward or letting the torso round under load.",
+     "zh": "躯干前倾过多，或负重时弓背。"
+    },
+    "fix": {
+     "en": "Brace the core, keep a slight forward lean, and lower the dumbbell weight.",
+     "zh": "核心收紧，保持轻微前倾，减轻哑铃重量。"
+    }
+   },
+   {
+    "where": "knee",
+    "cause": {
+     "en": "Bench too high, so the front knee bends past a comfortable range.",
+     "zh": "凳子太高，前膝弯曲角度过大。"
+    },
+    "fix": {
+     "en": "Use a lower bench, around knee height, and control the descent.",
+     "zh": "换矮一点的凳子，约与膝盖同高，下放时控制速度。"
+    }
+   },
+   {
+    "where": "calves",
+    "cause": {
+     "en": "Pushing off the toes instead of the whole foot.",
+     "zh": "只用前脚掌发力，没有整脚踩实。"
+    },
+    "fix": {
+     "en": "Keep the heel down and drive through the whole foot.",
+     "zh": "脚跟踩住，整只脚发力。"
+    }
+   }
+  ],
+  "breathing": {
+   "en": "Inhale as you lower the back foot, exhale as you drive up.",
+   "zh": "后脚下放时吸气，发力站起时呼气。"
+  },
+  "tempo": [
+   2,
+   1,
+   1
+  ],
+  "settings": [
+   "bench_angle",
+   "foot_position"
+  ]
+ },
+ "reverse_lunge": {
+  "setup": {
+   "en": "Stand tall with feet hip-width apart, toes pointing forward. Keep the weight in your hands at your sides or on your upper back, and brace your core before the first rep.",
+   "zh": "双脚与髋同宽站立，脚尖朝前。双手自然下垂持重物或把杠铃放在上背，开始前先核心收紧。"
+  },
+  "steps": {
+   "en": [
+    "Step one foot straight back and land on the ball of the foot.",
+    "Lower until both knees are near 90°, keeping the front shin vertical and torso tall.",
+    "Drive through the whole front foot to stand back up, bringing the rear foot forward."
+   ],
+   "zh": [
+    "一只脚向正后方撤步，前脚掌着地。",
+    "下蹲到两膝约 90°，前小腿保持垂直，躯干立直。",
+    "前脚全脚掌发力站起，后脚收回还原。"
+   ]
+  },
+  "mistakes": [
+   {
+    "id": "front_knee_caves_in",
+    "en": "Let the front knee collapse inward on the way down.",
+    "zh": "下蹲时前膝向内扣。",
+    "fix": {
+     "en": "Push the front knee out over the middle toes and keep the foot flat.",
+     "zh": "前膝对准第二脚趾方向向外顶，脚掌踩实地面。"
+    }
+   },
+   {
+    "id": "torso_leans_forward",
+    "en": "Lean the chest forward and let the hips drift back too far.",
+    "zh": "上身过度前倾，髋部向后坐得太远。",
+    "fix": {
+     "en": "Keep the torso upright and lower straight down, not back.",
+     "zh": "躯干保持直立，垂直向下蹲，不要向后坐。"
+    }
+   },
+   {
+    "id": "short_step_back",
+    "en": "Take a short step back so the front knee travels far past the toes.",
+    "zh": "后撤步太短，前膝大幅超过脚尖。",
+    "fix": {
+     "en": "Step back far enough that the front shin stays near vertical at the bottom.",
+     "zh": "后撤步要够远，蹲到底时前小腿接近垂直。"
+    }
+   }
+  ],
+  "target": [
+   "quads",
+   "glutes",
+   "hamstrings"
+  ],
+  "wrongFeel": [
+   {
+    "where": "lower_back",
+    "cause": {
+     "en": "Losing core brace and leaning forward under load.",
+     "zh": "核心没收紧，负重时上身前倾。"
+    },
+    "fix": {
+     "en": "Brace the abs before each rep and keep the ribs stacked over the hips.",
+     "zh": "每次下蹲前先收紧腹部，肋骨保持在髋部正上方。"
+    }
+   },
+   {
+    "where": "knee",
+    "cause": {
+     "en": "Front knee caving in or stepping back too short.",
+     "zh": "前膝内扣或后撤步太短。"
+    },
+    "fix": {
+     "en": "Step back farther and track the front knee over the toes.",
+     "zh": "后撤步再远一些，前膝对准脚尖方向。"
+    }
+   },
+   {
+    "where": "hip_flexors",
+    "cause": {
+     "en": "Rear leg pulling the body down instead of the front leg controlling the descent.",
+     "zh": "后腿把身体往下拉，而不是前腿控制下蹲。"
+    },
+    "fix": {
+     "en": "Lower slowly on the front leg and keep the rear knee just off the floor.",
+     "zh": "用前腿缓慢下蹲，后膝轻触地面附近即可。"
+    }
+   }
+  ],
+  "breathing": {
+   "en": "Inhale as you step back and lower, then exhale as you drive up through the front foot.",
+   "zh": "后撤下蹲时吸气，前脚发力站起时呼气。"
+  },
+  "tempo": [
+   3,
+   1,
+   1
+  ],
+  "settings": [
+   "stance",
+   "grip"
+  ]
+ },
+ "split_squat": {
+  "setup": {
+   "en": "Stand about two feet in front of a bench, place the top of your rear foot on it with toes down, and set your front foot flat with the heel about under your hip. Start tall with the front shin near vertical and the weight in your front foot.",
+   "zh": "站在凳子前约两步远，后脚脚背搭在凳面上、脚尖朝下，前脚全脚掌踩实，脚跟大致在髋部正下方。起始时身体站直，前小腿接近垂直，重心放在前脚。"
+  },
+  "steps": {
+   "en": [
+    "Brace your core and keep your torso tall, leaning slightly forward.",
+    "Lower straight down until the back knee is just above the floor and the front thigh is near parallel.",
+    "Drive through the whole front foot to stand, keeping the front heel down."
+   ],
+   "zh": [
+    "核心收紧，躯干保持直立，略微前倾。",
+    "垂直下蹲，后膝降到接近地面，前大腿接近与地面平行。",
+    "前脚全脚掌发力蹬起，前脚跟始终踩实。"
+   ]
+  },
+  "mistakes": [
+   {
+    "id": "front_heel_lifts",
+    "en": "Lifting the front heel or pushing off the toes.",
+    "zh": "前脚跟离地，用前脚掌发力。",
+    "fix": {
+     "en": "Move the front foot slightly forward and sit back into the front heel.",
+     "zh": "前脚稍微往前放一点，重心往后坐进前脚跟。"
+    }
+   },
+   {
+    "id": "back_knee_drifts_forward",
+    "en": "Letting the back knee drift forward instead of dropping straight down.",
+    "zh": "后膝往前漂，而不是垂直下沉。",
+    "fix": {
+     "en": "Keep the front shin near vertical and lower the back knee straight toward the floor.",
+     "zh": "前小腿保持接近垂直，后膝垂直朝地面下沉。"
+    }
+   },
+   {
+    "id": "torso_collapse",
+    "en": "Rounding the back or collapsing the torso forward.",
+    "zh": "含胸弓背，躯干往前塌。",
+    "fix": {
+     "en": "Brace the core and keep the chest up and ribs stacked over the hips.",
+     "zh": "核心收紧，胸口抬起，肋骨叠在髋部上方。"
+    }
+   }
+  ],
+  "target": [
+   "quads",
+   "glutes"
+  ],
+  "wrongFeel": [
+   {
+    "where": "lower_back",
+    "cause": {
+     "en": "Leaning the torso too far forward or losing core brace.",
+     "zh": "躯干前倾过多，或核心没有收紧。"
+    },
+    "fix": {
+     "en": "Stay more upright and brace the core before each rep.",
+     "zh": "躯干站得更直一些，每次下蹲前先收紧核心。"
+    }
+   },
+   {
+    "where": "knee",
+    "cause": {
+     "en": "Front foot placed too close to the bench, so the knee travels far past the toes.",
+     "zh": "前脚离凳子太近，膝盖过度超过脚尖。"
+    },
+    "fix": {
+     "en": "Step the front foot further forward so the shin stays near vertical.",
+     "zh": "前脚再往前迈一点，让小腿接近垂直。"
+    }
+   },
+   {
+    "where": "hip_flexors",
+    "cause": {
+     "en": "Rear leg doing too much work or the back foot placed too high.",
+     "zh": "后腿发力过多，或后脚搭得太高。"
+    },
+    "fix": {
+     "en": "Lower the bench height and put most of the load on the front leg.",
+     "zh": "降低凳子高度，把大部分负荷放在前腿上。"
+    }
+   }
+  ],
+  "breathing": {
+   "en": "Inhale as you lower, brace, and exhale as you drive up.",
+   "zh": "下蹲时吸气并收紧核心，蹬起时呼气。"
+  },
+  "tempo": [
+   3,
+   1,
+   1
+  ],
+  "settings": [
+   "foot_position",
+   "bench_angle"
+  ]
+ },
+ "barbell_hip_thrust": {
+  "setup": {
+   "en": "Sit on the floor with your upper back against a bench, feet flat and shoulder-width apart, knees bent about 90 degrees. Rest the barbell across your hip crease with a pad, and brace your core before the first rep.",
+   "zh": "坐在地上，上背靠住凳子，双脚与肩同宽踩实，膝盖弯曲约90度。把杠铃垫上护垫放在髋部折痕处，第一次动作前先收紧核心。"
+  },
+  "steps": {
+   "en": [
+    "Tuck your chin and brace your core, keeping your ribs down.",
+    "Drive through your heels and squeeze your glutes to lift your hips until your thighs are level with the floor.",
+    "Pause and squeeze hard at the top, then lower your hips under control."
+   ],
+   "zh": [
+    "收下巴，核心收紧，肋骨下沉。",
+    "脚跟发力，夹紧臀部把髋顶起，直到大腿与地面平行。",
+    "顶端停顿并用力夹臀，然后控制下放髋部。"
+   ]
+  },
+  "mistakes": [
+   {
+    "id": "lower_back_arch",
+    "en": "Arching your lower back and lifting your ribs instead of your hips.",
+    "zh": "腰部过度反弓，肋骨上顶而不是髋部发力。",
+    "fix": {
+     "en": "Keep your ribs down and tuck your chin; stop the lift when your thighs are level.",
+     "zh": "肋骨下沉、收下巴，大腿到与地面平行就停，不要继续顶。"
+    }
+   },
+   {
+    "id": "feet_too_far",
+    "en": "Placing your feet too far forward, which turns it into a hamstring exercise.",
+    "zh": "双脚放得太靠前，变成大腿后侧发力。",
+    "fix": {
+     "en": "Bring your heels closer so your shins are vertical at the top.",
+     "zh": "把脚跟收近一点，顶端时小腿应垂直于地面。"
+    }
+   },
+   {
+    "id": "neck_extension",
+    "en": "Looking up and craning your neck at the top.",
+    "zh": "顶端抬头、脖子后仰。",
+    "fix": {
+     "en": "Keep your chin tucked and eyes on your knees throughout.",
+     "zh": "全程收下巴，眼睛看向膝盖方向。"
+    }
+   }
+  ],
+  "target": [
+   "glutes"
+  ],
+  "wrongFeel": [
+   {
+    "where": "lower_back",
+    "cause": {
+     "en": "Overarching the lower back or lifting the hips past level.",
+     "zh": "腰部过度反弓，或髋顶得过高超过平行。"
+    },
+    "fix": {
+     "en": "Brace your core, keep ribs down, and stop when thighs are level.",
+     "zh": "核心收紧、肋骨下沉，大腿到平行就停。"
+    }
+   },
+   {
+    "where": "hamstrings",
+    "cause": {
+     "en": "Feet placed too far forward so the shins angle back at the top.",
+     "zh": "双脚太靠前，顶端小腿向后倾斜。"
+    },
+    "fix": {
+     "en": "Move your heels closer so shins stay vertical at the top.",
+     "zh": "脚跟收近，顶端保持小腿垂直。"
+    }
+   },
+   {
+    "where": "quads",
+    "cause": {
+     "en": "Pushing through the toes instead of the heels.",
+     "zh": "用脚尖发力而不是脚跟。"
+    },
+    "fix": {
+     "en": "Drive through your heels and squeeze your glutes at the top.",
+     "zh": "用脚跟发力，顶端夹紧臀部。"
+    }
+   }
+  ],
+  "breathing": {
+   "en": "Inhale and brace before you lift, exhale as you drive your hips up, and inhale again as you lower.",
+   "zh": "顶起前吸气收紧核心，伸髋时呼气，下放时再吸气。"
+  },
+  "tempo": [
+   2,
+   1,
+   1
+  ],
+  "settings": [
+   "foot_position",
+   "bench_angle",
+   "grip"
+  ]
+ },
+ "db_hip_thrust": {
+  "setup": {
+   "en": "Sit on the floor with your upper back against a flat bench, feet flat about shoulder-width apart, knees bent. Rest one dumbbell across your hips and brace your core before the first rep.",
+   "zh": "坐在地上，上背靠住平凳，双脚与肩同宽踩实，屈膝。把一只哑铃横放在髋部，第一下前先收紧核心。"
+  },
+  "steps": {
+   "en": [
+    "Drive through your heels and lift your hips until your torso is parallel to the floor.",
+    "Squeeze your glutes hard at the top and hold for one second.",
+    "Lower your hips under control until they are just above the floor, then repeat."
+   ],
+   "zh": [
+    "脚跟发力向上顶髋，直到躯干与地面平行。",
+    "顶端用力夹紧臀部，停一秒。",
+    "控制下放，髋部接近地面但不落地，再重复。"
+   ]
+  },
+  "mistakes": [
+   {
+    "id": "lower_back_arch",
+    "en": "Arching the lower back and lifting with the spine instead of the hips.",
+    "zh": "腰部过度反弓，用脊柱而不是髋部发力。",
+    "fix": {
+     "en": "Tuck your chin and ribs down, and stop the lift when your torso is parallel to the floor.",
+     "zh": "收下巴、肋骨下沉，躯干到与地面平行就停，不要继续往上顶。"
+    }
+   },
+   {
+    "id": "knees_caving",
+    "en": "Letting the knees cave inward at the top.",
+    "zh": "顶端膝盖向内扣。",
+    "fix": {
+     "en": "Push your knees out over your toes and keep your feet planted.",
+     "zh": "膝盖对准脚尖向外推，双脚踩稳。"
+    }
+   },
+   {
+    "id": "feet_too_far",
+    "en": "Placing the feet too far forward, so the hamstrings take over and the glutes stop working.",
+    "zh": "脚放得太靠前，腘绳肌代偿，臀部发不上力。",
+    "fix": {
+     "en": "Bring your feet closer so your shins are vertical at the top.",
+     "zh": "把脚往回收一点，顶端时小腿接近垂直地面。"
+    }
+   }
+  ],
+  "target": [
+   "glutes"
+  ],
+  "wrongFeel": [
+   {
+    "where": "lower_back",
+    "cause": {
+     "en": "Overarching the spine or lifting past parallel.",
+     "zh": "腰部反弓，或者顶得超过躯干与地面平行。"
+    },
+    "fix": {
+     "en": "Brace your core, tuck your ribs down, and stop at parallel.",
+     "zh": "核心收紧，肋骨下沉，到躯干与地面平行就停。"
+    }
+   },
+   {
+    "where": "quads",
+    "cause": {
+     "en": "Feet placed too close, so the knees do most of the work.",
+     "zh": "脚放得太近，主要靠膝盖发力。"
+    },
+    "fix": {
+     "en": "Move your feet slightly forward so the shins are vertical at the top.",
+     "zh": "脚稍微往前挪，顶端时小腿接近垂直地面。"
+    }
+   },
+   {
+    "where": "hamstrings",
+    "cause": {
+     "en": "Feet too far forward, shifting the load off the glutes.",
+     "zh": "脚太靠前，负荷从臀部转移到腘绳肌。"
+    },
+    "fix": {
+     "en": "Bring your feet back and focus on squeezing the glutes at the top.",
+     "zh": "把脚收回来，顶端专注夹紧臀部。"
+    }
+   }
+  ],
+  "breathing": {
+   "en": "Inhale and brace before you drive up, exhale as you squeeze at the top, and inhale again as you lower.",
+   "zh": "顶髋前吸气收紧核心，顶端夹紧时呼气，下放时再吸气。"
+  },
+  "tempo": [
+   2,
+   1,
+   1
+  ],
+  "settings": [
+   "foot_position",
+   "bench_angle"
+  ]
+ },
+ "glute_bridge": {
+  "setup": {
+   "en": "Lie on your back with knees bent about 90 degrees, feet flat hip-width apart and heels roughly a hand's length from your glutes. Tuck your chin slightly and set your ribs down so your lower back stays neutral before the first rep.",
+   "zh": "仰卧屈膝约90度，双脚与髋同宽踩实地面，脚跟离臀部约一掌距离。下巴微收，肋骨下沉，让下背保持中立位再开始。"
+  },
+  "steps": {
+   "en": [
+    "Brace your core and press through your heels to lift your hips.",
+    "Drive your hips up until shoulders, hips and knees form a straight line.",
+    "Squeeze your glutes hard for one second at the top, then lower slowly."
+   ],
+   "zh": [
+    "核心收紧，脚跟发力踩地，把髋部向上顶起。",
+    "顶到肩、髋、膝成一条直线，不要过度挺腰。",
+    "顶端夹紧臀部停一秒，再缓慢下放。"
+   ]
+  },
+  "mistakes": [
+   {
+    "id": "lower_back_arch",
+    "en": "Arching the lower back and lifting the hips by leaning back instead of squeezing the glutes.",
+    "zh": "靠挺腰把髋顶起来，下背过度反弓，臀部没有真正发力。",
+    "fix": {
+     "en": "Tuck your ribs down and stop the lift when your body is a straight line, not higher.",
+     "zh": "肋骨下沉，顶到身体成一条直线就停，不要顶得更高。"
+    }
+   },
+   {
+    "id": "knees_caving",
+    "en": "Letting the knees fall inward as you push up.",
+    "zh": "向上顶髋时膝盖向内扣。",
+    "fix": {
+     "en": "Push your knees out slightly over your toes and keep your feet planted.",
+     "zh": "膝盖微微向外推，对准脚尖方向，双脚踩稳。"
+    }
+   },
+   {
+    "id": "heel_lift",
+    "en": "Rising onto your toes so the quads and lower back take over.",
+    "zh": "脚跟离地、用脚尖发力，结果大腿前侧和下背代偿。",
+    "fix": {
+     "en": "Keep your heels pressed into the floor and drive through them.",
+     "zh": "脚跟始终压住地面，用脚跟发力。"
+    }
+   }
+  ],
+  "target": [
+   "glutes",
+   "abs"
+  ],
+  "wrongFeel": [
+   {
+    "where": "lower_back",
+    "cause": {
+     "en": "Lifting the hips too high or arching the spine instead of squeezing the glutes.",
+     "zh": "髋顶得太高或腰部反弓，没有用臀部发力。"
+    },
+    "fix": {
+     "en": "Lower the top position to a straight line and squeeze the glutes before lifting.",
+     "zh": "顶端降到身体成一条直线，起之前先夹紧臀部。"
+    }
+   },
+   {
+    "where": "quads",
+    "cause": {
+     "en": "Feet placed too far from the glutes, so the knees do most of the work.",
+     "zh": "脚跟离臀部太远，主要靠大腿前侧发力。"
+    },
+    "fix": {
+     "en": "Bring your heels closer so your shins are near vertical at the top.",
+     "zh": "把脚跟往臀部方向收近，顶端时小腿接近垂直地面。"
+    }
+   },
+   {
+    "where": "hamstrings",
+    "cause": {
+     "en": "Pushing through the toes and letting the hips drop too fast.",
+     "zh": "用脚尖发力，下放时髋部掉得太快。"
+    },
+    "fix": {
+     "en": "Press through the heels and lower the hips slowly under control.",
+     "zh": "用脚跟踩地，控制住速度缓慢下放髋部。"
+    }
+   }
+  ],
+  "breathing": {
+   "en": "Exhale as you drive your hips up, and inhale as you lower them back down.",
+   "zh": "向上顶髋时呼气，下放时吸气。"
+  },
+  "tempo": [
+   2,
+   1,
+   1
+  ],
+  "settings": [
+   "foot_position"
+  ]
+ },
+ "sl_glute_bridge": {
+  "setup": {
+   "en": "Lie on your back with knees bent, feet flat and hip-width apart. Plant one foot, extend the other leg straight, and rest your arms by your sides.",
+   "zh": "仰卧，屈膝，双脚与髋同宽踩地。一只脚踩实，另一条腿伸直，双臂放在身体两侧。"
+  },
+  "steps": {
+   "en": [
+    "Tuck your pelvis and brace your core before lifting.",
+    "Drive through the planted heel and squeeze the glute to lift your hips.",
+    "Raise until hips, knee and shoulder form a straight line, then lower slowly."
+   ],
+   "zh": [
+    "先骨盆后倾、核心收紧，再开始发力。",
+    "踩地脚的脚跟发力，臀部收紧把髋顶起。",
+    "顶到髋、膝、肩成一条直线，再慢慢下放。"
+   ]
+  },
+  "mistakes": [
+   {
+    "id": "hip_drop",
+    "en": "Letting the free-side hip sag or rotate down.",
+    "zh": "悬空一侧的髋部下沉或旋转。",
+    "fix": {
+     "en": "Keep both hip bones level and point the free knee at the ceiling.",
+     "zh": "两侧髋骨保持水平，悬空腿的膝盖朝向天花板。"
+    }
+   },
+   {
+    "id": "back_arch",
+    "en": "Overarching the lower back at the top instead of squeezing the glutes.",
+    "zh": "顶端靠塌腰顶高，而不是臀部发力。",
+    "fix": {
+     "en": "Tuck the pelvis and stop when hips, knee and shoulder are in line.",
+     "zh": "骨盆后倾，顶到髋、膝、肩成一条线就停。"
+    }
+   },
+   {
+    "id": "push_through_toes",
+    "en": "Pushing through the toes so the quads and calves take over.",
+    "zh": "用脚尖发力，股四头肌和小腿代偿。",
+    "fix": {
+     "en": "Pull the toes up and drive through the heel.",
+     "zh": "脚趾翘起，用脚跟发力。"
+    }
+   }
+  ],
+  "target": [
+   "glutes",
+   "abs"
+  ],
+  "wrongFeel": [
+   {
+    "where": "lower_back",
+    "cause": {
+     "en": "Lifting by arching the lower back instead of tucking the pelvis and squeezing the glutes.",
+     "zh": "靠塌腰把髋顶起，没有骨盆后倾和臀部收紧。"
+    },
+    "fix": {
+     "en": "Tuck the pelvis first, then lift only as high as you can hold a straight line.",
+     "zh": "先骨盆后倾，再顶髋，只顶到能保持一条直线的高度。"
+    }
+   },
+   {
+    "where": "hamstrings",
+    "cause": {
+     "en": "The planted foot is too far from the hips, so the hamstring does most of the work.",
+     "zh": "踩地脚离臀部太远，腘绳肌承担了大部分发力。"
+    },
+    "fix": {
+     "en": "Bring the heel closer so the shin is near vertical at the top.",
+     "zh": "把脚跟往臀部方向收，顶端时小腿接近垂直。"
+    }
+   },
+   {
+    "where": "quads",
+    "cause": {
+     "en": "Pushing through the toes and driving the knee forward.",
+     "zh": "用脚尖发力，膝盖往前顶。"
+    },
+    "fix": {
+     "en": "Pull the toes up and press the heel into the floor.",
+     "zh": "脚趾翘起，脚跟向下踩实地面。"
+    }
+   }
+  ],
+  "breathing": {
+   "en": "Exhale as you lift your hips and inhale as you lower.",
+   "zh": "顶髋时呼气，下放时吸气。"
+  },
+  "tempo": [
+   2,
+   1,
+   1
+  ],
+  "settings": []
+ },
+ "lying_leg_curl": {
+  "setup": {
+   "en": "Lie face down with knees just off the pad edge and hips pressed into the pad. Set the roller pad just above your heels and start with legs straight.",
+   "zh": "俯卧在器械上，膝盖刚好在垫子边缘外，髋部压紧垫子。滚轴垫调到脚跟上方一点，双腿伸直开始。"
+  },
+  "steps": {
+   "en": [
+    "Press hips into the pad and brace your core.",
+    "Curl your heels toward your glutes by bending the knees.",
+    "Squeeze hamstrings at the top, then lower slowly to straight legs."
+   ],
+   "zh": [
+    "髋部压紧垫子，核心收紧。",
+    "屈膝，脚跟向臀部方向弯举。",
+    "顶端夹紧腘绳肌，再慢慢放下到腿伸直。"
+   ]
+  },
+  "mistakes": [
+   {
+    "id": "hips_lifting",
+    "en": "Hips lift off the pad as you curl.",
+    "zh": "弯举时髋部离开垫子。",
+    "fix": {
+     "en": "Lighten the weight and keep hips pressed down throughout.",
+     "zh": "减轻重量，全程把髋部压住垫子。"
+    }
+   },
+   {
+    "id": "swinging_weight",
+    "en": "Swinging the weight up with momentum.",
+    "zh": "靠惯性甩起重量。",
+    "fix": {
+     "en": "Curl smoothly and pause briefly at the top.",
+     "zh": "平稳弯举，顶端稍作停顿。"
+    }
+   },
+   {
+    "id": "fast_lowering",
+    "en": "Dropping the weight quickly on the way down.",
+    "zh": "下放时重量掉得太快。",
+    "fix": {
+     "en": "Lower over 2-3 seconds until legs are straight.",
+     "zh": "用2-3秒慢慢放下，直到腿伸直。"
+    }
+   }
+  ],
+  "target": [
+   "hamstrings",
+   "calves"
+  ],
+  "wrongFeel": [
+   {
+    "where": "lower_back",
+    "cause": {
+     "en": "Hips lifting or arching the lower back to help the curl.",
+     "zh": "髋部抬起或腰部拱起借力。"
+    },
+    "fix": {
+     "en": "Reduce the weight and press hips into the pad.",
+     "zh": "减轻重量，把髋部压紧垫子。"
+    }
+   },
+   {
+    "where": "knee",
+    "cause": {
+     "en": "Knees too far from the pad edge or rolling too fast.",
+     "zh": "膝盖离垫子边缘太远，或动作太快。"
+    },
+    "fix": {
+     "en": "Adjust position so knees sit just off the pad edge and move slowly.",
+     "zh": "调整位置让膝盖刚好在垫子边缘外，动作放慢。"
+    }
+   }
+  ],
+  "breathing": {
+   "en": "Exhale as you curl up, inhale as you lower.",
+   "zh": "弯举时呼气，下放时吸气。"
+  },
+  "tempo": [
+   3,
+   1,
+   1
+  ],
+  "settings": [
+   "seat",
+   "leg_pad",
+   "range_stop"
+  ]
+ },
+ "slider_leg_curl": {
+  "setup": {
+   "en": "Lie on your back on a smooth floor with a towel under your heels, knees bent and feet hip-width apart. Lift your hips into a bridge so your body forms a straight line from shoulders to knees.",
+   "zh": "仰卧在光滑地面上，脚跟踩毛巾，屈膝，双脚与髋同宽。顶起髋部，让肩到膝呈一条直线。"
+  },
+  "steps": {
+   "en": [
+    "Brace your core and squeeze your glutes to hold the bridge.",
+    "Slide your heels away slowly until your legs are nearly straight, keeping hips high.",
+    "Pull your heels back toward your hips by bending your knees, then repeat."
+   ],
+   "zh": [
+    "核心收紧，臀部夹紧，保持顶髋。",
+    "脚跟缓慢向外滑，直到腿接近伸直，髋部不要下沉。",
+    "屈膝把脚跟拉回臀部方向，重复。"
+   ]
+  },
+  "mistakes": [
+   {
+    "id": "hips_sag",
+    "en": "Letting your hips drop toward the floor as the legs extend.",
+    "zh": "腿伸直时髋部往下掉。",
+    "fix": {
+     "en": "Stop the slide before your hips sag and keep your glutes squeezed the whole time.",
+     "zh": "在髋部下沉前就停住滑出，全程夹紧臀部。"
+    }
+   },
+   {
+    "id": "lower_back_arch",
+    "en": "Arching your lower back to push the hips up instead of using your hamstrings.",
+    "zh": "靠塌腰把髋顶高，而不是用腘绳肌发力。",
+    "fix": {
+     "en": "Tuck your pelvis slightly and keep your ribs down before each rep.",
+     "zh": "每次动作前微微卷骨盆，肋骨下沉。"
+    }
+   },
+   {
+    "id": "fast_slide",
+    "en": "Sliding out too fast and losing control at the end range.",
+    "zh": "滑出太快，末端失控。",
+    "fix": {
+     "en": "Slow the slide to a 3-second count and only go as far as you can control.",
+     "zh": "滑出放慢到3秒，只滑到能控制的范围。"
+    }
+   }
+  ],
+  "target": [
+   "hamstrings",
+   "glutes"
+  ],
+  "wrongFeel": [
+   {
+    "where": "lower_back",
+    "cause": {
+     "en": "Hips are too high or the lower back is arching to compensate for weak hamstrings.",
+     "zh": "髋顶得太高或塌腰，腘绳肌力量不足时用腰代偿。"
+    },
+    "fix": {
+     "en": "Lower the hips slightly, tuck your pelvis, and shorten the slide range.",
+     "zh": "髋部稍微放低，卷骨盆，缩短滑出距离。"
+    }
+   },
+   {
+    "where": "calves",
+    "cause": {
+     "en": "Pushing through the toes instead of pulling with the heels.",
+     "zh": "用脚尖蹬地，而不是用脚跟拉回。"
+    },
+    "fix": {
+     "en": "Flex your ankles so only your heels press into the towel.",
+     "zh": "勾脚尖，只用脚跟压住毛巾。"
+    }
+   }
+  ],
+  "breathing": {
+   "en": "Exhale as you slide out, inhale as you pull back in.",
+   "zh": "滑出时呼气，拉回时吸气。"
+  },
+  "tempo": [
+   3,
+   0,
+   1
+  ],
+  "settings": []
+ },
+ "leg_extension": {
+  "setup": {
+   "en": "Adjust the seat so your knees line up with the machine's pivot point and the back pad supports your lower back. Set the roller pad just above your ankles, then select a light weight to start.",
+   "zh": "调整座椅，让膝关节对准器械的转轴，靠背贴住下背部。把滚轴垫调到脚踝上方一点，先选轻重量开始。"
+  },
+  "steps": {
+   "en": [
+    "Sit tall with your back against the pad and grip the handles.",
+    "Straighten your knees fully and squeeze your quads at the top.",
+    "Pause briefly, then lower the pad slowly until your knees are bent about 90 degrees."
+   ],
+   "zh": [
+    "坐直，背部贴紧靠垫，双手握住把手。",
+    "完全伸直膝盖，在顶端收紧股四头肌。",
+    "稍作停顿，然后慢慢放下滚轴垫，直到膝盖弯曲约90度。"
+   ]
+  },
+  "mistakes": [
+   {
+    "id": "using_momentum",
+    "en": "Swinging the weight up with momentum instead of squeezing the quads.",
+    "zh": "靠惯性甩起重量，而不是用股四头肌发力。",
+    "fix": {
+     "en": "Slow the lowering phase to 3 seconds and pause at the top.",
+     "zh": "下放阶段放慢到3秒，并在顶端停顿。"
+    }
+   },
+   {
+    "id": "hips_lifting",
+    "en": "Lifting your hips off the seat to help push the weight.",
+    "zh": "臀部离开座椅借力推起重量。",
+    "fix": {
+     "en": "Keep your hips pressed into the seat and reduce the weight.",
+     "zh": "臀部压紧座椅，减轻重量。"
+    }
+   },
+   {
+    "id": "partial_range",
+    "en": "Stopping short of full knee extension.",
+    "zh": "膝盖没有完全伸直就停下。",
+    "fix": {
+     "en": "Straighten your knees fully and hold for one second at the top.",
+     "zh": "完全伸直膝盖，在顶端保持1秒。"
+    }
+   }
+  ],
+  "target": [
+   "quads"
+  ],
+  "wrongFeel": [
+   {
+    "where": "knee",
+    "cause": {
+     "en": "The roller pad is too low or the seat is set so the knee is not aligned with the pivot.",
+     "zh": "滚轴垫太低，或座椅没调好导致膝关节没对准转轴。"
+    },
+    "fix": {
+     "en": "Raise the pad to just above the ankle and realign your knee with the pivot.",
+     "zh": "把滚轴垫调到脚踝上方，并重新让膝关节对准转轴。"
+    }
+   },
+   {
+    "where": "hip_flexors",
+    "cause": {
+     "en": "Pulling with the hip flexors instead of the quads, often from leaning back or lifting the hips.",
+     "zh": "用髋屈肌发力而不是股四头肌，常因身体后仰或臀部抬起。"
+    },
+    "fix": {
+     "en": "Sit tall, press your hips into the seat, and focus on squeezing the front of your thighs.",
+     "zh": "坐直，臀部压紧座椅，专注收紧大腿前侧。"
+    }
+   }
+  ],
+  "breathing": {
+   "en": "Exhale as you straighten your knees, and inhale as you lower the weight.",
+   "zh": "伸直膝盖时呼气，下放重量时吸气。"
+  },
+  "tempo": [
+   3,
+   1,
+   1
+  ],
+  "settings": [
+   "seat",
+   "back_pad",
+   "leg_pad"
+  ]
+ },
+ "machine_calf_raise": {
+  "setup": {
+   "en": "Set the shoulder pad so it sits on your shoulders with knees slightly bent, and place the balls of your feet on the front edge of the platform with heels hanging off. Stand tall with hips and knees locked in a slight bend, then lift the weight off the stops.",
+   "zh": "调整肩垫高度，让肩垫压在肩上、膝盖微屈；前脚掌踩在踏板前缘，脚跟悬空。站直，髋膝保持微屈锁定，然后顶起重量离开限位。"
+  },
+  "steps": {
+   "en": [
+    "Lower your heels slowly until you feel a full stretch in your calves.",
+    "Pause briefly at the bottom without bouncing.",
+    "Push through the balls of your feet and rise as high as you can, pause at the top, then lower under control."
+   ],
+   "zh": [
+    "缓慢下放脚跟，直到小腿后侧有充分拉伸感。",
+    "底部稍作停顿，不要弹震借力。",
+    "前脚掌发力向上顶到最高点，顶端停顿，再控制下放。"
+   ]
+  },
+  "mistakes": [
+   {
+    "id": "bouncing_at_bottom",
+    "en": "Bouncing out of the bottom stretch to use momentum.",
+    "zh": "底部弹震借力，靠惯性顶起。",
+    "fix": {
+     "en": "Pause for one second at the bottom before pushing up.",
+     "zh": "底部停顿一秒再向上发力。"
+    }
+   },
+   {
+    "id": "partial_range",
+    "en": "Cutting the range short and never reaching a full stretch or full height.",
+    "zh": "动作幅度不够，既没充分拉伸也没顶到最高。",
+    "fix": {
+     "en": "Lower until your heels are clearly below the platform edge, and rise until you are on your toes.",
+     "zh": "下放到脚跟明显低于踏板边缘，顶到踮起脚尖的最高点。"
+    }
+   },
+   {
+    "id": "bending_knees",
+    "en": "Bending and straightening the knees to help lift the weight.",
+    "zh": "屈膝伸膝借力把重量顶起来。",
+    "fix": {
+     "en": "Keep a fixed slight knee bend and move only at the ankles.",
+     "zh": "膝盖保持固定的微屈角度，只靠踝关节发力。"
+    }
+   }
+  ],
+  "target": [
+   "calves"
+  ],
+  "wrongFeel": [
+   {
+    "where": "lower_back",
+    "cause": {
+     "en": "Leaning forward or rounding the back under the shoulder pad.",
+     "zh": "身体前倾或弓背，肩垫压得脊柱弯曲。"
+    },
+    "fix": {
+     "en": "Stand tall with ribs down and core braced, hips over the feet.",
+     "zh": "站直，肋骨下沉、核心收紧，髋部在脚正上方。"
+    }
+   },
+   {
+    "where": "knee",
+    "cause": {
+     "en": "Knees bending and extending to drive the weight.",
+     "zh": "靠屈膝伸膝发力顶重量。"
+    },
+    "fix": {
+     "en": "Lock the knee angle and move only at the ankle.",
+     "zh": "固定膝关节角度，只做踝关节动作。"
+    }
+   },
+   {
+    "where": "forearms",
+    "cause": {
+     "en": "Gripping the handles hard and pulling with the arms.",
+     "zh": "死死抓握把手，用手臂往上拉。"
+    },
+    "fix": {
+     "en": "Rest hands lightly on the handles for balance only.",
+     "zh": "手轻扶把手只用于保持平衡。"
+    }
+   }
+  ],
+  "breathing": {
+   "en": "Inhale as you lower into the stretch, exhale as you push up to the top.",
+   "zh": "下放拉伸时吸气，向上顶起时呼气。"
+  },
+  "tempo": [
+   3,
+   1,
+   1
+  ],
+  "settings": [
+   "seat",
+   "foot_position",
+   "handles"
+  ]
+ },
+ "db_calf_raise": {
+  "setup": {
+   "en": "Stand with the balls of your feet on a step edge, heels hanging off, feet hip-width. Hold a dumbbell in each hand at your sides, arms straight, and start with heels lowered for a full stretch.",
+   "zh": "前脚掌踩在台阶边缘，脚跟悬空，双脚与髋同宽。双手各握一只哑铃自然下垂，手臂伸直，起始时脚跟下沉到充分拉伸的位置。"
+  },
+  "steps": {
+   "en": [
+    "Press through the balls of your feet and lift your heels as high as you can.",
+    "Pause at the top and squeeze your calves hard for a second.",
+    "Lower your heels slowly until you feel a full stretch, then repeat."
+   ],
+   "zh": [
+    "前脚掌发力，把脚跟提到最高。",
+    "顶端停顿一秒，用力收紧小腿。",
+    "慢慢放下脚跟，直到小腿充分拉伸，再重复。"
+   ]
+  },
+  "mistakes": [
+   {
+    "id": "partial_range",
+    "en": "Cutting the rep short and never reaching a full stretch or full height.",
+    "zh": "动作幅度不够，底部没拉伸到位，顶端也没提到最高。",
+    "fix": {
+     "en": "Lower until your heels drop below the step, then rise until you are on your toes.",
+     "zh": "脚跟要沉到台阶以下，再提到只剩脚尖着地。"
+    }
+   },
+   {
+    "id": "bouncing",
+    "en": "Bouncing out of the bottom using momentum instead of muscle.",
+    "zh": "底部靠弹震借力，而不是用小腿肌肉发力。",
+    "fix": {
+     "en": "Pause for one second at the bottom stretch before pressing up.",
+     "zh": "底部拉伸位停一秒，再发力向上。"
+    }
+   },
+   {
+    "id": "bending_knees",
+    "en": "Bending the knees and turning it into a squat, which shifts load off the calves.",
+    "zh": "屈膝变成半蹲，负荷从 小腿转移走。",
+    "fix": {
+     "en": "Keep your legs straight and lock your knees softly throughout.",
+     "zh": "双腿保持伸直，膝盖微锁不弯。"
+    }
+   }
+  ],
+  "target": [
+   "calves"
+  ],
+  "wrongFeel": [
+   {
+    "where": "lower_back",
+    "cause": {
+     "en": "Leaning the torso forward or rounding the back to balance the dumbbells.",
+     "zh": "身体前倾或弓背来平衡哑铃。"
+    },
+    "fix": {
+     "en": "Stand tall, brace your core, and keep the dumbbells close to your thighs.",
+     "zh": "站直，核心收紧，哑铃贴近大腿。"
+    }
+   },
+   {
+    "where": "forearms",
+    "cause": {
+     "en": "Gripping the dumbbells too hard and tensing the arms.",
+     "zh": "握哑铃太紧，手臂跟着紧张。"
+    },
+    "fix": {
+     "en": "Relax your grip and let the arms hang loose as hooks.",
+     "zh": "放松握力，手臂像挂钩一样自然垂着。"
+    }
+   },
+   {
+    "where": "knee",
+    "cause": {
+     "en": "Bending the knees under load, stressing the knee joint.",
+     "zh": "负重时屈膝，给膝关节增加压力。"
+    },
+    "fix": {
+     "en": "Keep the knees straight and move only at the ankles.",
+     "zh": "膝盖保持伸直，只让踝关节活动。"
+    }
+   }
+  ],
+  "breathing": {
+   "en": "Exhale as you press up onto your toes, inhale as you lower into the stretch.",
+   "zh": "提踵时呼气，下放拉伸时吸气。"
+  },
+  "tempo": [
+   3,
+   1,
+   1
+  ],
+  "settings": [
+   "stance",
+   "grip"
+  ]
+ },
+ "calf_raise": {
+  "setup": {
+   "en": "Stand on one foot with the ball of the foot on a step edge and the heel hanging off. Hold a rail or wall for balance and start with the heel lowered for a full stretch.",
+   "zh": "单脚站立，前脚掌踩在台阶边缘，脚跟悬空。手扶栏杆或墙面保持平衡，起始时脚跟下沉到充分拉伸的位置。"
+  },
+  "steps": {
+   "en": [
+    "Press through the ball of the foot and lift the heel as high as possible.",
+    "Pause at the top and squeeze the calf for one second.",
+    "Lower slowly until the heel is below the step for a full stretch."
+   ],
+   "zh": [
+    "前脚掌发力，把脚跟提到最高。",
+    "顶端停顿一秒，收紧小腿。",
+    "缓慢下放，直到脚跟低于台阶，充分拉伸。"
+   ]
+  },
+  "mistakes": [
+   {
+    "id": "partial_range",
+    "en": "Cutting the rep short and never lowering the heel below the step.",
+    "zh": "动作幅度不够，脚跟没有下放到台阶以下。",
+    "fix": {
+     "en": "Lower until you feel a stretch in the calf before pressing up again.",
+     "zh": "下放到小腿有明显拉伸感，再向上发力。"
+    }
+   },
+   {
+    "id": "bouncing",
+    "en": "Bouncing out of the bottom using momentum instead of muscle.",
+    "zh": "底部靠弹震借力，而不是肌肉发力。",
+    "fix": {
+     "en": "Pause for one second at the bottom stretch, then press up under control.",
+     "zh": "底部拉伸位停一秒，再控制着向上发力。"
+    }
+   },
+   {
+    "id": "ankle_roll",
+    "en": "Rolling onto the outside or inside edge of the foot.",
+    "zh": "脚踝向外或向内翻，重心偏到脚掌一侧。",
+    "fix": {
+     "en": "Keep weight centered over the big toe and second toe throughout.",
+     "zh": "全程把重心压在大脚趾和第二脚趾之间。"
+    }
+   }
+  ],
+  "target": [
+   "calves"
+  ],
+  "wrongFeel": [
+   {
+    "where": "knee",
+    "cause": {
+     "en": "Bending the knee to push up instead of keeping the leg straight.",
+     "zh": "屈膝发力，用大腿代替小腿。"
+    },
+    "fix": {
+     "en": "Keep the knee almost straight and lock it lightly through the whole rep.",
+     "zh": "膝盖保持基本伸直，全程微微锁住。"
+    }
+   },
+   {
+    "where": "lower_back",
+    "cause": {
+     "en": "Leaning the torso forward or arching the back to gain height.",
+     "zh": "身体前倾或塌腰借力，想提得更高。"
+    },
+    "fix": {
+     "en": "Stand tall with ribs down and core braced, and move only at the ankle.",
+     "zh": "站直，肋骨下沉，核心收紧，只让脚踝活动。"
+    }
+   }
+  ],
+  "breathing": {
+   "en": "Exhale as you press up, inhale as you lower.",
+   "zh": "向上发力时呼气，下放时吸气。"
+  },
+  "tempo": [
+   3,
+   1,
+   1
+  ],
+  "settings": [
+   "foot_position",
+   "stance"
+  ]
+ },
+ "bench_press": {
+  "setup": {
+   "en": "Set the rack so the bar sits just below your reach when lying down. Lie with eyes under the bar, feet flat, and grip slightly wider than shoulder width.",
+   "zh": "调整卧推架高度，使躺下时杠铃略低于手臂可及的位置。躺下时眼睛位于杠铃正下方，双脚踩实地面，握距略宽于肩。"
+  },
+  "steps": {
+   "en": [
+    "Pin shoulder blades down and back, lift the bar off the rack.",
+    "Lower the bar under control to mid-chest, elbows about 45 degrees from your torso.",
+    "Press the bar up and slightly back over your shoulders, keeping shoulder blades pinned."
+   ],
+   "zh": [
+    "肩胛后收下沉，将杠铃从架上推起。",
+    "控制杠铃下放到胸部中段，肘部与躯干约成45度。",
+    "向上略向后推起杠铃至肩部上方，保持肩胛收紧下沉。"
+   ]
+  },
+  "mistakes": [
+   {
+    "id": "shoulders_roll_forward",
+    "en": "Letting the shoulders roll forward at the bottom.",
+    "zh": "底部时肩膀向前耸起。",
+    "fix": {
+     "en": "Keep shoulder blades pinned down and back throughout the rep.",
+     "zh": "全程保持肩胛后收下沉。"
+    }
+   },
+   {
+    "id": "elbows_flared",
+    "en": "Flaring elbows out to 90 degrees.",
+    "zh": "肘部外展到90度。",
+    "fix": {
+     "en": "Tuck elbows to about 45 degrees from your torso.",
+     "zh": "肘部收至与躯干约45度。"
+    }
+   },
+   {
+    "id": "bouncing_bar",
+    "en": "Bouncing the bar off the chest.",
+    "zh": "杠铃在胸部弹起。",
+    "fix": {
+     "en": "Lower under control and pause briefly at the chest.",
+     "zh": "控制下放，在胸部短暂停顿。"
+    }
+   }
+  ],
+  "target": [
+   "chest",
+   "triceps",
+   "front_delts"
+  ],
+  "wrongFeel": [
+   {
+    "where": "shoulder_front",
+    "cause": {
+     "en": "Elbows flared too wide or shoulders rolled forward.",
+     "zh": "肘部外展过大或肩膀前耸。"
+    },
+    "fix": {
+     "en": "Tuck elbows to 45 degrees and pin shoulder blades down and back.",
+     "zh": "肘部收至45度，肩胛后收下沉。"
+    }
+   },
+   {
+    "where": "lower_back",
+    "cause": {
+     "en": "Excessive arch from pushing feet too hard or lifting hips.",
+     "zh": "脚蹬地过猛或臀部抬起导致腰部过度反弓。"
+    },
+    "fix": {
+     "en": "Keep hips on the bench and use a natural arch only.",
+     "zh": "臀部贴紧卧推凳，只保持自然腰弓。"
+    }
+   },
+   {
+    "where": "neck",
+    "cause": {
+     "en": "Pressing the head into the bench or looking at the bar.",
+     "zh": "头部用力压凳或盯着杠铃看。"
+    },
+    "fix": {
+     "en": "Keep the head relaxed and eyes looking up.",
+     "zh": "头部放松，眼睛向上看。"
+    }
+   }
+  ],
+  "breathing": {
+   "en": "Inhale and brace before lowering, exhale as you press up.",
+   "zh": "下放前吸气并收紧核心，推起时呼气。"
+  },
+  "tempo": [
+   3,
+   1,
+   1
+  ],
+  "settings": [
+   "grip",
+   "stance",
+   "rack_height"
+  ]
+ },
+ "db_bench_press": {
+  "setup": {
+   "en": "Set the bench flat, sit with the dumbbells on your thighs, then lie back and kick them up to chest level. Start with arms straight over your chest, palms facing forward, feet flat on the floor.",
+   "zh": "把卧推凳调平，坐在凳上，哑铃放在大腿上，然后躺下并用腿把哑铃顶到胸前。起始时手臂伸直在胸部上方，掌心朝前，双脚踩实地面。"
+  },
+  "steps": {
+   "en": [
+    "Squeeze your shoulder blades back and down into the bench, chest up.",
+    "Lower the dumbbells to the sides of your chest with elbows at about 45°.",
+    "Press up and slightly in until your arms are straight over your chest."
+   ],
+   "zh": [
+    "肩胛后收下沉，贴紧凳面，挺胸。",
+    "哑铃下放到胸侧，手肘约 45°。",
+    "向上推起并略微向内，直到手臂在胸部上方伸直。"
+   ]
+  },
+  "mistakes": [
+   {
+    "id": "elbows_flared",
+    "en": "Flaring elbows out to 90° at the bottom.",
+    "zh": "下放时手肘外展到 90°。",
+    "fix": {
+     "en": "Tuck elbows to about 45° so they sit between your torso and the dumbbells.",
+     "zh": "手肘收至约 45°，位于身体和哑铃之间。"
+    }
+   },
+   {
+    "id": "shoulders_shrugged",
+    "en": "Letting shoulders roll forward and shrug up off the bench.",
+    "zh": "肩膀前卷、耸肩离开凳面。",
+    "fix": {
+     "en": "Pin shoulder blades down and back before each rep and keep them there.",
+     "zh": "每次动作前先把肩胛后收下沉，并保持住。"
+    }
+   },
+   {
+    "id": "dumbbells_clash",
+    "en": "Banging the dumbbells together at the top.",
+    "zh": "顶部把两只哑铃撞在一起。",
+    "fix": {
+     "en": "Stop just short of touching and keep the dumbbells over your chest.",
+     "zh": "推到快接触就停，让哑铃保持在胸部上方。"
+    }
+   }
+  ],
+  "target": [
+   "chest",
+   "front_delts",
+   "triceps"
+  ],
+  "wrongFeel": [
+   {
+    "where": "shoulder_front",
+    "cause": {
+     "en": "Elbows flared too wide and shoulders rolled forward.",
+     "zh": "手肘外展过宽，肩膀前卷。"
+    },
+    "fix": {
+     "en": "Tuck elbows to 45° and keep shoulder blades pinned back and down.",
+     "zh": "手肘收至 45°，肩胛保持后收下沉。"
+    }
+   },
+   {
+    "where": "lower_back",
+    "cause": {
+     "en": "Arching the lower back off the bench to press heavier weight.",
+     "zh": "为了推更重而腰部过度反弓离开凳面。"
+    },
+    "fix": {
+     "en": "Keep your lower back lightly touching the bench and reduce the weight.",
+     "zh": "腰部轻贴凳面，减轻重量。"
+    }
+   },
+   {
+    "where": "neck",
+    "cause": {
+     "en": "Pushing your head into the bench and tensing the neck.",
+     "zh": "头部用力顶凳面，颈部紧张。"
+    },
+    "fix": {
+     "en": "Rest your head lightly and keep your gaze up toward the ceiling.",
+     "zh": "头部轻放，眼睛看向天花板。"
+    }
+   }
+  ],
+  "breathing": {
+   "en": "Inhale as you lower the dumbbells, then exhale as you press them up.",
+   "zh": "下放哑铃时吸气，向上推起时呼气。"
+  },
+  "tempo": [
+   3,
+   1,
+   1
+  ],
+  "settings": [
+   "bench_angle",
+   "grip",
+   "foot_position"
+  ]
+ },
+ "machine_chest_press": {
+  "setup": {
+   "en": "Adjust the seat so the handles line up with mid-chest, not your neck. Sit with your back flat on the pad, feet planted, and grip the handles with wrists straight.",
+   "zh": "调整座椅高度，让把手与胸部中段齐平，不要对着脖子。背部贴紧靠垫坐稳，双脚踩实地面，握把手时手腕保持中立。"
+  },
+  "steps": {
+   "en": [
+    "Pull your shoulder blades back and down, chest tall.",
+    "Press the handles forward until arms are almost straight, without shrugging.",
+    "Return slowly until you feel a stretch across the chest."
+   ],
+   "zh": [
+    "肩胛后收下沉，挺胸。",
+    "向前推把手，手臂接近伸直，全程不耸肩。",
+    "慢慢还原，直到胸部有拉伸感。"
+   ]
+  },
+  "mistakes": [
+   {
+    "id": "shrugging_shoulders",
+    "en": "Shrugging the shoulders up toward the ears during the press.",
+    "zh": "推的时候耸肩，肩膀往耳朵方向抬。",
+    "fix": {
+     "en": "Keep shoulder blades pulled down and back throughout the press.",
+     "zh": "全程保持肩胛下沉后收。"
+    }
+   },
+   {
+    "id": "flaring_elbows",
+    "en": "Letting elbows flare out to the sides at shoulder height.",
+    "zh": "手肘向两侧张开，抬到与肩同高。",
+    "fix": {
+     "en": "Keep elbows slightly below shoulder height, about 45 degrees from your torso.",
+     "zh": "手肘略低于肩，与躯干约成45度角。"
+    }
+   },
+   {
+    "id": "bouncing_off_chest",
+    "en": "Dropping the handles fast and bouncing off the chest.",
+    "zh": "把手快速放下，靠反弹推起。",
+    "fix": {
+     "en": "Control the return for 2-3 seconds and pause briefly before pressing.",
+     "zh": "用2-3秒控制还原，推之前稍作停顿。"
+    }
+   }
+  ],
+  "target": [
+   "chest",
+   "front_delts",
+   "triceps"
+  ],
+  "wrongFeel": [
+   {
+    "where": "shoulder_front",
+    "cause": {
+     "en": "Seat too low or elbows flared, so the press turns into a front-delt push.",
+     "zh": "座椅太低或手肘外展，推胸变成前束发力。"
+    },
+    "fix": {
+     "en": "Raise the seat so handles sit at mid-chest and keep elbows at about 45 degrees.",
+     "zh": "调高座椅让把手对准胸部中段，手肘保持约45度。"
+    }
+   },
+   {
+    "where": "traps",
+    "cause": {
+     "en": "Shrugging the shoulders and pushing with the upper traps.",
+     "zh": "耸肩，用上斜方肌发力。"
+    },
+    "fix": {
+     "en": "Set shoulder blades down and back before each rep and keep the neck relaxed.",
+     "zh": "每次推之前先肩胛下沉后收，脖子放松。"
+    }
+   },
+   {
+    "where": "elbow",
+    "cause": {
+     "en": "Locking the elbows hard at the top or letting wrists bend back.",
+     "zh": "顶端用力锁死手肘，或手腕向后折。"
+    },
+    "fix": {
+     "en": "Stop just short of lockout and keep wrists straight over the forearms.",
+     "zh": "手臂接近伸直即可，手腕保持中立，与前臂成一直线。"
+    }
+   }
+  ],
+  "breathing": {
+   "en": "Breathe in as you lower the handles, and breathe out as you press forward.",
+   "zh": "还原时吸气，向前推时呼气。"
+  },
+  "tempo": [
+   2,
+   1,
+   1
+  ],
+  "settings": [
+   "seat",
+   "handles",
+   "grip"
+  ]
+ },
+ "db_incline_press": {
+  "setup": {
+   "en": "Set the bench to 30° and sit with your feet flat. Rest the dumbbells on your thighs, then kick them up to shoulder height with palms facing forward.",
+   "zh": "凳子调到约 30°，坐稳，双脚踩实地面。哑铃先放在大腿上，用膝盖顶起送到肩部两侧，掌心朝前。"
+  },
+  "steps": {
+   "en": [
+    "Squeeze your shoulder blades back and down, chest up.",
+    "Lower the dumbbells slowly to your upper chest, elbows about 45° from your body.",
+    "Press up and slightly inward until the dumbbells are over your shoulders."
+   ],
+   "zh": [
+    "肩胛后收下沉，挺胸，核心收紧。",
+    "哑铃缓慢下放到上胸两侧，大臂与身体约 45°。",
+    "向上并略向内推起，哑铃回到肩膀上方。"
+   ]
+  },
+  "mistakes": [
+   {
+    "id": "elbows_flared",
+    "en": "Flaring the elbows out to 90° at the bottom.",
+    "zh": "下放时大臂完全外展到 90°。",
+    "fix": {
+     "en": "Tuck the elbows to about 45° from your torso.",
+     "zh": "大臂收一点，与身体保持约 45°。"
+    }
+   },
+   {
+    "id": "bench_too_steep",
+    "en": "Setting the bench too steep, which turns it into a shoulder press.",
+    "zh": "凳子角度太陡，变成肩推。",
+    "fix": {
+     "en": "Keep the bench at 30° or less.",
+     "zh": "凳子角度控制在 30° 以内。"
+    }
+   },
+   {
+    "id": "shoulders_shrugged",
+    "en": "Letting the shoulders roll forward and shrug at the bottom.",
+    "zh": "下放时肩膀前扣、耸肩。",
+    "fix": {
+     "en": "Keep the shoulder blades pinned back and down throughout.",
+     "zh": "全程保持肩胛后收下沉。"
+    }
+   }
+  ],
+  "target": [
+   "chest",
+   "front_delts",
+   "triceps"
+  ],
+  "wrongFeel": [
+   {
+    "where": "shoulder_front",
+    "cause": {
+     "en": "Bench angle too steep or elbows flared wide.",
+     "zh": "凳子角度太陡或大臂外展过多。"
+    },
+    "fix": {
+     "en": "Lower the bench to 30° and tuck the elbows to about 45°.",
+     "zh": "凳子降到 30°，大臂收到约 45°。"
+    }
+   },
+   {
+    "where": "traps",
+    "cause": {
+     "en": "Shrugging the shoulders instead of keeping the shoulder blades down.",
+     "zh": "推起时耸肩，没有保持肩胛下沉。"
+    },
+    "fix": {
+     "en": "Set the shoulder blades down before each rep and keep the neck relaxed.",
+     "zh": "每次推之前先沉肩，脖子放松。"
+    }
+   },
+   {
+    "where": "lower_back",
+    "cause": {
+     "en": "Arching the lower back off the bench to press heavier weight.",
+     "zh": "为了推更重，腰部过度反弓离开凳面。"
+    },
+    "fix": {
+     "en": "Keep the lower back lightly touching the bench and brace the core.",
+     "zh": "下背轻贴凳面，核心收紧。"
+    }
+   }
+  ],
+  "breathing": {
+   "en": "Inhale as you lower the dumbbells, exhale as you press up.",
+   "zh": "下放时吸气，推起时呼气。"
+  },
+  "tempo": [
+   3,
+   1,
+   1
+  ],
+  "settings": [
+   "bench_angle",
+   "grip",
+   "foot_position"
+  ]
+ },
+ "push_up": {
+  "setup": {
+   "en": "Set hands slightly wider than shoulders, fingers forward, wrists under shoulders. Start in a high plank with body in one line, glutes and abs braced, feet hip-width or wider for stability.",
+   "zh": "双手略宽于肩撑地，手指朝前，手腕在肩正下方。从高位平板开始，身体成一条直线，臀部收紧、核心收紧，双脚与髋同宽或略宽以保持稳定。"
+  },
+  "steps": {
+   "en": [
+    "Brace abs and squeeze glutes to lock the body in one line.",
+    "Lower chest under control until it is a fist's height from the floor, elbows about 45 degrees from the torso.",
+    "Press the floor away and push back up to full arm extension without letting the hips sag."
+   ],
+   "zh": [
+    "核心收紧、臀部夹紧，把身体锁成一条直线。",
+    "控制下放，胸口降到离地一拳高，手肘与躯干约45度。",
+    "用力推地起身，手臂伸直，全程不要让髋部塌下去。"
+   ]
+  },
+  "mistakes": [
+   {
+    "id": "hips_sagging",
+    "en": "Hips sag toward the floor, arching the lower back.",
+    "zh": "髋部下沉塌腰，下背部反弓。",
+    "fix": {
+     "en": "Squeeze glutes and tuck the pelvis slightly before each rep.",
+     "zh": "每次下放前先夹紧臀部，骨盆微微后倾。"
+    }
+   },
+   {
+    "id": "elbows_flared",
+    "en": "Elbows flare straight out to the sides at 90 degrees, stressing the front shoulder.",
+    "zh": "手肘向两侧完全打开成90度，前肩压力大。",
+    "fix": {
+     "en": "Angle elbows about 45 degrees from the torso and keep them over the wrists.",
+     "zh": "手肘与躯干保持约45度，并让手肘大致在手腕上方。"
+    }
+   },
+   {
+    "id": "partial_range",
+    "en": "Cutting the rep short and not lowering the chest to a fist's height.",
+    "zh": "动作幅度不够，胸口没有降到离地一拳高。",
+    "fix": {
+     "en": "Lower until the chest is a fist's height from the floor, or elevate hands on a bench to reach full range.",
+     "zh": "下放到胸口离地一拳高；做不到就把手撑在凳子上降低难度，保证幅度。"
+    }
+   }
+  ],
+  "target": [
+   "chest",
+   "triceps",
+   "front_delts"
+  ],
+  "wrongFeel": [
+   {
+    "where": "lower_back",
+    "cause": {
+     "en": "Core and glutes are not braced, so the hips sag and the lower back arches.",
+     "zh": "核心和臀部没有收紧，髋部下沉、下背部反弓。"
+    },
+    "fix": {
+     "en": "Brace abs and squeeze glutes hard before each rep; regress to knee or incline push-ups if you cannot hold the line.",
+     "zh": "每次下放前核心收紧、夹紧臀部；如果保持不了直线，先做跪姿或上斜俯卧撑。"
+    }
+   },
+   {
+    "where": "shoulder_front",
+    "cause": {
+     "en": "Elbows flare out to 90 degrees and hands are placed too high near the head.",
+     "zh": "手肘外展到90度，手撑的位置太靠前靠近头部。"
+    },
+    "fix": {
+     "en": "Place hands under the shoulders and keep elbows about 45 degrees from the torso.",
+     "zh": "手撑在肩正下方，手肘与躯干保持约45度。"
+    }
+   },
+   {
+    "where": "neck",
+    "cause": {
+     "en": "Head drops forward or lifts up, straining the neck.",
+     "zh": "头部前伸或抬起，颈部紧张。"
+    },
+    "fix": {
+     "en": "Keep the chin slightly tucked and look at the floor a little ahead of your hands.",
+     "zh": "下巴微收，眼睛看向手前方一点的地面。"
+    }
+   }
+  ],
+  "breathing": {
+   "en": "Inhale as you lower, exhale as you press back up.",
+   "zh": "下放时吸气，推起时呼气。"
+  },
+  "tempo": [
+   3,
+   1,
+   1
+  ],
+  "settings": []
+ },
+ "incline_push_up": {
+  "setup": {
+   "en": "Set hands on a bench or table edge slightly wider than shoulder width, at chest height. Walk feet back until body forms one straight line from head to heels, weight on toes.",
+   "zh": "双手撑在凳子或桌沿，略宽于肩，高度约在胸口。双脚向后走，直到头到脚跟成一条直线，重心落在前脚掌。"
+  },
+  "steps": {
+   "en": [
+    "Brace your core and squeeze glutes to lock the body in one line.",
+    "Lower your chest toward the edge with elbows about 45 degrees from your torso.",
+    "Press through the palms to full arm extension without letting hips sag."
+   ],
+   "zh": [
+    "核心收紧、臀部夹紧，让身体从头到脚保持一条直线。",
+    "屈肘下放，胸口靠近支撑面，肘部与躯干约成45度。",
+    "手掌发力推起至手臂伸直，全程不要让髋部下沉。"
+   ]
+  },
+  "mistakes": [
+   {
+    "id": "hips_sagging",
+    "en": "Letting the hips sag toward the floor.",
+    "zh": "髋部向下塌。",
+    "fix": {
+     "en": "Squeeze glutes and tuck the pelvis slightly before each rep.",
+     "zh": "每次下放前先夹紧臀部，骨盆微微后倾。"
+    }
+   },
+   {
+    "id": "elbows_flared",
+    "en": "Flaring elbows straight out to the sides.",
+    "zh": "肘部向两侧完全打开。",
+    "fix": {
+     "en": "Angle elbows about 45 degrees from the torso and keep them under the wrists.",
+     "zh": "肘部与躯干保持约45度，并让肘部落在手腕正下方。"
+    }
+   },
+   {
+    "id": "partial_range",
+    "en": "Cutting the rep short and barely lowering the chest.",
+    "zh": "下放幅度太小，胸口几乎没靠近支撑面。",
+    "fix": {
+     "en": "Lower until the chest nearly touches the edge, then press up.",
+     "zh": "下放到胸口几乎贴到支撑面，再推起。"
+    }
+   }
+  ],
+  "target": [
+   "chest",
+   "front_delts",
+   "triceps"
+  ],
+  "wrongFeel": [
+   {
+    "where": "lower_back",
+    "cause": {
+     "en": "Core not braced, so the hips sag and the lower back arches.",
+     "zh": "核心没收紧，髋部下沉、腰部塌陷。"
+    },
+    "fix": {
+     "en": "Brace abs and squeeze glutes; raise the surface if you can't hold the line.",
+     "zh": "收紧腹部并夹紧臀部；如果保持不住直线，就把支撑面调高。"
+    }
+   },
+   {
+    "where": "shoulder_front",
+    "cause": {
+     "en": "Elbows flared wide and hands placed too high, loading the front of the shoulder.",
+     "zh": "肘部外展过大、手撑得太高，压力落在肩前侧。"
+    },
+    "fix": {
+     "en": "Lower the hand position to chest height and keep elbows at about 45 degrees.",
+     "zh": "把手的位置降到胸口高度，肘部保持约45度。"
+    }
+   },
+   {
+    "where": "neck",
+    "cause": {
+     "en": "Head lifted or dropped instead of staying in line with the spine.",
+     "zh": "抬头或低头，头部没有和脊柱保持一条线。"
+    },
+    "fix": {
+     "en": "Keep the chin slightly tucked and gaze at the floor just ahead of your hands.",
+     "zh": "下巴微收，眼睛看向手前方一点的地面。"
+    }
+   }
+  ],
+  "breathing": {
+   "en": "Inhale as you lower, exhale as you press up.",
+   "zh": "下放时吸气，推起时呼气。"
+  },
+  "tempo": [
+   3,
+   1,
+   1
+  ],
+  "settings": [
+   "foot_position",
+   "grip"
+  ]
+ },
+ "decline_push_up": {
+  "setup": {
+   "en": "Place a sturdy chair or bench at a height where your hips stay level with your shoulders. Set your feet on it hip-width apart, hands slightly wider than shoulders under the chest, and start with arms straight.",
+   "zh": "把稳固的椅子或训练凳放在合适高度，让髋部与肩同高。双脚与髋同宽搭上去，双手略宽于肩放在胸口下方，起始时手臂伸直。"
+  },
+  "steps": {
+   "en": [
+    "Brace your core and squeeze your glutes so your body forms one straight line from head to heels.",
+    "Lower your chest toward the floor by bending your elbows to about 45 degrees from your torso.",
+    "Push the floor away until your arms are straight, keeping your body rigid the whole way."
+   ],
+   "zh": [
+    "核心收紧、臀部夹紧，让头到脚跟保持一条直线。",
+    "屈肘下放，肘部与躯干约成45度，胸口向地面靠近。",
+    "发力把地面推开，手臂伸直，全程身体保持绷紧。"
+   ]
+  },
+  "mistakes": [
+   {
+    "id": "hips_sagging",
+    "en": "Letting the hips sag or pike up so the body bends at the waist.",
+    "zh": "髋部塌下去或撅起来，身体在腰部折弯。",
+    "fix": {
+     "en": "Squeeze your glutes and brace your abs before each rep to lock the body in a straight line.",
+     "zh": "每次下放前先夹紧臀部、收紧腹部，把身体锁成一条直线。"
+    }
+   },
+   {
+    "id": "elbows_flared",
+    "en": "Flaring the elbows out to 90 degrees, which strains the front of the shoulder.",
+    "zh": "肘部向外打开到90度，肩前侧容易受力不适。",
+    "fix": {
+     "en": "Angle the elbows about 45 degrees from your torso and keep the forearms vertical.",
+     "zh": "肘部与躯干保持约45度夹角，前臂尽量垂直地面。"
+    }
+   },
+   {
+    "id": "partial_range",
+    "en": "Cutting the rep short and not lowering the chest close to the floor.",
+    "zh": "动作幅度不够，胸口没有下放到接近地面。",
+    "fix": {
+     "en": "Lower until your chest is a fist's width from the floor, or raise the feet higher to make it easier.",
+     "zh": "下放到胸口离地面约一拳距离；如果太难，就把脚垫高一些。"
+    }
+   }
+  ],
+  "target": [
+   "chest",
+   "front_delts",
+   "triceps"
+  ],
+  "wrongFeel": [
+   {
+    "where": "lower_back",
+    "cause": {
+     "en": "Core and glutes are not braced, so the hips sag and the lower back arches.",
+     "zh": "核心和臀部没有收紧，髋部下沉、腰部塌陷。"
+    },
+    "fix": {
+     "en": "Tuck the pelvis slightly, squeeze the glutes, and stop the set when you can no longer hold the line.",
+     "zh": "骨盆微微后倾、夹紧臀部；一旦保持不住直线就结束这一组。"
+    }
+   },
+   {
+    "where": "shoulder_front",
+    "cause": {
+     "en": "Elbows are flared wide and the hands are placed too high near the shoulders.",
+     "zh": "肘部外展过大，双手放得太靠上、接近肩部。"
+    },
+    "fix": {
+     "en": "Place the hands slightly lower under the chest and keep the elbows at about 45 degrees.",
+     "zh": "双手放低一些、位于胸口下方，肘部保持约45度。"
+    }
+   },
+   {
+    "where": "neck",
+    "cause": {
+     "en": "The head drops toward the floor instead of staying in line with the spine.",
+     "zh": "头部向下掉，没有和脊柱保持在一条线上。"
+    },
+    "fix": {
+     "en": "Keep your gaze slightly forward on the floor and your chin tucked.",
+     "zh": "目视前方地面一点，下巴微收，让头与脊柱对齐。"
+    }
+   }
+  ],
+  "breathing": {
+   "en": "Inhale as you lower your chest, then exhale as you push back up.",
+   "zh": "下放时吸气，推起时呼气。"
+  },
+  "tempo": [
+   3,
+   1,
+   1
+  ],
+  "settings": [
+   "foot_position",
+   "grip",
+   "stance"
+  ]
+ },
+ "ohp": {
+  "setup": {
+   "en": "Set the bar on the rack at upper-chest height, grip just outside shoulder width, and step back with feet hip-width apart. Brace your core, squeeze your glutes, and start with the bar resting on your front delts.",
+   "zh": "把杠铃放在深蹲架上胸口高度，握距略宽于肩，后退一步，双脚与髋同宽。核心收紧，夹紧臀部，杠铃起始贴在前束上。"
+  },
+  "steps": {
+   "en": [
+    "Brace your core and squeeze your glutes to lock your body in place.",
+    "Press the bar straight up, moving your head back slightly so the bar clears your face.",
+    "Lock out with the bar over your midfoot, then lower it back to your front delts under control."
+   ],
+   "zh": [
+    "核心收紧，夹紧臀部，把身体锁稳。",
+    "杠铃垂直向上推，头稍微后移让杠铃过脸。",
+    "顶端杠铃在脚掌中部上方，然后控制下放回前束。"
+   ]
+  },
+  "mistakes": [
+   {
+    "id": "lower_back_arch",
+    "en": "Leaning back and arching the lower back to push the bar up.",
+    "zh": "身体后仰、腰部过度反弓来把杠铃推上去。",
+    "fix": {
+     "en": "Squeeze your glutes and brace your abs hard before every rep; keep ribs down.",
+     "zh": "每次推之前夹紧臀部、收紧腹部，肋骨下沉。"
+    }
+   },
+   {
+    "id": "bar_path_forward",
+    "en": "Pressing the bar forward in an arc instead of straight up.",
+    "zh": "杠铃向前画弧推起，而不是垂直向上。",
+    "fix": {
+     "en": "Move your head back as the bar passes your face, then bring your head through so the bar finishes over your midfoot.",
+     "zh": "杠铃过脸时头后移，过脸后头回正，让杠铃顶端落在脚掌中部上方。"
+    }
+   },
+   {
+    "id": "elbows_flared",
+    "en": "Flaring elbows out to the sides, which strains the front of the shoulder.",
+    "zh": "手肘向外打开，肩前侧容易吃力。",
+    "fix": {
+     "en": "Keep elbows slightly in front of the bar and wrists stacked over them.",
+     "zh": "手肘略在杠铃前方，手腕在手肘正上方。"
+    }
+   }
+  ],
+  "target": [
+   "front_delts",
+   "triceps",
+   "upper_back"
+  ],
+  "wrongFeel": [
+   {
+    "where": "lower_back",
+    "cause": {
+     "en": "Leaning back and arching the lower back instead of bracing the core.",
+     "zh": "身体后仰、腰部反弓，没有收紧核心。"
+    },
+    "fix": {
+     "en": "Squeeze glutes, brace abs, and keep ribs down throughout the press.",
+     "zh": "夹紧臀部、收紧腹部，全程肋骨下沉。"
+    }
+   },
+   {
+    "where": "shoulder_front",
+    "cause": {
+     "en": "Elbows flared out and the bar pressed forward in an arc.",
+     "zh": "手肘外展，杠铃向前画弧推起。"
+    },
+    "fix": {
+     "en": "Keep elbows slightly in front of the bar and press straight up past your face.",
+     "zh": "手肘略在杠铃前方，贴着脸垂直向上推。"
+    }
+   },
+   {
+    "where": "neck",
+    "cause": {
+     "en": "Shrugging the shoulders up and craning the neck forward.",
+     "zh": "耸肩、脖子向前探。"
+    },
+    "fix": {
+     "en": "Keep shoulders down and back, and move only your head back to clear the bar.",
+     "zh": "肩膀下沉后收，只把头后移让杠铃过脸。"
+    }
+   }
+  ],
+  "breathing": {
+   "en": "Inhale and brace before the press, exhale as you lock out, and inhale again on the way down.",
+   "zh": "推之前吸气并收紧核心，顶端呼气，下放时再吸气。"
+  },
+  "tempo": [
+   2,
+   0,
+   1
+  ],
+  "settings": [
+   "grip",
+   "stance",
+   "rack_height"
+  ]
+ },
+ "db_shoulder_press": {
+  "setup": {
+   "en": "Set the bench upright or one notch back, sit with your back flat against it and feet planted. Start with dumbbells at shoulder height, elbows slightly in front of your body, palms facing forward.",
+   "zh": "把靠背调到垂直或向后一格，坐稳后背部贴紧靠背，双脚踩实地面。起始时哑铃举到肩部高度，肘部略在身体前方，掌心朝前。"
+  },
+  "steps": {
+   "en": [
+    "Brace your core and keep your back against the bench.",
+    "Press the dumbbells up and slightly inward until your arms are straight.",
+    "Lower slowly back to shoulder height with control."
+   ],
+   "zh": [
+    "核心收紧，背部始终贴住靠背。",
+    "向上推起哑铃，略向内收，直到手臂伸直。",
+    "控制着慢慢下放，回到肩部高度。"
+   ]
+  },
+  "mistakes": [
+   {
+    "id": "lower_back_arch",
+    "en": "Arching the lower back off the bench to push the weight up.",
+    "zh": "推起时腰部离开靠背、过度反弓。",
+    "fix": {
+     "en": "Keep your back flat on the pad and lower the weight.",
+     "zh": "背部贴紧靠背，减轻重量。"
+    }
+   },
+   {
+    "id": "elbows_flared",
+    "en": "Flaring the elbows straight out to the sides.",
+    "zh": "肘部完全向两侧打开。",
+    "fix": {
+     "en": "Keep elbows slightly in front of your body, about 45 degrees.",
+     "zh": "肘部略在身体前方，约45度。"
+    }
+   },
+   {
+    "id": "partial_range",
+    "en": "Stopping short of full lockout or bouncing at the bottom.",
+    "zh": "推举不到位，或下放时借力弹起。",
+    "fix": {
+     "en": "Use a lighter weight and control the full range.",
+     "zh": "减轻重量，全程控制动作幅度。"
+    }
+   }
+  ],
+  "target": [
+   "front_delts",
+   "side_delts",
+   "triceps"
+  ],
+  "wrongFeel": [
+   {
+    "where": "lower_back",
+    "cause": {
+     "en": "Arching the back or using too much weight.",
+     "zh": "腰部反弓或重量过大。"
+    },
+    "fix": {
+     "en": "Keep your back flat on the pad and reduce the weight.",
+     "zh": "背部贴紧靠背，减轻重量。"
+    }
+   },
+   {
+    "where": "traps",
+    "cause": {
+     "en": "Shrugging the shoulders up during the press.",
+     "zh": "推举时耸肩。"
+    },
+    "fix": {
+     "en": "Keep your shoulders down and away from your ears.",
+     "zh": "肩胛下沉，肩膀远离耳朵。"
+    }
+   },
+   {
+    "where": "shoulder_front",
+    "cause": {
+     "en": "Elbows flared too far back or pressing behind the head.",
+     "zh": "肘部过度向后打开，或哑铃推到头部后方。"
+    },
+    "fix": {
+     "en": "Keep elbows slightly in front and press up and slightly inward.",
+     "zh": "肘部略在身体前方，向上略向内推。"
+    }
+   }
+  ],
+  "breathing": {
+   "en": "Inhale as you lower the dumbbells, exhale as you press them up.",
+   "zh": "下放时吸气，推起时呼气。"
+  },
+  "tempo": [
+   3,
+   0,
+   1
+  ],
+  "settings": [
+   "bench_angle",
+   "grip",
+   "foot_position"
+  ]
+ },
+ "machine_shoulder_press": {
+  "setup": {
+   "en": "Adjust the seat so the handles sit at shoulder height with your feet flat and back against the pad. Grip the handles with wrists neutral and elbows slightly in front of your torso.",
+   "zh": "调整座椅高度，使把手与肩同高；双脚踩实地面，背部贴紧靠垫。握把手时手腕保持中立，肘部略在身体前方。"
+  },
+  "steps": {
+   "en": [
+    "Brace your core and keep your back against the pad.",
+    "Press the handles up until arms are nearly straight, without locking elbows.",
+    "Lower the handles slowly back to shoulder height."
+   ],
+   "zh": [
+    "核心收紧，背部始终贴住靠垫。",
+    "向上推起把手，手臂接近伸直但不要锁死肘关节。",
+    "控制速度缓慢下放，回到肩部高度。"
+   ]
+  },
+  "mistakes": [
+   {
+    "id": "arching_lower_back",
+    "en": "Arching the lower back to push the weight up.",
+    "zh": "推起时腰部反弓借力。",
+    "fix": {
+     "en": "Lower the seat or reduce the weight so your back stays flat against the pad.",
+     "zh": "调低座椅或减轻重量，让背部始终贴紧靠垫。"
+    }
+   },
+   {
+    "id": "elbows_flared",
+    "en": "Flaring elbows straight out to the sides.",
+    "zh": "肘部完全向两侧打开。",
+    "fix": {
+     "en": "Keep elbows slightly in front of your torso and press in a straight line.",
+     "zh": "肘部略在身体前方，沿直线向上推。"
+    }
+   },
+   {
+    "id": "partial_range",
+    "en": "Stopping the press short or bouncing at the bottom.",
+    "zh": "推起幅度不够或底部弹起。",
+    "fix": {
+     "en": "Lower to shoulder height under control, then press up fully.",
+     "zh": "控制下放到肩部高度，再完整推起。"
+    }
+   }
+  ],
+  "target": [
+   "front_delts",
+   "side_delts",
+   "triceps"
+  ],
+  "wrongFeel": [
+   {
+    "where": "traps",
+    "cause": {
+     "en": "Shrugging shoulders up as you press.",
+     "zh": "推起时耸肩。"
+    },
+    "fix": {
+     "en": "Keep shoulder blades down and back, and press with the arms.",
+     "zh": "肩胛下沉后收，用手臂发力推起。"
+    }
+   },
+   {
+    "where": "lower_back",
+    "cause": {
+     "en": "Seat too low or weight too heavy, causing back arch.",
+     "zh": "座椅太低或重量过大，导致腰部反弓。"
+    },
+    "fix": {
+     "en": "Raise the seat so handles are at shoulder height and lighten the load.",
+     "zh": "调高座椅使把手与肩同高，并减轻重量。"
+    }
+   },
+   {
+    "where": "shoulder_front",
+    "cause": {
+     "en": "Elbows flared and pressing behind the body line.",
+     "zh": "肘部外展，推起时手肘落在身体后方。"
+    },
+    "fix": {
+     "en": "Keep elbows slightly in front and press straight up.",
+     "zh": "肘部略在身体前方，沿直线向上推。"
+    }
+   }
+  ],
+  "breathing": {
+   "en": "Inhale as you lower the handles, exhale as you press up.",
+   "zh": "下放时吸气，向上推起时呼气。"
+  },
+  "tempo": [
+   2,
+   0,
+   1
+  ],
+  "settings": [
+   "seat",
+   "handles",
+   "grip"
+  ]
+ },
+ "db_standing_press": {
+  "setup": {
+   "en": "Stand with feet hip-width apart, knees slightly soft, and dumbbells at shoulder height with palms facing forward. Brace your core and squeeze your glutes before the first rep.",
+   "zh": "双脚与髋同宽站立，膝盖微屈，哑铃举到肩部高度，掌心朝前。第一次推举前先收紧核心、夹紧臀部。"
+  },
+  "steps": {
+   "en": [
+    "Squeeze glutes and brace core to lock your torso upright.",
+    "Press dumbbells up and slightly inward until arms are straight.",
+    "Lower slowly back to shoulder height with control."
+   ],
+   "zh": [
+    "夹紧臀部、收紧核心，让躯干保持直立稳定。",
+    "把哑铃向上并略微向内推，直到手臂伸直。",
+    "控制哑铃慢慢下放到肩部高度。"
+   ]
+  },
+  "mistakes": [
+   {
+    "id": "lower_back_arch",
+    "en": "Arching the lower back and leaning back to press.",
+    "zh": "推举时塌腰、身体后仰。",
+    "fix": {
+     "en": "Squeeze glutes and brace abs hard; lower the weight if you still lean.",
+     "zh": "夹紧臀部、用力收紧腹部；如果还是后仰就减轻重量。"
+    }
+   },
+   {
+    "id": "flared_elbows",
+    "en": "Letting elbows flare straight out to the sides.",
+    "zh": "手肘完全向两侧打开。",
+    "fix": {
+     "en": "Keep elbows slightly in front of your body, about 45 degrees.",
+     "zh": "手肘保持在身体前方约45度，不要完全外展。"
+    }
+   },
+   {
+    "id": "shrugged_traps",
+    "en": "Shrugging shoulders up toward the ears during the press.",
+    "zh": "推举时耸肩，肩膀往耳朵方向抬。",
+    "fix": {
+     "en": "Keep shoulder blades pulled back and down throughout.",
+     "zh": "全程肩胛后收下沉，不要耸肩。"
+    }
+   }
+  ],
+  "target": [
+   "front_delts",
+   "side_delts",
+   "triceps"
+  ],
+  "wrongFeel": [
+   {
+    "where": "lower_back",
+    "cause": {
+     "en": "Leaning back and losing core tension under load.",
+     "zh": "负重时后仰，核心失去张力。"
+    },
+    "fix": {
+     "en": "Squeeze glutes, brace abs, and reduce the weight.",
+     "zh": "夹紧臀部、收紧核心，并减轻重量。"
+    }
+   },
+   {
+    "where": "traps",
+    "cause": {
+     "en": "Shrugging the shoulders as you press.",
+     "zh": "推举时耸肩。"
+    },
+    "fix": {
+     "en": "Pull shoulder blades back and down before each rep.",
+     "zh": "每次推举前先肩胛后收下沉。"
+    }
+   },
+   {
+    "where": "shoulder_front",
+    "cause": {
+     "en": "Elbows flared too wide and pressing too far behind the head.",
+     "zh": "手肘外展过大，哑铃推到头部后方太多。"
+    },
+    "fix": {
+     "en": "Keep elbows about 45 degrees and press slightly in front of your face.",
+     "zh": "手肘保持约45度，哑铃在脸部前方略偏前的位置推起。"
+    }
+   }
+  ],
+  "breathing": {
+   "en": "Inhale and brace before pressing, exhale as you press up, inhale as you lower.",
+   "zh": "推举前吸气并收紧核心，向上推时呼气，下放时吸气。"
+  },
+  "tempo": [
+   2,
+   0,
+   1
+  ],
+  "settings": [
+   "grip",
+   "stance"
+  ]
+ },
+ "pike_push_up": {
+  "setup": {
+   "en": "Start in a push-up position, then walk your feet in and lift your hips high so your body forms an upside-down V. Place hands slightly wider than shoulders, fingers spread, and look at the floor between them.",
+   "zh": "从俯卧撑姿势开始，双脚向手的方向走近，臀部抬高，身体成倒 V 形。双手略宽于肩，手指张开，眼睛看向两手之间的地面。"
+  },
+  "steps": {
+   "en": [
+    "Brace your core and keep hips high as you bend your elbows.",
+    "Lower the top of your head toward the floor between your hands.",
+    "Press through your palms to extend your arms and return to the V."
+   ],
+   "zh": [
+    "核心收紧，保持臀部抬高，屈肘下放。",
+    "头顶向两手之间的地面慢慢下放。",
+    "手掌发力推地，伸直手臂回到倒 V 姿势。"
+   ]
+  },
+  "mistakes": [
+   {
+    "id": "hips_drop",
+    "en": "Hips sag toward a flat push-up position.",
+    "zh": "臀部下沉，变成普通俯卧撑姿势。",
+    "fix": {
+     "en": "Keep hips stacked over your shoulders and think of pushing the floor away.",
+     "zh": "臀部保持在肩膀正上方，想着把地面推开。"
+    }
+   },
+   {
+    "id": "elbows_flare",
+    "en": "Elbows flare straight out to the sides.",
+    "zh": "手肘向两侧完全打开。",
+    "fix": {
+     "en": "Angle elbows about 45 degrees from your torso and keep them tracking over your hands.",
+     "zh": "手肘与躯干约成 45 度，并保持在手掌上方。"
+    }
+   },
+   {
+    "id": "head_too_far_forward",
+    "en": "Head lands in front of the hands instead of between them.",
+    "zh": "头落在手掌前方，而不是两手之间。",
+    "fix": {
+     "en": "Lower your head to the floor between your hands, not past your fingertips.",
+     "zh": "头向两手之间的地面下放，不要超过指尖。"
+    }
+   }
+  ],
+  "target": [
+   "front_delts",
+   "triceps",
+   "upper_back"
+  ],
+  "wrongFeel": [
+   {
+    "where": "lower_back",
+    "cause": {
+     "en": "Hips drop and the lower back arches as the core gives out.",
+     "zh": "核心松懈，臀部下沉，腰部塌陷。"
+    },
+    "fix": {
+     "en": "Raise hips higher and brace your abs before each rep; shorten the range if needed.",
+     "zh": "把臀部抬得更高，每次下放前收紧腹部；必要时减小幅度。"
+    }
+   },
+   {
+    "where": "neck",
+    "cause": {
+     "en": "Looking forward or down at your feet strains the neck.",
+     "zh": "抬头看前方或低头看脚，颈部受力。"
+    },
+    "fix": {
+     "en": "Keep your gaze on the floor between your hands and tuck your chin slightly.",
+     "zh": "眼睛看向两手之间的地面，下巴微微内收。"
+    }
+   },
+   {
+    "where": "wrist",
+    "cause": {
+     "en": "Hands are placed too far forward or wrists are bent sharply.",
+     "zh": "手掌放得太靠前，或手腕过度弯折。"
+    },
+    "fix": {
+     "en": "Place hands under your shoulders with fingers spread and press through the whole palm.",
+     "zh": "手掌放在肩膀正下方，手指张开，用整个手掌推地。"
+    }
+   }
+  ],
+  "breathing": {
+   "en": "Inhale as you lower your head toward the floor, and exhale as you press back up.",
+   "zh": "下放时吸气，推起时呼气。"
+  },
+  "tempo": [
+   3,
+   1,
+   1
+  ],
+  "settings": [
+   "stance",
+   "grip"
+  ]
+ },
+ "barbell_row": {
+  "setup": {
+   "en": "Set the bar on the rack at mid-shin height, load it, and stand with feet hip-width apart. Hinge at the hips until your torso is about 45° to the floor, knees slightly bent, bar hanging over mid-foot.",
+   "zh": "把杠铃放在深蹲架中胫骨高度的挂钩上，装好片，双脚与髋同宽站立。屈髋俯身到躯干与地面约 45°，膝盖微屈，杠铃悬在脚掌中部正上方。"
+  },
+  "steps": {
+   "en": [
+    "Brace your core and keep your back flat, chest toward the floor.",
+    "Pull the bar to your lower ribs, driving elbows back and squeezing shoulder blades.",
+    "Lower the bar under control to full arm extension without letting your torso rise."
+   ],
+   "zh": [
+    "核心收紧，背部保持平直，胸口朝向地面。",
+    "杠铃拉向下肋，肘部向后顶，肩胛后收下沉。",
+    "控制杠铃下放到手臂完全伸直，躯干不要抬起。"
+   ]
+  },
+  "mistakes": [
+   {
+    "id": "torso_rising",
+    "en": "Standing up as you pull, turning the row into a hip swing.",
+    "zh": "拉起时身体站直，把划船变成甩髋借力。",
+    "fix": {
+     "en": "Lower the weight and keep your torso angle fixed at 45° for the whole set.",
+     "zh": "减轻重量，整组保持躯干角度固定在 45°。"
+    }
+   },
+   {
+    "id": "rounded_back",
+    "en": "Rounding the lower back to reach the bar.",
+    "zh": "为了够到杠铃而弓腰。",
+    "fix": {
+     "en": "Hinge less deep, brace hard, and keep a neutral spine from hips to head.",
+     "zh": "俯身角度浅一点，核心绷紧，从髋到头的脊柱保持中立。"
+    }
+   },
+   {
+    "id": "elbows_flared",
+    "en": "Flaring elbows out to the sides, pulling with the arms only.",
+    "zh": "肘部向外张开，只用手臂发力。",
+    "fix": {
+     "en": "Tuck elbows to about 45° and pull them back past your ribs.",
+     "zh": "肘部收至约 45°，向后拉到超过肋骨。"
+    }
+   }
+  ],
+  "target": [
+   "lats",
+   "upper_back",
+   "rear_delts"
+  ],
+  "wrongFeel": [
+   {
+    "where": "lower_back",
+    "cause": {
+     "en": "Torso too upright or too heavy a load, so the lower back works to hold the hinge.",
+     "zh": "躯干太直或重量太大，下背在硬撑俯身姿势。"
+    },
+    "fix": {
+     "en": "Reduce the load, hinge to 45°, and brace your core before each rep.",
+     "zh": "减轻重量，俯身到 45°，每次动作前先收紧核心。"
+    }
+   },
+   {
+    "where": "biceps",
+    "cause": {
+     "en": "Pulling with the arms instead of driving the elbows back.",
+     "zh": "用手臂拉，而不是肘部向后顶。"
+    },
+    "fix": {
+     "en": "Think of leading with the elbows and squeezing the shoulder blades together.",
+     "zh": "想着用肘部带动，把肩胛骨向中间夹紧。"
+    }
+   },
+   {
+    "where": "traps",
+    "cause": {
+     "en": "Shrugging the shoulders up toward the ears during the pull.",
+     "zh": "拉起时耸肩，肩膀向耳朵靠。"
+    },
+    "fix": {
+     "en": "Keep shoulders down and away from the ears, shoulder blades pulled back and down.",
+     "zh": "肩膀下沉远离耳朵，肩胛后收下沉。"
+    }
+   }
+  ],
+  "breathing": {
+   "en": "Inhale and brace before pulling, exhale as you finish the pull, then inhale again on the way down.",
+   "zh": "拉起前吸气并绷紧核心，拉到位时呼气，下放时再吸气。"
+  },
+  "tempo": [
+   2,
+   1,
+   1
+  ],
+  "settings": [
+   "grip",
+   "stance",
+   "rack_height"
+  ]
+ },
+ "cable_row": {
+  "setup": {
+   "en": "Sit with feet on the platform, knees slightly bent, and adjust the pad so your arms reach the handle with a straight back. Start with the weight lifted and your torso upright.",
+   "zh": "双脚踩稳踏板，膝盖微屈，调整挡板位置，让手臂伸直时背部保持挺直。起始时先把重量拉起，躯干保持直立。"
+  },
+  "steps": {
+   "en": [
+    "Brace your core and keep your chest up.",
+    "Pull the handle to your stomach, driving elbows back.",
+    "Squeeze your shoulder blades together, then return slowly."
+   ],
+   "zh": [
+    "核心收紧，挺胸，躯干保持稳定。",
+    "肘部向后拉，把手柄拉向腹部。",
+    "肩胛向中间夹紧，然后缓慢还原。"
+   ]
+  },
+  "mistakes": [
+   {
+    "id": "leaning_back",
+    "en": "Leaning back to move the weight.",
+    "zh": "身体后仰借力拉重量。",
+    "fix": {
+     "en": "Keep your torso upright and pull with your arms and back.",
+     "zh": "躯干保持直立，用手臂和背部发力拉。"
+    }
+   },
+   {
+    "id": "shrugging",
+    "en": "Shrugging your shoulders up toward your ears.",
+    "zh": "耸肩，肩膀往耳朵方向抬。",
+    "fix": {
+     "en": "Keep your shoulders down and back throughout the pull.",
+     "zh": "全程肩胛下沉后收，不要耸肩。"
+    }
+   },
+   {
+    "id": "rounding_back",
+    "en": "Rounding your lower back at the start of the pull.",
+    "zh": "拉的时候下背部弓起。",
+    "fix": {
+     "en": "Keep your chest up and your lower back neutral.",
+     "zh": "挺胸，下背部保持中立位。"
+    }
+   }
+  ],
+  "target": [
+   "lats",
+   "upper_back",
+   "biceps"
+  ],
+  "wrongFeel": [
+   {
+    "where": "lower_back",
+    "cause": {
+     "en": "Leaning back or rounding the lower back to move the weight.",
+     "zh": "身体后仰或下背部弓起借力。"
+    },
+    "fix": {
+     "en": "Reduce the weight and keep your torso upright and core braced.",
+     "zh": "减轻重量，躯干保持直立，核心收紧。"
+    }
+   },
+   {
+    "where": "traps",
+    "cause": {
+     "en": "Shrugging the shoulders instead of pulling the shoulder blades down and back.",
+     "zh": "耸肩发力，没有先做肩胛下沉后收。"
+    },
+    "fix": {
+     "en": "Start each rep by setting your shoulders down and back before pulling.",
+     "zh": "每次拉之前先肩胛下沉后收，再拉手柄。"
+    }
+   },
+   {
+    "where": "forearms",
+    "cause": {
+     "en": "Gripping the handle too hard and pulling with the arms first.",
+     "zh": "握得太紧，手臂先发力。"
+    },
+    "fix": {
+     "en": "Use a relaxed grip and lead with your elbows.",
+     "zh": "握把放松，用肘部带动向后拉。"
+    }
+   }
+  ],
+  "breathing": {
+   "en": "Exhale as you pull the handle in, and inhale as you return.",
+   "zh": "拉手柄时呼气，还原时吸气。"
+  },
+  "tempo": [
+   3,
+   1,
+   1
+  ],
+  "settings": [
+   "seat",
+   "handles",
+   "grip"
+  ]
+ },
+ "one_arm_db_row": {
+  "setup": {
+   "en": "Place one hand and the same-side knee on a flat bench, back flat and parallel to the floor. Let the dumbbell hang straight below the shoulder, feet shoulder-width apart.",
+   "zh": "同侧手和膝撑在平凳上，背部放平与地面平行。哑铃自然垂在肩正下方，双脚与肩同宽站稳。"
+  },
+  "steps": {
+   "en": [
+    "Brace your core and keep your back flat.",
+    "Pull the dumbbell toward your hip, driving the elbow back.",
+    "Squeeze your shoulder blade, then lower slowly to full stretch."
+   ],
+   "zh": [
+    "核心收紧，背部保持平直。",
+    "肘部向后顶，把哑铃拉向髋部。",
+    "肩胛后收下沉，再缓慢下放到完全伸展。"
+   ]
+  },
+  "mistakes": [
+   {
+    "id": "torso_rotation",
+    "en": "Twisting the torso to swing the weight up.",
+    "zh": "躯干扭转借力把重量甩起来。",
+    "fix": {
+     "en": "Keep hips and shoulders square to the floor and pull with the arm only.",
+     "zh": "髋和肩保持正对地面，只用手臂发力拉。"
+    }
+   },
+   {
+    "id": "shrugging",
+    "en": "Shrugging the shoulder toward the ear on the pull.",
+    "zh": "拉起时耸肩，肩膀往耳朵方向缩。",
+    "fix": {
+     "en": "Depress the shoulder blade first, then pull the elbow back.",
+     "zh": "先肩胛下沉，再把肘部向后拉。"
+    }
+   },
+   {
+    "id": "elbow_too_wide",
+    "en": "Flaring the elbow out to the side, turning it into a rear-delt raise.",
+    "zh": "肘部向外打开，变成后束飞鸟。",
+    "fix": {
+     "en": "Keep the elbow close to the ribs and aim it at the hip.",
+     "zh": "肘部贴近身体，朝髋部方向拉。"
+    }
+   }
+  ],
+  "target": [
+   "lats",
+   "upper_back"
+  ],
+  "wrongFeel": [
+   {
+    "where": "lower_back",
+    "cause": {
+     "en": "Rounding the back or letting the torso twist under load.",
+     "zh": "背部弓起，或负重时躯干扭转。"
+    },
+    "fix": {
+     "en": "Brace the core, keep the back flat, and lighten the weight.",
+     "zh": "核心收紧、背部放平，减轻重量。"
+    }
+   },
+   {
+    "where": "traps",
+    "cause": {
+     "en": "Shrugging the shoulder instead of depressing the shoulder blade.",
+     "zh": "耸肩发力，没有先做肩胛下沉。"
+    },
+    "fix": {
+     "en": "Start each rep by setting the shoulder blade down and back.",
+     "zh": "每次启动先把肩胛下沉后收。"
+    }
+   },
+   {
+    "where": "biceps",
+    "cause": {
+     "en": "Pulling with the arm only and curling the weight up.",
+     "zh": "只用手臂拉，把哑铃弯举起来。"
+    },
+    "fix": {
+     "en": "Lead with the elbow and think of driving it past the ribs.",
+     "zh": "用肘部带动，想象肘部向后超过肋骨。"
+    }
+   }
+  ],
+  "breathing": {
+   "en": "Exhale as you pull the dumbbell up, inhale as you lower it.",
+   "zh": "拉起时呼气，下放时吸气。"
+  },
+  "tempo": [
+   3,
+   1,
+   1
+  ],
+  "settings": [
+   "stance",
+   "grip"
+  ]
+ },
+ "db_row": {
+  "setup": {
+   "en": "Stand with feet hip-width apart, knees slightly bent, and hinge at the hips until your torso is about 45 degrees or lower. Hold a dumbbell in each hand, arms hanging straight down, back flat and core braced.",
+   "zh": "双脚与髋同宽站立，膝盖微屈，屈髋俯身到躯干约45度或更低。双手各握一只哑铃，手臂自然垂直下垂，背部挺直，核心收紧。"
+  },
+  "steps": {
+   "en": [
+    "Brace your core and keep your back flat, chest facing the floor.",
+    "Pull both dumbbells toward your ribs, driving elbows back and squeezing shoulder blades together.",
+    "Lower the dumbbells slowly to full arm extension without letting your torso rise."
+   ],
+   "zh": [
+    "核心收紧，背部保持挺直，胸口朝向地面。",
+    "双肘向后驱动，把哑铃拉向肋部，肩胛骨后收夹紧。",
+    "缓慢下放哑铃到手臂完全伸直，躯干不要抬起。"
+   ]
+  },
+  "mistakes": [
+   {
+    "id": "rounding_back",
+    "en": "Rounding the lower back as you hinge or pull.",
+    "zh": "俯身或拉起时下背部弓起。",
+    "fix": {
+     "en": "Hinge from the hips with a neutral spine and brace your core before each rep.",
+     "zh": "从髋部折叠，保持脊柱中立，每次动作前先收紧核心。"
+    }
+   },
+   {
+    "id": "using_momentum",
+    "en": "Swinging the torso up and down to move the weight.",
+    "zh": "靠躯干上下晃动把重量甩起来。",
+    "fix": {
+     "en": "Keep your torso still and pull with your back and elbows only.",
+     "zh": "躯干保持不动，只用背部和肘部发力拉起。"
+    }
+   },
+   {
+    "id": "shrugging_elbows_down",
+    "en": "Letting elbows hang down and pulling with the biceps instead of driving them back.",
+    "zh": "肘部向下垂，靠二头肌拉而不是向后驱动肘部。",
+    "fix": {
+     "en": "Drive your elbows back past your torso and squeeze your shoulder blades at the top.",
+     "zh": "把肘部向后拉过躯干，顶端夹紧肩胛骨。"
+    }
+   }
+  ],
+  "target": [
+   "lats",
+   "upper_back",
+   "rear_delts"
+  ],
+  "wrongFeel": [
+   {
+    "where": "lower_back",
+    "cause": {
+     "en": "Torso too upright or back rounded, so the lower back carries the load.",
+     "zh": "躯干太直或背部弓起，下背部承担了重量。"
+    },
+    "fix": {
+     "en": "Hinge lower until your torso is near 45 degrees and keep your core braced.",
+     "zh": "俯身更低到躯干接近45度，并保持核心收紧。"
+    }
+   },
+   {
+    "where": "biceps",
+    "cause": {
+     "en": "Elbows hanging down and pulling with the arms instead of the back.",
+     "zh": "肘部下垂，用手臂而不是背部发力。"
+    },
+    "fix": {
+     "en": "Lead with your elbows, driving them back toward your hips.",
+     "zh": "用肘部带动，向后拉向髋部方向。"
+    }
+   },
+   {
+    "where": "traps",
+    "cause": {
+     "en": "Shrugging the shoulders up toward the ears during the pull.",
+     "zh": "拉起时耸肩，肩膀向耳朵方向抬起。"
+    },
+    "fix": {
+     "en": "Keep shoulders down and back, and squeeze the shoulder blades together.",
+     "zh": "肩膀下沉后收，夹紧肩胛骨。"
+    }
+   }
+  ],
+  "breathing": {
+   "en": "Inhale as you lower the dumbbells and exhale as you pull them up.",
+   "zh": "下放哑铃时吸气，拉起时呼气。"
+  },
+  "tempo": [
+   3,
+   1,
+   1
+  ],
+  "settings": [
+   "grip",
+   "stance"
+  ]
+ },
+ "band_row": {
+  "setup": {
+   "en": "Anchor the band at chest height and step back until it is taut with arms straight. Stand with feet hip-width apart, knees slightly bent, and core braced.",
+   "zh": "把弹力带固定在胸口高度，后退到带子拉紧、手臂伸直。双脚与髋同宽站立，膝盖微屈，核心收紧。"
+  },
+  "steps": {
+   "en": [
+    "Start with arms extended and shoulder blades relaxed forward.",
+    "Pull your elbows back and down, hands toward your ribs.",
+    "Squeeze your shoulder blades together, then return slowly."
+   ],
+   "zh": [
+    "起始时手臂伸直，肩胛自然向前放松。",
+    "肘部向后下方拉，双手拉向肋部。",
+    "夹紧肩胛，然后缓慢还原。"
+   ]
+  },
+  "mistakes": [
+   {
+    "id": "shrugging_traps",
+    "en": "Shrugging the shoulders up toward the ears during the pull.",
+    "zh": "拉的时候耸肩，肩膀往耳朵方向抬。",
+    "fix": {
+     "en": "Keep your shoulder blades down and back before each pull.",
+     "zh": "每次拉之前先把肩胛下沉后收。"
+    }
+   },
+   {
+    "id": "leaning_back",
+    "en": "Leaning back and using body momentum to move the band.",
+    "zh": "身体后仰，靠惯性把弹力带拉过来。",
+    "fix": {
+     "en": "Stay upright with core braced and pull only with your arms and back.",
+     "zh": "保持躯干直立、核心收紧，只用手臂和背部发力。"
+    }
+   },
+   {
+    "id": "elbows_flared",
+    "en": "Flaring the elbows out wide to the sides.",
+    "zh": "肘部向两侧张得太开。",
+    "fix": {
+     "en": "Keep elbows close to your body and pull them back and down.",
+     "zh": "肘部贴近身体，向后下方拉。"
+    }
+   }
+  ],
+  "target": [
+   "lats",
+   "upper_back",
+   "rear_delts"
+  ],
+  "wrongFeel": [
+   {
+    "where": "biceps",
+    "cause": {
+     "en": "Pulling with the arms instead of starting the pull from the shoulder blades.",
+     "zh": "只用手臂拉，没有先启动肩胛。"
+    },
+    "fix": {
+     "en": "Squeeze your shoulder blades back first, then bend the elbows.",
+     "zh": "先夹紧肩胛，再屈肘拉。"
+    }
+   },
+   {
+    "where": "lower_back",
+    "cause": {
+     "en": "Leaning back or arching the lower back to move the band.",
+     "zh": "身体后仰或腰部反弓来带动弹力带。"
+    },
+    "fix": {
+     "en": "Brace your core and keep your torso upright throughout.",
+     "zh": "核心收紧，全程保持躯干直立。"
+    }
+   },
+   {
+    "where": "traps",
+    "cause": {
+     "en": "Shrugging the shoulders up during the pull.",
+     "zh": "拉的时候耸肩。"
+    },
+    "fix": {
+     "en": "Keep your shoulder blades down and back, and pull elbows low.",
+     "zh": "肩胛下沉后收，肘部向后下方拉。"
+    }
+   }
+  ],
+  "breathing": {
+   "en": "Exhale as you pull the band in, and inhale as you return slowly.",
+   "zh": "拉回时呼气，缓慢还原时吸气。"
+  },
+  "tempo": [
+   2,
+   1,
+   1
+  ],
+  "settings": [
+   "cable_height",
+   "stance",
+   "grip"
+  ]
+ },
+ "doorframe_row": {
+  "setup": {
+   "en": "Grip both sides of a sturdy doorframe at chest height, thumbs around the frame. Walk feet forward and lean back with straight arms until your body is a straight line from head to heels.",
+   "zh": "双手在胸口高度握住门框两侧，拇指扣住门框。双脚向前迈出，手臂伸直、身体后仰，直到头到脚跟成一条直线。"
+  },
+  "steps": {
+   "en": [
+    "Squeeze shoulder blades down and back, keep core tight and body straight.",
+    "Pull chest toward the frame by bending elbows, keeping them close to your sides.",
+    "Lower slowly back to straight arms without letting hips sag."
+   ],
+   "zh": [
+    "肩胛后收下沉，核心收紧，身体保持一条直线。",
+    "屈肘把胸口拉向门框，肘部贴近身体两侧。",
+    "慢慢伸臂回到起始位置，过程中髋部不要下沉。"
+   ]
+  },
+  "mistakes": [
+   {
+    "id": "hips_sagging",
+    "en": "Letting hips drop so the body bends at the waist.",
+    "zh": "髋部下沉，身体在腰部折弯。",
+    "fix": {
+     "en": "Squeeze glutes and abs, and step feet closer to the frame to make the lean easier.",
+     "zh": "夹紧臀部、收紧腹部，双脚往门框方向挪近一点，减小后仰角度。"
+    }
+   },
+   {
+    "id": "shrugging_traps",
+    "en": "Shrugging shoulders up toward the ears as you pull.",
+    "zh": "拉起时耸肩，肩膀往耳朵方向抬。",
+    "fix": {
+     "en": "Start each rep by pulling shoulder blades down and back before bending the elbows.",
+     "zh": "每次先做肩胛后收下沉，再屈肘发力。"
+    }
+   },
+   {
+    "id": "elbows_flared",
+    "en": "Flaring elbows out wide, which shifts work to the front shoulders.",
+    "zh": "肘部向外张开，发力转移到肩前侧。",
+    "fix": {
+     "en": "Keep elbows tucked at about 45 degrees from your sides and pull them back past your ribs.",
+     "zh": "肘部收在身体两侧约45度，向后拉到肋骨后方。"
+    }
+   }
+  ],
+  "target": [
+   "lats",
+   "upper_back",
+   "biceps"
+  ],
+  "wrongFeel": [
+   {
+    "where": "lower_back",
+    "cause": {
+     "en": "Leaning back too far or letting the hips sag, so the lower back carries the load.",
+     "zh": "后仰角度太大或髋部下沉，负荷落在下背上。"
+    },
+    "fix": {
+     "en": "Step feet closer to the frame, squeeze glutes and abs, and keep a straight line from head to heels.",
+     "zh": "双脚往门框方向挪近，夹紧臀部、收紧腹部，保持头到脚跟一条直线。"
+    }
+   },
+   {
+    "where": "front_delts",
+    "cause": {
+     "en": "Elbows flared wide and shoulders shrugged, so the front shoulders take over.",
+     "zh": "肘部外张、耸肩，肩前侧代偿。"
+    },
+    "fix": {
+     "en": "Tuck elbows to about 45 degrees, pull shoulder blades down and back first, then drive elbows behind you.",
+     "zh": "肘部收到约45度，先做肩胛后收下沉，再用肘部向后拉。"
+    }
+   },
+   {
+    "where": "forearms",
+    "cause": {
+     "en": "Gripping the frame too hard and pulling with the hands instead of the back.",
+     "zh": "握门框太用力，用手臂而不是背部发力。"
+    },
+    "fix": {
+     "en": "Use a firm but relaxed grip and think about driving your elbows back toward your ribs.",
+     "zh": "握稳但别死攥，想着用肘部往肋骨后方拉。"
+    }
+   }
+  ],
+  "breathing": {
+   "en": "Exhale as you pull your chest to the frame, and inhale as you lower back to straight arms.",
+   "zh": "拉向门框时呼气，慢慢伸臂还原时吸气。"
+  },
+  "tempo": [
+   3,
+   1,
+   1
+  ],
+  "settings": [
+   "grip",
+   "stance"
+  ]
+ },
+ "pull_up": {
+  "setup": {
+   "en": "Set the bar high enough that your feet clear the floor at the bottom. Grip slightly wider than shoulder width, palms facing away, thumbs wrapped over the bar. Start from a full dead hang with shoulders active, not slumped.",
+   "zh": "把单杠调到足够高，下放到底时双脚离地。握距略宽于肩，掌心朝前，拇指扣住杠。从完全悬垂开始，肩胛先收紧下沉，不要松垮地挂着。"
+  },
+  "steps": {
+   "en": [
+    "Start from a dead hang with arms straight and shoulders set down.",
+    "Pull your elbows down toward your ribs and lift your chest to the bar.",
+    "Lower under control until your arms are straight again."
+   ],
+   "zh": [
+    "从直臂悬垂开始，肩胛下沉，核心收紧。",
+    "肘部向下拉向肋骨，胸口向杠靠近，下巴过杠。",
+    "有控制地下放，直到手臂完全伸直。"
+   ]
+  },
+  "mistakes": [
+   {
+    "id": "half_range",
+    "en": "Stopping the pull short so the chin never clears the bar.",
+    "zh": "拉到一半就停，下巴没有过杠。",
+    "fix": {
+     "en": "Pull until your chin is clearly above the bar, or use a band to reach full range.",
+     "zh": "拉到下巴明显过杠；做不到就用弹力带辅助完成全程。"
+    }
+   },
+   {
+    "id": "kipping_swing",
+    "en": "Swinging the legs and using momentum to get up.",
+    "zh": "靠甩腿借力荡上去。",
+    "fix": {
+     "en": "Squeeze your glutes and keep your legs still; pull slowly with your back.",
+     "zh": "夹紧臀部，双腿保持不动，用背部慢慢拉。"
+    }
+   },
+   {
+    "id": "shrugged_shoulders",
+    "en": "Hanging with shoulders shrugged up by the ears at the bottom.",
+    "zh": "下放到底时肩膀耸到耳朵旁边。",
+    "fix": {
+     "en": "Before each rep, pull your shoulder blades down and back, then start the pull.",
+     "zh": "每次启动前先肩胛后收下沉，再开始拉。"
+    }
+   }
+  ],
+  "target": [
+   "lats",
+   "upper_back",
+   "biceps"
+  ],
+  "wrongFeel": [
+   {
+    "where": "forearms",
+    "cause": {
+     "en": "Gripping the bar too hard and pulling with the arms instead of the back.",
+     "zh": "握杠太死，用手臂而不是背部发力。"
+    },
+    "fix": {
+     "en": "Think about driving your elbows down to your ribs and keep the grip firm but not white-knuckle.",
+     "zh": "想着把肘部向下拉向肋骨，握杠有力但不要死攥。"
+    }
+   },
+   {
+    "where": "shoulder_front",
+    "cause": {
+     "en": "Letting the shoulders roll forward and hanging loosely at the bottom.",
+     "zh": "下放时肩膀前扣，松垮地挂着。"
+    },
+    "fix": {
+     "en": "Keep the shoulder blades set down and back throughout; stop the descent before the shoulders roll forward.",
+     "zh": "全程保持肩胛下沉后收；下放到肩膀开始前扣之前就停住。"
+    }
+   },
+   {
+    "where": "neck",
+    "cause": {
+     "en": "Craning the chin up toward the bar instead of lifting the chest.",
+     "zh": "伸脖子去够杠，而不是抬胸。"
+    },
+    "fix": {
+     "en": "Keep your chin tucked and drive your chest up to the bar.",
+     "zh": "下巴微收，用胸口向杠靠近。"
+    }
+   }
+  ],
+  "breathing": {
+   "en": "Exhale as you pull up, inhale as you lower under control.",
+   "zh": "上拉时呼气，有控制地下放时吸气。"
+  },
+  "tempo": [
+   3,
+   1,
+   1
+  ],
+  "settings": [
+   "grip",
+   "stance"
+  ]
+ },
+ "lat_pulldown": {
+  "setup": {
+   "en": "Set the thigh pad so it sits snug on your thighs with feet flat. Grip the bar slightly wider than shoulder width, sit tall, and start with arms extended and shoulders slightly lifted.",
+   "zh": "调整压腿垫，让垫子紧贴大腿，双脚踩实地面。握距略宽于肩，坐直，起始时手臂伸直、肩胛略微上提。"
+  },
+  "steps": {
+   "en": [
+    "Lean back slightly and pull your shoulder blades down and back.",
+    "Drive elbows down and back to bring the bar to your upper chest.",
+    "Lower the bar slowly until arms are straight and shoulders stretch up."
+   ],
+   "zh": [
+    "身体略微后倾，肩胛后收下沉。",
+    "手肘向下向后发力，把横杆拉到上胸。",
+    "缓慢放回横杆，手臂伸直，肩胛充分上提。"
+   ]
+  },
+  "mistakes": [
+   {
+    "id": "swinging_torso",
+    "en": "Rocking the torso back and forth to move the weight.",
+    "zh": "身体前后晃动借力。",
+    "fix": {
+     "en": "Keep the torso still and pull with your elbows, not your body.",
+     "zh": "躯干保持稳定，用手肘发力，不要靠身体摆动。"
+    }
+   },
+   {
+    "id": "pulling_behind_neck",
+    "en": "Pulling the bar behind the neck.",
+    "zh": "把横杆拉到颈后。",
+    "fix": {
+     "en": "Pull the bar to your upper chest in front of you.",
+     "zh": "把横杆拉到身体前方的上胸位置。"
+    }
+   },
+   {
+    "id": "shrugging_shoulders",
+    "en": "Shrugging the shoulders up toward the ears during the pull.",
+    "zh": "下拉时耸肩，肩膀靠近耳朵。",
+    "fix": {
+     "en": "Start each rep by pulling your shoulder blades down before bending the elbows.",
+     "zh": "每次先肩胛下沉，再屈肘下拉。"
+    }
+   }
+  ],
+  "target": [
+   "lats",
+   "upper_back"
+  ],
+  "wrongFeel": [
+   {
+    "where": "biceps",
+    "cause": {
+     "en": "Gripping too narrow and pulling with the arms instead of the elbows.",
+     "zh": "握距过窄，用手臂而不是手肘发力。"
+    },
+    "fix": {
+     "en": "Widen the grip slightly and think about driving the elbows down.",
+     "zh": "握距略加宽，想着用手肘向下拉。"
+    }
+   },
+   {
+    "where": "traps",
+    "cause": {
+     "en": "Shrugging the shoulders and not setting the shoulder blades first.",
+     "zh": "耸肩，没有先做肩胛下沉。"
+    },
+    "fix": {
+     "en": "Pull the shoulder blades down and back before each rep.",
+     "zh": "每次下拉前先肩胛后收下沉。"
+    }
+   },
+   {
+    "where": "lower_back",
+    "cause": {
+     "en": "Leaning back too far and arching the lower back to move the load.",
+     "zh": "后仰过多，腰部反弓借力。"
+    },
+    "fix": {
+     "en": "Sit tall with a slight lean, core tight, and reduce the weight.",
+     "zh": "坐直，身体只略微后倾，核心收紧，减轻重量。"
+    }
+   }
+  ],
+  "breathing": {
+   "en": "Exhale as you pull the bar down, and inhale as you lower it back up.",
+   "zh": "下拉时呼气，放回时吸气。"
+  },
+  "tempo": [
+   3,
+   1,
+   1
+  ],
+  "settings": [
+   "seat",
+   "leg_pad",
+   "grip"
+  ]
+ },
+ "chin_up": {
+  "setup": {
+   "en": "Set the bar at a height you can reach from a dead hang with straight arms. Grip the bar shoulder-width with palms facing you, thumbs wrapped, and hang with shoulders active.",
+   "zh": "把单杠调到双臂伸直悬垂时能轻松够到的高度。反手、掌心朝向自己，握距与肩同宽，拇指扣住杠，悬垂时肩胛下沉收紧。"
+  },
+  "steps": {
+   "en": [
+    "Start from a dead hang with shoulders pulled down and core braced.",
+    "Pull your chest toward the bar, driving elbows down and back until your chin clears the bar.",
+    "Lower slowly to a full hang, keeping shoulders engaged."
+   ],
+   "zh": [
+    "从完全悬垂开始，肩胛下沉，核心收紧。",
+    "肘部向下向后拉，胸口靠近杠，直到下巴过杠。",
+    "有控制地下放到完全悬垂，肩部保持发力。"
+   ]
+  },
+  "mistakes": [
+   {
+    "id": "half_range",
+    "en": "Stopping with the chin below the bar.",
+    "zh": "下巴还没过杠就停下。",
+    "fix": {
+     "en": "Pull until your chin is clearly above the bar, or use a band for help.",
+     "zh": "拉到下巴明显超过杠面，或用弹力带辅助。"
+    }
+   },
+   {
+    "id": "swinging",
+    "en": "Kipping or swinging the legs to gain momentum.",
+    "zh": "靠蹬腿或摆动借力。",
+    "fix": {
+     "en": "Squeeze your legs together and keep your body still through the whole rep.",
+     "zh": "双腿并拢夹紧，全程保持身体稳定不晃动。"
+    }
+   },
+   {
+    "id": "shrugged_shoulders",
+    "en": "Hanging with shoulders shrugged up to the ears.",
+    "zh": "悬垂时耸肩，肩膀顶到耳朵。",
+    "fix": {
+     "en": "Start each rep by pulling your shoulder blades down before bending your arms.",
+     "zh": "每次启动先下沉肩胛，再屈臂上拉。"
+    }
+   }
+  ],
+  "target": [
+   "lats",
+   "biceps",
+   "upper_back"
+  ],
+  "wrongFeel": [
+   {
+    "where": "forearms",
+    "cause": {
+     "en": "Gripping the bar too hard or using a very narrow grip.",
+     "zh": "握杠过紧或握距太窄。"
+    },
+    "fix": {
+     "en": "Use a shoulder-width grip and grip firmly but not maximally.",
+     "zh": "用与肩同宽的握距，握紧但不要死攥。"
+    }
+   },
+   {
+    "where": "neck",
+    "cause": {
+     "en": "Poking the chin forward to reach the bar.",
+     "zh": "为了够杠而向前伸下巴。"
+    },
+    "fix": {
+     "en": "Keep your chin tucked and pull your chest up to the bar instead.",
+     "zh": "下巴微收，用胸口去靠近杠。"
+    }
+   }
+  ],
+  "breathing": {
+   "en": "Exhale as you pull up, inhale as you lower.",
+   "zh": "上拉时呼气，下放时吸气。"
+  },
+  "tempo": [
+   3,
+   1,
+   1
+  ],
+  "settings": [
+   "grip"
+  ]
+ },
+ "negative_pull_up": {
+  "setup": {
+   "en": "Set the bar just above your reach with a step or box under it. Take an overhand grip slightly wider than shoulder width, thumbs wrapped, and step up so your chin is over the bar.",
+   "zh": "把单杠调到略高于站立摸高的位置，下面放一个踏板或箱子。正手握杠，握距略宽于肩，拇指扣住杠，踩上去让下巴高过杠。"
+  },
+  "steps": {
+   "en": [
+    "Start at the top with chin over the bar, arms bent and shoulders pulled down away from ears.",
+    "Lower slowly over 3 to 5 seconds, keeping chest up and elbows driving down toward your ribs.",
+    "Stop when arms are straight, then step down and reset for the next rep."
+   ],
+   "zh": [
+    "从顶端开始，下巴过杠，手臂弯曲，肩胛下沉、远离耳朵。",
+    "用 3 到 5 秒慢慢下放，胸口挺起，肘部向下朝肋骨方向收。",
+    "手臂伸直时停住，然后踩下踏板，重新准备下一次。"
+   ]
+  },
+  "mistakes": [
+   {
+    "id": "dropping_too_fast",
+    "en": "Dropping fast and letting gravity do the work.",
+    "zh": "下放太快，靠重力往下掉。",
+    "fix": {
+     "en": "Count out loud to 4 on every descent and stop the rep if you can't control it.",
+     "zh": "每次下放大声数到 4，控制不住就结束这一组。"
+    }
+   },
+   {
+    "id": "shoulders_shrugged",
+    "en": "Shrugging shoulders up to the ears at the top.",
+    "zh": "顶端耸肩，肩膀缩到耳朵旁边。",
+    "fix": {
+     "en": "Pull shoulder blades down and back before you start lowering.",
+     "zh": "下放前先把肩胛骨下沉并后收。"
+    }
+   },
+   {
+    "id": "swinging_legs",
+    "en": "Swinging or kicking the legs to help.",
+    "zh": "腿来回摆动或蹬腿借力。",
+    "fix": {
+     "en": "Cross ankles and squeeze glutes and core to keep the body still.",
+     "zh": "双脚交叉，收紧臀部和核心，让身体保持稳定。"
+    }
+   }
+  ],
+  "target": [
+   "lats",
+   "upper_back"
+  ],
+  "wrongFeel": [
+   {
+    "where": "biceps",
+    "cause": {
+     "en": "Grip too narrow or elbows flaring forward, so the arms do most of the work.",
+     "zh": "握距太窄或肘部向前外展，主要靠手臂发力。"
+    },
+    "fix": {
+     "en": "Widen the grip slightly and drive elbows down toward the ribs.",
+     "zh": "握距稍微加宽，肘部向下朝肋骨方向收。"
+    }
+   },
+   {
+    "where": "shoulder_front",
+    "cause": {
+     "en": "Hanging with shoulders shrugged and letting the chest sink.",
+     "zh": "耸肩悬垂，胸口往下塌。"
+    },
+    "fix": {
+     "en": "Keep shoulder blades pulled down and chest lifted throughout the descent.",
+     "zh": "整个下放过程保持肩胛下沉、胸口挺起。"
+    }
+   },
+   {
+    "where": "forearms",
+    "cause": {
+     "en": "Gripping the bar too hard or using a thumbless grip.",
+     "zh": "握杠太紧或使用不扣拇指的握法。"
+    },
+    "fix": {
+     "en": "Wrap the thumb around the bar and grip firmly but not maximally.",
+     "zh": "拇指扣住杠，握紧但不要死握。"
+    }
+   }
+  ],
+  "breathing": {
+   "en": "Inhale at the top, then exhale slowly as you lower.",
+   "zh": "顶端吸气，下放时慢慢呼气。"
+  },
+  "tempo": [
+   4,
+   0,
+   0
+  ],
+  "settings": [
+   "grip",
+   "stance"
+  ]
+ },
+ "band_pulldown": {
+  "setup": {
+   "en": "Anchor the band high overhead at a point that lets you start with arms nearly straight and the band already slightly stretched. Kneel or sit tall, grip the band slightly wider than shoulder width, and set your torso upright with core braced.",
+   "zh": "把弹力带固定在头顶较高处，高度以手臂接近伸直时弹力带已略微拉紧为准。跪姿或坐姿保持躯干直立，双手略宽于肩握带，核心收紧。"
+  },
+  "steps": {
+   "en": [
+    "Start with arms extended overhead and shoulders pulled down away from ears.",
+    "Pull elbows down and back toward your ribs, driving hands toward chest.",
+    "Squeeze shoulder blades down, then return slowly to full stretch."
+   ],
+   "zh": [
+    "起始时手臂向上伸直，肩胛下沉，远离耳朵。",
+    "手肘向下向后拉向肋骨，双手拉向胸口。",
+    "肩胛向下收紧，再缓慢还原到手臂完全伸展。"
+   ]
+  },
+  "mistakes": [
+   {
+    "id": "shrugging_shoulders",
+    "en": "Shrugging shoulders up toward ears during the pull.",
+    "zh": "下拉时耸肩，肩膀靠近耳朵。",
+    "fix": {
+     "en": "Start each rep by pulling shoulder blades down before bending the elbows.",
+     "zh": "每次先沉肩、肩胛后收下沉，再屈肘下拉。"
+    }
+   },
+   {
+    "id": "leaning_back",
+    "en": "Leaning the torso back to yank the band down.",
+    "zh": "身体后仰，靠惯性把弹力带拽下来。",
+    "fix": {
+     "en": "Keep torso upright and pull with the elbows, not the lower back.",
+     "zh": "保持躯干直立，用手肘发力下拉，不要用下背借力。"
+    }
+   },
+   {
+    "id": "short_range",
+    "en": "Stopping the pull high and cutting the range short.",
+    "zh": "下拉幅度不够，手肘停在半空。",
+    "fix": {
+     "en": "Bring elbows down to your sides and hands to chest level each rep.",
+     "zh": "每次把手肘拉到身体两侧，双手拉到胸口高度。"
+    }
+   }
+  ],
+  "target": [
+   "lats",
+   "upper_back"
+  ],
+  "wrongFeel": [
+   {
+    "where": "traps",
+    "cause": {
+     "en": "Shrugging the shoulders instead of depressing the shoulder blades.",
+     "zh": "耸肩发力，没有先沉肩。"
+    },
+    "fix": {
+     "en": "Pull shoulder blades down and back before the elbows bend.",
+     "zh": "先肩胛后收下沉，再屈肘下拉。"
+    }
+   },
+   {
+    "where": "biceps",
+    "cause": {
+     "en": "Pulling with the arms and gripping too hard instead of driving with the elbows.",
+     "zh": "靠手臂硬拉、握得太紧，没有用手肘带动。"
+    },
+    "fix": {
+     "en": "Think of driving the elbows down to your ribs and relax the grip slightly.",
+     "zh": "想象手肘向下拉向肋骨，握带稍微放松。"
+    }
+   },
+   {
+    "where": "lower_back",
+    "cause": {
+     "en": "Leaning back and using the torso to move the band.",
+     "zh": "身体后仰，用躯干带动弹力带。"
+    },
+    "fix": {
+     "en": "Brace the core and keep the torso upright throughout.",
+     "zh": "核心收紧，全程保持躯干直立。"
+    }
+   }
+  ],
+  "breathing": {
+   "en": "Exhale as you pull the band down, and inhale as you return to the stretch.",
+   "zh": "下拉时呼气，还原伸展时吸气。"
+  },
+  "tempo": [
+   3,
+   1,
+   1
+  ],
+  "settings": [
+   "cable_height",
+   "grip",
+   "stance"
+  ]
+ },
+ "db_curl": {
+  "setup": {
+   "en": "Stand tall with feet hip-width apart, holding a dumbbell in each hand with palms facing forward. Let arms hang fully extended at your sides, elbows close to your ribs.",
+   "zh": "双脚与髋同宽站直，双手各握一只哑铃，掌心朝前。手臂自然下垂完全伸直，手肘贴近身体两侧。"
+  },
+  "steps": {
+   "en": [
+    "Keep elbows pinned at your sides and curl the dumbbells up toward your shoulders.",
+    "Squeeze your biceps at the top without letting elbows drift forward.",
+    "Lower slowly to full extension, keeping tension on the biceps."
+   ],
+   "zh": [
+    "手肘贴紧身体两侧，把哑铃弯举到肩膀方向。",
+    "顶端收紧肱二头肌，手肘不要往前飘。",
+    "慢慢放下到手臂完全伸直，保持肱二头肌张力。"
+   ]
+  },
+  "mistakes": [
+   {
+    "id": "elbow_drift",
+    "en": "Elbows swing forward as you curl, turning it into a front raise.",
+    "zh": "弯举时手肘往前甩，变成前平举。",
+    "fix": {
+     "en": "Keep elbows fixed at your ribs and only move the forearms.",
+     "zh": "手肘固定在肋骨两侧，只让前臂移动。"
+    }
+   },
+   {
+    "id": "body_swing",
+    "en": "Rocking the torso or using hip drive to heave the weight up.",
+    "zh": "身体前后晃动或用髋部发力把重量甩上来。",
+    "fix": {
+     "en": "Brace your core and use a lighter weight you can lift without momentum.",
+     "zh": "核心收紧，换轻一点的重量，不靠惯性举起来。"
+    }
+   },
+   {
+    "id": "partial_range",
+    "en": "Stopping short at the bottom so the arms never fully extend.",
+    "zh": "底部没放到底，手臂没有完全伸直。",
+    "fix": {
+     "en": "Lower until elbows are fully straight, then curl again.",
+     "zh": "放到手肘完全伸直，再开始下一次弯举。"
+    }
+   }
+  ],
+  "target": [
+   "biceps"
+  ],
+  "wrongFeel": [
+   {
+    "where": "shoulder_front",
+    "cause": {
+     "en": "Elbows drift forward, shifting load to the front delts.",
+     "zh": "手肘往前飘，负荷转移到三角肌前束。"
+    },
+    "fix": {
+     "en": "Pin elbows to your sides and curl straight up.",
+     "zh": "手肘贴紧身体两侧，垂直向上弯举。"
+    }
+   },
+   {
+    "where": "lower_back",
+    "cause": {
+     "en": "Swinging the torso to help lift a too-heavy weight.",
+     "zh": "重量太大，靠身体后仰借力。"
+    },
+    "fix": {
+     "en": "Reduce the weight and keep your torso still and core braced.",
+     "zh": "减轻重量，躯干保持不动，核心收紧。"
+    }
+   },
+   {
+    "where": "forearms",
+    "cause": {
+     "en": "Gripping the dumbbell too hard or curling with the wrists.",
+     "zh": "握哑铃太紧，或用手腕发力弯举。"
+    },
+    "fix": {
+     "en": "Keep wrists neutral and grip firmly but not tightly.",
+     "zh": "手腕保持中立，握紧但不要死攥。"
+    }
+   }
+  ],
+  "breathing": {
+   "en": "Exhale as you curl up, inhale as you lower.",
+   "zh": "弯举向上时呼气，放下时吸气。"
+  },
+  "tempo": [
+   3,
+   1,
+   1
+  ],
+  "settings": [
+   "grip",
+   "stance"
+  ]
+ },
+ "cable_curl": {
+  "setup": {
+   "en": "Set the pulley to the lowest position and attach a straight or EZ bar. Stand a step back with feet hip-width, elbows at your sides, and start with arms nearly straight and the weight just off the stack.",
+   "zh": "把滑轮调到最低档，装上直杆或曲杆。后退一步站立，双脚与髋同宽，手肘贴在身体两侧，起始时手臂接近伸直，配重片刚离开片堆。"
+  },
+  "steps": {
+   "en": [
+    "Brace your core and keep your elbows pinned to your sides.",
+    "Curl the bar up by bending only at the elbows, stopping when forearms are near vertical.",
+    "Lower the bar slowly to nearly straight arms, keeping tension on the cable."
+   ],
+   "zh": [
+    "核心收紧，手肘固定在身体两侧不要移动。",
+    "只靠屈肘把杆弯举上来，前臂接近垂直时停住。",
+    "慢慢放下到手臂接近伸直，保持绳索张力。"
+   ]
+  },
+  "mistakes": [
+   {
+    "id": "elbows_drift_forward",
+    "en": "Elbows drift forward and the shoulders swing the bar up.",
+    "zh": "手肘向前移动，靠肩膀甩动把杆举起来。",
+    "fix": {
+     "en": "Keep elbows pinned at your sides and think of the elbow as a hinge.",
+     "zh": "手肘固定在身体两侧，把肘关节当成铰链。"
+    }
+   },
+   {
+    "id": "torso_swing",
+    "en": "The torso rocks back to help lift the weight.",
+    "zh": "身体后仰借力把重量甩起来。",
+    "fix": {
+     "en": "Brace your core and reduce the weight until the torso stays still.",
+     "zh": "核心收紧，减轻重量，直到身体保持不动。"
+    }
+   },
+   {
+    "id": "partial_range",
+    "en": "Cutting the rep short at the bottom or top.",
+    "zh": "动作幅度不够，底部或顶部没做完整。",
+    "fix": {
+     "en": "Lower to nearly straight arms and curl until forearms are near vertical.",
+     "zh": "放到底时手臂接近伸直，弯举到前臂接近垂直。"
+    }
+   }
+  ],
+  "target": [
+   "biceps"
+  ],
+  "wrongFeel": [
+   {
+    "where": "lower_back",
+    "cause": {
+     "en": "Leaning back and swinging the torso to move the weight.",
+     "zh": "身体后仰、躯干摆动来带动重量。"
+    },
+    "fix": {
+     "en": "Brace your core, stand tall, and lower the weight.",
+     "zh": "核心收紧，站直，减轻重量。"
+    }
+   },
+   {
+    "where": "front_delts",
+    "cause": {
+     "en": "Elbows drifting forward so the shoulders take over the curl.",
+     "zh": "手肘前移，肩膀代替肱二头肌发力。"
+    },
+    "fix": {
+     "en": "Pin elbows at your sides and curl only at the elbow.",
+     "zh": "手肘固定在身体两侧，只做屈肘动作。"
+    }
+   },
+   {
+    "where": "forearms",
+    "cause": {
+     "en": "Gripping the bar too hard and curling with the wrists.",
+     "zh": "握杆过紧，靠手腕发力。"
+    },
+    "fix": {
+     "en": "Use a relaxed grip and keep wrists neutral.",
+     "zh": "握杆放松，手腕保持中立。"
+    }
+   }
+  ],
+  "breathing": {
+   "en": "Exhale as you curl up and inhale as you lower the bar.",
+   "zh": "弯举上来时呼气，放下时吸气。"
+  },
+  "tempo": [
+   3,
+   1,
+   1
+  ],
+  "settings": [
+   "cable_height",
+   "handles",
+   "stance"
+  ]
+ },
+ "hammer_curl": {
+  "setup": {
+   "en": "Stand tall with feet hip-width apart, knees slightly soft. Hold a dumbbell in each hand with palms facing each other and arms hanging at your sides.",
+   "zh": "双脚与髋同宽站立，膝盖微屈。双手各握一只哑铃，掌心相对，手臂自然垂在身体两侧。"
+  },
+  "steps": {
+   "en": [
+    "Brace your core and keep elbows pinned to your sides.",
+    "Curl the dumbbells up with palms facing each other, stopping near shoulder height.",
+    "Lower slowly to full arm extension without letting the weights swing."
+   ],
+   "zh": [
+    "核心收紧，大臂贴紧身体两侧，肘部固定。",
+    "掌心相对向上弯举，举到接近肩部高度时停住。",
+    "慢慢下放，手臂完全伸直，不要让哑铃晃动。"
+   ]
+  },
+  "mistakes": [
+   {
+    "id": "swinging_torso",
+    "en": "Swinging the torso or using momentum to lift the weights.",
+    "zh": "身体前后晃动，借惯性把哑铃甩起来。",
+    "fix": {
+     "en": "Brace your core and keep your torso still; lower the weight if you need to swing.",
+     "zh": "核心收紧、躯干保持不动；如果必须晃才能举起，就减轻重量。"
+    }
+   },
+   {
+    "id": "elbows_drifting_forward",
+    "en": "Letting the elbows drift forward and up as you curl.",
+    "zh": "弯举时肘部向前、向上移动。",
+    "fix": {
+     "en": "Pin your elbows to your ribs and only move the forearms.",
+     "zh": "肘部贴住肋骨两侧，只让前臂移动。"
+    }
+   },
+   {
+    "id": "partial_range",
+    "en": "Stopping short at the bottom and never fully extending the arms.",
+    "zh": "下放不到位，手臂没有完全伸直。",
+    "fix": {
+     "en": "Lower until the arms are straight, then curl again under control.",
+     "zh": "下放到手臂完全伸直，再控制着向上弯举。"
+    }
+   }
+  ],
+  "target": [
+   "biceps",
+   "forearms"
+  ],
+  "wrongFeel": [
+   {
+    "where": "lower_back",
+    "cause": {
+     "en": "Leaning back and swinging the torso to move the weight.",
+     "zh": "身体后仰、晃动躯干来带动重量。"
+    },
+    "fix": {
+     "en": "Stand tall, brace your core, and reduce the weight.",
+     "zh": "站直、核心收紧，并减轻重量。"
+    }
+   },
+   {
+    "where": "front_delts",
+    "cause": {
+     "en": "Elbows drifting forward so the shoulders take over the lift.",
+     "zh": "肘部前移，肩膀代偿发力。"
+    },
+    "fix": {
+     "en": "Keep elbows pinned at your sides and curl only the forearms.",
+     "zh": "肘部固定在身体两侧，只让前臂弯举。"
+    }
+   },
+   {
+    "where": "wrist",
+    "cause": {
+     "en": "Gripping too hard or letting the wrist bend under the load.",
+     "zh": "握得太紧，或负重时手腕弯折。"
+    },
+    "fix": {
+     "en": "Keep the wrist neutral and grip firmly but not tightly.",
+     "zh": "手腕保持中立，握紧但不要死攥。"
+    }
+   }
+  ],
+  "breathing": {
+   "en": "Exhale as you curl up and inhale as you lower.",
+   "zh": "向上弯举时呼气，下放时吸气。"
+  },
+  "tempo": [
+   3,
+   1,
+   1
+  ],
+  "settings": [
+   "grip",
+   "stance"
+  ]
+ },
+ "band_curl": {
+  "setup": {
+   "en": "Stand on the middle of the band with feet hip-width apart, or stand on one end for more tension. Hold a handle in each hand with palms facing forward, arms straight, elbows close to your ribs, and the band already slightly taut.",
+   "zh": "双脚与髋同宽踩住弹力带中段，想加大阻力就只踩一端。双手各握一端把手，掌心朝前，手臂伸直，手肘贴近身体两侧，让弹力带先有一点张力。"
+  },
+  "steps": {
+   "en": [
+    "Brace your core and keep your elbows pinned to your sides.",
+    "Curl the handles up toward your shoulders without swinging your torso.",
+    "Squeeze at the top, then lower slowly to full arm extension."
+   ],
+   "zh": [
+    "核心收紧，手肘固定在身体两侧不动。",
+    "弯举把手向上靠近肩膀，身体不要前后晃动借力。",
+    "顶端收紧肱二头肌，再慢慢放下到手臂完全伸直。"
+   ]
+  },
+  "mistakes": [
+   {
+    "id": "swinging_torso",
+    "en": "Swinging the torso or leaning back to help the band up.",
+    "zh": "身体前后晃动或后仰借力把弹力带拉起来。",
+    "fix": {
+     "en": "Stand tall, brace your core, and use a lighter band so only the arms move.",
+     "zh": "站直、核心收紧，换一根更轻的弹力带，只让手臂发力。"
+    }
+   },
+   {
+    "id": "elbows_drifting_forward",
+    "en": "Letting the elbows drift forward and up as you curl.",
+    "zh": "弯举时手肘向前、向上移动。",
+    "fix": {
+     "en": "Keep the elbows pinned to your ribs and think of the forearm folding up.",
+     "zh": "手肘贴紧肋骨不动，想象只是前臂向上折叠。"
+    }
+   },
+   {
+    "id": "partial_range",
+    "en": "Stopping short at the bottom so the arms never fully straighten.",
+    "zh": "下放不到位，手臂没有完全伸直。",
+    "fix": {
+     "en": "Lower until the elbows are fully extended and the band is still slightly taut.",
+     "zh": "下放到手肘完全伸直，弹力带仍保持一点张力。"
+    }
+   }
+  ],
+  "target": [
+   "biceps"
+  ],
+  "wrongFeel": [
+   {
+    "where": "lower_back",
+    "cause": {
+     "en": "Leaning back or swinging the hips to move a band that is too heavy.",
+     "zh": "弹力带阻力太大，靠后仰或顶髋借力。"
+    },
+    "fix": {
+     "en": "Use a lighter band, stand tall, and brace your core before each rep.",
+     "zh": "换轻一点的弹力带，站直，每次弯举前先收紧核心。"
+    }
+   },
+   {
+    "where": "shoulder_front",
+    "cause": {
+     "en": "Elbows drifting forward and up, which turns the curl into a front raise.",
+     "zh": "手肘向前上方移动，把弯举做成了前平举。"
+    },
+    "fix": {
+     "en": "Pin the elbows to your sides and keep the upper arms still.",
+     "zh": "手肘固定在身体两侧，上臂保持不动。"
+    }
+   },
+   {
+    "where": "forearms",
+    "cause": {
+     "en": "Gripping the handle too hard or letting the wrists bend back.",
+     "zh": "握把手太用力，或手腕向后弯。"
+    },
+    "fix": {
+     "en": "Keep the wrists straight and grip firmly but not tightly.",
+     "zh": "手腕保持中立，握紧但不要死攥。"
+    }
+   }
+  ],
+  "breathing": {
+   "en": "Exhale as you curl up, and inhale as you lower the band slowly.",
+   "zh": "弯举向上时呼气，慢慢下放时吸气。"
+  },
+  "tempo": [
+   3,
+   1,
+   1
+  ],
+  "settings": [
+   "stance",
+   "grip"
+  ]
+ },
+ "cable_pushdown": {
+  "setup": {
+   "en": "Set the cable pulley high and attach a straight or rope handle. Stand close to the stack with feet hip-width apart, grab the handle with an overhand grip, and start with elbows bent and upper arms pinned to your sides.",
+   "zh": "把滑轮调到高位，装上直杆或绳索。站得离配重片近一点，双脚与髋同宽，正手握把，起始时手肘弯曲、大臂贴紧身体两侧。"
+  },
+  "steps": {
+   "en": [
+    "Brace your core and keep your elbows pinned to your sides.",
+    "Push the handle down until your arms are fully straight.",
+    "Squeeze your triceps at the bottom, then return slowly to the start."
+   ],
+   "zh": [
+    "核心收紧，手肘始终贴紧身体两侧。",
+    "向下压把手，直到手臂完全伸直。",
+    "底部收紧肱三头肌，再慢慢回到起始位置。"
+   ]
+  },
+  "mistakes": [
+   {
+    "id": "elbows_flaring",
+    "en": "Letting the elbows drift forward or flare out away from the body.",
+    "zh": "手肘向前移动或向外张开，离开身体。",
+    "fix": {
+     "en": "Keep your upper arms locked against your ribs and only move at the elbow.",
+     "zh": "大臂锁在肋骨两侧不动，只让肘关节屈伸。"
+    }
+   },
+   {
+    "id": "leaning_body",
+    "en": "Leaning forward and using body weight to push the handle down.",
+    "zh": "身体前倾，靠体重把把手压下去。",
+    "fix": {
+     "en": "Stand tall with a slight forward lean and keep your torso still.",
+     "zh": "站直，身体略微前倾即可，躯干保持不动。"
+    }
+   },
+   {
+    "id": "half_rep",
+    "en": "Stopping short of full elbow extension at the bottom.",
+    "zh": "底部没有完全伸直手臂就停下。",
+    "fix": {
+     "en": "Push until your arms are straight and squeeze the triceps for a second.",
+     "zh": "压到手臂完全伸直，并收紧肱三头肌一秒。"
+    }
+   }
+  ],
+  "target": [
+   "triceps"
+  ],
+  "wrongFeel": [
+   {
+    "where": "front_delts",
+    "cause": {
+     "en": "Elbows drifting forward, so the shoulders take over the push.",
+     "zh": "手肘向前移动，肩膀代替了手臂发力。"
+    },
+    "fix": {
+     "en": "Pin your elbows to your sides and keep them behind the handle.",
+     "zh": "手肘贴紧身体两侧，保持在把手后方。"
+    }
+   },
+   {
+    "where": "lower_back",
+    "cause": {
+     "en": "Leaning too far forward and arching the lower back to move the weight.",
+     "zh": "身体前倾太多，腰部反弓借力。"
+    },
+    "fix": {
+     "en": "Reduce the weight and stand taller with your core braced.",
+     "zh": "减轻重量，站直一些，核心收紧。"
+    }
+   },
+   {
+    "where": "forearms",
+    "cause": {
+     "en": "Gripping the handle too hard and bending the wrists.",
+     "zh": "握把太紧，手腕弯曲。"
+    },
+    "fix": {
+     "en": "Keep your wrists neutral and grip just firm enough to hold the handle.",
+     "zh": "手腕保持中立，握力刚好能握住把手即可。"
+    }
+   }
+  ],
+  "breathing": {
+   "en": "Exhale as you push down, and inhale as you return to the start.",
+   "zh": "下压时呼气，还原时吸气。"
+  },
+  "tempo": [
+   2,
+   1,
+   1
+  ],
+  "settings": [
+   "cable_height",
+   "handles",
+   "stance"
+  ]
+ },
+ "db_overhead_extension": {
+  "setup": {
+   "en": "Stand or sit upright with feet shoulder-width and core braced. Hold one dumbbell vertically overhead with both palms cupping the top plate, elbows pointing forward and close to your head.",
+   "zh": "站姿或坐姿，双脚与肩同宽，核心收紧。双手掌心托住一只哑铃上端，竖直举过头顶，肘部朝前并靠近头部。"
+  },
+  "steps": {
+   "en": [
+    "Brace your core and keep upper arms vertical beside your head.",
+    "Bend only at the elbows to lower the dumbbell behind your head until you feel a stretch.",
+    "Press the dumbbell back up by straightening your elbows without moving your upper arms."
+   ],
+   "zh": [
+    "核心收紧，大臂保持竖直贴近头部两侧。",
+    "只屈肘，把哑铃向脑后下放，直到三头肌有拉伸感。",
+    "伸直肘部把哑铃推回头顶，大臂保持不动。"
+   ]
+  },
+  "mistakes": [
+   {
+    "id": "elbows_flaring",
+    "en": "Letting the elbows flare wide out to the sides.",
+    "zh": "肘部向两侧大幅外展。",
+    "fix": {
+     "en": "Point your elbows forward and keep them shoulder-width or narrower.",
+     "zh": "肘部朝前，间距不超过肩宽。"
+    }
+   },
+   {
+    "id": "lower_back_arch",
+    "en": "Arching the lower back to push the weight up.",
+    "zh": "推起时塌腰、腰椎过度反弓。",
+    "fix": {
+     "en": "Brace your abs and ribs down before each rep; reduce the weight if you still arch.",
+     "zh": "每次动作前收紧腹部、肋骨下沉；仍塌腰就减重量。"
+    }
+   },
+   {
+    "id": "upper_arm_drift",
+    "en": "Letting the upper arms swing forward and down as you press.",
+    "zh": "推起时大臂向前、向下摆动。",
+    "fix": {
+     "en": "Keep the upper arms vertical and still; move only at the elbows.",
+     "zh": "大臂保持竖直不动，只让肘关节屈伸。"
+    }
+   }
+  ],
+  "target": [
+   "triceps"
+  ],
+  "wrongFeel": [
+   {
+    "where": "lower_back",
+    "cause": {
+     "en": "Arching the back to compensate for a weight that is too heavy or tight shoulders.",
+     "zh": "重量过大或肩部紧张，靠塌腰代偿。"
+    },
+    "fix": {
+     "en": "Lower the weight, brace your core, and keep ribs down.",
+     "zh": "减轻重量，核心收紧，肋骨下沉。"
+    }
+   },
+   {
+    "where": "shoulder_front",
+    "cause": {
+     "en": "Elbows drifting forward and the upper arms not staying vertical.",
+     "zh": "肘部前移，大臂没有保持竖直。"
+    },
+    "fix": {
+     "en": "Keep the upper arms vertical beside your head and only bend the elbows.",
+     "zh": "大臂竖直贴近头部，只屈伸肘部。"
+    }
+   },
+   {
+    "where": "elbow",
+    "cause": {
+     "en": "Dropping too fast or locking out hard at the top.",
+     "zh": "下放过快或顶端用力锁死肘关节。"
+    },
+    "fix": {
+     "en": "Lower under control and stop just short of locking out.",
+     "zh": "控制下放，顶端接近伸直但不要锁死。"
+    }
+   }
+  ],
+  "breathing": {
+   "en": "Inhale as you lower the dumbbell behind your head, exhale as you press it back up.",
+   "zh": "下放时吸气，推起时呼气。"
+  },
+  "tempo": [
+   3,
+   1,
+   1
+  ],
+  "settings": [
+   "grip",
+   "stance"
+  ]
+ },
+ "close_push_up": {
+  "setup": {
+   "en": "Start in a high plank with hands directly under your shoulders, slightly narrower than shoulder width, fingers pointing forward. Brace your core and squeeze your glutes so your body forms one straight line from head to heels.",
+   "zh": "从高位平板支撑开始，双手放在肩膀正下方，略窄于肩宽，手指朝前。核心收紧、臀部夹紧，让头到脚跟成一条直线。"
+  },
+  "steps": {
+   "en": [
+    "Brace your core and lower your chest toward the floor, keeping elbows tucked close to your ribs.",
+    "Stop when your chest is about a fist's height from the floor, elbows pointing back, not flared out.",
+    "Press through the whole hand to push back up to a straight-arm plank without letting your hips sag."
+   ],
+   "zh": [
+    "核心收紧，胸部向地面下放，手肘紧贴身体两侧向后。",
+    "下放到胸口离地约一拳高时停住，手肘朝后，不要向外打开。",
+    "整个手掌发力推起，回到手臂伸直的高位平板，过程中臀部不要塌。"
+   ]
+  },
+  "mistakes": [
+   {
+    "id": "elbows_flared",
+    "en": "Flaring the elbows out to the sides, which shifts work to the chest and shoulders.",
+    "zh": "手肘向外打开，发力转移到胸和肩。",
+    "fix": {
+     "en": "Think about brushing your elbows against your ribs as you lower.",
+     "zh": "下放时想象手肘贴着肋骨两侧向后走。"
+    }
+   },
+   {
+    "id": "hips_sagging",
+    "en": "Letting the hips drop or pike up, breaking the straight body line.",
+    "zh": "臀部下沉或撅起，身体不再成一条直线。",
+    "fix": {
+     "en": "Squeeze your glutes and brace your abs before every rep.",
+     "zh": "每次下放前先夹紧臀部、收紧腹部。"
+    }
+   },
+   {
+    "id": "hands_too_wide",
+    "en": "Placing hands wider than shoulder width, turning it into a regular push-up.",
+    "zh": "双手放得比肩宽，变成普通俯卧撑。",
+    "fix": {
+     "en": "Set hands directly under the shoulders, slightly narrower than shoulder width.",
+     "zh": "双手放在肩膀正下方，略窄于肩宽。"
+    }
+   }
+  ],
+  "target": [
+   "triceps",
+   "chest",
+   "front_delts"
+  ],
+  "wrongFeel": [
+   {
+    "where": "shoulder_front",
+    "cause": {
+     "en": "Elbows flared out and hands too wide, loading the front of the shoulder.",
+     "zh": "手肘外展、双手过宽，压力落在肩前侧。"
+    },
+    "fix": {
+     "en": "Tuck the elbows to about 45 degrees and narrow the hand position.",
+     "zh": "手肘收向身体约45度，双手间距收窄。"
+    }
+   },
+   {
+    "where": "lower_back",
+    "cause": {
+     "en": "Core not braced, so the hips sag and the lower back arches.",
+     "zh": "核心没收紧，臀部下沉、腰部塌陷。"
+    },
+    "fix": {
+     "en": "Squeeze glutes and abs hard, and reduce range if you can't hold the line.",
+     "zh": "夹紧臀部、收紧腹部；如果保持不了直线就减小下放幅度。"
+    }
+   },
+   {
+    "where": "wrist",
+    "cause": {
+     "en": "Hands placed too far forward or weight rolling onto the heels of the hands.",
+     "zh": "双手放得太靠前，或重心压在掌根。"
+    },
+    "fix": {
+     "en": "Stack hands under the shoulders and press through the whole hand, fingers spread.",
+     "zh": "双手放在肩正下方，五指张开，整个手掌均匀发力。"
+    }
+   }
+  ],
+  "breathing": {
+   "en": "Inhale as you lower, exhale as you press back up.",
+   "zh": "下放时吸气，推起时呼气。"
+  },
+  "tempo": [
+   3,
+   1,
+   1
+  ],
+  "settings": []
+ },
+ "bench_dip": {
+  "setup": {
+   "en": "Sit on the edge of a bench, hands on the edge beside your hips, fingers forward. Slide your butt off the bench with feet flat, knees bent, and start with arms straight.",
+   "zh": "坐在凳子边缘，双手撑在臀部两侧的凳沿上，手指朝前。臀部滑出凳面，双脚踩实、屈膝，起始时手臂伸直。"
+  },
+  "steps": {
+   "en": [
+    "Keep your back close to the bench and shoulders down.",
+    "Bend your elbows and lower until they reach about 90°.",
+    "Press through your palms to straighten your arms."
+   ],
+   "zh": [
+    "背部贴近凳沿，肩胛下沉，不要耸肩。",
+    "屈肘下放，直到手肘约 90°。",
+    "手掌发力撑起，手臂伸直。"
+   ]
+  },
+  "mistakes": [
+   {
+    "id": "shoulders_shrug",
+    "en": "Shrugging shoulders up toward the ears at the bottom.",
+    "zh": "下放到底时耸肩，肩膀靠近耳朵。",
+    "fix": {
+     "en": "Keep shoulder blades down and back, and stop lowering when elbows reach 90°.",
+     "zh": "肩胛后收下沉，手肘到 90° 就停，不要继续下放。"
+    }
+   },
+   {
+    "id": "hips_drift_forward",
+    "en": "Letting hips drift far forward away from the bench.",
+    "zh": "臀部向前漂移，远离凳沿。",
+    "fix": {
+     "en": "Keep your back brushing the bench edge throughout the rep.",
+     "zh": "全程让背部贴着凳沿移动。"
+    }
+   },
+   {
+    "id": "elbows_flare",
+    "en": "Flaring elbows wide out to the sides.",
+    "zh": "手肘向两侧大幅外展。",
+    "fix": {
+     "en": "Point elbows straight back and keep them close to your ribs.",
+     "zh": "手肘朝正后方，贴近身体两侧。"
+    }
+   }
+  ],
+  "target": [
+   "triceps",
+   "chest",
+   "front_delts"
+  ],
+  "wrongFeel": [
+   {
+    "where": "shoulder_front",
+    "cause": {
+     "en": "Lowering too deep or shrugging shoulders, which loads the front of the shoulder.",
+     "zh": "下放过深或耸肩，压力落到肩前侧。"
+    },
+    "fix": {
+     "en": "Stop at 90° elbow bend and keep shoulder blades down.",
+     "zh": "手肘到 90° 就停，肩胛保持下沉。"
+    }
+   },
+   {
+    "where": "elbow",
+    "cause": {
+     "en": "Locking elbows hard at the top or dropping too fast.",
+     "zh": "顶端用力锁死手肘，或下放过快。"
+    },
+    "fix": {
+     "en": "Control the descent and stop just short of locking out.",
+     "zh": "控制下放速度，撑起时接近伸直即可，不要锁死。"
+    }
+   }
+  ],
+  "breathing": {
+   "en": "Inhale as you lower, exhale as you press up.",
+   "zh": "下放时吸气，撑起时呼气。"
+  },
+  "tempo": [
+   3,
+   1,
+   1
+  ],
+  "settings": [
+   "handles",
+   "foot_position"
+  ]
+ },
+ "band_pushdown": {
+  "setup": {
+   "en": "Anchor the band high (door top, pull-up bar) at head height or above. Stand a step back so the band is taut at the start, elbows tucked at your sides, hands at chest height.",
+   "zh": "把弹力带固定在头顶上方（门顶、单杠等），高度与头齐或更高。后退一步让弹力带在起始位就有张力，手肘贴紧身体两侧，双手放在胸口高度。"
+  },
+  "steps": {
+   "en": [
+    "Brace your core and keep elbows pinned to your ribs.",
+    "Push the band down until your arms are fully straight.",
+    "Return slowly, stopping when forearms reach about 90 degrees."
+   ],
+   "zh": [
+    "核心收紧，手肘固定在肋骨两侧不动。",
+    "向下压弹力带，直到手臂完全伸直。",
+    "慢慢还原，前臂回到约90度就停。"
+   ]
+  },
+  "mistakes": [
+   {
+    "id": "elbows_drift_forward",
+    "en": "Elbows drift forward and away from the ribs, turning it into a shoulder press.",
+    "zh": "手肘向前漂移、离开身体两侧，变成肩推。",
+    "fix": {
+     "en": "Keep elbows glued to your sides and only move at the elbow joint.",
+     "zh": "手肘贴紧身体两侧，只让肘关节活动。"
+    }
+   },
+   {
+    "id": "leaning_body",
+    "en": "Leaning the torso forward to push the band down with body weight.",
+    "zh": "身体前倾，用体重把弹力带压下去。",
+    "fix": {
+     "en": "Stand tall with ribs down and keep the torso still.",
+     "zh": "站直，肋骨下沉，躯干保持不动。"
+    }
+   },
+   {
+    "id": "band_slack_start",
+    "en": "Starting with slack in the band, so the first part of the rep has no tension.",
+    "zh": "起始时弹力带松垮，前半程没有张力。",
+    "fix": {
+     "en": "Step back until the band is taut before the first rep.",
+     "zh": "先后退一步，让弹力带在第一次动作前就绷紧。"
+    }
+   }
+  ],
+  "target": [
+   "triceps"
+  ],
+  "wrongFeel": [
+   {
+    "where": "front_delts",
+    "cause": {
+     "en": "Elbows drift forward or the band is anchored too low, so the shoulders take over.",
+     "zh": "手肘前移或固定点太低，肩膀代偿。"
+    },
+    "fix": {
+     "en": "Anchor the band higher and keep elbows pinned at your sides.",
+     "zh": "把固定点调高，手肘贴紧身体两侧。"
+    }
+   },
+   {
+    "where": "lower_back",
+    "cause": {
+     "en": "Leaning forward or arching the back to add force.",
+     "zh": "身体前倾或塌腰借力。"
+    },
+    "fix": {
+     "en": "Brace your core, stand tall, and reduce the band tension.",
+     "zh": "核心收紧，站直，换一根张力小一点的弹力带。"
+    }
+   },
+   {
+    "where": "forearms",
+    "cause": {
+     "en": "Gripping the band too hard or bending the wrists.",
+     "zh": "握弹力带太紧或手腕弯曲。"
+    },
+    "fix": {
+     "en": "Keep wrists neutral and grip just firm enough to hold the band.",
+     "zh": "手腕保持中立，握力刚好能抓住弹力带即可。"
+    }
+   }
+  ],
+  "breathing": {
+   "en": "Exhale as you push down, inhale as you return.",
+   "zh": "下压时呼气，还原时吸气。"
+  },
+  "tempo": [
+   2,
+   1,
+   1
+  ],
+  "settings": [
+   "cable_height",
+   "stance",
+   "grip"
+  ]
+ },
+ "db_lateral_raise": {
+  "setup": {
+   "en": "Stand tall with feet hip-width apart, knees slightly soft, and hold a dumbbell in each hand at your sides with a neutral grip. Set your shoulders back and down, brace your core, and start with the weights just outside your thighs.",
+   "zh": "双脚与髋同宽站立，膝盖微屈，双手各握一只哑铃自然垂于体侧，掌心相对。肩胛后收下沉，核心收紧，哑铃起始位置在大腿外侧。"
+  },
+  "steps": {
+   "en": [
+    "Brace your core and keep a slight bend in the elbows.",
+    "Lead with the elbows and raise the dumbbells out to the sides until they reach shoulder height.",
+    "Lower the weights slowly back to your sides under control."
+   ],
+   "zh": [
+    "核心收紧，手肘保持微屈。",
+    "手肘带动哑铃向两侧抬起，抬到与肩同高。",
+    "控制哑铃缓慢下放回体侧。"
+   ]
+  },
+  "mistakes": [
+   {
+    "id": "shrugging_traps",
+    "en": "Shrugging the shoulders up toward the ears as you lift.",
+    "zh": "抬起时耸肩，肩膀往耳朵方向缩。",
+    "fix": {
+     "en": "Keep the shoulders down and away from the ears; think of pushing the elbows out, not lifting the weights up.",
+     "zh": "肩膀保持下沉，远离耳朵；想着把肘往外推，而不是把哑铃往上提。"
+    }
+   },
+   {
+    "id": "swinging_momentum",
+    "en": "Swinging the torso or using momentum to throw the weights up.",
+    "zh": "身体晃动借力，把哑铃甩上去。",
+    "fix": {
+     "en": "Lighten the load and pause briefly at the top; keep the torso still throughout.",
+     "zh": "减轻重量，在顶端稍作停顿，全程保持躯干不动。"
+    }
+   },
+   {
+    "id": "raising_too_high",
+    "en": "Raising the dumbbells above shoulder height, which shifts work to the traps.",
+    "zh": "哑铃举过肩高，发力转移到斜方肌。",
+    "fix": {
+     "en": "Stop at shoulder height and keep the elbows slightly below or level with the wrists.",
+     "zh": "抬到与肩同高就停，手肘略低于或与手腕齐平。"
+    }
+   }
+  ],
+  "target": [
+   "side_delts"
+  ],
+  "wrongFeel": [
+   {
+    "where": "traps",
+    "cause": {
+     "en": "Shrugging the shoulders or lifting the weights above shoulder height.",
+     "zh": "耸肩或把哑铃举过肩高。"
+    },
+    "fix": {
+     "en": "Keep the shoulders down, lead with the elbows, and stop at shoulder height.",
+     "zh": "肩膀下沉，手肘带动，抬到与肩同高即停。"
+    }
+   },
+   {
+    "where": "lower_back",
+    "cause": {
+     "en": "Leaning back or swinging the torso to move the weight.",
+     "zh": "身体后仰或晃动借力。"
+    },
+    "fix": {
+     "en": "Reduce the weight, brace the core, and keep the torso upright and still.",
+     "zh": "减轻重量，核心收紧，躯干保持直立不动。"
+    }
+   },
+   {
+    "where": "front_delts",
+    "cause": {
+     "en": "Raising the dumbbells in front of the body instead of out to the sides.",
+     "zh": "哑铃在身体前方抬起，而不是向两侧。"
+    },
+    "fix": {
+     "en": "Raise the weights out to the sides in the scapular plane, slightly forward of the body.",
+     "zh": "哑铃向两侧抬起，沿肩胛平面略偏身体前方。"
+    }
+   }
+  ],
+  "breathing": {
+   "en": "Exhale as you raise the dumbbells and inhale as you lower them.",
+   "zh": "抬起时呼气，下放时吸气。"
+  },
+  "tempo": [
+   3,
+   1,
+   1
+  ],
+  "settings": [
+   "grip",
+   "stance"
+  ]
+ },
+ "cable_lateral_raise": {
+  "setup": {
+   "en": "Set the pulley at the lowest position and stand side-on to the machine, cable running across your body to the far hand. Stand tall with core braced, slight bend in the elbow, and the weight starting at your side.",
+   "zh": "把滑轮调到最低位，侧身站在器械旁，绳索从身前穿到远离器械的那只手。站直，核心收紧，肘部微屈，重量从体侧开始。"
+  },
+  "steps": {
+   "en": [
+    "Brace your core and keep the shoulder blade down and back.",
+    "Raise the arm out to the side to shoulder height, leading with the elbow.",
+    "Lower slowly back to your side under control."
+   ],
+   "zh": [
+    "核心收紧，肩胛下沉后收。",
+    "以肘领先向侧方抬起，抬到与肩同高。",
+    "控制着慢慢放回体侧。"
+   ]
+  },
+  "mistakes": [
+   {
+    "id": "shrugging_traps",
+    "en": "Shrugging the shoulder up toward the ear as the arm rises.",
+    "zh": "抬起时耸肩，肩膀往耳朵方向顶。",
+    "fix": {
+     "en": "Keep the shoulder blade down and back; think of pushing the elbow out, not lifting the hand.",
+     "zh": "肩胛保持下沉后收，想着把肘往外推，而不是把手往上抬。"
+    }
+   },
+   {
+    "id": "swinging_momentum",
+    "en": "Swinging the body or using momentum to throw the weight up.",
+    "zh": "身体晃动，借惯性把重量甩上去。",
+    "fix": {
+     "en": "Lighten the load and pause briefly at the top before lowering slowly.",
+     "zh": "减轻重量，在顶端稍停一下，再慢慢放下。"
+    }
+   },
+   {
+    "id": "raising_too_high",
+    "en": "Raising the arm above shoulder height, which shifts work to the traps.",
+    "zh": "手臂抬过肩高，发力转移到斜方肌。",
+    "fix": {
+     "en": "Stop at shoulder height, roughly level with the ear.",
+     "zh": "抬到与肩同高就停，大约与耳朵齐平。"
+    }
+   }
+  ],
+  "target": [
+   "side_delts"
+  ],
+  "wrongFeel": [
+   {
+    "where": "traps",
+    "cause": {
+     "en": "Shrugging the shoulder or raising the arm above shoulder height.",
+     "zh": "耸肩或手臂抬过肩高。"
+    },
+    "fix": {
+     "en": "Keep the shoulder blade down and back and stop at shoulder height.",
+     "zh": "肩胛下沉后收，抬到与肩同高就停。"
+    }
+   },
+   {
+    "where": "shoulder_front",
+    "cause": {
+     "en": "Raising the arm in front of the body instead of out to the side.",
+     "zh": "手臂在身体前方抬起，而不是向侧方。"
+    },
+    "fix": {
+     "en": "Keep the arm in the side plane, slightly behind the torso line.",
+     "zh": "手臂保持在身体侧面平面，略在躯干线后方。"
+    }
+   },
+   {
+    "where": "lower_back",
+    "cause": {
+     "en": "Leaning back or arching the lower back to swing the weight up.",
+     "zh": "身体后仰或腰部反弓，借力把重量甩上去。"
+    },
+    "fix": {
+     "en": "Brace the core, keep the ribs down, and reduce the weight.",
+     "zh": "核心收紧，肋骨下沉，减轻重量。"
+    }
+   }
+  ],
+  "breathing": {
+   "en": "Exhale as you raise the arm and inhale as you lower it.",
+   "zh": "抬起时呼气，放下时吸气。"
+  },
+  "tempo": [
+   3,
+   1,
+   1
+  ],
+  "settings": [
+   "cable_height",
+   "stance",
+   "handles"
+  ]
+ },
+ "band_lateral_raise": {
+  "setup": {
+   "en": "Stand on the middle of the band with feet hip-width apart, holding a handle in each hand at your sides. Adjust your stance width to set the starting tension so the band is snug but not pulling you down.",
+   "zh": "双脚与髋同宽踩住弹力带中段，双手各握一端自然垂于体侧。通过调整站距来设定起始张力，让弹力带略微绷紧但不会把你往下拽。"
+  },
+  "steps": {
+   "en": [
+    "Brace your core and set your shoulders back and down.",
+    "Lead with your elbows and raise your arms out to the sides to shoulder height.",
+    "Lower the band slowly back to your sides with control."
+   ],
+   "zh": [
+    "核心收紧，肩胛后收下沉。",
+    "手肘带动，双臂向两侧抬起至与肩同高。",
+    "控制弹力带缓慢下放回体侧。"
+   ]
+  },
+  "mistakes": [
+   {
+    "id": "shrugging_traps",
+    "en": "Shrugging your shoulders up toward your ears as you raise.",
+    "zh": "抬起时耸肩，肩膀往耳朵方向缩。",
+    "fix": {
+     "en": "Keep your shoulders down and lead with the elbows, not the hands.",
+     "zh": "肩膀保持下沉，用手肘带动，而不是用手往上提。"
+    }
+   },
+   {
+    "id": "swinging_momentum",
+    "en": "Swinging the arms up with momentum instead of lifting with the delts.",
+    "zh": "靠惯性甩起手臂，而不是用三角肌发力。",
+    "fix": {
+     "en": "Slow the tempo and pause briefly at the top before lowering.",
+     "zh": "放慢节奏，抬到顶端稍作停顿再下放。"
+    }
+   },
+   {
+    "id": "raising_too_high",
+    "en": "Raising the arms above shoulder height, which shifts work to the traps.",
+    "zh": "手臂抬过肩高，发力转移到斜方肌。",
+    "fix": {
+     "en": "Stop at shoulder height and keep the elbows slightly bent.",
+     "zh": "抬到与肩同高就停，手肘保持微屈。"
+    }
+   }
+  ],
+  "target": [
+   "side_delts"
+  ],
+  "wrongFeel": [
+   {
+    "where": "traps",
+    "cause": {
+     "en": "Shrugging the shoulders or lifting above shoulder height.",
+     "zh": "耸肩或抬得超过肩高。"
+    },
+    "fix": {
+     "en": "Keep the shoulders down and stop at shoulder height.",
+     "zh": "肩膀下沉，抬到与肩同高即停。"
+    }
+   },
+   {
+    "where": "neck",
+    "cause": {
+     "en": "Tensing the neck and upper traps to help lift the band.",
+     "zh": "颈部紧张，用上斜方肌帮忙抬弹力带。"
+    },
+    "fix": {
+     "en": "Relax the neck and keep the chin neutral while leading with the elbows.",
+     "zh": "放松颈部，下巴保持中立，用手肘带动。"
+    }
+   },
+   {
+    "where": "lower_back",
+    "cause": {
+     "en": "Leaning back or arching the spine to swing the arms up.",
+     "zh": "身体后仰或塌腰，靠甩手臂往上抬。"
+    },
+    "fix": {
+     "en": "Brace your core and keep your torso upright throughout.",
+     "zh": "核心收紧，全程保持躯干直立。"
+    }
+   }
+  ],
+  "breathing": {
+   "en": "Exhale as you raise the arms and inhale as you lower them.",
+   "zh": "抬起时呼气，下放时吸气。"
+  },
+  "tempo": [
+   2,
+   1,
+   1
+  ],
+  "settings": [
+   "stance",
+   "grip"
+  ]
+ },
+ "face_pull": {
+  "setup": {
+   "en": "Set the cable pulley at upper-chest to forehead height. Attach a rope, grip it with palms facing in, and step back until the stack lifts with your arms straight. Stand tall with feet shoulder-width apart and knees slightly bent.",
+   "zh": "把滑轮调到上胸到额头的高度，装上绳索，掌心相对握住绳头，后退到配重片刚好被拉起、手臂伸直。双脚与肩同宽站立，膝盖微屈，身体站直。"
+  },
+  "steps": {
+   "en": [
+    "Brace your core and pull the rope toward your forehead, splitting the ends apart.",
+    "Drive your elbows high and back, keeping them at or above shoulder height.",
+    "Squeeze your shoulder blades together, pause, then return slowly with control."
+   ],
+   "zh": [
+    "核心收紧，把绳索拉向额头，绳头向两侧分开。",
+    "手肘抬高向后拉，保持手肘不低于肩。",
+    "肩胛后收下沉，顶峰停顿一下，再缓慢有控制地还原。"
+   ]
+  },
+  "mistakes": [
+   {
+    "id": "elbows_drop",
+    "en": "Letting the elbows drop below shoulder height turns the pull into a row.",
+    "zh": "手肘掉到肩以下，动作就变成了划船。",
+    "fix": {
+     "en": "Keep your elbows at or above shoulder height throughout the pull.",
+     "zh": "整个拉动过程手肘保持在肩高或略高。"
+    }
+   },
+   {
+    "id": "leaning_back",
+    "en": "Leaning back and using body momentum to move the weight.",
+    "zh": "身体后仰，靠惯性把重量甩过来。",
+    "fix": {
+     "en": "Stand tall with ribs down and use a lighter weight you can control.",
+     "zh": "站直、肋骨下沉，换一个能控制的轻重量。"
+    }
+   },
+   {
+    "id": "shrugging",
+    "en": "Shrugging the shoulders up toward the ears during the pull.",
+    "zh": "拉动时耸肩，肩膀往耳朵方向抬。",
+    "fix": {
+     "en": "Keep your shoulders down and away from your ears as you pull.",
+     "zh": "拉动时肩膀下沉，远离耳朵。"
+    }
+   }
+  ],
+  "target": [
+   "rear_delts",
+   "upper_back"
+  ],
+  "wrongFeel": [
+   {
+    "where": "biceps",
+    "cause": {
+     "en": "Pulling with bent elbows and hands close to the body instead of driving the elbows back.",
+     "zh": "手肘弯曲、双手贴近身体去拉，而不是用手肘向后带。"
+    },
+    "fix": {
+     "en": "Think of leading with your elbows and keep the rope ends apart near your forehead.",
+     "zh": "想着用手肘带动，绳头在额头两侧分开。"
+    }
+   },
+   {
+    "where": "lower_back",
+    "cause": {
+     "en": "Using too much weight and leaning back to finish the rep.",
+     "zh": "重量太大，靠后仰完成动作。"
+    },
+    "fix": {
+     "en": "Reduce the weight and keep your torso upright with core braced.",
+     "zh": "减轻重量，核心收紧，躯干保持直立。"
+    }
+   },
+   {
+    "where": "traps",
+    "cause": {
+     "en": "Shrugging the shoulders up instead of pulling the shoulder blades back and down.",
+     "zh": "耸肩向上，而不是把肩胛骨向后向下收。"
+    },
+    "fix": {
+     "en": "Depress your shoulders first, then pull the rope apart.",
+     "zh": "先把肩膀下沉，再把绳索向两侧拉开。"
+    }
+   }
+  ],
+  "breathing": {
+   "en": "Exhale as you pull the rope toward your face, and inhale as you return to the start.",
+   "zh": "拉向面部时呼气，还原时吸气。"
+  },
+  "tempo": [
+   2,
+   1,
+   1
+  ],
+  "settings": [
+   "cable_height",
+   "stance",
+   "grip"
+  ]
+ },
+ "db_reverse_fly": {
+  "setup": {
+   "en": "Hold a dumbbell in each hand with a neutral grip, feet hip-width apart. Hinge at the hips until your torso is about 45 degrees or nearly parallel to the floor, keep a flat back, and let the dumbbells hang under your shoulders.",
+   "zh": "双手各握一只哑铃，掌心相对，双脚与髋同宽。屈髋俯身，躯干约45度或接近与地面平行，保持背部平直，哑铃自然垂在肩部正下方。"
+  },
+  "steps": {
+   "en": [
+    "Brace your core and keep your back flat, chest facing the floor.",
+    "Raise the dumbbells out to the sides with slightly bent elbows, leading with the elbows.",
+    "Stop at shoulder height, squeeze the rear delts, then lower slowly."
+   ],
+   "zh": [
+    "核心收紧，背部保持平直，胸口朝向地面。",
+    "手臂微屈，以肘部带动哑铃向两侧打开。",
+    "抬到与肩同高时停顿，夹紧后束，再缓慢下放。"
+   ]
+  },
+  "mistakes": [
+   {
+    "id": "shrugging_traps",
+    "en": "Shrugging the shoulders up toward the ears.",
+    "zh": "耸肩，肩膀往耳朵方向抬。",
+    "fix": {
+     "en": "Keep the shoulder blades set down and back, and lead with the elbows.",
+     "zh": "肩胛下沉后收，用肘部带动动作。"
+    }
+   },
+   {
+    "id": "swinging_momentum",
+    "en": "Swinging the dumbbells up with momentum and a rounded back.",
+    "zh": "靠惯性甩起哑铃，同时弓背。",
+    "fix": {
+     "en": "Use a lighter weight, keep the back flat, and raise the dumbbells under control.",
+     "zh": "减轻重量，保持背部平直，控制着抬起哑铃。"
+    }
+   },
+   {
+    "id": "elbow_bend",
+    "en": "Bending the elbows too much, turning it into a row.",
+    "zh": "肘部弯曲过多，变成划船动作。",
+    "fix": {
+     "en": "Keep a slight, fixed bend in the elbows throughout the rep.",
+     "zh": "全程保持肘部微屈且角度固定。"
+    }
+   }
+  ],
+  "target": [
+   "rear_delts",
+   "upper_back"
+  ],
+  "wrongFeel": [
+   {
+    "where": "lower_back",
+    "cause": {
+     "en": "Hinging too far or rounding the lower back under load.",
+     "zh": "俯身角度过大，或负重时下背部弓起。"
+    },
+    "fix": {
+     "en": "Raise the torso to about 45 degrees, brace the core, and keep the back flat.",
+     "zh": "躯干抬到约45度，核心收紧，保持背部平直。"
+    }
+   },
+   {
+    "where": "traps",
+    "cause": {
+     "en": "Shrugging the shoulders and lifting the arms too high.",
+     "zh": "耸肩，手臂抬得过高。"
+    },
+    "fix": {
+     "en": "Keep the shoulder blades down and stop at shoulder height.",
+     "zh": "肩胛下沉，抬到与肩同高即可。"
+    }
+   },
+   {
+    "where": "biceps",
+    "cause": {
+     "en": "Bending the elbows too much and pulling with the arms.",
+     "zh": "肘部弯曲过多，用手臂发力拉。"
+    },
+    "fix": {
+     "en": "Keep the elbows slightly bent and fixed, and lead with the elbows.",
+     "zh": "肘部微屈并固定，用肘部带动。"
+    }
+   }
+  ],
+  "breathing": {
+   "en": "Exhale as you raise the dumbbells and inhale as you lower them.",
+   "zh": "抬起哑铃时呼气，下放时吸气。"
+  },
+  "tempo": [
+   3,
+   1,
+   1
+  ],
+  "settings": [
+   "grip",
+   "stance"
+  ]
+ },
+ "band_pull_apart": {
+  "setup": {
+   "en": "Hold the band with straight arms at chest height, hands shoulder-width or slightly wider. Stand tall with feet hip-width, core braced, and pick a band light enough to move smoothly.",
+   "zh": "双手与肩同宽或略宽握住弹力带，双臂前伸、与胸口同高。双脚与髋同宽站直，核心收紧，选一条能顺畅拉开的轻阻力带。"
+  },
+  "steps": {
+   "en": [
+    "Brace your core and set your shoulders back and down.",
+    "Pull the band apart by driving your hands out and back, keeping arms straight.",
+    "Stop when the band touches your chest, then return slowly to the start."
+   ],
+   "zh": [
+    "核心收紧，肩胛后收下沉。",
+    "双臂保持伸直，双手向两侧后方拉开弹力带。",
+    "拉到弹力带碰到胸口后停一下，再缓慢回到起始位置。"
+   ]
+  },
+  "mistakes": [
+   {
+    "id": "shrugging_traps",
+    "en": "Shrugging the shoulders up toward the ears during the pull.",
+    "zh": "拉开时耸肩，肩膀往耳朵方向抬。",
+    "fix": {
+     "en": "Keep shoulders down and back; think of pulling with the shoulder blades, not the neck.",
+     "zh": "肩膀保持下沉后收，想着用肩胛骨发力，而不是脖子。"
+    }
+   },
+   {
+    "id": "bending_elbows",
+    "en": "Bending the elbows and turning it into a row.",
+    "zh": "屈肘，把动作做成了划船。",
+    "fix": {
+     "en": "Lock the elbows straight and keep the band at chest height throughout.",
+     "zh": "肘关节保持伸直，弹力带全程保持在胸口高度。"
+    }
+   },
+   {
+    "id": "arching_lower_back",
+    "en": "Leaning back or arching the lower back to help the pull.",
+    "zh": "身体后仰或腰部反弓来借力。",
+    "fix": {
+     "en": "Stand tall with ribs down and core braced; use a lighter band if you need to lean.",
+     "zh": "站直，肋骨下沉、核心收紧；如果必须后仰才能拉开，就换轻一点的弹力带。"
+    }
+   }
+  ],
+  "target": [
+   "rear_delts",
+   "upper_back"
+  ],
+  "wrongFeel": [
+   {
+    "where": "traps",
+    "cause": {
+     "en": "Shrugging the shoulders up instead of setting them down and back.",
+     "zh": "耸肩，没有先把肩膀下沉后收。"
+    },
+    "fix": {
+     "en": "Start each rep by pulling the shoulder blades down and back before the hands move.",
+     "zh": "每次开始前先让肩胛骨下沉后收，再让手往外拉。"
+    }
+   },
+   {
+    "where": "biceps",
+    "cause": {
+     "en": "Bending the elbows so the biceps take over the pull.",
+     "zh": "屈肘，肱二头肌抢了发力。"
+    },
+    "fix": {
+     "en": "Keep the arms straight and pull with the hands moving apart, not toward you.",
+     "zh": "手臂伸直，双手向两侧分开拉，而不是往身体方向拉。"
+    }
+   },
+   {
+    "where": "lower_back",
+    "cause": {
+     "en": "Leaning back or arching the lower back to gain leverage.",
+     "zh": "后仰或腰部反弓来借力。"
+    },
+    "fix": {
+     "en": "Brace the core, keep ribs down, and reduce band tension.",
+     "zh": "核心收紧、肋骨下沉，换轻一点的弹力带。"
+    }
+   }
+  ],
+  "breathing": {
+   "en": "Exhale as you pull the band apart, and inhale as you return slowly.",
+   "zh": "拉开时呼气，缓慢还原时吸气。"
+  },
+  "tempo": [
+   2,
+   1,
+   1
+  ],
+  "settings": [
+   "grip",
+   "stance"
+  ]
+ },
+ "prone_y_raise": {
+  "setup": {
+   "en": "Lie face down on a mat or flat bench with your forehead resting lightly on the surface and your legs straight. Extend both arms overhead at about 45 degrees from your body, thumbs pointing up, hands empty or holding very light weights.",
+   "zh": "俯卧在垫子或平板凳上，额头轻贴表面，双腿伸直。双臂向头顶方向伸直，与身体约成 45 度角，拇指朝上，徒手或握很轻的重量。"
+  },
+  "steps": {
+   "en": [
+    "Brace your core and press your pubic bone lightly into the surface.",
+    "Pull your shoulder blades back and down, then lift both straight arms in a Y.",
+    "Lift only to shoulder height, pause one second, then lower slowly."
+   ],
+   "zh": [
+    "核心收紧，耻骨轻轻压向支撑面。",
+    "肩胛后收下沉，双臂伸直成 Y 字向上抬起。",
+    "抬到与肩同高即可，停一秒，再慢慢放下。"
+   ]
+  },
+  "mistakes": [
+   {
+    "id": "shrugging_traps",
+    "en": "Shrugging the shoulders so the upper traps take over.",
+    "zh": "耸肩，斜方肌上束代偿。",
+    "fix": {
+     "en": "Pull the shoulder blades down before lifting and keep the neck long.",
+     "zh": "抬起前先把肩胛下沉，脖子保持拉长。"
+    }
+   },
+   {
+    "id": "arching_lower_back",
+    "en": "Arching the lower back and lifting the chest off the surface.",
+    "zh": "腰部拱起，胸口离开支撑面。",
+    "fix": {
+     "en": "Press the pubic bone down and lift the arms only, not the torso.",
+     "zh": "耻骨压住支撑面，只抬手臂，不抬躯干。"
+    }
+   },
+   {
+    "id": "bending_elbows",
+    "en": "Bending the elbows and pulling the hands toward the head.",
+    "zh": "屈肘，把手往头方向拉。",
+    "fix": {
+     "en": "Keep the arms straight and reach the hands out and away.",
+     "zh": "手臂保持伸直，手向远处延伸。"
+    }
+   }
+  ],
+  "target": [
+   "rear_delts",
+   "upper_back"
+  ],
+  "wrongFeel": [
+   {
+    "where": "lower_back",
+    "cause": {
+     "en": "Lifting the chest and arching the spine instead of moving only the arms.",
+     "zh": "抬起胸口、脊柱反弓，而不是只动手臂。"
+    },
+    "fix": {
+     "en": "Press the pubic bone into the surface and reduce the lift height.",
+     "zh": "耻骨压向支撑面，降低抬起高度。"
+    }
+   },
+   {
+    "where": "traps",
+    "cause": {
+     "en": "Shrugging the shoulders and lifting the arms too high.",
+     "zh": "耸肩，手臂抬得过高。"
+    },
+    "fix": {
+     "en": "Set the shoulder blades down first and stop at shoulder height.",
+     "zh": "先下沉肩胛，抬到与肩同高就停。"
+    }
+   },
+   {
+    "where": "neck",
+    "cause": {
+     "en": "Lifting the head and looking forward during the raise.",
+     "zh": "抬起时抬头、向前看。"
+    },
+    "fix": {
+     "en": "Keep the forehead resting on the surface and the gaze down.",
+     "zh": "额头贴住支撑面，视线朝下。"
+    }
+   }
+  ],
+  "breathing": {
+   "en": "Exhale as you lift the arms and inhale as you lower them.",
+   "zh": "抬起手臂时呼气，放下时吸气。"
+  },
+  "tempo": [
+   2,
+   1,
+   2
+  ],
+  "settings": []
+ },
+ "plank": {
+  "setup": {
+   "en": "Lie face down, then set your forearms on the floor with elbows directly under your shoulders and hands shoulder-width apart. Extend your legs behind you, tuck your toes, and lift your hips so your body forms one straight line from head to heels.",
+   "zh": "俯卧在地面上，小臂撑地，肘关节在肩膀正下方，双手与肩同宽。双腿向后伸直，脚尖踩地，抬起髋部，让头到脚跟成一条直线。"
+  },
+  "steps": {
+   "en": [
+    "Brace your abs and squeeze your glutes to lock your ribs down and hips level.",
+    "Push your forearms into the floor and pull your shoulders away from your ears.",
+    "Hold the straight line while breathing steadily, without letting your hips sag or rise."
+   ],
+   "zh": [
+    "收紧核心，夹紧臀部，肋骨下沉，髋部保持水平。",
+    "小臂用力压地，肩膀远离耳朵，肩胛下沉。",
+    "保持身体一条直线，均匀呼吸，别让髋部下沉或撅起。"
+   ]
+  },
+  "mistakes": [
+   {
+    "id": "hips_sagging",
+    "en": "Letting the hips drop toward the floor, which strains the lower back.",
+    "zh": "髋部下沉，导致腰部受力。",
+    "fix": {
+     "en": "Squeeze your glutes and tuck your pelvis slightly to lift the hips back in line.",
+     "zh": "夹紧臀部，骨盆微微后倾，把髋部抬回直线。"
+    }
+   },
+   {
+    "id": "hips_too_high",
+    "en": "Piking the hips up into a tent shape, which shifts the work off the abs.",
+    "zh": "髋部撅得太高，像搭帐篷，腹部发力减少。",
+    "fix": {
+     "en": "Lower your hips until head, hips, and heels form one line, and brace your abs.",
+     "zh": "把髋部放低，直到头、髋、脚跟成一条直线，同时收紧核心。"
+    }
+   },
+   {
+    "id": "shoulders_shrugged",
+    "en": "Shrugging the shoulders toward the ears and letting the chest sink between the arms.",
+    "zh": "耸肩，胸口往两臂之间下沉。",
+    "fix": {
+     "en": "Push the floor away with your forearms and pull your shoulder blades down and back.",
+     "zh": "小臂用力推地，肩胛后收下沉。"
+    }
+   }
+  ],
+  "target": [
+   "abs",
+   "obliques",
+   "glutes"
+  ],
+  "wrongFeel": [
+   {
+    "where": "lower_back",
+    "cause": {
+     "en": "Hips sagging or abs not braced, so the lower back arches under load.",
+     "zh": "髋部下沉或核心没收紧，腰部塌陷受力。"
+    },
+    "fix": {
+     "en": "Squeeze your glutes, tuck your pelvis, and shorten the hold until you can keep a straight line.",
+     "zh": "夹紧臀部，骨盆微后倾，缩短支撑时间，先保证身体成直线。"
+    }
+   },
+   {
+    "where": "neck",
+    "cause": {
+     "en": "Head lifted or dropped, straining the neck.",
+     "zh": "抬头或低头，颈部紧张。"
+    },
+    "fix": {
+     "en": "Keep your gaze at the floor just ahead of your hands and lengthen the back of your neck.",
+     "zh": "眼睛看向手前方地面，后颈拉长，保持中立。"
+    }
+   },
+   {
+    "where": "shoulder_front",
+    "cause": {
+     "en": "Elbows placed ahead of the shoulders, loading the front of the shoulder.",
+     "zh": "肘关节在肩膀前方，肩前侧受力。"
+    },
+    "fix": {
+     "en": "Set your elbows directly under your shoulders and push the floor away.",
+     "zh": "肘关节放在肩膀正下方，小臂用力推地。"
+    }
+   }
+  ],
+  "breathing": {
+   "en": "Breathe steadily and shallow through your nose and mouth while keeping your core braced; do not hold your breath.",
+   "zh": "保持核心收紧，用鼻口平稳浅呼吸，不要憋气。"
+  },
+  "tempo": null,
+  "settings": []
+ },
+ "dead_bug": {
+  "setup": {
+   "en": "Lie on your back with knees bent 90 degrees over your hips and arms straight up over your shoulders. Press your lower back flat into the floor and brace your core before the first rep.",
+   "zh": "仰卧，屈膝90度，膝盖在髋部正上方，双臂伸直指向天花板。先把下背压平贴地，核心收紧，再开始第一次动作。"
+  },
+  "steps": {
+   "en": [
+    "Brace your core and press your lower back into the floor.",
+    "Slowly lower the opposite arm and leg toward the floor without arching your back.",
+    "Stop before your back lifts, then return to the start under control."
+   ],
+   "zh": [
+    "核心收紧，下背压向地面。",
+    "缓慢下放对侧手臂和腿，全程不要塌腰拱背。",
+    "在下背离地前停住，控制着回到起始位置。"
+   ]
+  },
+  "mistakes": [
+   {
+    "id": "lower_back_arches",
+    "en": "Lower back lifts off the floor as the leg lowers.",
+    "zh": "腿下放时下背离地拱起。",
+    "fix": {
+     "en": "Shorten the range and stop the leg higher until you can keep the back flat.",
+     "zh": "缩小动作幅度，腿放高一点停住，直到能保持下背贴地。"
+    }
+   },
+   {
+    "id": "rushing_tempo",
+    "en": "Moving fast and swinging the limbs.",
+    "zh": "动作太快，手脚甩动。",
+    "fix": {
+     "en": "Slow down to a 3-second lower and exhale as you extend.",
+     "zh": "放慢到3秒下放，伸展时呼气。"
+    }
+   },
+   {
+    "id": "holding_breath",
+    "en": "Holding your breath and bracing too hard.",
+    "zh": "憋气，核心绷得过死。",
+    "fix": {
+     "en": "Breathe out steadily as the arm and leg extend.",
+     "zh": "手脚伸展时匀速呼气。"
+    }
+   }
+  ],
+  "target": [
+   "abs",
+   "obliques"
+  ],
+  "wrongFeel": [
+   {
+    "where": "lower_back",
+    "cause": {
+     "en": "Core not braced or leg lowered too far, so the back arches.",
+     "zh": "核心没收紧或腿放得太低，导致塌腰拱背。"
+    },
+    "fix": {
+     "en": "Press the lower back into the floor and reduce the leg range.",
+     "zh": "下背压地，减小腿的下放幅度。"
+    }
+   },
+   {
+    "where": "hip_flexors",
+    "cause": {
+     "en": "Leg lowered too low and too fast, so the hip flexors take over.",
+     "zh": "腿放得太低太快，髋屈肌代偿。"
+    },
+    "fix": {
+     "en": "Lower the leg only to where the back stays flat and move slowly.",
+     "zh": "腿只放到下背能贴住的位置，放慢速度。"
+    }
+   },
+   {
+    "where": "neck",
+    "cause": {
+     "en": "Head lifting off the floor and straining the neck.",
+     "zh": "头抬离地面，颈部紧张。"
+    },
+    "fix": {
+     "en": "Keep the back of your head resting on the floor and look at the ceiling.",
+     "zh": "后脑勺贴地，眼睛看天花板。"
+    }
+   }
+  ],
+  "breathing": {
+   "en": "Exhale steadily as the arm and leg extend, and inhale as you return to the start.",
+   "zh": "手脚伸展时匀速呼气，回到起始位置时吸气。"
+  },
+  "tempo": [
+   3,
+   1,
+   2
+  ],
+  "settings": []
+ },
+ "side_plank": {
+  "setup": {
+   "en": "Lie on your side with your elbow directly under your shoulder, forearm pointing forward. Stack your feet or stagger them, and lift your hips so your body forms one straight line from head to heels.",
+   "zh": "侧躺，手肘放在肩膀正下方，前臂朝前。双脚上下叠放或前后错开，抬起髋部，让身体从头到脚踝成一条直线。"
+  },
+  "steps": {
+   "en": [
+    "Brace your core and squeeze your glutes to lift your hips high.",
+    "Keep your elbow under your shoulder and your neck long.",
+    "Hold the line, then lower your hips with control."
+   ],
+   "zh": [
+    "核心收紧，臀部夹紧，把髋部抬到最高。",
+    "手肘保持在肩膀正下方，脖子拉长不耸肩。",
+    "保持身体成一条直线，然后有控制地放下髋部。"
+   ]
+  },
+  "mistakes": [
+   {
+    "id": "hips_sagging",
+    "en": "Letting the hips drop toward the floor.",
+    "zh": "髋部往下掉。",
+    "fix": {
+     "en": "Squeeze your glutes and push your bottom hip up toward the ceiling.",
+     "zh": "夹紧臀部，把下方髋部往天花板方向顶。"
+    }
+   },
+   {
+    "id": "elbow_not_under_shoulder",
+    "en": "Placing the elbow ahead of or behind the shoulder.",
+    "zh": "手肘没有放在肩膀正下方，偏前或偏后。",
+    "fix": {
+     "en": "Line the elbow up directly under the shoulder before you lift.",
+     "zh": "抬起前先把肘尖对准肩膀正下方。"
+    }
+   },
+   {
+    "id": "shoulder_shrugged",
+    "en": "Shrugging the top shoulder toward the ear.",
+    "zh": "上方肩膀往耳朵方向耸起。",
+    "fix": {
+     "en": "Pull the shoulder blade down and away from your ear.",
+     "zh": "肩胛下沉，远离耳朵。"
+    }
+   }
+  ],
+  "target": [
+   "obliques",
+   "abs",
+   "glutes"
+  ],
+  "wrongFeel": [
+   {
+    "where": "lower_back",
+    "cause": {
+     "en": "Hips sagging or arching, so the lower back takes the load.",
+     "zh": "髋部下沉或塌腰，压力转到下背。"
+    },
+    "fix": {
+     "en": "Tuck your pelvis slightly and lift the hips until the body is one line.",
+     "zh": "骨盆微微后倾，抬高髋部，让身体成一条直线。"
+    }
+   },
+   {
+    "where": "shoulder_front",
+    "cause": {
+     "en": "Elbow too far forward or the shoulder sinking into the joint.",
+     "zh": "手肘太靠前，或肩膀往关节里塌。"
+    },
+    "fix": {
+     "en": "Put the elbow under the shoulder and push the floor away.",
+     "zh": "手肘放到肩膀正下方，主动把地面推开。"
+    }
+   },
+   {
+    "where": "neck",
+    "cause": {
+     "en": "Head dropping or craning, straining the neck.",
+     "zh": "头部下垂或前伸，脖子紧张。"
+    },
+    "fix": {
+     "en": "Keep your head in line with your spine and look straight ahead.",
+     "zh": "头与脊柱保持一条线，目视前方。"
+    }
+   }
+  ],
+  "breathing": {
+   "en": "Breathe steadily and shallowly through the hold; exhale as you lift your hips.",
+   "zh": "保持时平稳浅呼吸，抬髋时呼气。"
+  },
+  "tempo": null,
+  "settings": []
+ },
+ "hanging_knee_raise": {
+  "setup": {
+   "en": "Set the bar high enough that your feet clear the floor when hanging with arms straight. Grip slightly wider than shoulder width, hang with shoulders active, and start with legs straight and body still.",
+   "zh": "把单杠调到悬挂时双脚离地的高度。握距略宽于肩，肩胛下沉收紧，双腿伸直、身体静止后再开始。"
+  },
+  "steps": {
+   "en": [
+    "Brace your core and pull your shoulders down away from your ears.",
+    "Curl your pelvis up and lift your knees toward your chest.",
+    "Lower your legs slowly until fully straight without swinging."
+   ],
+   "zh": [
+    "核心收紧，肩胛下沉，别耸肩。",
+    "骨盆向上卷，把膝盖抬向胸口。",
+    "缓慢下放双腿到完全伸直，全程不摆动。"
+   ]
+  },
+  "mistakes": [
+   {
+    "id": "swinging",
+    "en": "Swinging the body to use momentum.",
+    "zh": "靠身体摆动借力。",
+    "fix": {
+     "en": "Pause at the bottom until the body is still before each rep.",
+     "zh": "每次动作前在底部停稳，身体不晃再抬腿。"
+    }
+   },
+   {
+    "id": "hip_flexor_dominant",
+    "en": "Lifting only with the hip flexors and no pelvic curl.",
+    "zh": "只靠髋屈肌抬腿，骨盆不卷。",
+    "fix": {
+     "en": "Think of curling your tailbone up toward your ribs as you lift.",
+     "zh": "抬腿时想着把尾骨向上卷向肋骨。"
+    }
+   },
+   {
+    "id": "shrugged_shoulders",
+    "en": "Hanging passively with shrugged shoulders.",
+    "zh": "被动悬挂，肩膀耸起。",
+    "fix": {
+     "en": "Pull your shoulder blades down and keep them set before lifting.",
+     "zh": "抬腿前先把肩胛下沉并保持住。"
+    }
+   }
+  ],
+  "target": [
+   "abs",
+   "obliques"
+  ],
+  "wrongFeel": [
+   {
+    "where": "lower_back",
+    "cause": {
+     "en": "Swinging and arching the lower back instead of curling the pelvis.",
+     "zh": "身体摆动、腰部反弓，没有卷骨盆。"
+    },
+    "fix": {
+     "en": "Slow down, stop the swing, and curl the pelvis up on every rep.",
+     "zh": "放慢速度，先停住摆动，每次抬腿都卷起骨盆。"
+    }
+   },
+   {
+    "where": "forearms",
+    "cause": {
+     "en": "Grip fatiguing from hanging too long or gripping too hard.",
+     "zh": "悬挂时间过长或握得太紧，前臂先累。"
+    },
+    "fix": {
+     "en": "Use a hook grip or straps, and keep reps short and controlled.",
+     "zh": "用钩握或助力带，控制次数，别拖太久。"
+    }
+   },
+   {
+    "where": "front_delts",
+    "cause": {
+     "en": "Shoulders shrugging up toward the ears during the lift.",
+     "zh": "抬腿时肩膀向耳朵耸起。"
+    },
+    "fix": {
+     "en": "Keep the shoulder blades pulled down throughout the set.",
+     "zh": "整组保持肩胛下沉。"
+    }
+   }
+  ],
+  "breathing": {
+   "en": "Exhale as you lift your knees, inhale as you lower your legs.",
+   "zh": "抬膝时呼气，下放时吸气。"
+  },
+  "tempo": [
+   3,
+   1,
+   1
+  ],
+  "settings": [
+   "grip"
+  ]
+ },
+ "cable_crunch": {
+  "setup": {
+   "en": "Set the pulley high and kneel facing the stack with the rope held beside your head. Start with hips fixed and torso upright, arms bent and elbows close to your head.",
+   "zh": "把滑轮调到高位，面向器械跪姿，双手握住绳索放在头部两侧。起始时髋部固定、躯干直立，手臂弯曲，肘部靠近头部。"
+  },
+  "steps": {
+   "en": [
+    "Keep hips still and brace your core.",
+    "Curl your ribs toward your hips, rounding the spine.",
+    "Pause at the bottom, then return slowly to upright."
+   ],
+   "zh": [
+    "保持髋部不动，核心收紧。",
+    "肋骨向髋部卷曲，脊柱逐节弯曲。",
+    "底部停顿一下，再缓慢回到直立。"
+   ]
+  },
+  "mistakes": [
+   {
+    "id": "hip_hinge",
+    "en": "Hinging at the hips instead of curling the spine.",
+    "zh": "用髋部折叠代替脊柱卷曲。",
+    "fix": {
+     "en": "Keep hips fixed and think of bringing ribs to hips.",
+     "zh": "固定髋部，想着把肋骨拉向髋部。"
+    }
+   },
+   {
+    "id": "pulling_with_arms",
+    "en": "Pulling the rope with the arms and shoulders.",
+    "zh": "用手臂和肩膀拉绳索。",
+    "fix": {
+     "en": "Keep elbows locked near your head and move only the torso.",
+     "zh": "肘部固定在头部两侧，只让躯干发力。"
+    }
+   },
+   {
+    "id": "fast_return",
+    "en": "Letting the weight pull you back up quickly.",
+    "zh": "被重量快速拉回直立。",
+    "fix": {
+     "en": "Return slowly and keep tension on the abs.",
+     "zh": "缓慢回放，保持腹部持续发力。"
+    }
+   }
+  ],
+  "target": [
+   "abs",
+   "obliques"
+  ],
+  "wrongFeel": [
+   {
+    "where": "lower_back",
+    "cause": {
+     "en": "Hinging at the hips or arching the back instead of rounding the spine.",
+     "zh": "髋部折叠或腰部反弓，而不是脊柱卷曲。"
+    },
+    "fix": {
+     "en": "Reduce the weight and curl the ribs toward the hips.",
+     "zh": "减轻重量，把肋骨向髋部卷曲。"
+    }
+   },
+   {
+    "where": "hip_flexors",
+    "cause": {
+     "en": "Using hip flexion to pull the torso down.",
+     "zh": "用屈髋把躯干拉下去。"
+    },
+    "fix": {
+     "en": "Keep hips fixed and focus on rounding the spine.",
+     "zh": "固定髋部，专注让脊柱弯曲。"
+    }
+   },
+   {
+    "where": "forearms",
+    "cause": {
+     "en": "Gripping the rope too hard and pulling with the arms.",
+     "zh": "握绳过紧，用手臂发力。"
+    },
+    "fix": {
+     "en": "Relax the grip and keep elbows near your head.",
+     "zh": "放松握力，肘部保持在头部两侧。"
+    }
+   }
+  ],
+  "breathing": {
+   "en": "Exhale as you curl down and inhale as you return to upright.",
+   "zh": "向下卷腹时呼气，回到直立时吸气。"
+  },
+  "tempo": [
+   3,
+   1,
+   1
+  ],
+  "settings": [
+   "cable_height",
+   "grip",
+   "stance"
+  ]
+ }
+}

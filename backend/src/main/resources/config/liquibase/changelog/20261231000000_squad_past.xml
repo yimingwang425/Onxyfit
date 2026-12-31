@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <!--
+        A user has one squad at a time. Disbanding it empties "partners" and adds a line to "past"; its group
+        chat is kept under a thread of its own, and the one-to-one chats simply go on.
+    -->
+    <changeSet id="20261231000000-1" author="fyp">
+        <addColumn tableName="squad">
+            <column name="past" type="${clobType}"/>
+            <column name="reacted_at" type="${datetimeType}"/>
+        </addColumn>
+    </changeSet>
+</databaseChangeLog>

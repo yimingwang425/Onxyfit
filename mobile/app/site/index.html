@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>OnyxFit</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="OnyxFit 提供完善的健身和饮食计划：练什么、用多重、吃什么。还可以叫上一两个 AI 搭子陪你练。 A complete training and meal plan: what to train, how heavy to go and what to eat.">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:title" content="OnyxFit">
+<meta property="og:description" content="OnyxFit 提供完善的健身和饮食计划：练什么、用多重、吃什么。还可以叫上一两个 AI 搭子陪你练。">
+<link rel="preload" href="/site/font/inter-tight.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" type="image/png" href="/assets/icons/icon-192x192.png">
+<link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
+<script>
+  // before the first paint, so that the other language never flashes
+  { let l = null; try { l = localStorage.getItem('lang'); } catch {}
+    document.documentElement.lang = (l || navigator.language || 'en').startsWith('zh') ? 'zh' : 'en'; }
+</script>
+<style>
+  @font-face { font-family: "Inter Tight"; src: url(/site/font/inter-tight.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
+  :root { color-scheme: light; --ink: #000; --ink2: #5e5e5e; --fill: #f3f3f3; --line: #e2e2e2; --out: cubic-bezier(.2, .8, .2, 1);
+    --cjk: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC";
+    --big: "Inter Tight", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, var(--cjk), sans-serif;
+    /* Paper: a still, faint grain on the walls behind the figures, never on the figures */
+    --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.1 -.42'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)' opacity='.13'/%3E%3C/svg%3E"); }
+  * { box-sizing: border-box; min-width: 0; }
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  html[lang=zh] [lang=en], html[lang=en] [lang=zh] { display: none !important; }
+  body { margin: 0; background: #fff; color: var(--ink); font: 17px/1.6 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", var(--cjk), sans-serif; overflow-x: clip; }
+  h1, h2, h3, p { margin: 0; text-wrap: pretty; }
+  h1, h2 { font-family: var(--big); font-weight: 800; text-wrap: balance; }
+  h1 { font-size: clamp(34px, 4.4vw, 66px); line-height: 1.12; letter-spacing: -.03em; }
+  h2 { font-size: clamp(34px, 5.2vw, 76px); line-height: 1.08; letter-spacing: -.03em; }
+  h3 { font-size: 21px; line-height: 1.35; font-weight: 700; }
+  [lang=zh] :is(h1, h2, .act h3, .wall) { word-break: keep-all; overflow-wrap: anywhere; } /* break at the commas, not inside a word */
+  img, svg { display: block; max-width: 100%; }
+  a { color: inherit; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  :focus-visible { outline: 3px solid #3E7BFA; outline-offset: 3px; }
+  .in { max-width: 1320px; margin: 0 auto; padding-inline: max(20px, env(safe-area-inset-left)); }
+  .band { padding-block: clamp(72px, 10vw, 152px); }
+  .black { background: #000; color: #fff; }
+
+  .note { display: none; background: #F2B84B; font-size: 15px; font-weight: 600; }
+  .note.on { display: block; }
+  .note .in { padding-block: 12px; }
+
+  header { position: sticky; top: 0; z-index: 9; background: #fff; transition: transform .45s var(--out); }
+  header.away:not(:focus-within) { transform: translateY(-101%); }
+  header .in { display: flex; align-items: center; gap: 12px; height: 64px; }
+  header img { width: 104px; margin-right: auto; }
+  .pill { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px; border: 0; border-radius: 22px; background: var(--fill); font-size: 15px; font-weight: 700; text-decoration: none; white-space: nowrap; transition: transform .25s var(--out); }
+  .pill:active { transform: scale(.96); }
+  .pill.dark { background: #000; color: #fff; }
+
+  /* ---- first screen: five faces that look back */
+  .hero { display: flex; flex-direction: column; height: calc(100svh - 64px); min-height: 480px; overflow: clip; }
+  .hero .in { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: 24px clamp(32px, 5vw, 80px); align-items: end; width: 100%; padding-block: clamp(20px, min(3vw, 4svh), 44px) 0; }
+  .hero p { font-size: 18px; line-height: 1.55; color: var(--ink2); }
+  .cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
+  .cta .pill { min-height: 54px; padding: 0 28px; border-radius: 27px; font-size: 17px; }
+  .hero .in { flex: none; }
+  /* The figures take what the window leaves under the words, up to 34.3 units of 1vw: 8 above the tallest wall for the heads, 26.3 of wall. */
+  .walls { flex: 0 1 34.3vw; min-height: 230px; margin-top: auto; container-type: size; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .wall { position: relative; display: block; --u: min(1vw, 100cqh / 34.3); margin-top: calc(var(--u) * (8 + var(--d))); background: var(--c); text-decoration: none; z-index: var(--z); clip-path: inset(-60% -20% 0 -20%); } /* hair may lean over the neighbour, shoulders may not */
+  .wall:focus-visible { outline-offset: -8px; outline-color: #000; }
+  .wall svg { position: absolute; top: calc(var(--u) * -6.2); left: calc(50% - var(--u) * 7.2); width: calc(var(--u) * 14.4); overflow: visible; }
+  .wall:nth-child(1) { --d: 2.6; } .wall:nth-child(2) { --d: 6.4; } .wall:nth-child(3) { --d: 0; } .wall:nth-child(4) { --d: 4.6; } .wall:nth-child(5) { --d: 7.6; } /* five heights, like people */
+  @keyframes rise { from { transform: translateY(102%); } }
+  .live .wall { animation: rise .9s var(--out) backwards; animation-delay: calc(var(--i) * 60ms); }
+
+  /* ---- words that light up as they pass */
+  .lit i { font-style: normal; }
+  .live .lit i { opacity: .16; }
+
+  /* ---- the app: one phone, four screens */
+  .shots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px; margin-top: 48px; }
+  .shots img { width: 100%; height: auto; border-radius: 24px; background: #fff; }
+  .shots h3 { margin-top: 20px; }
+  .shots p { margin-top: 6px; font-size: 16px; line-height: 1.5; color: #b9b9b9; }
+  .phone { display: none; }
+  .live #today { height: 480vh; }
+  .live #today .pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: radial-gradient(60% 60% at 70% 48%, #26282c, #000 75%); }
+  .live #today .in { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto 1fr auto; column-gap: 7vw; height: 100%; padding-block: clamp(48px, 9vh, 104px); perspective: 1500px; }
+  .live #today h2 { font-size: clamp(32px, 4.3vw, 64px); }
+  .live .shots { display: block; align-self: center; margin: 0; }
+  .live .shots > div { position: relative; padding: 10px 0 10px 26px; opacity: .38; transition: opacity .4s; }
+  .live .shots > div::before { content: ""; position: absolute; left: 0; top: 14px; bottom: 14px; width: 3px; border-radius: 2px; background: #fff; transform: scaleY(var(--p, 0)); transform-origin: top; }
+  .live .shots > div.on { opacity: 1; }
+  .live .shots h3 { margin: 0; font-size: clamp(20px, 2vw, 28px); }
+  .live .shots p { display: grid; grid-template-rows: 0fr; margin: 0; font-size: 17px; opacity: 0; transition: grid-template-rows .6s var(--out), opacity .4s; }
+  .live .shots p > span { overflow: hidden; }
+  .live .shots .on p { grid-template-rows: 1fr; opacity: 1; }
+  .live .phone { display: block; position: relative; grid-column: 2; grid-row: 1 / 4; place-self: center; height: min(82vh, 860px); height: min(82svh, 860px); aspect-ratio: 624 / 1322; padding: 1.1svh; border-radius: 6svh; background: #0c0c0d; box-shadow: inset 0 0 0 1.5px #5b5d63, inset 0 0 0 5px #1a1b1e, 0 60px 90px -20px #000; will-change: transform; }
+  .glass { position: relative; height: 100%; border-radius: 5svh; overflow: hidden; background: #fff; }
+  .glass div { position: absolute; inset: 0; will-change: transform; }
+  .glass img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+
+  .versus { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); margin-top: clamp(36px, 5vw, 72px); }
+  .versus > * { padding: clamp(16px, 2vw, 28px); border-bottom: 1px solid var(--line); font-size: clamp(16px, 1.5vw, 21px); line-height: 1.45; }
+  .versus > :nth-child(odd) { padding-left: 0; color: var(--ink2); }
+  .versus > :nth-child(even) { background: var(--fill); font-weight: 650; }
+  .versus .head { font-size: 15px; font-weight: 700; }
+  .versus .head:nth-child(even) { background: #000; color: #fff; }
+
+  /* ---- the squad: five full screens, each slides over the last; scrolling plays the act */
+  .meet { padding-bottom: clamp(56px, 8vw, 120px); }
+  .meet h2 { font-size: clamp(40px, 7.4vw, 112px); line-height: 1.03; }
+  .act { position: relative; height: 100vh; height: 100svh; min-height: 560px; overflow: hidden; background: var(--c); }
+  .act::before { content: ""; position: absolute; inset: 0; background: var(--grain); }
+  .act svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .act .says { position: absolute; left: max(20px, calc(50vw - 640px)); top: clamp(72px, 13vh, 140px); width: min(43vw, 620px); }
+  .act h3 { font: 800 clamp(29px, 4vw, 60px)/1.08 var(--big); letter-spacing: -.03em; text-wrap: balance; }
+  .act .says p { margin-top: 18px; max-width: 24em; font-size: 18px; line-height: 1.5; }
+  .live #acts { height: 720vh; }
+  .live #acts .pin { background: #000; position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+  .live .act { position: absolute; inset: 0; height: auto; min-height: 0; will-change: transform; }
+
+  .cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(28px, 4vw, 64px); }
+  .cols p { margin-top: 8px; }
+  .together { padding-bottom: 0; overflow: hidden; }
+  #crowd { width: 100%; height: clamp(380px, 42vw, 640px); margin-top: clamp(24px, 3vw, 48px); }
+  .calm { background: var(--fill); padding-bottom: 0; }
+  #peek { width: 100%; height: clamp(110px, 15vw, 230px); margin-top: clamp(48px, 7vw, 110px); }
+  .calm .cols { margin-top: clamp(36px, 5vw, 72px); }
+  .calm .cols p { color: var(--ink2); }
+
+  .get { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 48px; align-items: end; }
+  .stores { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 40px; }
+  .store { display: grid; min-width: 220px; padding: 14px 24px; border: 1.5px solid #fff; border-radius: 20px; color: #fff; text-decoration: none; }
+  .store b { font-size: 19px; }
+  .store span { font-size: 14px; color: #b9b9b9; }
+  .store[href] { background: #fff; color: #000; }
+  .store[href] span { color: var(--ink2); }
+  .qr { width: 188px; padding: 18px; border-radius: 24px; background: #fff; color: #000; text-align: center; font-size: 14px; line-height: 1.4; }
+  .qr img { width: 100%; margin-bottom: 12px; }
+
+  footer { padding-block: 32px calc(32px + env(safe-area-inset-bottom)); font-size: 14px; color: var(--ink2); }
+  footer .in { display: flex; flex-wrap: wrap; gap: 8px 24px; }
+  footer a { display: inline-block; padding-block: 6px; }
+  footer p { flex-basis: 100%; }
+
+  .live .up { opacity: 0; transform: translateY(36px); }
+  .live .up.seen { opacity: 1; transform: none; transition: opacity .7s, transform 1s var(--out); transition-delay: calc(var(--n, 0) * 90ms); }
+
+  @media (max-width: 860px) {
+    .hero .in, .cols, .get { grid-template-columns: minmax(0, 1fr); }
+    .hero .in { gap: 16px; }
+    .hero p { font-size: 16px; }
+    .hero .cta { margin-top: 16px; }
+    .hero .cta .pill { min-height: 50px; padding: 0 22px; font-size: 16px; }
+    .shots { display: flex; gap: 20px; margin-inline: -20px; padding-inline: 20px; overflow-x: auto; }
+    .shots > div { flex: 0 0 min(72vw, 300px); }
+    #crowd { height: 330px; }
+    .qr { display: none; }
+  }
+  @media (max-width: 860px) and (orientation: portrait) {
+    .hero { height: auto; min-height: calc(100svh - 64px); }
+    .wall svg { top: -8.4vw; left: 10%; width: 80%; }
+    .wall { margin-top: 0; } .wall:nth-child(2) { margin-top: 5vw; } /* the second row stands close to the first */
+    .walls { grid-template-columns: repeat(6, minmax(0, 1fr)); grid-template-rows: 1.25fr 1fr; flex: 1; container-type: normal; min-height: max(380px, min(98vw, 58svh)); margin-top: 18vw; }
+    .wall { grid-column: span 2; }
+    .wall:nth-child(-n+2) svg { top: -11.6vw; left: 14%; width: 72%; }
+    .wall:nth-child(-n+2) { grid-column: span 3; }
+    .live #today .in { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); padding-block: 36px 0; }
+    .live .shots { position: relative; height: 104px; margin-top: 18px; padding: 0; overflow: visible; }
+    .live .shots > div { position: absolute; inset: 0; padding: 0 0 0 16px; opacity: 0; }
+    .live .shots > div::before { top: 5px; bottom: 5px; }
+    .live .shots h3 { font-size: 21px; }
+    .live .shots p { font-size: 16px; grid-template-rows: 1fr; }
+    .live .phone { grid-column: 1; grid-row: 3; place-self: start center; height: max(68svh, 460px); margin-top: 20px; }
+    .act .says { inset: 0 20px; width: auto; }
+    .act h3 { position: absolute; left: 0; right: 0; top: clamp(36px, 7svh, 72px); }
+    .act .says p { position: absolute; left: 54%; right: 0; top: 72%; margin: 0; font-size: 17px; line-height: 1.45; }
+  }
+  @media (max-height: 520px) and (orientation: landscape) {
+    .live #today .in { padding-block: 22px; }
+    .live #today h2 { font-size: 27px; }
+    .live .shots > div { padding-block: 5px; }
+    .live .shots h3 { font-size: 17px; }
+    .live .shots p { font-size: 14px; line-height: 1.4; }
+    .live .phone { height: 90svh; }
+    .act { min-height: 0; }
+    .act .says { top: 26px; }
+    .act .says p { margin-top: 8px; font-size: 15px; }
+  }
+  @media (max-width: 480px) {
+    .versus > * { padding: 14px; }
+    header .in { gap: 8px; }
+    header .pill { padding: 0 14px; }
+    .hero .cta { gap: 10px; }
+    .hero .cta .pill { padding: 0 18px; font-size: 15px; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+<div class="note" id="moved" role="status"><div class="in">
+  <span lang="zh">网页版已停用，请使用手机 App。用原来的邮箱登录，记录都还在。</span><span lang="en">The web version is closed. Please use the phone app and sign in with the same email. Your records are all there.</span>
+  <a href="/account"><span lang="zh">管理账号</span><span lang="en">Manage account</span></a>
+</div></div>
+<div class="note" id="inapp" role="status"><div class="in"><span lang="zh">请在手机 App 里打开这个页面。</span><span lang="en">Please open this page in the phone app.</span></div></div>
+
+<header id="top"><div class="in">
+  <a href="/" style="margin-right:auto"><img src="/assets/img/onyxfit-logo.svg" width="104" height="29" alt="OnyxFit"></a>
+  <button class="pill" id="lang" type="button"><span lang="zh">English</span><span lang="en">中文</span></button>
+  <a class="pill dark" href="#get"><span lang="zh">下载 App</span><span lang="en">Get the app</span></a>
+</div></header>
+
+<main>
+<section class="hero">
+  <div class="in">
+    <h1><span lang="zh">每天的训练和饮食<br>都安排好了</span><span lang="en">Your training and meals, planned for every day</span></h1>
+    <div>
+      <p><span lang="zh">OnyxFit 提供完善的健身和饮食计划。练什么、用多重、吃什么，你只需要按照计划进行，也可以根据自己的安排进行调整。如果一个人练没意思，还可以叫上一两个 AI 搭子。</span><span lang="en">OnyxFit gives you a complete training and meal plan: what to train, how heavy to go and what to eat. Just follow it, or change it to fit your schedule. If training alone gets dull, bring an AI partner or two.</span></p>
+      <div class="cta">
+        <a class="pill dark" href="#get"><span lang="zh">下载 App</span><span lang="en">Get the app</span></a>
+        <a class="pill" href="#today"><span lang="zh">了解更多</span><span lang="en">Learn more</span></a>
+      </div>
+    </div>
+  </div>
+  <div class="walls" id="walls"></div>
+</section>
+
+<section class="black" id="today"><div class="pin"><div class="in band">
+  <h2><span lang="zh">手机应用</span><span lang="en">The mobile app</span></h2>
+  <div class="shots" id="shots"></div>
+  <div class="phone" id="phone" aria-hidden="true"><div class="glass" id="glass"></div></div>
+</div></div></section>
+
+<section class="band"><div class="in">
+  <h2 class="lit"><span lang="zh">和使用通用模型&#8203;有什么不同</span><span lang="en">How is it different from a general AI model?</span></h2>
+  <div class="versus" id="versus"></div>
+</div></section>
+
+<section id="squad">
+  <div class="in meet"><h2 class="lit"><span lang="zh">选择&nbsp;AI&nbsp;搭子&#8203;组成你的小队</span><span lang="en">Choose your AI partners and form a squad</span></h2></div>
+  <div id="acts"><div class="pin" id="pin"></div></div>
+  <div class="band together">
+    <div class="in cols">
+      <div class="up"><h3><span lang="zh">每个搭子都是 AI 角色</span><span lang="en">Every partner is an AI character</span></h3><p><span lang="zh">他们性格不同，会主动和你聊天，也会记得你们之间发生过的事。</span><span lang="en">They have different personalities, start conversations, and remember what has happened between you.</span></p></div>
+      <div class="up"><h3><span lang="zh">训练时不打扰你</span><span lang="en">Quiet while you train</span></h3><p><span lang="zh">到健身房后点“我到了”，搭子可能会发来消息。你也可以设置今天安静。</span><span lang="en">Tap “I’m here” at the gym and a partner may send you a message. You can also set them to quiet for the day.</span></p></div>
+      <div class="up"><h3><span lang="zh">训练内容以教练为准</span><span lang="en">The coach decides your training</span></h3><p><span lang="zh">动作、组数和重量都来自你的计划。搭子不会劝你加重量，也不会催你。</span><span lang="en">Exercises, sets and weights come from your plan. Partners will not push you to add weight or hurry.</span></p></div>
+    </div>
+    <svg id="crowd" aria-hidden="true"></svg>
+  </div>
+</section>
+
+<section class="band calm"><div class="in">
+  <h2 class="lit"><span lang="zh">数据和安全</span><span lang="en">Data and safety</span></h2>
+  <div class="cols">
+    <div><h3><span lang="zh">使用 AI 前需要你同意</span><span lang="en">AI is used only with your consent</span></h3><p><span lang="zh">你勾选同意后，数据才会发送给 AI 模型。不同意也可以使用训练计划和记录功能。</span><span lang="en">Your data is sent to an AI model only after you tick the box. Without consent, you can still use the training plan and log.</span></p></div>
+    <div><h3><span lang="zh">可以导出和删除数据</span><span lang="en">Export or delete your data</span></h3><p><span lang="zh">所有记录可以导出成一个文件，账号可以自行注销。</span><span lang="en">You can export all your records as one file and delete your account yourself.</span></p></div>
+    <div><h3><span lang="zh">特殊情况请先咨询医生</span><span lang="en">Ask a doctor first if needed</span></h3><p><span lang="zh">OnyxFit 不是医疗产品，只提供一般性健身建议。如果你怀孕、有慢性病、受伤，或有进食障碍史，请先咨询医生。小队只对 18 岁以上开放。</span><span lang="en">OnyxFit is not a medical product and gives general fitness advice only. If you are pregnant, injured, or have a chronic condition or a history of eating disorders, ask a doctor first. The squad is for adults only.</span></p></div>
+  </div>
+</div>
+  <svg id="peek" aria-hidden="true"></svg>
+</section>
+
+<section class="black band" id="get"><div class="in get">
+  <div>
+    <h2><span lang="zh">下载 OnyxFit</span><span lang="en">Download OnyxFit</span></h2>
+    <div class="stores" id="stores"></div>
+  </div>
+  <div class="qr"><img src="/site/img/qr.svg" width="152" height="152" alt="onyx-fit.app"><span lang="zh">扫码在手机上打开</span><span lang="en">Scan to open on your phone</span></div>
+</div></section>
+</main>
+
+<footer><div class="in">
+  <a href="/privacy"><span lang="zh">隐私政策</span><span lang="en">Privacy policy</span></a>
+  <a href="/terms"><span lang="zh">用户协议</span><span lang="en">Terms of use</span></a>
+  <a href="/account"><span lang="zh">账号管理与注销</span><span lang="en">Manage or delete your account</span></a>
+  <a id="icp" href="https://beian.miit.gov.cn/" rel="noopener" hidden></a>
+  <p>© 2026 OnyxFit</p>
+</div></footer>
+<script src="/site/site.js"></script>
+<script defer src="/_vercel/insights/script.js"></script>
+</body>
+</html>

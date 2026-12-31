@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <!--
+        The training squad: one row per user who has one, and what was said in its group and one-to-one
+        chats. Breaking the squad up deletes both, and so does deleting the account.
+    -->
+    <!-- When the user last tapped "I'm here" at the gym. The partners may write once a day after it. -->
+    <changeSet id="20261230000000-1" author="fyp">
+        <addColumn tableName="squad">
+            <column name="arrived_at" type="${datetimeType}"/>
+        </addColumn>
+    </changeSet>
+</databaseChangeLog>

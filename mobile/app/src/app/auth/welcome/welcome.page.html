@@ -1,23 +1,22 @@
 <ion-content [fullscreen]="true">
   <div class="safe-area-wrapper">
-    <div style="display:flex; justify-content:flex-start; align-items:flex-start; padding:0; margin:0;">
-      <img src="assets/img/onyxfit-logo.png" alt="OnyxFit" style="height:90px; width:auto; display:block; margin:0 0 0 -25px; padding:0;" />
-    </div>
+    <img class="logo" src="assets/img/onyxfit-logo.svg" alt="OnyxFit" />
 
     <div class="bottom-container">
       <div class="hero-text">
-        <h1>Shape<br>Your<br>Future</h1>
-        <p>Personalized workouts & meal plans driven by AI.</p>
+        <h1>{{ 'wel.l1' | t }}<br>{{ 'wel.l2' | t }}<br>{{ 'wel.l3' | t }}</h1>
+        <p>{{ 'wel.sub' | t }}</p>
       </div>
 
       <div class="actions">
         <ion-button expand="block" class="btn-primary" [routerLink]="['/auth/register-email']">
-          Get Started
+          {{ 'wel.start' | t }}
         </ion-button>
         
         <ion-button expand="block" fill="clear" class="btn-secondary" [routerLink]="['/auth/login-email']">
-          I have an account
+          {{ 'wel.have' | t }}
         </ion-button>
+        <p class="policy-link"><a [routerLink]="['/terms']">{{ 'legal.terms' | t }}</a> · <a [routerLink]="['/privacy']">{{ 'legal.privacy' | t }}</a></p>
       </div>
     </div>
 

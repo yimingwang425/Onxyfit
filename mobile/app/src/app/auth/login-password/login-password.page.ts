@@ -1,4 +1,5 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
+import { I18n, TPipe } from '../../i18n/i18n.service';
 import {
   IonHeader,
   IonToolbar,
@@ -26,11 +27,12 @@ import { eyeOutline, eyeOffOutline } from 'ionicons/icons';
 import { NavController, LoadingController, AlertController } from '@ionic/angular';
 
 import { PasswordResetService } from '../../services/password-reset'; 
+import { UserProfileService } from '../../services/user-profile';
 
 @Component({
   selector: 'app-login-password',
   standalone: true,
-  imports: [IonList, 
+  imports: [TPipe, IonList, 
     IonHeader, IonToolbar, IonTitle, IonContent, IonItem, IonLabel,
     IonInput, IonButton, IonSpinner, IonText, CommonModule, ReactiveFormsModule,
     IonBackButton, IonButtons, IonChip,
@@ -41,6 +43,7 @@ import { PasswordResetService } from '../../services/password-reset';
   styleUrls: ['./login-password.page.scss']
 })
 export class LoginPasswordPage implements OnInit {
+  readonly i18n = inject(I18n);
   
   form: FormGroup; 
   loading = false;
@@ -55,7 +58,8 @@ export class LoginPasswordPage implements OnInit {
     private navCtrl: NavController,
     private alertController: AlertController,
     private loadingCtrl: LoadingController,
-    private passwordResetService: PasswordResetService
+    private passwordResetService: PasswordResetService,
+    private profiles: UserProfileService
   ) {
     addIcons({ eyeOutline, eyeOffOutline });
     
@@ -111,14 +115,22 @@ export class LoginPasswordPage implements OnInit {
         this.loading = false;
         localStorage.setItem('registered_email', this.email as string);
         this.auth.tempLoginEmail = null; 
-        this.navCtrl.navigateRoot('/tabs/tab1', { replaceUrl: true });
+        // without a profile yet (registered but never set up), set it up first
+        this.profiles.getProfileData().subscribe({
+          next: (data: any) => {
+            const hasProfile = Array.isArray(data) && data.length > 0;
+            if (hasProfile) this.profiles.syncLocale();
+            this.navCtrl.navigateRoot(hasProfile ? '/tabs/tab1' : '/onboarding', { replaceUrl: true });
+          },
+          error: () => this.navCtrl.navigateRoot('/tabs/tab1', { replaceUrl: true }),
+        });
       },
       error: (err: any) => {
         this.loading = false;
         if (err.status === 401) {
-          this.error = 'Incorrect password. Please try again.';
+          this.error = this.i18n.t('auth.wrongPassword');
         } else {
-          this.error = 'Login failed. Please check your connection.';
+          this.error = this.i18n.t('auth.loginFailed');
         }
         console.error('Login failed:', err);
       }
@@ -144,7 +156,7 @@ export class LoginPasswordPage implements OnInit {
         this.router.navigate(['/auth/password-reset-verify']).then();
       },
       error: () => {
-        this.showAlert('Failed to send', 'Unable to send verification code. Please try again.');
+        this.showAlert(this.i18n.t('auth.sendFailedTitle'), this.i18n.t('auth.sendFailed'));
       }
     });
   }

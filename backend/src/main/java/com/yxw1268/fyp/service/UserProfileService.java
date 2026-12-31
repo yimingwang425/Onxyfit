@@ -39,6 +39,7 @@ public class UserProfileService {
     public UserProfileDTO save(UserProfileDTO userProfileDTO) {
         LOG.debug("Request to save UserProfile : {}", userProfileDTO);
         UserProfile userProfile = userProfileMapper.toEntity(userProfileDTO);
+        SafetyService.recordHealthConsent(userProfile, userProfileDTO.getHealthConsent());
         userProfile = userProfileRepository.save(userProfile);
         return userProfileMapper.toDto(userProfile);
     }
@@ -51,9 +52,35 @@ public class UserProfileService {
      */
     public UserProfileDTO update(UserProfileDTO userProfileDTO) {
         LOG.debug("Request to update UserProfile : {}", userProfileDTO);
-        UserProfile userProfile = userProfileMapper.toEntity(userProfileDTO);
-        userProfile = userProfileRepository.save(userProfile);
+        UserProfile updated = userProfileMapper.toEntity(userProfileDTO);
+        if (userProfileDTO.getId() != null) {
+            userProfileRepository.findById(userProfileDTO.getId()).ifPresent(existing -> keepTrainingSettings(existing, updated));
+        }
+        SafetyService.recordHealthConsent(updated, userProfileDTO.getHealthConsent());
+        UserProfile userProfile = userProfileRepository.save(updated);
         return userProfileMapper.toDto(userProfile);
+    }
+
+    /**
+     * The training settings and language are written by the app's own screens; an update of the
+     * rest of the profile that leaves them out keeps them rather than clearing them.
+     */
+    private static void keepTrainingSettings(UserProfile existing, UserProfile updated) {
+        if (updated.getTrainingDays() == null) updated.setTrainingDays(existing.getTrainingDays());
+        if (updated.getSessionMinutes() == null) updated.setSessionMinutes(existing.getSessionMinutes());
+        if (updated.getEquipment() == null) updated.setEquipment(existing.getEquipment());
+        if (updated.getExperience() == null) updated.setExperience(existing.getExperience());
+        if (updated.getInjuries() == null) updated.setInjuries(existing.getInjuries());
+        if (updated.getExerciseSwaps() == null) updated.setExerciseSwaps(existing.getExerciseSwaps());
+        if (updated.getExerciseSettings() == null) updated.setExerciseSettings(existing.getExerciseSettings());
+        if (updated.getUnitSystem() == null) updated.setUnitSystem(existing.getUnitSystem());
+        if (updated.getLocale() == null) updated.setLocale(existing.getLocale());
+        // never taken from a profile update: only SafetyService writes these
+        updated.setCareMode(existing.getCareMode());
+        updated.setHealthNoticeAt(existing.getHealthNoticeAt());
+        updated.setAiConsentAt(existing.getAiConsentAt());
+        updated.setHealthConsentAt(existing.getHealthConsentAt());
+        updated.setPrivacyVersion(existing.getPrivacyVersion());
     }
 
     /**

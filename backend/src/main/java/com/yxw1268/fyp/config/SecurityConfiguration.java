@@ -4,7 +4,11 @@ import static org.springframework.security.config.Customizer.withDefaults;
 import static org.springframework.security.web.util.matcher.AntPathRequestMatcher.antMatcher;
 
 import com.yxw1268.fyp.security.*;
+import com.yxw1268.fyp.service.agent.AgentTokenService;
+import com.yxw1268.fyp.web.filter.AgentTokenFilter;
 import com.yxw1268.fyp.web.filter.SpaWebFilter;
+import java.util.Optional;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.env.Environment;
@@ -19,6 +23,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.server.resource.web.BearerTokenAuthenticationEntryPoint;
 import org.springframework.security.oauth2.server.resource.web.access.BearerTokenAccessDeniedHandler;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.access.intercept.AuthorizationFilter;
 import org.springframework.security.web.authentication.www.BasicAuthenticationFilter;
 import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter;
 import org.springframework.security.web.servlet.util.matcher.MvcRequestMatcher;
@@ -34,9 +39,13 @@ public class SecurityConfiguration {
 
     private final JHipsterProperties jHipsterProperties;
 
-    public SecurityConfiguration(Environment env, JHipsterProperties jHipsterProperties) {
+    /** Optional so the security slices of the tests start without the database behind it. */
+    private final ObjectProvider<AgentTokenService> agentTokenService;
+
+    public SecurityConfiguration(Environment env, JHipsterProperties jHipsterProperties, ObjectProvider<AgentTokenService> agentTokenService) {
         this.env = env;
         this.jHipsterProperties = jHipsterProperties;
+        this.agentTokenService = agentTokenService;
     }
 
     @Bean
@@ -50,6 +59,10 @@ public class SecurityConfiguration {
             .cors(withDefaults())
             .csrf(csrf -> csrf.disable())
             .addFilterAfter(new SpaWebFilter(), BasicAuthenticationFilter.class)
+            .addFilterBefore(
+                new AgentTokenFilter(token -> Optional.ofNullable(agentTokenService.getIfAvailable()).flatMap(t -> t.authenticate(token))),
+                AuthorizationFilter.class
+            )
             .headers(headers ->
                 headers
                     .contentSecurityPolicy(csp -> csp.policyDirectives(jHipsterProperties.getSecurity().getContentSecurityPolicy()))
@@ -78,6 +91,8 @@ public class SecurityConfiguration {
                     .requestMatchers(mvc.pattern("/api/account/reset-password/init")).permitAll()
                     .requestMatchers(mvc.pattern("/api/account/reset-password/finish")).permitAll()
                     .requestMatchers(mvc.pattern(HttpMethod.GET, "/api/check-email/**")).permitAll()
+                    .requestMatchers(mvc.pattern(HttpMethod.POST, "/api/billing/revenuecat")).permitAll()
+                    .requestMatchers(mvc.pattern(HttpMethod.POST, "/api/review/reminder/off")).permitAll()
                     .requestMatchers(mvc.pattern("/api/admin/**")).hasAuthority(AuthoritiesConstants.ADMIN)
                     .requestMatchers(mvc.pattern("/api/**")).authenticated()
                     .requestMatchers(mvc.pattern("/v3/api-docs/**")).hasAuthority(AuthoritiesConstants.ADMIN)
@@ -93,7 +108,7 @@ public class SecurityConfiguration {
                     .authenticationEntryPoint(new BearerTokenAuthenticationEntryPoint())
                     .accessDeniedHandler(new BearerTokenAccessDeniedHandler())
             )
-            .oauth2ResourceServer(oauth2 -> oauth2.jwt(withDefaults()));
+            .oauth2ResourceServer(oauth2 -> oauth2.bearerTokenResolver(bearerTokenResolver()).jwt(withDefaults()));
         if (env.acceptsProfiles(Profiles.of(JHipsterConstants.SPRING_PROFILE_DEVELOPMENT))) {
             http.authorizeHttpRequests(authz -> authz.requestMatchers(antMatcher("/h2-console/**")).permitAll());
         }
@@ -103,5 +118,20 @@ public class SecurityConfiguration {
     @Bean
     MvcRequestMatcher.Builder mvc(HandlerMappingIntrospector introspector) {
         return new MvcRequestMatcher.Builder(introspector);
+    }
+
+    /**
+     * The usual bearer token, except on RevenueCat's webhook (its Authorization header is the shared
+     * secret set in RevenueCat's dashboard, checked by the endpoint) and on the MCP endpoint (a
+     * personal access token, checked by {@link AgentTokenFilter}).
+     */
+    static org.springframework.security.oauth2.server.resource.web.BearerTokenResolver bearerTokenResolver() {
+        org.springframework.security.oauth2.server.resource.web.DefaultBearerTokenResolver usual =
+            new org.springframework.security.oauth2.server.resource.web.DefaultBearerTokenResolver();
+        return request -> {
+            String uri = request.getRequestURI();
+            // RevenueCat's shared secret, and personal access tokens for the MCP endpoint (AgentTokenFilter)
+            return "/api/billing/revenuecat".equals(uri) || AgentTokenFilter.PATH.equals(uri) ? null : usual.resolve(request);
+        };
     }
 }

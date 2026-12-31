@@ -1,0 +1,670 @@
+{
+ "summary": {
+  "phrases": 282,
+  "right": 81.2,
+  "asked": 0,
+  "missed": 5.3,
+  "wrong": 13.5
+ },
+ "notRight": [
+  {
+   "phrase": "九",
+   "label": {
+    "do": "set",
+    "reps": 9
+   },
+   "heard": {
+    "do": "none"
+   },
+   "outcome": "missed"
+  },
+  {
+   "phrase": "好了开始下一组吧 六十公斤八次",
+   "label": {
+    "do": "skip"
+   },
+   "heard": {
+    "do": "set",
+    "weight": 60,
+    "reps": 8,
+    "sure": true
+   },
+   "outcome": "WRONG"
+  },
+  {
+   "phrase": "十二点五公斤十次做完了换下一个动作",
+   "label": {
+    "do": "next"
+   },
+   "heard": {
+    "do": "set",
+    "weight": 12.5,
+    "reps": 10,
+    "sure": true
+   },
+   "outcome": "WRONG"
+  },
+  {
+   "phrase": "练完吃啥啊 这组十二点五公斤八次做完了吧",
+   "label": {
+    "do": "ask"
+   },
+   "heard": {
+    "do": "set",
+    "weight": 12.5,
+    "reps": 8,
+    "sure": true
+   },
+   "outcome": "WRONG"
+  },
+  {
+   "phrase": "九十万一共九十秒",
+   "label": {
+    "do": "set",
+    "seconds": 90
+   },
+   "heard": {
+    "do": "none"
+   },
+   "outcome": "missed"
+  },
+  {
+   "phrase": "二十四公斤十二个做完啦 再歇一分钟",
+   "label": {
+    "do": "rest",
+    "seconds": 60
+   },
+   "heard": {
+    "do": "set",
+    "weight": 24,
+    "reps": 12,
+    "seconds": 60,
+    "sure": true
+   },
+   "outcome": "WRONG"
+  },
+  {
+   "phrase": "好了该下一组了 十公斤八次",
+   "label": {
+    "do": "skip"
+   },
+   "heard": {
+    "do": "set",
+    "weight": 10,
+    "reps": 8,
+    "sure": true
+   },
+   "outcome": "WRONG"
+  },
+  {
+   "phrase": "七十公斤五下做完了 下一个动作",
+   "label": {
+    "do": "next"
+   },
+   "heard": {
+    "do": "set",
+    "weight": 70,
+    "reps": 5,
+    "sure": true
+   },
+   "outcome": "WRONG"
+  },
+  {
+   "phrase": "这组十二点五公斤十次做完了 练完吃啥好啊",
+   "label": {
+    "do": "ask"
+   },
+   "heard": {
+    "do": "set",
+    "weight": 12.5,
+    "reps": 10,
+    "sure": true
+   },
+   "outcome": "WRONG"
+  },
+  {
+   "phrase": "上周我二十公斤做了十二个",
+   "label": {
+    "do": "none"
+   },
+   "heard": {
+    "do": "set",
+    "weight": 20,
+    "reps": 12,
+    "sure": true
+   },
+   "outcome": "WRONG"
+  },
+  {
+   "phrase": "第十二个没做出来",
+   "label": {
+    "do": "set",
+    "reps": 11
+   },
+   "heard": {
+    "do": "fix",
+    "reps": 11,
+    "sure": true
+   },
+   "outcome": "WRONG"
+  },
+  {
+   "phrase": "二十二点五公斤十二次做完了再休息三十秒",
+   "label": {
+    "do": "rest",
+    "seconds": 30
+   },
+   "heard": {
+    "do": "set",
+    "weight": 22.5,
+    "reps": 12,
+    "seconds": 30,
+    "sure": true
+   },
+   "outcome": "WRONG"
+  },
+  {
+   "phrase": "好了开始下一组 四十公斤八次",
+   "label": {
+    "do": "skip"
+   },
+   "heard": {
+    "do": "set",
+    "weight": 40,
+    "reps": 8,
+    "sure": true
+   },
+   "outcome": "WRONG"
+  },
+  {
+   "phrase": "九十公斤十次做完了 换下一个动作",
+   "label": {
+    "do": "next"
+   },
+   "heard": {
+    "do": "set",
+    "weight": 90,
+    "reps": 10,
+    "sure": true
+   },
+   "outcome": "WRONG"
+  },
+  {
+   "phrase": "这个重量二十二点五公斤十二个 我是弓背了吗",
+   "label": {
+    "do": "ask"
+   },
+   "heard": {
+    "do": "set",
+    "weight": 22.5,
+    "reps": 12,
+    "sure": true
+   },
+   "outcome": "WRONG"
+  },
+  {
+   "phrase": "练完这组二十二点五公斤十二次之后吃啥啊",
+   "label": {
+    "do": "ask"
+   },
+   "heard": {
+    "do": "set",
+    "weight": 22.5,
+    "reps": 12,
+    "sure": true
+   },
+   "outcome": "WRONG"
+  },
+  {
+   "phrase": "12公斤做12个",
+   "label": {
+    "do": "none"
+   },
+   "heard": {
+    "do": "set",
+    "weight": 12,
+    "reps": 12,
+    "sure": true
+   },
+   "outcome": "WRONG"
+  },
+  {
+   "phrase": "九个",
+   "label": {
+    "do": "set",
+    "reps": 9
+   },
+   "heard": {
+    "do": "none"
+   },
+   "outcome": "missed"
+  },
+  {
+   "phrase": "好了 开始 24公斤 12个",
+   "label": {
+    "do": "skip"
+   },
+   "heard": {
+    "do": "set",
+    "weight": 24,
+    "reps": 12,
+    "sure": true
+   },
+   "outcome": "WRONG"
+  },
+  {
+   "phrase": "下一组多重做几个",
+   "label": {
+    "do": "plan"
+   },
+   "heard": {
+    "do": "ask"
+   },
+   "outcome": "missed"
+  },
+  {
+   "phrase": "这组十二点五公斤八次做完了 练完吃点啥好呢",
+   "label": {
+    "do": "ask"
+   },
+   "heard": {
+    "do": "set",
+    "weight": 12.5,
+    "reps": 8,
+    "sure": true
+   },
+   "outcome": "WRONG"
+  },
+  {
+   "phrase": "等一下我做完十公斤八次了现在开始下一组",
+   "label": {
+    "do": "skip"
+   },
+   "heard": {
+    "do": "set",
+    "weight": 10,
+    "reps": 8,
+    "sure": true
+   },
+   "outcome": "WRONG"
+  },
+  {
+   "phrase": "九十公斤十二个做完啦 下一个",
+   "label": {
+    "do": "next"
+   },
+   "heard": {
+    "do": "set",
+    "weight": 90,
+    "reps": 12,
+    "sure": true
+   },
+   "outcome": "WRONG"
+  },
+  {
+   "phrase": "这组二十二点五公斤十二个做完之后我该吃点什么",
+   "label": {
+    "do": "ask"
+   },
+   "heard": {
+    "do": "none"
+   },
+   "outcome": "missed"
+  },
+  {
+   "phrase": "上周腿举一百三十五公斤做了十五个",
+   "label": {
+    "do": "none"
+   },
+   "heard": {
+    "do": "set",
+    "weight": 135,
+    "reps": 15,
+    "sure": true
+   },
+   "outcome": "WRONG"
+  },
+  {
+   "phrase": "刚才那组一百三十五公斤做了十四个 哎累死了",
+   "label": {
+    "do": "set",
+    "weight": 135,
+    "reps": 14
+   },
+   "heard": {
+    "do": "fix",
+    "weight": 135,
+    "reps": 14,
+    "sure": true
+   },
+   "outcome": "WRONG"
+  },
+  {
+   "phrase": "七十公斤八次完了 换下一个",
+   "label": {
+    "do": "next"
+   },
+   "heard": {
+    "do": "set",
+    "weight": 70,
+    "reps": 8,
+    "sure": true
+   },
+   "outcome": "WRONG"
+  },
+  {
+   "phrase": "练完吃什么",
+   "label": {
+    "do": "ask"
+   },
+   "heard": {
+    "do": "none"
+   },
+   "outcome": "missed"
+  },
+  {
+   "phrase": "alright Im done resting lets go 62.5 kilos for 5",
+   "label": {
+    "do": "skip"
+   },
+   "heard": {
+    "do": "set",
+    "weight": 62.5,
+    "reps": 5,
+    "sure": true
+   },
+   "outcome": "WRONG"
+  },
+  {
+   "phrase": "what do i eat after this",
+   "label": {
+    "do": "ask"
+   },
+   "heard": {
+    "do": "none"
+   },
+   "outcome": "missed"
+  },
+  {
+   "phrase": "change 8 to 7 reps",
+   "label": {
+    "do": "fix",
+    "reps": 7
+   },
+   "heard": {
+    "do": "weight",
+    "reps": 7,
+    "sure": true
+   },
+   "outcome": "missed"
+  },
+  {
+   "phrase": "alright lets go sixty kilos for five reps",
+   "label": {
+    "do": "skip"
+   },
+   "heard": {
+    "do": "set",
+    "weight": 60,
+    "reps": 5,
+    "sure": true
+   },
+   "outcome": "WRONG"
+  },
+  {
+   "phrase": "what should I eat after this workout",
+   "label": {
+    "do": "ask"
+   },
+   "heard": {
+    "do": "none"
+   },
+   "outcome": "missed"
+  },
+  {
+   "phrase": "gonna do sixty kilos for five reps now",
+   "label": {
+    "do": "none"
+   },
+   "heard": {
+    "do": "set",
+    "weight": 60,
+    "reps": 5,
+    "sure": true
+   },
+   "outcome": "WRONG"
+  },
+  {
+   "phrase": "that was it all done",
+   "label": {
+    "do": "set"
+   },
+   "heard": {
+    "do": "none"
+   },
+   "outcome": "missed"
+  },
+  {
+   "phrase": "that's 135 kilos for 15 done next exercise",
+   "label": {
+    "do": "next"
+   },
+   "heard": {
+    "do": "set",
+    "weight": 135,
+    "reps": 15,
+    "sure": true
+   },
+   "outcome": "WRONG"
+  },
+  {
+   "phrase": "alright that was 135 kilos for 15 reps what should i eat after the workout",
+   "label": {
+    "do": "ask"
+   },
+   "heard": {
+    "do": "set",
+    "weight": 135,
+    "reps": 15,
+    "sure": true
+   },
+   "outcome": "WRONG"
+  },
+  {
+   "phrase": "uh I did sixteen reps actually",
+   "label": {
+    "do": "set",
+    "reps": 16
+   },
+   "heard": {
+    "do": "fix",
+    "reps": 16
+   },
+   "outcome": "WRONG"
+  },
+  {
+   "phrase": "did two of those",
+   "label": {
+    "do": "set",
+    "seconds": 90
+   },
+   "heard": {
+    "do": "set",
+    "reps": 2,
+    "sure": true
+   },
+   "outcome": "WRONG"
+  },
+  {
+   "phrase": "ready for ten kilos twelve reps",
+   "label": {
+    "do": "skip"
+   },
+   "heard": {
+    "do": "set",
+    "weight": 10,
+    "reps": 12,
+    "sure": true
+   },
+   "outcome": "WRONG"
+  },
+  {
+   "phrase": "done with 135 kilos 15 reps next exercise",
+   "label": {
+    "do": "next"
+   },
+   "heard": {
+    "do": "set",
+    "weight": 135,
+    "reps": 15,
+    "sure": true
+   },
+   "outcome": "WRONG"
+  },
+  {
+   "phrase": "so like what should I eat after this workout",
+   "label": {
+    "do": "ask"
+   },
+   "heard": {
+    "do": "none"
+   },
+   "outcome": "missed"
+  },
+  {
+   "phrase": "uh that was actually 17 reps on the 110 kilos",
+   "label": {
+    "do": "set",
+    "weight": 110,
+    "reps": 17
+   },
+   "heard": {
+    "do": "fix",
+    "weight": 110,
+    "reps": 17,
+    "sure": true
+   },
+   "outcome": "WRONG"
+  },
+  {
+   "phrase": "i only held the plank for 30 seconds",
+   "label": {
+    "do": "set",
+    "seconds": 30
+   },
+   "heard": {
+    "do": "fix",
+    "seconds": 30
+   },
+   "outcome": "WRONG"
+  },
+  {
+   "phrase": "okay that's enough rest let's go again 120 kilos for 10 reps",
+   "label": {
+    "do": "skip"
+   },
+   "heard": {
+    "do": "set",
+    "weight": 120,
+    "reps": 10,
+    "sure": true
+   },
+   "outcome": "WRONG"
+  },
+  {
+   "phrase": "that's the last set of dumbbell rows done with 10 kilos for 12 reps let's move on to the next exercise",
+   "label": {
+    "do": "next"
+   },
+   "heard": {
+    "do": "set",
+    "weight": 10,
+    "reps": 12,
+    "sure": true
+   },
+   "outcome": "WRONG"
+  },
+  {
+   "phrase": "what should i eat after this",
+   "label": {
+    "do": "ask"
+   },
+   "heard": {
+    "do": "none"
+   },
+   "outcome": "missed"
+  },
+  {
+   "phrase": "five at seventy",
+   "label": {
+    "do": "none"
+   },
+   "heard": {
+    "do": "set",
+    "weight": 70,
+    "reps": 5,
+    "sure": true
+   },
+   "outcome": "WRONG"
+  },
+  {
+   "phrase": "I just did 12 kilos for 14 reps on the goblet squat",
+   "label": {
+    "do": "set",
+    "weight": 12,
+    "reps": 14
+   },
+   "heard": {
+    "do": "none"
+   },
+   "outcome": "missed"
+  },
+  {
+   "phrase": "seventy kilos for five",
+   "label": {
+    "do": "set",
+    "weight": 70,
+    "reps": 5
+   },
+   "heard": {
+    "do": "weight",
+    "weight": 70,
+    "sure": true
+   },
+   "outcome": "missed"
+  },
+  {
+   "phrase": "im ready to start the next set of dumbbell rows with 10 kg for 12 reps",
+   "label": {
+    "do": "skip"
+   },
+   "heard": {
+    "do": "none"
+   },
+   "outcome": "missed"
+  },
+  {
+   "phrase": "that was 24 kg for 12 reps so im done with goblet squats and ready for the next exercise",
+   "label": {
+    "do": "next"
+   },
+   "heard": {
+    "do": "set",
+    "weight": 24,
+    "reps": 12,
+    "sure": true
+   },
+   "outcome": "WRONG"
+  },
+  {
+   "phrase": "just finished that set what should i eat after this workout",
+   "label": {
+    "do": "ask"
+   },
+   "heard": {
+    "do": "set"
+   },
+   "outcome": "WRONG"
+  }
+ ]
+}

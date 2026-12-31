@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <!--
+        The health notice shown before first use, and the user's consent to their data being sent to
+        the AI model provider. care_mode only says the plan must not cut calories (pregnancy or an
+        eating disorder history); which of the two applies is never stored.
+    -->
+    <changeSet id="20261223000000-1" author="onyxfit">
+        <addColumn tableName="user_profile">
+            <column name="care_mode" type="boolean"/>
+            <column name="health_notice_at" type="${datetimeType}"/>
+            <column name="ai_consent_at" type="${datetimeType}"/>
+        </addColumn>
+    </changeSet>
+</databaseChangeLog>

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <!--
+        One row per user and week: what they chose to work on that week, and which of the
+        coach's notes explains a pattern in the week before. The review itself is worked out from the logs each time. Deleted with the account.
+    -->
+    <changeSet id="20261226000000-1" author="onyxfit">
+        <createTable tableName="weekly_review">
+            <column name="id" type="bigint">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="profile_id" type="bigint">
+                <constraints nullable="false"/>
+            </column>
+            <column name="week_start" type="date">
+                <constraints nullable="false"/>
+            </column>
+            <column name="focus_kind" type="varchar(16)"/>
+            <column name="focus_target" type="integer"/>
+            <column name="link_code" type="varchar(24)"/>
+            <column name="link_note_id" type="bigint"/>
+            <column name="link_key" type="varchar(64)"/>
+            <column name="asked_count" type="integer" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="${datetimeType}">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <addUniqueConstraint tableName="weekly_review" columnNames="profile_id, week_start" constraintName="ux_weekly_review__profile_week"/>
+        <addForeignKeyConstraint baseColumnNames="profile_id" baseTableName="weekly_review"
+                                 constraintName="fk_weekly_review__profile_id"
+                                 referencedColumnNames="id" referencedTableName="user_profile"
+                                 onDelete="CASCADE"/>
+    </changeSet>
+</databaseChangeLog>

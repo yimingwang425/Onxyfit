@@ -1,0 +1,290 @@
+{
+ "summary": {
+  "phrases": 282,
+  "right": 91.8,
+  "asked": 0.4,
+  "missed": 5.7,
+  "wrong": 2.1
+ },
+ "notRight": [
+  {
+   "phrase": "下一组还是十公斤做十次吗",
+   "label": {
+    "do": "plan"
+   },
+   "heard": {
+    "do": "ask"
+   },
+   "outcome": "missed"
+  },
+  {
+   "phrase": "九十万一共九十秒",
+   "label": {
+    "do": "set",
+    "seconds": 90
+   },
+   "heard": {
+    "do": "set",
+    "seconds": 90,
+    "sure": false
+   },
+   "outcome": "asked"
+  },
+  {
+   "phrase": "好了该下一组了 十公斤八次",
+   "label": {
+    "do": "skip"
+   },
+   "heard": {
+    "do": "weight",
+    "weight": 10,
+    "reps": 8
+   },
+   "outcome": "missed"
+  },
+  {
+   "phrase": "哎下一组还是十六公斤做十二个吗",
+   "label": {
+    "do": "plan"
+   },
+   "heard": {
+    "do": "ask"
+   },
+   "outcome": "missed"
+  },
+  {
+   "phrase": "哎我跟你说啊晚上吃饭我想点那个十二块五的套餐 好像是十二个饺子吧",
+   "label": {
+    "do": "none"
+   },
+   "heard": {
+    "do": "set",
+    "weight": 12,
+    "reps": 12,
+    "sure": false
+   },
+   "outcome": "missed"
+  },
+  {
+   "phrase": "第十二个没做出来",
+   "label": {
+    "do": "set",
+    "reps": 11
+   },
+   "heard": {
+    "do": "set",
+    "reps": 12,
+    "sure": true
+   },
+   "outcome": "WRONG"
+  },
+  {
+   "phrase": "12公斤做12个",
+   "label": {
+    "do": "none"
+   },
+   "heard": {
+    "do": "set",
+    "weight": 12,
+    "reps": 12,
+    "sure": true
+   },
+   "outcome": "WRONG"
+  },
+  {
+   "phrase": "刚跟同事说明天吃饭他非让我点五个菜",
+   "label": {
+    "do": "none"
+   },
+   "heard": {
+    "do": "set",
+    "reps": 5,
+    "sure": false
+   },
+   "outcome": "missed"
+  },
+  {
+   "phrase": "九十公斤十二个做完啦 下一个",
+   "label": {
+    "do": "next"
+   },
+   "heard": {
+    "do": "set",
+    "weight": 90,
+    "reps": 12,
+    "sure": false
+   },
+   "outcome": "missed"
+  },
+  {
+   "phrase": "下一组还是二十四公斤十二个吗",
+   "label": {
+    "do": "plan"
+   },
+   "heard": {
+    "do": "ask"
+   },
+   "outcome": "missed"
+  },
+  {
+   "phrase": "唉 我刚才只坚持了三十秒 没到四十五秒",
+   "label": {
+    "do": "set",
+    "seconds": 30
+   },
+   "heard": {
+    "do": "set",
+    "seconds": 45,
+    "sure": false
+   },
+   "outcome": "missed"
+  },
+  {
+   "phrase": "七十公斤八次完了 换下一个",
+   "label": {
+    "do": "next"
+   },
+   "heard": {
+    "do": "set",
+    "weight": 70,
+    "reps": 8,
+    "sure": false
+   },
+   "outcome": "missed"
+  },
+  {
+   "phrase": "哑铃划船这个重量十公斤做八次姿势对不对",
+   "label": {
+    "do": "ask"
+   },
+   "heard": {
+    "do": "fix",
+    "weight": 10,
+    "reps": 8,
+    "sure": true
+   },
+   "outcome": "WRONG"
+  },
+  {
+   "phrase": "晚上吃九十个饺子吧",
+   "label": {
+    "do": "none"
+   },
+   "heard": {
+    "do": "set",
+    "reps": 90,
+    "sure": false
+   },
+   "outcome": "missed"
+  },
+  {
+   "phrase": "make the next one ninety five kilos",
+   "label": {
+    "do": "weight",
+    "weight": 95
+   },
+   "heard": {
+    "do": "weight",
+    "weight": 195
+   },
+   "outcome": "missed"
+  },
+  {
+   "phrase": "that's the dumbbell rows done let's move to the next one",
+   "label": {
+    "do": "next"
+   },
+   "heard": {
+    "do": "set",
+    "sure": true
+   },
+   "outcome": "WRONG"
+  },
+  {
+   "phrase": "change 8 to 7 reps",
+   "label": {
+    "do": "fix",
+    "reps": 7
+   },
+   "heard": {
+    "do": "set",
+    "weight": 8,
+    "reps": 7,
+    "sure": false
+   },
+   "outcome": "missed"
+  },
+  {
+   "phrase": "did two of those",
+   "label": {
+    "do": "set",
+    "seconds": 90
+   },
+   "heard": {
+    "do": "set",
+    "seconds": 2,
+    "sure": false
+   },
+   "outcome": "missed"
+  },
+  {
+   "phrase": "I want the next set to be 18.5 kilograms instead of 16",
+   "label": {
+    "do": "weight",
+    "weight": 18.5
+   },
+   "heard": {
+    "do": "weight",
+    "weight": 18.5,
+    "reps": 16
+   },
+   "outcome": "missed"
+  },
+  {
+   "phrase": "what's the next set sixty two point five kilos and how many reps",
+   "label": {
+    "do": "plan"
+   },
+   "heard": {
+    "do": "weight",
+    "weight": 62.5
+   },
+   "outcome": "missed"
+  },
+  {
+   "phrase": "dinner at 5 though",
+   "label": {
+    "do": "none"
+   },
+   "heard": {
+    "do": "set",
+    "reps": 5,
+    "sure": true
+   },
+   "outcome": "WRONG"
+  },
+  {
+   "phrase": "row 12.5 kg how many reps",
+   "label": {
+    "do": "ask"
+   },
+   "heard": {
+    "do": "plan"
+   },
+   "outcome": "missed"
+  },
+  {
+   "phrase": "five at seventy",
+   "label": {
+    "do": "none"
+   },
+   "heard": {
+    "do": "set",
+    "weight": 70,
+    "reps": 5,
+    "sure": true
+   },
+   "outcome": "WRONG"
+  }
+ ]
+}

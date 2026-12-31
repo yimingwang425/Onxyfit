@@ -24,6 +24,16 @@ export const routes: Routes = [
           import('./tab3/tab3.page').then((m) => m.Tab3Page),
       },
       {
+        path: 'progress',
+        loadComponent: () =>
+          import('../progress/progress.page').then((m) => m.ProgressPage),
+      },
+      {
+        path: 'squad',
+        loadComponent: () =>
+          import('../squad/squad.page').then((m) => m.SquadPage),
+      },
+      {
         path: 'tab4',
         loadComponent: () =>
           import('./tab4/tab4.page').then((m) => m.Tab4Page),

@@ -1,0 +1,1582 @@
+{
+ "ran_at": "2026-12-22 09:12:23",
+ "git_commit": "66df889-dirty",
+ "summary": {
+  "mistakes": 70,
+  "dishes": 33,
+  "unusable": 0,
+  "hit_in_4": 0.5,
+  "ci": [
+   0.386,
+   0.614
+  ],
+  "hit_first": 0.214,
+  "most_missed_hit_in_4": 0.614,
+  "most_missed": [
+   "egg whites",
+   "fish",
+   "caesar salad",
+   "pork"
+  ],
+  "seconds_median": 1.02,
+  "seconds_p95": 1.28
+ },
+ "cases": [
+  {
+   "dish_id": "dish_1561574394",
+   "wrong": "garden salad",
+   "others": [
+    "olives",
+    "salad dressing"
+   ],
+   "missed": [
+    "caesar salad",
+    "arugula"
+   ],
+   "found": [
+    "greek salad",
+    "caesar salad",
+    "mixed greens",
+    "lettuce"
+   ],
+   "status": "ok",
+   "seconds": 1.0
+  },
+  {
+   "dish_id": "dish_1561574394",
+   "wrong": "olives",
+   "others": [
+    "garden salad",
+    "salad dressing"
+   ],
+   "missed": [
+    "caesar salad",
+    "arugula"
+   ],
+   "found": [
+    "blackberries",
+    "blueberries",
+    "grapes",
+    "raisins"
+   ],
+   "status": "ok",
+   "seconds": 0.98
+  },
+  {
+   "dish_id": "dish_1560368464",
+   "wrong": "chicken breast",
+   "others": [
+    "cucumbers"
+   ],
+   "missed": [
+    "honeydew melons",
+    "pork"
+   ],
+   "found": [
+    "pork chops",
+    "turkey breast",
+    "roast pork",
+    "chicken thighs"
+   ],
+   "status": "ok",
+   "seconds": 1.01
+  },
+  {
+   "dish_id": "dish_1560368464",
+   "wrong": "cucumbers",
+   "others": [
+    "chicken breast"
+   ],
+   "missed": [
+    "honeydew melons",
+    "pork"
+   ],
+   "found": [
+    "zucchini",
+    "squash",
+    "chayote squash",
+    "green beans"
+   ],
+   "status": "ok",
+   "seconds": 1.0
+  },
+  {
+   "dish_id": "dish_1565811139",
+   "wrong": "feta cheese",
+   "others": [
+    "spinach (raw)",
+    "broccoli",
+    "carrot",
+    "chicken breast"
+   ],
+   "missed": [
+    "goat cheese",
+    "olive oil"
+   ],
+   "found": [
+    "cottage cheese",
+    "goat cheese",
+    "parmesan cheese",
+    "mozzarella cheese"
+   ],
+   "status": "ok",
+   "seconds": 0.92
+  },
+  {
+   "dish_id": "dish_1563551164",
+   "wrong": "scrambled eggs",
+   "others": [
+    "toast",
+    "cream cheese",
+    "roasted potatoes"
+   ],
+   "missed": [
+    "egg whites",
+    "sweet potato",
+    "bagels"
+   ],
+   "found": [
+    "egg whites",
+    "cottage cheese",
+    "mashed potatoes",
+    "cauliflower"
+   ],
+   "status": "ok",
+   "seconds": 0.99
+  },
+  {
+   "dish_id": "dish_1563551164",
+   "wrong": "toast",
+   "others": [
+    "scrambled eggs",
+    "cream cheese",
+    "roasted potatoes"
+   ],
+   "missed": [
+    "egg whites",
+    "sweet potato",
+    "bagels"
+   ],
+   "found": [
+    "bagels",
+    "english muffins",
+    "buns",
+    "rolls"
+   ],
+   "status": "ok",
+   "seconds": 0.98
+  },
+  {
+   "dish_id": "dish_1563551164",
+   "wrong": "roasted potatoes",
+   "others": [
+    "scrambled eggs",
+    "toast",
+    "cream cheese"
+   ],
+   "missed": [
+    "egg whites",
+    "sweet potato",
+    "bagels"
+   ],
+   "found": [
+    "hash browns",
+    "sweet potato",
+    "potatoes",
+    "red potatoes"
+   ],
+   "status": "ok",
+   "seconds": 1.23
+  },
+  {
+   "dish_id": "dish_1560801041",
+   "wrong": "quinoa",
+   "others": [
+    "cauliflower",
+    "mixed greens",
+    "grilled chicken",
+    "roasted potatoes",
+    "beets",
+    "salad dressing"
+   ],
+   "missed": [
+    "bulgur",
+    "pork",
+    "kale",
+    "chicken breast"
+   ],
+   "found": [
+    "brown rice",
+    "couscous",
+    "bulgur",
+    "barley"
+   ],
+   "status": "ok",
+   "seconds": 1.05
+  },
+  {
+   "dish_id": "dish_1560801041",
+   "wrong": "mixed greens",
+   "others": [
+    "quinoa",
+    "cauliflower",
+    "grilled chicken",
+    "roasted potatoes",
+    "beets",
+    "salad dressing"
+   ],
+   "missed": [
+    "bulgur",
+    "pork",
+    "kale",
+    "chicken breast"
+   ],
+   "found": [
+    "spinach (raw)",
+    "arugula",
+    "chard",
+    "kale"
+   ],
+   "status": "ok",
+   "seconds": 1.15
+  },
+  {
+   "dish_id": "dish_1560801041",
+   "wrong": "grilled chicken",
+   "others": [
+    "quinoa",
+    "cauliflower",
+    "mixed greens",
+    "roasted potatoes",
+    "beets",
+    "salad dressing"
+   ],
+   "missed": [
+    "bulgur",
+    "pork",
+    "kale",
+    "chicken breast"
+   ],
+   "found": [
+    "chicken breast",
+    "chicken thighs",
+    "chicken",
+    "roast chicken"
+   ],
+   "status": "ok",
+   "seconds": 1.28
+  },
+  {
+   "dish_id": "dish_1560801041",
+   "wrong": "roasted potatoes",
+   "others": [
+    "quinoa",
+    "cauliflower",
+    "mixed greens",
+    "grilled chicken",
+    "beets",
+    "salad dressing"
+   ],
+   "missed": [
+    "bulgur",
+    "pork",
+    "kale",
+    "chicken breast"
+   ],
+   "found": [
+    "mashed potatoes",
+    "potato salad",
+    "hash browns",
+    "french fries"
+   ],
+   "status": "ok",
+   "seconds": 0.96
+  },
+  {
+   "dish_id": "dish_1560801041",
+   "wrong": "beets",
+   "others": [
+    "quinoa",
+    "cauliflower",
+    "mixed greens",
+    "grilled chicken",
+    "roasted potatoes",
+    "salad dressing"
+   ],
+   "missed": [
+    "bulgur",
+    "pork",
+    "kale",
+    "chicken breast"
+   ],
+   "found": [
+    "mushroom",
+    "eggplant",
+    "squid",
+    "seaweed"
+   ],
+   "status": "ok",
+   "seconds": 0.99
+  },
+  {
+   "dish_id": "dish_1558718906",
+   "wrong": "carrot",
+   "others": [
+    "corn on the cob",
+    "almonds",
+    "cauliflower"
+   ],
+   "missed": [
+    "cantaloupe"
+   ],
+   "found": [
+    "sweet potato",
+    "cantaloupe",
+    "mangos",
+    "papayas"
+   ],
+   "status": "ok",
+   "seconds": 0.96
+  },
+  {
+   "dish_id": "dish_1564588859",
+   "wrong": "scrambled eggs",
+   "others": [
+    "chia pudding",
+    "peach",
+    "blueberries"
+   ],
+   "missed": [
+    "egg whites",
+    "milk",
+    "greek yogurt"
+   ],
+   "found": [
+    "egg whites",
+    "eggs",
+    "hard boiled eggs",
+    "omelets"
+   ],
+   "status": "ok",
+   "seconds": 0.97
+  },
+  {
+   "dish_id": "dish_1564588859",
+   "wrong": "chia pudding",
+   "others": [
+    "scrambled eggs",
+    "peach",
+    "blueberries"
+   ],
+   "missed": [
+    "egg whites",
+    "milk",
+    "greek yogurt"
+   ],
+   "found": [
+    "oatmeal",
+    "cottage cheese",
+    "greek yogurt",
+    "quinoa"
+   ],
+   "status": "ok",
+   "seconds": 1.22
+  },
+  {
+   "dish_id": "dish_1564588859",
+   "wrong": "peach",
+   "others": [
+    "scrambled eggs",
+    "chia pudding",
+    "blueberries"
+   ],
+   "missed": [
+    "egg whites",
+    "milk",
+    "greek yogurt"
+   ],
+   "found": [
+    "mangos",
+    "nectarines",
+    "apricots",
+    "cantaloupe"
+   ],
+   "status": "ok",
+   "seconds": 1.07
+  },
+  {
+   "dish_id": "dish_1563984167",
+   "wrong": "scrambled eggs",
+   "others": [
+    "cantaloupe"
+   ],
+   "missed": [
+    "egg whites"
+   ],
+   "found": [
+    "egg whites",
+    "eggs",
+    "tofu",
+    "cottage cheese"
+   ],
+   "status": "ok",
+   "seconds": 1.09
+  },
+  {
+   "dish_id": "dish_1566850099",
+   "wrong": "broccoli",
+   "others": [
+    "mixed greens",
+    "salad dressing"
+   ],
+   "missed": [
+    "lettuce"
+   ],
+   "found": [
+    "asparagus",
+    "green beans",
+    "zucchini",
+    "cucumbers"
+   ],
+   "status": "ok",
+   "seconds": 1.16
+  },
+  {
+   "dish_id": "dish_1564689078",
+   "wrong": "spinach (cooked)",
+   "others": [
+    "blueberries"
+   ],
+   "missed": [
+    "spinach (raw)"
+   ],
+   "found": [
+    "spinach (raw)",
+    "kale",
+    "chard",
+    "collards"
+   ],
+   "status": "ok",
+   "seconds": 0.85
+  },
+  {
+   "dish_id": "dish_1564687090",
+   "wrong": "roasted vegetables with tomato sauce",
+   "others": [
+    "steak",
+    "green beans",
+    "quinoa",
+    "cheese"
+   ],
+   "missed": [
+    "wheat berry",
+    "fish",
+    "ketchup",
+    "white rice"
+   ],
+   "found": [
+    "eggplant",
+    "zucchini",
+    "mushroom",
+    "bell peppers"
+   ],
+   "status": "ok",
+   "seconds": 0.85
+  },
+  {
+   "dish_id": "dish_1564687090",
+   "wrong": "quinoa",
+   "others": [
+    "steak",
+    "green beans",
+    "roasted vegetables with tomato sauce",
+    "cheese"
+   ],
+   "missed": [
+    "wheat berry",
+    "fish",
+    "ketchup",
+    "white rice"
+   ],
+   "found": [
+    "brown rice",
+    "couscous",
+    "bulgur",
+    "lentils"
+   ],
+   "status": "ok",
+   "seconds": 0.88
+  },
+  {
+   "dish_id": "dish_1564687090",
+   "wrong": "cheese",
+   "others": [
+    "steak",
+    "green beans",
+    "roasted vegetables with tomato sauce",
+    "quinoa"
+   ],
+   "missed": [
+    "wheat berry",
+    "fish",
+    "ketchup",
+    "white rice"
+   ],
+   "found": [
+    "eggplant",
+    "zucchini",
+    "mushroom",
+    "squash"
+   ],
+   "status": "ok",
+   "seconds": 1.08
+  },
+  {
+   "dish_id": "dish_1565986702",
+   "wrong": "spinach (raw)",
+   "others": [
+    "fish",
+    "chickpeas",
+    "bell peppers",
+    "oil"
+   ],
+   "missed": [
+    "wheat berry"
+   ],
+   "found": [
+    "arugula",
+    "mixed greens",
+    "lettuce",
+    "kale"
+   ],
+   "status": "ok",
+   "seconds": 0.89
+  },
+  {
+   "dish_id": "dish_1565986702",
+   "wrong": "chickpeas",
+   "others": [
+    "fish",
+    "spinach (raw)",
+    "bell peppers",
+    "oil"
+   ],
+   "missed": [
+    "wheat berry"
+   ],
+   "found": [
+    "lentils",
+    "brown rice",
+    "quinoa",
+    "bulgur"
+   ],
+   "status": "ok",
+   "seconds": 1.06
+  },
+  {
+   "dish_id": "dish_1561739265",
+   "wrong": "cauliflower",
+   "others": [
+    "white rice",
+    "broccoli",
+    "sweet potato",
+    "blackberries",
+    "raspberries",
+    "blueberries",
+    "meat"
+   ],
+   "missed": [
+    "egg whites",
+    "hash browns"
+   ],
+   "found": [
+    "egg whites",
+    "chicken breast",
+    "tofu",
+    "fish"
+   ],
+   "status": "ok",
+   "seconds": 1.24
+  },
+  {
+   "dish_id": "dish_1561739265",
+   "wrong": "white rice",
+   "others": [
+    "cauliflower",
+    "broccoli",
+    "sweet potato",
+    "blackberries",
+    "raspberries",
+    "blueberries",
+    "meat"
+   ],
+   "missed": [
+    "egg whites",
+    "hash browns"
+   ],
+   "found": [
+    "mashed potatoes",
+    "cottage cheese",
+    "feta cheese",
+    "chicken breast"
+   ],
+   "status": "ok",
+   "seconds": 1.07
+  },
+  {
+   "dish_id": "dish_1561739265",
+   "wrong": "meat",
+   "others": [
+    "cauliflower",
+    "white rice",
+    "broccoli",
+    "sweet potato",
+    "blackberries",
+    "raspberries",
+    "blueberries"
+   ],
+   "missed": [
+    "egg whites",
+    "hash browns"
+   ],
+   "found": [
+    "tofu",
+    "chicken breast",
+    "cheese",
+    "eggs"
+   ],
+   "status": "ok",
+   "seconds": 1.07
+  },
+  {
+   "dish_id": "dish_1563984296",
+   "wrong": "white rice",
+   "others": [
+    "pasta sauce",
+    "cantaloupe",
+    "pineapple",
+    "roasted potatoes",
+    "cheese"
+   ],
+   "missed": [
+    "egg whites",
+    "salsa",
+    "sweet potato"
+   ],
+   "found": [
+    "mashed potatoes",
+    "cauliflower",
+    "cottage cheese",
+    "scrambled eggs"
+   ],
+   "status": "ok",
+   "seconds": 1.15
+  },
+  {
+   "dish_id": "dish_1563984296",
+   "wrong": "pasta sauce",
+   "others": [
+    "white rice",
+    "cantaloupe",
+    "pineapple",
+    "roasted potatoes",
+    "cheese"
+   ],
+   "missed": [
+    "egg whites",
+    "salsa",
+    "sweet potato"
+   ],
+   "found": [
+    "chili",
+    "baked beans",
+    "salsa",
+    "refried beans"
+   ],
+   "status": "ok",
+   "seconds": 1.34
+  },
+  {
+   "dish_id": "dish_1563984296",
+   "wrong": "roasted potatoes",
+   "others": [
+    "white rice",
+    "pasta sauce",
+    "cantaloupe",
+    "pineapple",
+    "cheese"
+   ],
+   "missed": [
+    "egg whites",
+    "salsa",
+    "sweet potato"
+   ],
+   "found": [
+    "squash",
+    "sweet potato",
+    "zucchini",
+    "eggplant"
+   ],
+   "status": "ok",
+   "seconds": 1.06
+  },
+  {
+   "dish_id": "dish_1563984296",
+   "wrong": "cheese",
+   "others": [
+    "white rice",
+    "pasta sauce",
+    "cantaloupe",
+    "pineapple",
+    "roasted potatoes"
+   ],
+   "missed": [
+    "egg whites",
+    "salsa",
+    "sweet potato"
+   ],
+   "found": [
+    "egg whites",
+    "scrambled eggs",
+    "eggs",
+    "tofu"
+   ],
+   "status": "ok",
+   "seconds": 0.9
+  },
+  {
+   "dish_id": "dish_1560801829",
+   "wrong": "roasted potatoes",
+   "others": [
+    "pepperoni pizza",
+    "cauliflower",
+    "eggplant"
+   ],
+   "missed": [
+    "squash"
+   ],
+   "found": [
+    "squash",
+    "sweet potato",
+    "pumpkins",
+    "carrot"
+   ],
+   "status": "ok",
+   "seconds": 1.01
+  },
+  {
+   "dish_id": "dish_1562099076",
+   "wrong": "flatbread",
+   "others": [
+    "carrot"
+   ],
+   "missed": [
+    "cheese pizza"
+   ],
+   "found": [
+    "naan",
+    "pita bread",
+    "focaccia",
+    "tortilla"
+   ],
+   "status": "ok",
+   "seconds": 0.86
+  },
+  {
+   "dish_id": "dish_1563478751",
+   "wrong": "broccoli",
+   "others": [
+    "pasta",
+    "beef",
+    "oil"
+   ],
+   "missed": [
+    "mushroom",
+    "spinach (raw)",
+    "onions"
+   ],
+   "found": [
+    "spinach (cooked)",
+    "kale",
+    "chard",
+    "collards"
+   ],
+   "status": "ok",
+   "seconds": 0.87
+  },
+  {
+   "dish_id": "dish_1561662216",
+   "wrong": "mushroom",
+   "others": [
+    "brown rice",
+    "roast chicken",
+    "lettuce",
+    "bell peppers",
+    "oil"
+   ],
+   "missed": [
+    "pork",
+    "mixed greens"
+   ],
+   "found": [
+    "eggplant",
+    "zucchini",
+    "squash",
+    "steak"
+   ],
+   "status": "ok",
+   "seconds": 0.92
+  },
+  {
+   "dish_id": "dish_1561662216",
+   "wrong": "roast chicken",
+   "others": [
+    "brown rice",
+    "mushroom",
+    "lettuce",
+    "bell peppers",
+    "oil"
+   ],
+   "missed": [
+    "pork",
+    "mixed greens"
+   ],
+   "found": [
+    "sausage",
+    "beef",
+    "pork",
+    "steak"
+   ],
+   "status": "ok",
+   "seconds": 0.91
+  },
+  {
+   "dish_id": "dish_1561662216",
+   "wrong": "lettuce",
+   "others": [
+    "brown rice",
+    "mushroom",
+    "roast chicken",
+    "bell peppers",
+    "oil"
+   ],
+   "missed": [
+    "pork",
+    "mixed greens"
+   ],
+   "found": [
+    "spinach (cooked)",
+    "kale",
+    "chard",
+    "mixed greens"
+   ],
+   "status": "ok",
+   "seconds": 1.27
+  },
+  {
+   "dish_id": "dish_1561662926",
+   "wrong": "tomatoes",
+   "others": [
+    "grilled chicken",
+    "mixed greens",
+    "corn",
+    "salad dressing"
+   ],
+   "missed": [
+    "chard"
+   ],
+   "found": [
+    "carrot",
+    "bell peppers",
+    "sweet potato",
+    "squash"
+   ],
+   "status": "ok",
+   "seconds": 1.11
+  },
+  {
+   "dish_id": "dish_1567785778",
+   "wrong": "oatmeal",
+   "others": [
+    "pineapple",
+    "strawberries",
+    "blueberries",
+    "mixed greens",
+    "cucumbers",
+    "carrot"
+   ],
+   "missed": [
+    "milk",
+    "greek yogurt",
+    "sweet potato"
+   ],
+   "found": [
+    "granola",
+    "muesli",
+    "cereal",
+    "brown rice"
+   ],
+   "status": "ok",
+   "seconds": 1.02
+  },
+  {
+   "dish_id": "dish_1567785778",
+   "wrong": "mixed greens",
+   "others": [
+    "oatmeal",
+    "pineapple",
+    "strawberries",
+    "blueberries",
+    "cucumbers",
+    "carrot"
+   ],
+   "missed": [
+    "milk",
+    "greek yogurt",
+    "sweet potato"
+   ],
+   "found": [
+    "spinach (raw)",
+    "lettuce",
+    "arugula",
+    "kale"
+   ],
+   "status": "ok",
+   "seconds": 0.97
+  },
+  {
+   "dish_id": "dish_1567785778",
+   "wrong": "carrot",
+   "others": [
+    "oatmeal",
+    "pineapple",
+    "strawberries",
+    "blueberries",
+    "mixed greens",
+    "cucumbers"
+   ],
+   "missed": [
+    "milk",
+    "greek yogurt",
+    "sweet potato"
+   ],
+   "found": [
+    "sweet potato",
+    "squash",
+    "potatoes",
+    "roasted potatoes"
+   ],
+   "status": "ok",
+   "seconds": 0.99
+  },
+  {
+   "dish_id": "dish_1560367904",
+   "wrong": "chicken",
+   "others": [
+    "barbecue sauce",
+    "green onions"
+   ],
+   "missed": [
+    "fish"
+   ],
+   "found": [
+    "pork chops",
+    "steak",
+    "pork",
+    "beef"
+   ],
+   "status": "ok",
+   "seconds": 0.9
+  },
+  {
+   "dish_id": "dish_1560526530",
+   "wrong": "steak",
+   "others": [
+    "mixed greens",
+    "tomatoes",
+    "roasted potatoes",
+    "pineapple",
+    "salad dressing"
+   ],
+   "missed": [
+    "berries",
+    "spinach (raw)",
+    "sausage"
+   ],
+   "found": [
+    "beef",
+    "brisket",
+    "roast beef",
+    "pork"
+   ],
+   "status": "ok",
+   "seconds": 1.14
+  },
+  {
+   "dish_id": "dish_1560526530",
+   "wrong": "mixed greens",
+   "others": [
+    "steak",
+    "tomatoes",
+    "roasted potatoes",
+    "pineapple",
+    "salad dressing"
+   ],
+   "missed": [
+    "berries",
+    "spinach (raw)",
+    "sausage"
+   ],
+   "found": [
+    "spinach (raw)",
+    "arugula",
+    "lettuce",
+    "kale"
+   ],
+   "status": "ok",
+   "seconds": 1.01
+  },
+  {
+   "dish_id": "dish_1562617703",
+   "wrong": "ice creams",
+   "others": [],
+   "missed": [
+    "frozen yogurt"
+   ],
+   "found": [
+    "soft serve ice creams",
+    "frozen yogurt",
+    "sorbet",
+    "sherbet"
+   ],
+   "status": "ok",
+   "seconds": 0.95
+  },
+  {
+   "dish_id": "dish_1565896745",
+   "wrong": "beets",
+   "others": [
+    "arugula",
+    "steak",
+    "salsa"
+   ],
+   "missed": [
+    "chard",
+    "kale",
+    "wheat berry"
+   ],
+   "found": [
+    "radishes",
+    "carrot",
+    "tomatoes",
+    "bell peppers"
+   ],
+   "status": "ok",
+   "seconds": 1.35
+  },
+  {
+   "dish_id": "dish_1565896745",
+   "wrong": "salsa",
+   "others": [
+    "arugula",
+    "beets",
+    "steak"
+   ],
+   "missed": [
+    "chard",
+    "kale",
+    "wheat berry"
+   ],
+   "found": [
+    "tomatoes",
+    "pasta sauce",
+    "pizza sauce",
+    "chutney"
+   ],
+   "status": "ok",
+   "seconds": 1.06
+  },
+  {
+   "dish_id": "dish_1560444967",
+   "wrong": "spinach (cooked)",
+   "others": [
+    "scrambled eggs",
+    "pineapple",
+    "watermelon",
+    "honeydew melons",
+    "carrot",
+    "tomatoes",
+    "zucchini",
+    "cooked orange vegetable"
+   ],
+   "missed": [
+    "yam"
+   ],
+   "found": [
+    "bell peppers",
+    "green beans",
+    "asparagus",
+    "broccoli"
+   ],
+   "status": "ok",
+   "seconds": 1.28
+  },
+  {
+   "dish_id": "dish_1560444967",
+   "wrong": "carrot",
+   "others": [
+    "scrambled eggs",
+    "pineapple",
+    "watermelon",
+    "honeydew melons",
+    "spinach (cooked)",
+    "tomatoes",
+    "zucchini",
+    "cooked orange vegetable"
+   ],
+   "missed": [
+    "yam"
+   ],
+   "found": [
+    "sweet potato",
+    "yam",
+    "squash",
+    "bell peppers"
+   ],
+   "status": "ok",
+   "seconds": 1.21
+  },
+  {
+   "dish_id": "dish_1560444967",
+   "wrong": "tomatoes",
+   "others": [
+    "scrambled eggs",
+    "pineapple",
+    "watermelon",
+    "honeydew melons",
+    "spinach (cooked)",
+    "carrot",
+    "zucchini",
+    "cooked orange vegetable"
+   ],
+   "missed": [
+    "yam"
+   ],
+   "found": [
+    "strawberries",
+    "papayas",
+    "cantaloupe",
+    "grapefruits"
+   ],
+   "status": "ok",
+   "seconds": 1.11
+  },
+  {
+   "dish_id": "dish_1560444967",
+   "wrong": "zucchini",
+   "others": [
+    "scrambled eggs",
+    "pineapple",
+    "watermelon",
+    "honeydew melons",
+    "spinach (cooked)",
+    "carrot",
+    "tomatoes",
+    "cooked orange vegetable"
+   ],
+   "missed": [
+    "yam"
+   ],
+   "found": [
+    "sweet potato",
+    "pumpkins",
+    "squash",
+    "yam"
+   ],
+   "status": "ok",
+   "seconds": 1.0
+  },
+  {
+   "dish_id": "dish_1560444967",
+   "wrong": "cooked orange vegetable",
+   "others": [
+    "scrambled eggs",
+    "pineapple",
+    "watermelon",
+    "honeydew melons",
+    "spinach (cooked)",
+    "carrot",
+    "tomatoes",
+    "zucchini"
+   ],
+   "missed": [
+    "yam"
+   ],
+   "found": [
+    "sweet potato",
+    "roasted potatoes",
+    "squash",
+    "yam"
+   ],
+   "status": "ok",
+   "seconds": 1.39
+  },
+  {
+   "dish_id": "dish_1561574456",
+   "wrong": "lasagna",
+   "others": [
+    "broccoli",
+    "cauliflower",
+    "mixed greens",
+    "salad dressing",
+    "olives"
+   ],
+   "missed": [
+    "caesar salad",
+    "cheese pizza",
+    "arugula"
+   ],
+   "found": [
+    "quiche",
+    "pot pies",
+    "cheese pizza",
+    "souffle"
+   ],
+   "status": "ok",
+   "seconds": 1.48
+  },
+  {
+   "dish_id": "dish_1561574456",
+   "wrong": "broccoli",
+   "others": [
+    "lasagna",
+    "cauliflower",
+    "mixed greens",
+    "salad dressing",
+    "olives"
+   ],
+   "missed": [
+    "caesar salad",
+    "cheese pizza",
+    "arugula"
+   ],
+   "found": [
+    "garden salad",
+    "caesar salad"
+   ],
+   "status": "ok",
+   "seconds": 1.07
+  },
+  {
+   "dish_id": "dish_1561574456",
+   "wrong": "mixed greens",
+   "others": [
+    "lasagna",
+    "broccoli",
+    "cauliflower",
+    "salad dressing",
+    "olives"
+   ],
+   "missed": [
+    "caesar salad",
+    "cheese pizza",
+    "arugula"
+   ],
+   "found": [
+    "lettuce",
+    "spinach (raw)",
+    "arugula",
+    "kale"
+   ],
+   "status": "ok",
+   "seconds": 0.94
+  },
+  {
+   "dish_id": "dish_1561574456",
+   "wrong": "salad dressing",
+   "others": [
+    "lasagna",
+    "broccoli",
+    "cauliflower",
+    "mixed greens",
+    "olives"
+   ],
+   "missed": [
+    "caesar salad",
+    "cheese pizza",
+    "arugula"
+   ],
+   "found": [
+    "caesar salad",
+    "garden salad",
+    "salads",
+    "lettuce"
+   ],
+   "status": "ok",
+   "seconds": 1.01
+  },
+  {
+   "dish_id": "dish_1567107839",
+   "wrong": "fried eggs",
+   "others": [
+    "spinach (cooked)",
+    "oil"
+   ],
+   "missed": [
+    "fish",
+    "ketchup",
+    "white rice"
+   ],
+   "found": [
+    "tofu",
+    "scrambled eggs",
+    "omelets",
+    "chicken"
+   ],
+   "status": "ok",
+   "seconds": 0.89
+  },
+  {
+   "dish_id": "dish_1567107839",
+   "wrong": "spinach (cooked)",
+   "others": [
+    "fried eggs",
+    "oil"
+   ],
+   "missed": [
+    "fish",
+    "ketchup",
+    "white rice"
+   ],
+   "found": [
+    "spinach (raw)",
+    "mixed greens",
+    "lettuce",
+    "arugula"
+   ],
+   "status": "ok",
+   "seconds": 0.99
+  },
+  {
+   "dish_id": "dish_1565020867",
+   "wrong": "cheese",
+   "others": [
+    "raspberries",
+    "blackberries",
+    "bacon",
+    "sweet potato"
+   ],
+   "missed": [
+    "egg whites"
+   ],
+   "found": [
+    "cottage cheese",
+    "feta cheese",
+    "goat cheese",
+    "cream cheese"
+   ],
+   "status": "ok",
+   "seconds": 0.98
+  },
+  {
+   "dish_id": "dish_1564687013",
+   "wrong": "stuffed pepper",
+   "others": [
+    "steak",
+    "pasta sauce"
+   ],
+   "missed": [
+    "fish",
+    "ketchup",
+    "white rice"
+   ],
+   "found": [
+    "eggplant",
+    "zucchini",
+    "mushroom",
+    "chicken"
+   ],
+   "status": "ok",
+   "seconds": 1.01
+  },
+  {
+   "dish_id": "dish_1564687013",
+   "wrong": "pasta sauce",
+   "others": [
+    "steak",
+    "stuffed pepper"
+   ],
+   "missed": [
+    "fish",
+    "ketchup",
+    "white rice"
+   ],
+   "found": [
+    "salsa",
+    "tomatoes",
+    "stews",
+    "chili"
+   ],
+   "status": "ok",
+   "seconds": 0.96
+  },
+  {
+   "dish_id": "dish_1562009810",
+   "wrong": "fried rice",
+   "others": [],
+   "missed": [
+    "brown rice"
+   ],
+   "found": [
+    "brown rice",
+    "rice",
+    "pilaf",
+    "risotto"
+   ],
+   "status": "ok",
+   "seconds": 1.02
+  },
+  {
+   "dish_id": "dish_1561667238",
+   "wrong": "roasted potatoes",
+   "others": [
+    "white rice",
+    "pork",
+    "cabbage",
+    "bread"
+   ],
+   "missed": [
+    "caesar salad"
+   ],
+   "found": [
+    "croutons",
+    "stuffing",
+    "sourdough bread",
+    "toast"
+   ],
+   "status": "ok",
+   "seconds": 1.12
+  },
+  {
+   "dish_id": "dish_1561667238",
+   "wrong": "cabbage",
+   "others": [
+    "white rice",
+    "pork",
+    "roasted potatoes",
+    "bread"
+   ],
+   "missed": [
+    "caesar salad"
+   ],
+   "found": [
+    "cauliflower",
+    "broccoli",
+    "brussels sprouts",
+    "squash"
+   ],
+   "status": "ok",
+   "seconds": 1.18
+  },
+  {
+   "dish_id": "dish_1561667238",
+   "wrong": "bread",
+   "others": [
+    "white rice",
+    "pork",
+    "roasted potatoes",
+    "cabbage"
+   ],
+   "missed": [
+    "caesar salad"
+   ],
+   "found": [
+    "croutons",
+    "bread crumbs",
+    "stuffing",
+    "crackers"
+   ],
+   "status": "ok",
+   "seconds": 1.13
+  },
+  {
+   "dish_id": "dish_1562172643",
+   "wrong": "scrambled eggs",
+   "others": [
+    "bacon",
+    "roasted potatoes"
+   ],
+   "missed": [
+    "egg whites"
+   ],
+   "found": [
+    "egg whites",
+    "eggs",
+    "hard boiled eggs",
+    "omelets"
+   ],
+   "status": "ok",
+   "seconds": 1.07
+  },
+  {
+   "dish_id": "dish_1562168673",
+   "wrong": "lettuce",
+   "others": [
+    "avocado",
+    "grilled meat"
+   ],
+   "missed": [
+    "honeydew melons",
+    "mixed greens"
+   ],
+   "found": [
+    "spinach (raw)",
+    "mixed greens",
+    "arugula",
+    "kale"
+   ],
+   "status": "ok",
+   "seconds": 1.05
+  },
+  {
+   "dish_id": "dish_1562168673",
+   "wrong": "avocado",
+   "others": [
+    "lettuce",
+    "grilled meat"
+   ],
+   "missed": [
+    "honeydew melons",
+    "mixed greens"
+   ],
+   "found": [
+    "apple",
+    "honeydew melons",
+    "cantaloupe",
+    "zucchini"
+   ],
+   "status": "ok",
+   "seconds": 1.28
+  },
+  {
+   "dish_id": "dish_1562168673",
+   "wrong": "grilled meat",
+   "others": [
+    "lettuce",
+    "avocado"
+   ],
+   "missed": [
+    "honeydew melons",
+    "mixed greens"
+   ],
+   "found": [
+    "chicken",
+    "chicken breast",
+    "grilled chicken",
+    "roast chicken"
+   ],
+   "status": "ok",
+   "seconds": 1.26
+  }
+ ]
+}

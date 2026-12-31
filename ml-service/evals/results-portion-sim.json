@@ -1,0 +1,170 @@
+{
+ "foods": 29,
+ "portions": 175,
+ "users": 400,
+ "meals": 12,
+ "scenarios": {
+  "same portions, corrects often": {
+   "first_meal": 0.444,
+   "later": {
+    "photo": 0.406,
+    "copy": 0.088,
+    "personal": 0.105
+   },
+   "far_off_later": {
+    "photo": 0.435,
+    "copy": 0.006,
+    "personal": 0.07
+   },
+   "by_meal": [
+    0.444,
+    0.191,
+    0.149,
+    0.137,
+    0.114,
+    0.111,
+    0.11,
+    0.102,
+    0.1,
+    0.105,
+    0.099,
+    0.116
+   ]
+  },
+  "typical: some variation, corrects half": {
+   "first_meal": 0.399,
+   "later": {
+    "photo": 0.426,
+    "copy": 0.294,
+    "personal": 0.199
+   },
+   "far_off_later": {
+    "photo": 0.454,
+    "copy": 0.25,
+    "personal": 0.133
+   },
+   "by_meal": [
+    0.399,
+    0.338,
+    0.249,
+    0.222,
+    0.22,
+    0.233,
+    0.204,
+    0.191,
+    0.191,
+    0.209,
+    0.197,
+    0.195
+   ]
+  },
+  "rarely corrects": {
+   "first_meal": 0.405,
+   "later": {
+    "photo": 0.42,
+    "copy": 0.308,
+    "personal": 0.253
+   },
+   "far_off_later": {
+    "photo": 0.438,
+    "copy": 0.302,
+    "personal": 0.251
+   },
+   "by_meal": [
+    0.405,
+    0.382,
+    0.353,
+    0.331,
+    0.334,
+    0.294,
+    0.233,
+    0.25,
+    0.241,
+    0.257,
+    0.258,
+    0.258
+   ]
+  },
+  "portions vary a lot": {
+   "first_meal": 0.419,
+   "later": {
+    "photo": 0.429,
+    "copy": 0.55,
+    "personal": 0.311
+   },
+   "far_off_later": {
+    "photo": 0.445,
+    "copy": 0.543,
+    "personal": 0.262
+   },
+   "by_meal": [
+    0.419,
+    0.385,
+    0.392,
+    0.341,
+    0.352,
+    0.345,
+    0.306,
+    0.305,
+    0.303,
+    0.311,
+    0.317,
+    0.303
+   ]
+  },
+  "careless corrections": {
+   "first_meal": 0.402,
+   "later": {
+    "photo": 0.421,
+    "copy": 0.344,
+    "personal": 0.22
+   },
+   "far_off_later": {
+    "photo": 0.44,
+    "copy": 0.335,
+    "personal": 0.16
+   },
+   "by_meal": [
+    0.402,
+    0.363,
+    0.316,
+    0.268,
+    0.252,
+    0.244,
+    0.24,
+    0.256,
+    0.22,
+    0.221,
+    0.216,
+    0.219
+   ]
+  },
+  "nothing to learn: portions vary, errors random": {
+   "first_meal": 0.413,
+   "later": {
+    "photo": 0.397,
+    "copy": 0.676,
+    "personal": 0.386
+   },
+   "far_off_later": {
+    "photo": 0.399,
+    "copy": 0.645,
+    "personal": 0.373
+   },
+   "by_meal": [
+    0.413,
+    0.442,
+    0.441,
+    0.409,
+    0.41,
+    0.428,
+    0.397,
+    0.407,
+    0.412,
+    0.329,
+    0.376,
+    0.411
+   ]
+  }
+ }
+}

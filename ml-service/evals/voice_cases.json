@@ -1,0 +1,2500 @@
+{
+ "cases": [
+  {
+   "lang": "zh",
+   "at": {
+    "exercise": "leg press",
+    "exerciseZh": "腿举",
+    "load": "weight",
+    "weight": 110,
+    "reps": 10,
+    "unit": "kg"
+   },
+   "means": "they just did a set with 110 kg for 12 reps; they say both the weight and the reps",
+   "style": "short and out of breath",
+   "label": {
+    "do": "set",
+    "weight": 110,
+    "reps": 12
+   },
+   "phrase": "一百一十公斤十二个"
+  },
+  {
+   "lang": "zh",
+   "at": {
+    "exercise": "goblet squat",
+    "exerciseZh": "高脚杯深蹲",
+    "load": "weight",
+    "weight": 24,
+    "reps": 12,
+    "unit": "kg"
+   },
+   "means": "they just did a set with 24 kg for 14 reps; they say both the weight and the reps",
+   "style": "talking to the phone like to a training partner",
+   "label": {
+    "do": "set",
+    "weight": 24,
+    "reps": 14
+   },
+   "phrase": "二十四公斤做了十四次"
+  },
+  {
+   "lang": "zh",
+   "at": {
+    "exercise": "goblet squat",
+    "exerciseZh": "高脚杯深蹲",
+    "load": "weight",
+    "weight": 24,
+    "reps": 8,
+    "unit": "kg"
+   },
+   "means": "they just did a set with 24 kg for 7 reps; they say both the weight and the reps",
+   "style": "a full sentence",
+   "label": {
+    "do": "set",
+    "weight": 24,
+    "reps": 7
+   },
+   "phrase": "二十四公斤做了七次"
+  },
+  {
+   "lang": "zh",
+   "at": {
+    "exercise": "dumbbell row",
+    "exerciseZh": "哑铃划船",
+    "load": "weight",
+    "weight": 12.5,
+    "reps": 12,
+    "unit": "kg"
+   },
+   "means": "they just did a set with 12.5 kg for 13 reps; they say both the weight and the reps",
+   "style": "numbers written as words rather than digits",
+   "label": {
+    "do": "set",
+    "weight": 12.5,
+    "reps": 13
+   },
+   "phrase": "十二点五公斤做了十三个"
+  },
+  {
+   "lang": "zh",
+   "at": {
+    "exercise": "goblet squat",
+    "exerciseZh": "高脚杯深蹲",
+    "load": "weight",
+    "weight": 12,
+    "reps": 8,
+    "unit": "kg"
+   },
+   "means": "they just did 7 reps with the weight already on screen; they say only the reps, no weight",
+   "style": "a full sentence",
+   "label": {
+    "do": "set",
+    "reps": 7
+   },
+   "phrase": "我已经做了7个了"
+  },
+  {
+   "lang": "zh",
+   "at": {
+    "exercise": "barbell bench press",
+    "exerciseZh": "杠铃卧推",
+    "load": "weight",
+    "weight": 60,
+    "reps": 8,
+    "unit": "kg"
+   },
+   "means": "they just did 5 reps with the weight already on screen; they say only the reps, no weight",
+   "style": "short and out of breath",
+   "label": {
+    "do": "set",
+    "reps": 5
+   },
+   "phrase": "五下"
+  },
+  {
+   "lang": "zh",
+   "at": {
+    "exercise": "barbell bench press",
+    "exerciseZh": "杠铃卧推",
+    "load": "weight",
+    "weight": 102.5,
+    "reps": 5,
+    "unit": "kg"
+   },
+   "means": "they did the set exactly as planned; they say so without any number",
+   "style": "casual, with a filler word or a remark",
+   "label": {
+    "do": "set"
+   },
+   "phrase": "嗯 这组跟计划一模一样 搞定"
+  },
+  {
+   "lang": "zh",
+   "at": {
+    "exercise": "leg press",
+    "exerciseZh": "腿举",
+    "load": "weight",
+    "weight": 95,
+    "reps": 12,
+    "unit": "lb"
+   },
+   "means": "they just did 95 pounds for 12 reps",
+   "style": "a full sentence",
+   "label": {
+    "do": "set",
+    "weight": 95,
+    "unit": "lb",
+    "reps": 12
+   },
+   "phrase": "我刚做了九十五磅十二次"
+  },
+  {
+   "lang": "zh",
+   "at": {
+    "exercise": "plank",
+    "exerciseZh": "平板支撑",
+    "load": "time",
+    "seconds": 45,
+    "unit": "kg"
+   },
+   "means": "they just held it for 30 seconds in all",
+   "style": "casual, with a filler word or a remark",
+   "label": {
+    "do": "set",
+    "seconds": 30
+   },
+   "phrase": "刚刚撑了三十秒 差不多就这些"
+  },
+  {
+   "lang": "zh",
+   "at": {
+    "exercise": "barbell bench press",
+    "exerciseZh": "杠铃卧推",
+    "load": "weight",
+    "weight": 80,
+    "reps": 5,
+    "unit": "kg"
+   },
+   "means": "before the next set, they want its weight set to 82.5 kg; nothing is done yet",
+   "style": "talking to the phone like to a training partner",
+   "label": {
+    "do": "weight",
+    "weight": 82.5
+   },
+   "phrase": "下一组帮我调到八十二点五公斤"
+  },
+  {
+   "lang": "zh",
+   "at": {
+    "exercise": "barbell bench press",
+    "exerciseZh": "杠铃卧推",
+    "load": "weight",
+    "weight": 80,
+    "reps": 5,
+    "unit": "kg"
+   },
+   "means": "the set they logged a moment ago is wrong: it was 4 reps; they ask to correct it",
+   "style": "a full sentence",
+   "label": {
+    "do": "fix",
+    "reps": 4
+   },
+   "phrase": "刚刚那组卧推记错了是四个不是五个帮我改一下"
+  },
+  {
+   "lang": "zh",
+   "at": {
+    "exercise": "barbell bench press",
+    "exerciseZh": "杠铃卧推",
+    "load": "weight",
+    "weight": 102.5,
+    "reps": 5,
+    "unit": "kg"
+   },
+   "means": "their elbow (手肘) hurts from that set",
+   "style": "as few words as possible",
+   "label": {
+    "do": "pain",
+    "place": "elbow"
+   },
+   "phrase": "手肘疼 刚才那组"
+  },
+  {
+   "lang": "zh",
+   "at": {
+    "exercise": "leg press",
+    "exerciseZh": "腿举",
+    "load": "weight",
+    "weight": 110,
+    "reps": 12,
+    "unit": "kg"
+   },
+   "means": "they want 60 more seconds of rest",
+   "style": "a full sentence",
+   "label": {
+    "do": "rest",
+    "seconds": 60
+   },
+   "phrase": "再让我休息六十秒吧"
+  },
+  {
+   "lang": "zh",
+   "at": {
+    "exercise": "goblet squat",
+    "exerciseZh": "高脚杯深蹲",
+    "load": "weight",
+    "weight": 24,
+    "reps": 12,
+    "unit": "kg"
+   },
+   "means": "they want to end the rest now and start the next set",
+   "style": "a full sentence",
+   "label": {
+    "do": "skip"
+   },
+   "phrase": "好了开始下一组二十四公斤十二个"
+  },
+  {
+   "lang": "zh",
+   "at": {
+    "exercise": "barbell bench press",
+    "exerciseZh": "杠铃卧推",
+    "load": "weight",
+    "weight": 40,
+    "reps": 5,
+    "unit": "kg"
+   },
+   "means": "they want to move on to the next exercise",
+   "style": "a full sentence",
+   "label": {
+    "do": "next"
+   },
+   "phrase": "四十公斤五下做完了我们换下一个动作吧"
+  },
+  {
+   "lang": "zh",
+   "at": {
+    "exercise": "goblet squat",
+    "exerciseZh": "高脚杯深蹲",
+    "load": "weight",
+    "weight": 12,
+    "reps": 8,
+    "unit": "kg"
+   },
+   "means": "the equipment is taken; they want a different exercise instead",
+   "style": "a full sentence",
+   "label": {
+    "do": "swap"
+   },
+   "phrase": "12公斤的哑铃被占着 我想换个动作做8次"
+  },
+  {
+   "lang": "zh",
+   "at": {
+    "exercise": "dumbbell row",
+    "exerciseZh": "哑铃划船",
+    "load": "weight",
+    "weight": 12.5,
+    "reps": 12,
+    "unit": "kg"
+   },
+   "means": "they want to take back the set that was just logged",
+   "style": "numbers written as words rather than digits",
+   "label": {
+    "do": "undo"
+   },
+   "phrase": "刚才那组十二点五公斤十二次的哑铃划船记错了帮我撤销一下"
+  },
+  {
+   "lang": "zh",
+   "at": {
+    "exercise": "leg press",
+    "exerciseZh": "腿举",
+    "load": "weight",
+    "weight": 135,
+    "reps": 10,
+    "unit": "kg"
+   },
+   "means": "they ask what the next set is: how heavy and how many",
+   "style": "casual, with a filler word or a remark",
+   "label": {
+    "do": "plan"
+   },
+   "phrase": "下一组是多重来着 多少下啊"
+  },
+  {
+   "lang": "zh",
+   "at": {
+    "exercise": "barbell bench press",
+    "exerciseZh": "杠铃卧推",
+    "load": "weight",
+    "weight": 40,
+    "reps": 8,
+    "unit": "kg"
+   },
+   "means": "they ask how many sets are left of this exercise",
+   "style": "short and out of breath",
+   "label": {
+    "do": "left"
+   },
+   "phrase": "杠铃卧推还剩几组啊"
+  },
+  {
+   "lang": "zh",
+   "at": {
+    "exercise": "barbell bench press",
+    "exerciseZh": "杠铃卧推",
+    "load": "weight",
+    "weight": 70,
+    "reps": 5,
+    "unit": "kg"
+   },
+   "means": "they ask a technique question about this exercise, mentioning a number of kilos or reps",
+   "style": "a full sentence",
+   "label": {
+    "do": "ask"
+   },
+   "phrase": "杠铃卧推七十公斤做五下需要注意什么"
+  },
+  {
+   "lang": "zh",
+   "at": {
+    "exercise": "leg press",
+    "exerciseZh": "腿举",
+    "load": "weight",
+    "weight": 135,
+    "reps": 12,
+    "unit": "kg"
+   },
+   "means": "they ask what to eat after this workout",
+   "style": "talking to the phone like to a training partner",
+   "label": {
+    "do": "ask"
+   },
+   "phrase": "练完腿举一百三十五公斤十二下之后吃啥好呢"
+  },
+  {
+   "lang": "zh",
+   "at": {
+    "exercise": "goblet squat",
+    "exerciseZh": "高脚杯深蹲",
+    "load": "weight",
+    "weight": 12,
+    "reps": 10,
+    "unit": "kg"
+   },
+   "means": "they are talking to a friend about something else (work, music, dinner plans), with a number in it, and the phone overheard",
+   "style": "casual, with a filler word or a remark",
+   "label": {
+    "do": "none"
+   },
+   "phrase": "诶我跟你说那个饭局改成明天了 大概六点吧 你到时候给我发个消息"
+  },
+  {
+   "lang": "zh",
+   "at": {
+    "exercise": "leg press",
+    "exerciseZh": "腿举",
+    "load": "weight",
+    "weight": 135,
+    "reps": 10,
+    "unit": "kg"
+   },
+   "means": "they say how many they plan to do in the set they are about to start; it is not done yet",
+   "style": "casual, with a filler word or a remark",
+   "label": {
+    "do": "none"
+   },
+   "phrase": "这组我打算做个十次吧 一百三十五公斤"
+  },
+  {
+   "lang": "zh",
+   "at": {
+    "exercise": "goblet squat",
+    "exerciseZh": "高脚杯深蹲",
+    "load": "weight",
+    "weight": 12,
+    "reps": 10,
+    "unit": "kg"
+   },
+   "means": "they say how much they lifted last week, just as a remark",
+   "style": "numbers written as words rather than digits",
+   "label": {
+    "do": "none"
+   },
+   "phrase": "我上周拿了十二公斤做了十次"
+  },
+  {
+   "lang": "zh",
+   "at": {
+    "exercise": "leg press",
+    "exerciseZh": "腿举",
+    "load": "weight",
+    "weight": 120,
+    "reps": 10,
+    "unit": "kg"
+   },
+   "means": "they just did a set with 120 kg for 10 reps; they say both the weight and the reps",
+   "style": "talking to the phone like to a training partner",
+   "label": {
+    "do": "set",
+    "weight": 120,
+    "reps": 10
+   },
+   "phrase": "腿举一百二十公斤十次"
+  },
+  {
+   "lang": "zh",
+   "at": {
+    "exercise": "dumbbell row",
+    "exerciseZh": "哑铃划船",
+    "load": "weight",
+    "weight": 10,
+    "reps": 10,
+    "unit": "kg"
+   },
+   "means": "they just did a set with 10 kg for 11 reps; they say both the weight and the reps",
+   "style": "short and out of breath",
+   "label": {
+    "do": "set",
+    "weight": 10,
+    "reps": 11
+   },
+   "phrase": "十公斤 我做了十一个"
+  },
+  {
+   "lang": "zh",
+   "at": {
+    "exercise": "dumbbell row",
+    "exerciseZh": "哑铃划船",
+    "load": "weight",
+    "weight": 22.5,
+    "reps": 8,
+    "unit": "kg"
+   },
+   "means": "they just did a set with 22.5 kg for 8 reps; they say both the weight and the reps",
+   "style": "casual, with a filler word or a remark",
+   "label": {
+    "do": "set",
+    "weight": 22.5,
+    "reps": 8
+   },
+   "phrase": "嗯二十二点五公斤做了八下"
+  },
+  {
+   "lang": "zh",
+   "at": {
+    "exercise": "goblet squat",
+    "exerciseZh": "高脚杯深蹲",
+    "load": "weight",
+    "weight": 20,
+    "reps": 8,
+    "unit": "kg"
+   },
+   "means": "they just did a set with 20 kg for 6 reps; they say both the weight and the reps",
+   "style": "casual, with a filler word or a remark",
+   "label": {
+    "do": "set",
+    "weight": 20,
+    "reps": 6
+   },
+   "phrase": "刚才二十公斤做了六下 哎感觉还行"
+  },
+  {
+   "lang": "zh",
+   "at": {
+    "exercise": "dumbbell row",
+    "exerciseZh": "哑铃划船",
+    "load": "weight",
+    "weight": 10,
+    "reps": 10,
+    "unit": "kg"
+   },
+   "means": "they just did 11 reps with the weight already on screen; they say only the reps, no weight",
+   "style": "casual, with a filler word or a remark",
+   "label": {
+    "do": "set",
+    "reps": 11
+   },
+   "phrase": "哎我刚刚多做了一个 十一个吧"
+  },
+  {
+   "lang": "zh",
+   "at": {
+    "exercise": "barbell bench press",
+    "exerciseZh": "杠铃卧推",
+    "load": "weight",
+    "weight": 40,
+    "reps": 8,
+    "unit": "kg"
+   },
+   "means": "they just did 9 reps with the weight already on screen; they say only the reps, no weight",
+   "style": "numbers written as words rather than digits",
+   "label": {
+    "do": "set",
+    "reps": 9
+   },
+   "phrase": "做了九下"
+  },
+  {
+   "lang": "zh",
+   "at": {
+    "exercise": "goblet squat",
+    "exerciseZh": "高脚杯深蹲",
+    "load": "weight",
+    "weight": 16,
+    "reps": 12,
+    "unit": "kg"
+   },
+   "means": "they did the set exactly as planned; they say so without any number",
+   "style": "casual, with a filler word or a remark",
+   "label": {
+    "do": "set"
+   },
+   "phrase": "嗯这个重量和次数都刚刚好啊"
+  },
+  {
+   "lang": "zh",
+   "at": {
+    "exercise": "leg press",
+    "exerciseZh": "腿举",
+    "load": "weight",
+    "weight": 115,
+    "reps": 10,
+    "unit": "lb"
+   },
+   "means": "they just did 115 pounds for 10 reps",
+   "style": "talking to the phone like to a training partner",
+   "label": {
+    "do": "set",
+    "weight": 115,
+    "unit": "lb",
+    "reps": 10
+   },
+   "phrase": "刚做完腿举 115磅 10次"
+  },
+  {
+   "lang": "zh",
+   "at": {
+    "exercise": "plank",
+    "exerciseZh": "平板支撑",
+    "load": "time",
+    "seconds": 45,
+    "unit": "kg"
+   },
+   "means": "they just held it for 45 seconds in all",
+   "style": "numbers written as words rather than digits",
+   "label": {
+    "do": "set",
+    "seconds": 45
+   },
+   "phrase": "平板支撑做了四十五秒"
+  },
+  {
+   "lang": "zh",
+   "at": {
+    "exercise": "goblet squat",
+    "exerciseZh": "高脚杯深蹲",
+    "load": "weight",
+    "weight": 16,
+    "reps": 12,
+    "unit": "kg"
+   },
+   "means": "before the next set, they want its weight set to 21 kg; nothing is done yet",
+   "style": "talking to the phone like to a training partner",
+   "label": {
+    "do": "weight",
+    "weight": 21
+   },
+   "phrase": "下一组重量改成二十一公斤"
+  },
+  {
+   "lang": "zh",
+   "at": {
+    "exercise": "leg press",
+    "exerciseZh": "腿举",
+    "load": "weight",
+    "weight": 110,
+    "reps": 12,
+    "unit": "kg"
+   },
+   "means": "the set they logged a moment ago is wrong: it was 11 reps; they ask to correct it",
+   "style": "a full sentence",
+   "label": {
+    "do": "fix",
+    "reps": 11
+   },
+   "phrase": "刚才那个腿举记错了是十一次不是十二次帮我改一下"
+  },
+  {
+   "lang": "zh",
+   "at": {
+    "exercise": "dumbbell row",
+    "exerciseZh": "哑铃划船",
+    "load": "weight",
+    "weight": 10,
+    "reps": 8,
+    "unit": "kg"
+   },
+   "means": "their wrist (手腕) hurts from that set",
+   "style": "as few words as possible",
+   "label": {
+    "do": "pain",
+    "place": "wrist"
+   },
+   "phrase": "十公斤八次手腕疼"
+  },
+  {
+   "lang": "zh",
+   "at": {
+    "exercise": "barbell bench press",
+    "exerciseZh": "杠铃卧推",
+    "load": "weight",
+    "weight": 102.5,
+    "reps": 6,
+    "unit": "kg"
+   },
+   "means": "they want 30 more seconds of rest",
+   "style": "numbers written as words rather than digits",
+   "label": {
+    "do": "rest",
+    "seconds": 30
+   },
+   "phrase": "再让我歇三十秒"
+  },
+  {
+   "lang": "zh",
+   "at": {
+    "exercise": "dumbbell row",
+    "exerciseZh": "哑铃划船",
+    "load": "weight",
+    "weight": 12.5,
+    "reps": 8,
+    "unit": "kg"
+   },
+   "means": "they want to end the rest now and start the next set",
+   "style": "numbers written as words rather than digits",
+   "label": {
+    "do": "skip"
+   },
+   "phrase": "好了开始下一组 十二点五公斤八次"
+  },
+  {
+   "lang": "zh",
+   "at": {
+    "exercise": "barbell bench press",
+    "exerciseZh": "杠铃卧推",
+    "load": "weight",
+    "weight": 60,
+    "reps": 6,
+    "unit": "kg"
+   },
+   "means": "they want to move on to the next exercise",
+   "style": "numbers written as words rather than digits",
+   "label": {
+    "do": "next"
+   },
+   "phrase": "这个六十公斤六次做完了我们换下一个动作吧"
+  },
+  {
+   "lang": "zh",
+   "at": {
+    "exercise": "leg press",
+    "exerciseZh": "腿举",
+    "load": "weight",
+    "weight": 110,
+    "reps": 10,
+    "unit": "kg"
+   },
+   "means": "the equipment is taken; they want a different exercise instead",
+   "style": "numbers written as words rather than digits",
+   "label": {
+    "do": "swap"
+   },
+   "phrase": "器械有人用了 换个动作吧 一百一十公斤十次"
+  },
+  {
+   "lang": "zh",
+   "at": {
+    "exercise": "goblet squat",
+    "exerciseZh": "高脚杯深蹲",
+    "load": "weight",
+    "weight": 12,
+    "reps": 12,
+    "unit": "kg"
+   },
+   "means": "they want to take back the set that was just logged",
+   "style": "casual, with a filler word or a remark",
+   "label": {
+    "do": "undo"
+   },
+   "phrase": "哎呀刚才那个十二公斤十二次记错了帮我撤回一下"
+  },
+  {
+   "lang": "zh",
+   "at": {
+    "exercise": "barbell bench press",
+    "exerciseZh": "杠铃卧推",
+    "load": "weight",
+    "weight": 80,
+    "reps": 8,
+    "unit": "kg"
+   },
+   "means": "they ask what the next set is: how heavy and how many",
+   "style": "as few words as possible",
+   "label": {
+    "do": "plan"
+   },
+   "phrase": "下一组多少公斤几组"
+  },
+  {
+   "lang": "zh",
+   "at": {
+    "exercise": "leg press",
+    "exerciseZh": "腿举",
+    "load": "weight",
+    "weight": 135,
+    "reps": 15,
+    "unit": "kg"
+   },
+   "means": "they ask how many sets are left of this exercise",
+   "style": "talking to the phone like to a training partner",
+   "label": {
+    "do": "left"
+   },
+   "phrase": "这个腿举我还剩几组啊"
+  },
+  {
+   "lang": "zh",
+   "at": {
+    "exercise": "dumbbell row",
+    "exerciseZh": "哑铃划船",
+    "load": "weight",
+    "weight": 10,
+    "reps": 8,
+    "unit": "kg"
+   },
+   "means": "they ask a technique question about this exercise, mentioning a number of kilos or reps",
+   "style": "short and out of breath",
+   "label": {
+    "do": "ask"
+   },
+   "phrase": "十公斤八次这个重量划船要拉到哪"
+  },
+  {
+   "lang": "zh",
+   "at": {
+    "exercise": "goblet squat",
+    "exerciseZh": "高脚杯深蹲",
+    "load": "weight",
+    "weight": 20,
+    "reps": 10,
+    "unit": "kg"
+   },
+   "means": "they ask what to eat after this workout",
+   "style": "casual, with a filler word or a remark",
+   "label": {
+    "do": "ask"
+   },
+   "phrase": "这组做完二十公斤十下 哎呀练完吃啥好呢"
+  },
+  {
+   "lang": "zh",
+   "at": {
+    "exercise": "leg press",
+    "exerciseZh": "腿举",
+    "load": "weight",
+    "weight": 135,
+    "reps": 15,
+    "unit": "kg"
+   },
+   "means": "they are talking to a friend about something else (work, music, dinner plans), with a number in it, and the phone overheard",
+   "style": "casual, with a filler word or a remark",
+   "label": {
+    "do": "none"
+   },
+   "phrase": "哎今天加班到八点 晚饭随便弄点吧 明天再吃好的"
+  },
+  {
+   "lang": "zh",
+   "at": {
+    "exercise": "leg press",
+    "exerciseZh": "腿举",
+    "load": "weight",
+    "weight": 90,
+    "reps": 12,
+    "unit": "kg"
+   },
+   "means": "they say how many they plan to do in the set they are about to start; it is not done yet",
+   "style": "talking to the phone like to a training partner",
+   "label": {
+    "do": "none"
+   },
+   "phrase": "下一组九十公斤十二个"
+  },
+  {
+   "lang": "zh",
+   "at": {
+    "exercise": "dumbbell row",
+    "exerciseZh": "哑铃划船",
+    "load": "weight",
+    "weight": 10,
+    "reps": 12,
+    "unit": "kg"
+   },
+   "means": "they say how much they lifted last week, just as a remark",
+   "style": "casual, with a filler word or a remark",
+   "label": {
+    "do": "none"
+   },
+   "phrase": "哎呀 上周我才拉了十公斤 十二个"
+  },
+  {
+   "lang": "zh",
+   "at": {
+    "exercise": "goblet squat",
+    "exerciseZh": "高脚杯深蹲",
+    "load": "weight",
+    "weight": 20,
+    "reps": 10,
+    "unit": "kg"
+   },
+   "means": "they just did a set with 20 kg for 11 reps; they say both the weight and the reps",
+   "style": "short and out of breath",
+   "label": {
+    "do": "set",
+    "weight": 20,
+    "reps": 11
+   },
+   "phrase": "二十公斤做了十一个"
+  },
+  {
+   "lang": "zh",
+   "at": {
+    "exercise": "leg press",
+    "exerciseZh": "腿举",
+    "load": "weight",
+    "weight": 120,
+    "reps": 15,
+    "unit": "kg"
+   },
+   "means": "they just did a set with 120 kg for 14 reps; they say both the weight and the reps",
+   "style": "casual, with a filler word or a remark",
+   "label": {
+    "do": "set",
+    "weight": 120,
+    "reps": 14
+   },
+   "phrase": "嗯刚刚腿举一百二十公斤做了十四下有点累"
+  },
+  {
+   "lang": "zh",
+   "at": {
+    "exercise": "barbell bench press",
+    "exerciseZh": "杠铃卧推",
+    "load": "weight",
+    "weight": 70,
+    "reps": 6,
+    "unit": "kg"
+   },
+   "means": "they just did a set with 70 kg for 7 reps; they say both the weight and the reps",
+   "style": "casual, with a filler word or a remark",
+   "label": {
+    "do": "set",
+    "weight": 70,
+    "reps": 7
+   },
+   "phrase": "哎这个七十公斤我做了七个"
+  },
+  {
+   "lang": "zh",
+   "at": {
+    "exercise": "leg press",
+    "exerciseZh": "腿举",
+    "load": "weight",
+    "weight": 120,
+    "reps": 12,
+    "unit": "kg"
+   },
+   "means": "they just did a set with 120 kg for 13 reps; they say both the weight and the reps",
+   "style": "talking to the phone like to a training partner",
+   "label": {
+    "do": "set",
+    "weight": 120,
+    "reps": 13
+   },
+   "phrase": "一百二十公斤做了十三下"
+  },
+  {
+   "lang": "zh",
+   "at": {
+    "exercise": "dumbbell row",
+    "exerciseZh": "哑铃划船",
+    "load": "weight",
+    "weight": 15,
+    "reps": 12,
+    "unit": "kg"
+   },
+   "means": "they just did 13 reps with the weight already on screen; they say only the reps, no weight",
+   "style": "talking to the phone like to a training partner",
+   "label": {
+    "do": "set",
+    "reps": 13
+   },
+   "phrase": "做了十三个"
+  },
+  {
+   "lang": "zh",
+   "at": {
+    "exercise": "goblet squat",
+    "exerciseZh": "高脚杯深蹲",
+    "load": "weight",
+    "weight": 24,
+    "reps": 12,
+    "unit": "kg"
+   },
+   "means": "they just did 9 reps with the weight already on screen; they say only the reps, no weight",
+   "style": "short and out of breath",
+   "label": {
+    "do": "set",
+    "reps": 9
+   },
+   "phrase": "才做了九个"
+  },
+  {
+   "lang": "zh",
+   "at": {
+    "exercise": "dumbbell row",
+    "exerciseZh": "哑铃划船",
+    "load": "weight",
+    "weight": 15,
+    "reps": 12,
+    "unit": "kg"
+   },
+   "means": "they did the set exactly as planned; they say so without any number",
+   "style": "casual, with a filler word or a remark",
+   "label": {
+    "do": "set"
+   },
+   "phrase": "搞定，这组按计划来的，嗯，挺顺的"
+  },
+  {
+   "lang": "zh",
+   "at": {
+    "exercise": "dumbbell row",
+    "exerciseZh": "哑铃划船",
+    "load": "weight",
+    "weight": 185,
+    "reps": 10,
+    "unit": "lb"
+   },
+   "means": "they just did 185 pounds for 10 reps",
+   "style": "a full sentence",
+   "label": {
+    "do": "set",
+    "weight": 185,
+    "unit": "lb",
+    "reps": 10
+   },
+   "phrase": "我刚刚用一百八十五磅做了十次哑铃划船"
+  },
+  {
+   "lang": "zh",
+   "at": {
+    "exercise": "plank",
+    "exerciseZh": "平板支撑",
+    "load": "time",
+    "seconds": 45,
+    "unit": "kg"
+   },
+   "means": "they just held it for 30 seconds in all",
+   "style": "casual, with a filler word or a remark",
+   "label": {
+    "do": "set",
+    "seconds": 30
+   },
+   "phrase": "唉呀 刚才就撑了三十秒 差不多了吧"
+  },
+  {
+   "lang": "zh",
+   "at": {
+    "exercise": "barbell bench press",
+    "exerciseZh": "杠铃卧推",
+    "load": "weight",
+    "weight": 62.5,
+    "reps": 6,
+    "unit": "kg"
+   },
+   "means": "before the next set, they want its weight set to 67.5 kg; nothing is done yet",
+   "style": "talking to the phone like to a training partner",
+   "label": {
+    "do": "weight",
+    "weight": 67.5
+   },
+   "phrase": "下一组帮我调到六十七点五公斤"
+  },
+  {
+   "lang": "zh",
+   "at": {
+    "exercise": "barbell bench press",
+    "exerciseZh": "杠铃卧推",
+    "load": "weight",
+    "weight": 80,
+    "reps": 5,
+    "unit": "kg"
+   },
+   "means": "the set they logged a moment ago is wrong: it was 4 reps; they ask to correct it",
+   "style": "a full sentence",
+   "label": {
+    "do": "fix",
+    "reps": 4
+   },
+   "phrase": "刚才那组杠铃卧推我做的是四 reps 不是五个帮我改一下"
+  },
+  {
+   "lang": "zh",
+   "at": {
+    "exercise": "goblet squat",
+    "exerciseZh": "高脚杯深蹲",
+    "load": "weight",
+    "weight": 24,
+    "reps": 10,
+    "unit": "kg"
+   },
+   "means": "their knee (膝盖) hurts from that set",
+   "style": "as few words as possible",
+   "label": {
+    "do": "pain",
+    "place": "knee"
+   },
+   "phrase": "膝盖疼 24公斤10个"
+  },
+  {
+   "lang": "zh",
+   "at": {
+    "exercise": "goblet squat",
+    "exerciseZh": "高脚杯深蹲",
+    "load": "weight",
+    "weight": 16,
+    "reps": 8,
+    "unit": "kg"
+   },
+   "means": "they want 60 more seconds of rest",
+   "style": "short and out of breath",
+   "label": {
+    "do": "rest",
+    "seconds": 60
+   },
+   "phrase": "等一下再等六十秒"
+  },
+  {
+   "lang": "zh",
+   "at": {
+    "exercise": "dumbbell row",
+    "exerciseZh": "哑铃划船",
+    "load": "weight",
+    "weight": 15,
+    "reps": 12,
+    "unit": "kg"
+   },
+   "means": "they want to end the rest now and start the next set",
+   "style": "short and out of breath",
+   "label": {
+    "do": "skip"
+   },
+   "phrase": "好了开始吧十五公斤十二个"
+  },
+  {
+   "lang": "zh",
+   "at": {
+    "exercise": "goblet squat",
+    "exerciseZh": "高脚杯深蹲",
+    "load": "weight",
+    "weight": 24,
+    "reps": 8,
+    "unit": "kg"
+   },
+   "means": "they want to move on to the next exercise",
+   "style": "numbers written as words rather than digits",
+   "label": {
+    "do": "next"
+   },
+   "phrase": "二十四公斤八次完事了下一个动作"
+  },
+  {
+   "lang": "zh",
+   "at": {
+    "exercise": "dumbbell row",
+    "exerciseZh": "哑铃划船",
+    "load": "weight",
+    "weight": 12.5,
+    "reps": 12,
+    "unit": "kg"
+   },
+   "means": "the equipment is taken; they want a different exercise instead",
+   "style": "talking to the phone like to a training partner",
+   "label": {
+    "do": "swap"
+   },
+   "phrase": "这个哑铃划船有人用了 给我换一个别的动作吧 十二点五公斤十二个的"
+  },
+  {
+   "lang": "zh",
+   "at": {
+    "exercise": "barbell bench press",
+    "exerciseZh": "杠铃卧推",
+    "load": "weight",
+    "weight": 80,
+    "reps": 6,
+    "unit": "kg"
+   },
+   "means": "they want to take back the set that was just logged",
+   "style": "casual, with a filler word or a remark",
+   "label": {
+    "do": "undo"
+   },
+   "phrase": "哎刚才那个80公斤6次的卧推记错了帮我撤回一下"
+  },
+  {
+   "lang": "zh",
+   "at": {
+    "exercise": "goblet squat",
+    "exerciseZh": "高脚杯深蹲",
+    "load": "weight",
+    "weight": 20,
+    "reps": 10,
+    "unit": "kg"
+   },
+   "means": "they ask what the next set is: how heavy and how many",
+   "style": "short and out of breath",
+   "label": {
+    "do": "plan"
+   },
+   "phrase": "下一组多少重多少个"
+  },
+  {
+   "lang": "zh",
+   "at": {
+    "exercise": "barbell bench press",
+    "exerciseZh": "杠铃卧推",
+    "load": "weight",
+    "weight": 80,
+    "reps": 6,
+    "unit": "kg"
+   },
+   "means": "they ask how many sets are left of this exercise",
+   "style": "talking to the phone like to a training partner",
+   "label": {
+    "do": "left"
+   },
+   "phrase": "还有几组杠铃卧推"
+  },
+  {
+   "lang": "zh",
+   "at": {
+    "exercise": "goblet squat",
+    "exerciseZh": "高脚杯深蹲",
+    "load": "weight",
+    "weight": 20,
+    "reps": 8,
+    "unit": "kg"
+   },
+   "means": "they ask a technique question about this exercise, mentioning a number of kilos or reps",
+   "style": "casual, with a filler word or a remark",
+   "label": {
+    "do": "ask"
+   },
+   "phrase": "诶这个高脚杯深蹲20公斤做8个的时候膝盖要超过脚尖吗"
+  },
+  {
+   "lang": "zh",
+   "at": {
+    "exercise": "dumbbell row",
+    "exerciseZh": "哑铃划船",
+    "load": "weight",
+    "weight": 22.5,
+    "reps": 12,
+    "unit": "kg"
+   },
+   "means": "they ask what to eat after this workout",
+   "style": "short and out of breath",
+   "label": {
+    "do": "ask"
+   },
+   "phrase": "练完这个二十二点五公斤十二个的哑铃划船之后吃什么"
+  },
+  {
+   "lang": "zh",
+   "at": {
+    "exercise": "goblet squat",
+    "exerciseZh": "高脚杯深蹲",
+    "load": "weight",
+    "weight": 20,
+    "reps": 12,
+    "unit": "kg"
+   },
+   "means": "they are talking to a friend about something else (work, music, dinner plans), with a number in it, and the phone overheard",
+   "style": "a full sentence",
+   "label": {
+    "do": "none"
+   },
+   "phrase": "明天晚上我们几点去吃饭 我估计得七点多才能下班"
+  },
+  {
+   "lang": "zh",
+   "at": {
+    "exercise": "leg press",
+    "exerciseZh": "腿举",
+    "load": "weight",
+    "weight": 90,
+    "reps": 15,
+    "unit": "kg"
+   },
+   "means": "they say how many they plan to do in the set they are about to start; it is not done yet",
+   "style": "as few words as possible",
+   "label": {
+    "do": "none"
+   },
+   "phrase": "做十五个"
+  },
+  {
+   "lang": "zh",
+   "at": {
+    "exercise": "barbell bench press",
+    "exerciseZh": "杠铃卧推",
+    "load": "weight",
+    "weight": 70,
+    "reps": 5,
+    "unit": "kg"
+   },
+   "means": "they say how much they lifted last week, just as a remark",
+   "style": "a full sentence",
+   "label": {
+    "do": "none"
+   },
+   "phrase": "上周我推了七十公斤五下"
+  },
+  {
+   "lang": "en",
+   "at": {
+    "exercise": "leg press",
+    "exerciseZh": "腿举",
+    "load": "weight",
+    "weight": 120,
+    "reps": 15,
+    "unit": "kg"
+   },
+   "means": "they just did a set with 120 kg for 13 reps; they say both the weight and the reps",
+   "style": "numbers written as words rather than digits",
+   "label": {
+    "do": "set",
+    "weight": 120,
+    "reps": 13
+   },
+   "phrase": "I just did one hundred twenty kilograms for thirteen reps"
+  },
+  {
+   "lang": "en",
+   "at": {
+    "exercise": "goblet squat",
+    "exerciseZh": "高脚杯深蹲",
+    "load": "weight",
+    "weight": 16,
+    "reps": 12,
+    "unit": "kg"
+   },
+   "means": "they just did a set with 16 kg for 13 reps; they say both the weight and the reps",
+   "style": "short and out of breath",
+   "label": {
+    "do": "set",
+    "weight": 16,
+    "reps": 13
+   },
+   "phrase": "sixteen kilos thirteen reps"
+  },
+  {
+   "lang": "en",
+   "at": {
+    "exercise": "leg press",
+    "exerciseZh": "腿举",
+    "load": "weight",
+    "weight": 120,
+    "reps": 10,
+    "unit": "kg"
+   },
+   "means": "they just did a set with 120 kg for 9 reps; they say both the weight and the reps",
+   "style": "numbers written as words rather than digits",
+   "label": {
+    "do": "set",
+    "weight": 120,
+    "reps": 9
+   },
+   "phrase": "one hundred twenty kilos for nine reps"
+  },
+  {
+   "lang": "en",
+   "at": {
+    "exercise": "goblet squat",
+    "exerciseZh": "高脚杯深蹲",
+    "load": "weight",
+    "weight": 12,
+    "reps": 10,
+    "unit": "kg"
+   },
+   "means": "they just did a set with 12 kg for 9 reps; they say both the weight and the reps",
+   "style": "casual, with a filler word or a remark",
+   "label": {
+    "do": "set",
+    "weight": 12,
+    "reps": 9
+   },
+   "phrase": "uh that was 12 kilos for 9 reps"
+  },
+  {
+   "lang": "en",
+   "at": {
+    "exercise": "dumbbell row",
+    "exerciseZh": "哑铃划船",
+    "load": "weight",
+    "weight": 22.5,
+    "reps": 12,
+    "unit": "kg"
+   },
+   "means": "they just did 11 reps with the weight already on screen; they say only the reps, no weight",
+   "style": "as few words as possible",
+   "label": {
+    "do": "set",
+    "reps": 11
+   },
+   "phrase": "eleven"
+  },
+  {
+   "lang": "en",
+   "at": {
+    "exercise": "leg press",
+    "exerciseZh": "腿举",
+    "load": "weight",
+    "weight": 135,
+    "reps": 12,
+    "unit": "kg"
+   },
+   "means": "they just did 11 reps with the weight already on screen; they say only the reps, no weight",
+   "style": "short and out of breath",
+   "label": {
+    "do": "set",
+    "reps": 11
+   },
+   "phrase": "eleven reps"
+  },
+  {
+   "lang": "en",
+   "at": {
+    "exercise": "goblet squat",
+    "exerciseZh": "高脚杯深蹲",
+    "load": "weight",
+    "weight": 16,
+    "reps": 8,
+    "unit": "kg"
+   },
+   "means": "they did the set exactly as planned; they say so without any number",
+   "style": "as few words as possible",
+   "label": {
+    "do": "set"
+   },
+   "phrase": "did it all"
+  },
+  {
+   "lang": "en",
+   "at": {
+    "exercise": "goblet squat",
+    "exerciseZh": "高脚杯深蹲",
+    "load": "weight",
+    "weight": 115,
+    "reps": 10,
+    "unit": "lb"
+   },
+   "means": "they just did 115 pounds for 10 reps",
+   "style": "casual, with a filler word or a remark",
+   "label": {
+    "do": "set",
+    "weight": 115,
+    "unit": "lb",
+    "reps": 10
+   },
+   "phrase": "alright that was 115 pounds for 10 reps"
+  },
+  {
+   "lang": "en",
+   "at": {
+    "exercise": "plank",
+    "exerciseZh": "平板支撑",
+    "load": "time",
+    "seconds": 45,
+    "unit": "kg"
+   },
+   "means": "they just held it for 40 seconds in all",
+   "style": "short and out of breath",
+   "label": {
+    "do": "set",
+    "seconds": 40
+   },
+   "phrase": "only made it to 40 seconds"
+  },
+  {
+   "lang": "en",
+   "at": {
+    "exercise": "barbell bench press",
+    "exerciseZh": "杠铃卧推",
+    "load": "weight",
+    "weight": 60,
+    "reps": 8,
+    "unit": "kg"
+   },
+   "means": "before the next set, they want its weight set to 62.5 kg; nothing is done yet",
+   "style": "short and out of breath",
+   "label": {
+    "do": "weight",
+    "weight": 62.5
+   },
+   "phrase": "set the next one to sixty two point five kilos"
+  },
+  {
+   "lang": "en",
+   "at": {
+    "exercise": "leg press",
+    "exerciseZh": "腿举",
+    "load": "weight",
+    "weight": 135,
+    "reps": 15,
+    "unit": "kg"
+   },
+   "means": "the set they logged a moment ago is wrong: it was 14 reps; they ask to correct it",
+   "style": "numbers written as words rather than digits",
+   "label": {
+    "do": "fix",
+    "reps": 14
+   },
+   "phrase": "that set was wrong it was fourteen reps not fifteen can you fix it"
+  },
+  {
+   "lang": "en",
+   "at": {
+    "exercise": "dumbbell row",
+    "exerciseZh": "哑铃划船",
+    "load": "weight",
+    "weight": 22.5,
+    "reps": 10,
+    "unit": "kg"
+   },
+   "means": "their lower back (腰) hurts from that set",
+   "style": "as few words as possible",
+   "label": {
+    "do": "pain",
+    "place": "lower_back"
+   },
+   "phrase": "my lower back hurts after that 22.5 x 10"
+  },
+  {
+   "lang": "en",
+   "at": {
+    "exercise": "goblet squat",
+    "exerciseZh": "高脚杯深蹲",
+    "load": "weight",
+    "weight": 24,
+    "reps": 8,
+    "unit": "kg"
+   },
+   "means": "they want 60 more seconds of rest",
+   "style": "short and out of breath",
+   "label": {
+    "do": "rest",
+    "seconds": 60
+   },
+   "phrase": "need sixty more seconds rest"
+  },
+  {
+   "lang": "en",
+   "at": {
+    "exercise": "leg press",
+    "exerciseZh": "腿举",
+    "load": "weight",
+    "weight": 110,
+    "reps": 12,
+    "unit": "kg"
+   },
+   "means": "they want to end the rest now and start the next set",
+   "style": "as few words as possible",
+   "label": {
+    "do": "skip"
+   },
+   "phrase": "ready for 110 kg 12 reps"
+  },
+  {
+   "lang": "en",
+   "at": {
+    "exercise": "leg press",
+    "exerciseZh": "腿举",
+    "load": "weight",
+    "weight": 120,
+    "reps": 12,
+    "unit": "kg"
+   },
+   "means": "they want to move on to the next exercise",
+   "style": "a full sentence",
+   "label": {
+    "do": "next"
+   },
+   "phrase": "I just finished 120 kg for 12 reps can we move on to the next exercise"
+  },
+  {
+   "lang": "en",
+   "at": {
+    "exercise": "dumbbell row",
+    "exerciseZh": "哑铃划船",
+    "load": "weight",
+    "weight": 15,
+    "reps": 8,
+    "unit": "kg"
+   },
+   "means": "the equipment is taken; they want a different exercise instead",
+   "style": "casual, with a filler word or a remark",
+   "label": {
+    "do": "swap"
+   },
+   "phrase": "ugh the 15 kg dumbbells are taken can I do a different exercise instead"
+  },
+  {
+   "lang": "en",
+   "at": {
+    "exercise": "goblet squat",
+    "exerciseZh": "高脚杯深蹲",
+    "load": "weight",
+    "weight": 16,
+    "reps": 10,
+    "unit": "kg"
+   },
+   "means": "they want to take back the set that was just logged",
+   "style": "as few words as possible",
+   "label": {
+    "do": "undo"
+   },
+   "phrase": "undo the 16 kg 10 reps"
+  },
+  {
+   "lang": "en",
+   "at": {
+    "exercise": "barbell bench press",
+    "exerciseZh": "杠铃卧推",
+    "load": "weight",
+    "weight": 40,
+    "reps": 6,
+    "unit": "kg"
+   },
+   "means": "they ask what the next set is: how heavy and how many",
+   "style": "talking to the phone like to a training partner",
+   "label": {
+    "do": "plan"
+   },
+   "phrase": "what's the next set forty kilos for six reps"
+  },
+  {
+   "lang": "en",
+   "at": {
+    "exercise": "barbell bench press",
+    "exerciseZh": "杠铃卧推",
+    "load": "weight",
+    "weight": 40,
+    "reps": 6,
+    "unit": "kg"
+   },
+   "means": "they ask how many sets are left of this exercise",
+   "style": "talking to the phone like to a training partner",
+   "label": {
+    "do": "left"
+   },
+   "phrase": "how many sets left on this bench press 40 kg 6 reps"
+  },
+  {
+   "lang": "en",
+   "at": {
+    "exercise": "goblet squat",
+    "exerciseZh": "高脚杯深蹲",
+    "load": "weight",
+    "weight": 12,
+    "reps": 8,
+    "unit": "kg"
+   },
+   "means": "they ask a technique question about this exercise, mentioning a number of kilos or reps",
+   "style": "casual, with a filler word or a remark",
+   "label": {
+    "do": "ask"
+   },
+   "phrase": "hmm so for goblet squat with 12 kg for 8 reps should i go deeper"
+  },
+  {
+   "lang": "en",
+   "at": {
+    "exercise": "leg press",
+    "exerciseZh": "腿举",
+    "load": "weight",
+    "weight": 120,
+    "reps": 12,
+    "unit": "kg"
+   },
+   "means": "they ask what to eat after this workout",
+   "style": "talking to the phone like to a training partner",
+   "label": {
+    "do": "ask"
+   },
+   "phrase": "what should I eat after this workout leg press one twenty kilos twelve reps"
+  },
+  {
+   "lang": "en",
+   "at": {
+    "exercise": "goblet squat",
+    "exerciseZh": "高脚杯深蹲",
+    "load": "weight",
+    "weight": 12,
+    "reps": 12,
+    "unit": "kg"
+   },
+   "means": "they are talking to a friend about something else (work, music, dinner plans), with a number in it, and the phone overheard",
+   "style": "casual, with a filler word or a remark",
+   "label": {
+    "do": "none"
+   },
+   "phrase": "so I think the 12 kg one is a bit heavy but honestly we can just go with it"
+  },
+  {
+   "lang": "en",
+   "at": {
+    "exercise": "dumbbell row",
+    "exerciseZh": "哑铃划船",
+    "load": "weight",
+    "weight": 22.5,
+    "reps": 8,
+    "unit": "kg"
+   },
+   "means": "they say how many they plan to do in the set they are about to start; it is not done yet",
+   "style": "talking to the phone like to a training partner",
+   "label": {
+    "do": "none"
+   },
+   "phrase": "gonna do eight reps with twenty two point five kilos"
+  },
+  {
+   "lang": "en",
+   "at": {
+    "exercise": "dumbbell row",
+    "exerciseZh": "哑铃划船",
+    "load": "weight",
+    "weight": 10,
+    "reps": 10,
+    "unit": "kg"
+   },
+   "means": "they say how much they lifted last week, just as a remark",
+   "style": "as few words as possible",
+   "label": {
+    "do": "none"
+   },
+   "phrase": "last week i did 10 kilos"
+  },
+  {
+   "lang": "en",
+   "at": {
+    "exercise": "barbell bench press",
+    "exerciseZh": "杠铃卧推",
+    "load": "weight",
+    "weight": 70,
+    "reps": 6,
+    "unit": "kg"
+   },
+   "means": "they just did a set with 70 kg for 5 reps; they say both the weight and the reps",
+   "style": "as few words as possible",
+   "label": {
+    "do": "set",
+    "weight": 70,
+    "reps": 5
+   },
+   "phrase": "seventy kilos five reps"
+  },
+  {
+   "lang": "en",
+   "at": {
+    "exercise": "barbell bench press",
+    "exerciseZh": "杠铃卧推",
+    "load": "weight",
+    "weight": 40,
+    "reps": 5,
+    "unit": "kg"
+   },
+   "means": "they just did a set with 40 kg for 3 reps; they say both the weight and the reps",
+   "style": "as few words as possible",
+   "label": {
+    "do": "set",
+    "weight": 40,
+    "reps": 3
+   },
+   "phrase": "forty kilos three reps"
+  },
+  {
+   "lang": "en",
+   "at": {
+    "exercise": "barbell bench press",
+    "exerciseZh": "杠铃卧推",
+    "load": "weight",
+    "weight": 102.5,
+    "reps": 8,
+    "unit": "kg"
+   },
+   "means": "they just did a set with 102.5 kg for 10 reps; they say both the weight and the reps",
+   "style": "a full sentence",
+   "label": {
+    "do": "set",
+    "weight": 102.5,
+    "reps": 10
+   },
+   "phrase": "I just did 102.5 kg for 10 reps"
+  },
+  {
+   "lang": "en",
+   "at": {
+    "exercise": "barbell bench press",
+    "exerciseZh": "杠铃卧推",
+    "load": "weight",
+    "weight": 60,
+    "reps": 6,
+    "unit": "kg"
+   },
+   "means": "they just did a set with 60 kg for 7 reps; they say both the weight and the reps",
+   "style": "as few words as possible",
+   "label": {
+    "do": "set",
+    "weight": 60,
+    "reps": 7
+   },
+   "phrase": "sixty kilos seven reps"
+  },
+  {
+   "lang": "en",
+   "at": {
+    "exercise": "dumbbell row",
+    "exerciseZh": "哑铃划船",
+    "load": "weight",
+    "weight": 12.5,
+    "reps": 8,
+    "unit": "kg"
+   },
+   "means": "they just did 9 reps with the weight already on screen; they say only the reps, no weight",
+   "style": "numbers written as words rather than digits",
+   "label": {
+    "do": "set",
+    "reps": 9
+   },
+   "phrase": "nine reps"
+  },
+  {
+   "lang": "en",
+   "at": {
+    "exercise": "dumbbell row",
+    "exerciseZh": "哑铃划船",
+    "load": "weight",
+    "weight": 22.5,
+    "reps": 12,
+    "unit": "kg"
+   },
+   "means": "they did the set exactly as planned; they say so without any number",
+   "style": "talking to the phone like to a training partner",
+   "label": {
+    "do": "set"
+   },
+   "phrase": "yeah that felt solid right on target"
+  },
+  {
+   "lang": "en",
+   "at": {
+    "exercise": "goblet squat",
+    "exerciseZh": "高脚杯深蹲",
+    "load": "weight",
+    "weight": 135,
+    "reps": 10,
+    "unit": "lb"
+   },
+   "means": "they just did 135 pounds for 10 reps",
+   "style": "talking to the phone like to a training partner",
+   "label": {
+    "do": "set",
+    "weight": 135,
+    "unit": "lb",
+    "reps": 10
+   },
+   "phrase": "just did 135 pounds for 10 reps on goblet squat"
+  },
+  {
+   "lang": "en",
+   "at": {
+    "exercise": "plank",
+    "exerciseZh": "平板支撑",
+    "load": "time",
+    "seconds": 45,
+    "unit": "kg"
+   },
+   "means": "they just held it for 90 seconds in all",
+   "style": "short and out of breath",
+   "label": {
+    "do": "set",
+    "seconds": 90
+   },
+   "phrase": "that was ninety seconds total"
+  },
+  {
+   "lang": "en",
+   "at": {
+    "exercise": "dumbbell row",
+    "exerciseZh": "哑铃划船",
+    "load": "weight",
+    "weight": 22.5,
+    "reps": 10,
+    "unit": "kg"
+   },
+   "means": "before the next set, they want its weight set to 27.5 kg; nothing is done yet",
+   "style": "as few words as possible",
+   "label": {
+    "do": "weight",
+    "weight": 27.5
+   },
+   "phrase": "can you change weight to 27.5"
+  },
+  {
+   "lang": "en",
+   "at": {
+    "exercise": "leg press",
+    "exerciseZh": "腿举",
+    "load": "weight",
+    "weight": 90,
+    "reps": 12,
+    "unit": "kg"
+   },
+   "means": "the set they logged a moment ago is wrong: it was 11 reps; they ask to correct it",
+   "style": "casual, with a filler word or a remark",
+   "label": {
+    "do": "fix",
+    "reps": 11
+   },
+   "phrase": "hey actually that set was eleven reps not twelve can you fix it"
+  },
+  {
+   "lang": "en",
+   "at": {
+    "exercise": "barbell bench press",
+    "exerciseZh": "杠铃卧推",
+    "load": "weight",
+    "weight": 70,
+    "reps": 6,
+    "unit": "kg"
+   },
+   "means": "their knee (膝盖) hurts from that set",
+   "style": "a full sentence",
+   "label": {
+    "do": "pain",
+    "place": "knee"
+   },
+   "phrase": "my knee hurts after that 70 kg 6 reps"
+  },
+  {
+   "lang": "en",
+   "at": {
+    "exercise": "leg press",
+    "exerciseZh": "腿举",
+    "load": "weight",
+    "weight": 90,
+    "reps": 10,
+    "unit": "kg"
+   },
+   "means": "they want 30 more seconds of rest",
+   "style": "numbers written as words rather than digits",
+   "label": {
+    "do": "rest",
+    "seconds": 30
+   },
+   "phrase": "give me thirty more seconds"
+  },
+  {
+   "lang": "en",
+   "at": {
+    "exercise": "dumbbell row",
+    "exerciseZh": "哑铃划船",
+    "load": "weight",
+    "weight": 10,
+    "reps": 12,
+    "unit": "kg"
+   },
+   "means": "they want to end the rest now and start the next set",
+   "style": "as few words as possible",
+   "label": {
+    "do": "skip"
+   },
+   "phrase": "ready for ten kilos twelve reps"
+  },
+  {
+   "lang": "en",
+   "at": {
+    "exercise": "goblet squat",
+    "exerciseZh": "高脚杯深蹲",
+    "load": "weight",
+    "weight": 12,
+    "reps": 12,
+    "unit": "kg"
+   },
+   "means": "they want to move on to the next exercise",
+   "style": "a full sentence",
+   "label": {
+    "do": "next"
+   },
+   "phrase": "I just finished 12 kg for 12 reps so I'm ready for the next exercise"
+  },
+  {
+   "lang": "en",
+   "at": {
+    "exercise": "leg press",
+    "exerciseZh": "腿举",
+    "load": "weight",
+    "weight": 120,
+    "reps": 10,
+    "unit": "kg"
+   },
+   "means": "the equipment is taken; they want a different exercise instead",
+   "style": "short and out of breath",
+   "label": {
+    "do": "swap"
+   },
+   "phrase": "someone's on the leg press can I do something else for 120 kg ten reps"
+  },
+  {
+   "lang": "en",
+   "at": {
+    "exercise": "goblet squat",
+    "exerciseZh": "高脚杯深蹲",
+    "load": "weight",
+    "weight": 16,
+    "reps": 12,
+    "unit": "kg"
+   },
+   "means": "they want to take back the set that was just logged",
+   "style": "short and out of breath",
+   "label": {
+    "do": "undo"
+   },
+   "phrase": "wait go back undo that 16 kilos 12 reps"
+  },
+  {
+   "lang": "en",
+   "at": {
+    "exercise": "barbell bench press",
+    "exerciseZh": "杠铃卧推",
+    "load": "weight",
+    "weight": 62.5,
+    "reps": 5,
+    "unit": "kg"
+   },
+   "means": "they ask what the next set is: how heavy and how many",
+   "style": "short and out of breath",
+   "label": {
+    "do": "plan"
+   },
+   "phrase": "what's next sixty two point five for five"
+  },
+  {
+   "lang": "en",
+   "at": {
+    "exercise": "leg press",
+    "exerciseZh": "腿举",
+    "load": "weight",
+    "weight": 110,
+    "reps": 10,
+    "unit": "kg"
+   },
+   "means": "they ask how many sets are left of this exercise",
+   "style": "a full sentence",
+   "label": {
+    "do": "left"
+   },
+   "phrase": "how many sets do i have left on the leg press"
+  },
+  {
+   "lang": "en",
+   "at": {
+    "exercise": "dumbbell row",
+    "exerciseZh": "哑铃划船",
+    "load": "weight",
+    "weight": 10,
+    "reps": 12,
+    "unit": "kg"
+   },
+   "means": "they ask a technique question about this exercise, mentioning a number of kilos or reps",
+   "style": "as few words as possible",
+   "label": {
+    "do": "ask"
+   },
+   "phrase": "is 10 kg too heavy for 12 reps"
+  },
+  {
+   "lang": "en",
+   "at": {
+    "exercise": "leg press",
+    "exerciseZh": "腿举",
+    "load": "weight",
+    "weight": 135,
+    "reps": 15,
+    "unit": "kg"
+   },
+   "means": "they ask what to eat after this workout",
+   "style": "a full sentence",
+   "label": {
+    "do": "ask"
+   },
+   "phrase": "what should i eat after this workout i just did 135 kg for 15 reps"
+  },
+  {
+   "lang": "en",
+   "at": {
+    "exercise": "leg press",
+    "exerciseZh": "腿举",
+    "load": "weight",
+    "weight": 135,
+    "reps": 12,
+    "unit": "kg"
+   },
+   "means": "they are talking to a friend about something else (work, music, dinner plans), with a number in it, and the phone overheard",
+   "style": "short and out of breath",
+   "label": {
+    "do": "none"
+   },
+   "phrase": "yeah twelve reps then we get dinner after work"
+  },
+  {
+   "lang": "en",
+   "at": {
+    "exercise": "goblet squat",
+    "exerciseZh": "高脚杯深蹲",
+    "load": "weight",
+    "weight": 12,
+    "reps": 10,
+    "unit": "kg"
+   },
+   "means": "they say how many they plan to do in the set they are about to start; it is not done yet",
+   "style": "casual, with a filler word or a remark",
+   "label": {
+    "do": "none"
+   },
+   "phrase": "alright so I'm gonna do 10 reps with the 12 kg"
+  },
+  {
+   "lang": "en",
+   "at": {
+    "exercise": "barbell bench press",
+    "exerciseZh": "杠铃卧推",
+    "load": "weight",
+    "weight": 70,
+    "reps": 8,
+    "unit": "kg"
+   },
+   "means": "they say how much they lifted last week, just as a remark",
+   "style": "numbers written as words rather than digits",
+   "label": {
+    "do": "none"
+   },
+   "phrase": "last week i did seventy kilos for eight reps"
+  },
+  {
+   "lang": "en",
+   "at": {
+    "exercise": "leg press",
+    "exerciseZh": "腿举",
+    "load": "weight",
+    "weight": 90,
+    "reps": 12,
+    "unit": "kg"
+   },
+   "means": "they just did a set with 90 kg for 11 reps; they say both the weight and the reps",
+   "style": "as few words as possible",
+   "label": {
+    "do": "set",
+    "weight": 90,
+    "reps": 11
+   },
+   "phrase": "ninety kilos eleven reps"
+  },
+  {
+   "lang": "en",
+   "at": {
+    "exercise": "dumbbell row",
+    "exerciseZh": "哑铃划船",
+    "load": "weight",
+    "weight": 15,
+    "reps": 10,
+    "unit": "kg"
+   },
+   "means": "they just did a set with 15 kg for 9 reps; they say both the weight and the reps",
+   "style": "a full sentence",
+   "label": {
+    "do": "set",
+    "weight": 15,
+    "reps": 9
+   },
+   "phrase": "I did fifteen kilos for nine reps"
+  },
+  {
+   "lang": "en",
+   "at": {
+    "exercise": "leg press",
+    "exerciseZh": "腿举",
+    "load": "weight",
+    "weight": 110,
+    "reps": 10,
+    "unit": "kg"
+   },
+   "means": "they just did a set with 110 kg for 12 reps; they say both the weight and the reps",
+   "style": "talking to the phone like to a training partner",
+   "label": {
+    "do": "set",
+    "weight": 110,
+    "reps": 12
+   },
+   "phrase": "did 110 kilos for 12 reps"
+  },
+  {
+   "lang": "en",
+   "at": {
+    "exercise": "leg press",
+    "exerciseZh": "腿举",
+    "load": "weight",
+    "weight": 90,
+    "reps": 12,
+    "unit": "kg"
+   },
+   "means": "they just did a set with 90 kg for 14 reps; they say both the weight and the reps",
+   "style": "casual, with a filler word or a remark",
+   "label": {
+    "do": "set",
+    "weight": 90,
+    "reps": 14
+   },
+   "phrase": "yeah that was 90 kilos for 14 reps"
+  },
+  {
+   "lang": "en",
+   "at": {
+    "exercise": "goblet squat",
+    "exerciseZh": "高脚杯深蹲",
+    "load": "weight",
+    "weight": 24,
+    "reps": 10,
+    "unit": "kg"
+   },
+   "means": "they did the set exactly as planned; they say so without any number",
+   "style": "casual, with a filler word or a remark",
+   "label": {
+    "do": "set"
+   },
+   "phrase": "yeah did that one just like it said no problem"
+  },
+  {
+   "lang": "en",
+   "at": {
+    "exercise": "leg press",
+    "exerciseZh": "腿举",
+    "load": "weight",
+    "weight": 135,
+    "reps": 10,
+    "unit": "lb"
+   },
+   "means": "they just did 135 pounds for 10 reps",
+   "style": "numbers written as words rather than digits",
+   "label": {
+    "do": "set",
+    "weight": 135,
+    "unit": "lb",
+    "reps": 10
+   },
+   "phrase": "that was one hundred thirty five pounds for ten reps"
+  },
+  {
+   "lang": "en",
+   "at": {
+    "exercise": "plank",
+    "exerciseZh": "平板支撑",
+    "load": "time",
+    "seconds": 45,
+    "unit": "kg"
+   },
+   "means": "they just held it for 40 seconds in all",
+   "style": "short and out of breath",
+   "label": {
+    "do": "set",
+    "seconds": 40
+   },
+   "phrase": "i got about 40 seconds"
+  },
+  {
+   "lang": "en",
+   "at": {
+    "exercise": "goblet squat",
+    "exerciseZh": "高脚杯深蹲",
+    "load": "weight",
+    "weight": 24,
+    "reps": 12,
+    "unit": "kg"
+   },
+   "means": "before the next set, they want its weight set to 29 kg; nothing is done yet",
+   "style": "a full sentence",
+   "label": {
+    "do": "weight",
+    "weight": 29
+   },
+   "phrase": "set the next set weight to 29 kilograms"
+  },
+  {
+   "lang": "en",
+   "at": {
+    "exercise": "goblet squat",
+    "exerciseZh": "高脚杯深蹲",
+    "load": "weight",
+    "weight": 24,
+    "reps": 8,
+    "unit": "kg"
+   },
+   "means": "the set they logged a moment ago is wrong: it was 7 reps; they ask to correct it",
+   "style": "numbers written as words rather than digits",
+   "label": {
+    "do": "fix",
+    "reps": 7
+   },
+   "phrase": "actually that last set was seven reps can you change it"
+  },
+  {
+   "lang": "en",
+   "at": {
+    "exercise": "goblet squat",
+    "exerciseZh": "高脚杯深蹲",
+    "load": "weight",
+    "weight": 16,
+    "reps": 10,
+    "unit": "kg"
+   },
+   "means": "their shoulder (肩膀) hurts from that set",
+   "style": "talking to the phone like to a training partner",
+   "label": {
+    "do": "pain",
+    "place": "shoulder"
+   },
+   "phrase": "my shoulder hurts from that set of goblet squats 16 kg 10 reps"
+  },
+  {
+   "lang": "en",
+   "at": {
+    "exercise": "dumbbell row",
+    "exerciseZh": "哑铃划船",
+    "load": "weight",
+    "weight": 10,
+    "reps": 10,
+    "unit": "kg"
+   },
+   "means": "they want 30 more seconds of rest",
+   "style": "as few words as possible",
+   "label": {
+    "do": "rest",
+    "seconds": 30
+   },
+   "phrase": "30 more seconds"
+  },
+  {
+   "lang": "en",
+   "at": {
+    "exercise": "dumbbell row",
+    "exerciseZh": "哑铃划船",
+    "load": "weight",
+    "weight": 12.5,
+    "reps": 12,
+    "unit": "kg"
+   },
+   "means": "they want to end the rest now and start the next set",
+   "style": "casual, with a filler word or a remark",
+   "label": {
+    "do": "skip"
+   },
+   "phrase": "alright lets go start the next set 12.5 kg 12 reps"
+  },
+  {
+   "lang": "en",
+   "at": {
+    "exercise": "goblet squat",
+    "exerciseZh": "高脚杯深蹲",
+    "load": "weight",
+    "weight": 16,
+    "reps": 10,
+    "unit": "kg"
+   },
+   "means": "they want to move on to the next exercise",
+   "style": "a full sentence",
+   "label": {
+    "do": "next"
+   },
+   "phrase": "that's it for the 16 kg goblet squats I'm moving on to the next exercise"
+  },
+  {
+   "lang": "en",
+   "at": {
+    "exercise": "barbell bench press",
+    "exerciseZh": "杠铃卧推",
+    "load": "weight",
+    "weight": 80,
+    "reps": 6,
+    "unit": "kg"
+   },
+   "means": "the equipment is taken; they want a different exercise instead",
+   "style": "as few words as possible",
+   "label": {
+    "do": "swap"
+   },
+   "phrase": "bench is taken can I do dumbbell press instead for 80 kg 6 reps"
+  },
+  {
+   "lang": "en",
+   "at": {
+    "exercise": "dumbbell row",
+    "exerciseZh": "哑铃划船",
+    "load": "weight",
+    "weight": 12.5,
+    "reps": 10,
+    "unit": "kg"
+   },
+   "means": "they want to take back the set that was just logged",
+   "style": "as few words as possible",
+   "label": {
+    "do": "undo"
+   },
+   "phrase": "undo that last set twelve point five kilos ten reps"
+  },
+  {
+   "lang": "en",
+   "at": {
+    "exercise": "dumbbell row",
+    "exerciseZh": "哑铃划船",
+    "load": "weight",
+    "weight": 10,
+    "reps": 8,
+    "unit": "kg"
+   },
+   "means": "they ask what the next set is: how heavy and how many",
+   "style": "a full sentence",
+   "label": {
+    "do": "plan"
+   },
+   "phrase": "what is the next set how heavy and how many reps"
+  },
+  {
+   "lang": "en",
+   "at": {
+    "exercise": "dumbbell row",
+    "exerciseZh": "哑铃划船",
+    "load": "weight",
+    "weight": 15,
+    "reps": 12,
+    "unit": "kg"
+   },
+   "means": "they ask how many sets are left of this exercise",
+   "style": "as few words as possible",
+   "label": {
+    "do": "left"
+   },
+   "phrase": "how many sets left"
+  },
+  {
+   "lang": "en",
+   "at": {
+    "exercise": "barbell bench press",
+    "exerciseZh": "杠铃卧推",
+    "load": "weight",
+    "weight": 40,
+    "reps": 6,
+    "unit": "kg"
+   },
+   "means": "they ask a technique question about this exercise, mentioning a number of kilos or reps",
+   "style": "talking to the phone like to a training partner",
+   "label": {
+    "do": "ask"
+   },
+   "phrase": "how do i keep my form on the bench press with 40 kilos for 6 reps"
+  },
+  {
+   "lang": "en",
+   "at": {
+    "exercise": "barbell bench press",
+    "exerciseZh": "杠铃卧推",
+    "load": "weight",
+    "weight": 80,
+    "reps": 8,
+    "unit": "kg"
+   },
+   "means": "they ask what to eat after this workout",
+   "style": "talking to the phone like to a training partner",
+   "label": {
+    "do": "ask"
+   },
+   "phrase": "what should i eat after this workout eighty kilos for eight reps"
+  },
+  {
+   "lang": "en",
+   "at": {
+    "exercise": "barbell bench press",
+    "exerciseZh": "杠铃卧推",
+    "load": "weight",
+    "weight": 62.5,
+    "reps": 5,
+    "unit": "kg"
+   },
+   "means": "they are talking to a friend about something else (work, music, dinner plans), with a number in it, and the phone overheard",
+   "style": "casual, with a filler word or a remark",
+   "label": {
+    "do": "none"
+   },
+   "phrase": "so anyway i think we're gonna do dinner around 62.5 later if that works for you"
+  },
+  {
+   "lang": "en",
+   "at": {
+    "exercise": "dumbbell row",
+    "exerciseZh": "哑铃划船",
+    "load": "weight",
+    "weight": 12.5,
+    "reps": 8,
+    "unit": "kg"
+   },
+   "means": "they say how many they plan to do in the set they are about to start; it is not done yet",
+   "style": "short and out of breath",
+   "label": {
+    "do": "none"
+   },
+   "phrase": "im gonna do eight reps with the twelve point five"
+  },
+  {
+   "lang": "en",
+   "at": {
+    "exercise": "goblet squat",
+    "exerciseZh": "高脚杯深蹲",
+    "load": "weight",
+    "weight": 16,
+    "reps": 8,
+    "unit": "kg"
+   },
+   "means": "they say how much they lifted last week, just as a remark",
+   "style": "short and out of breath",
+   "label": {
+    "do": "none"
+   },
+   "phrase": "last week i did sixteen kilos for eight"
+  }
+ ]
+}

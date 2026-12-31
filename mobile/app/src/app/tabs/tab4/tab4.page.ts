@@ -5,12 +5,17 @@ import { Router } from '@angular/router';
 import { AuthService } from '../../services/auth';
 import { UserProfileService } from '../../services/user-profile'; 
 import { addIcons } from 'ionicons';
-import { settingsOutline, chevronForward, personOutline, statsChartOutline, chatbubbleEllipsesOutline } from 'ionicons/icons';
+import { settingsOutline, chevronForward, personOutline, statsChartOutline, chatbubbleEllipsesOutline, bookmarkOutline, sparklesOutline, linkOutline, helpBuoyOutline, gridOutline } from 'ionicons/icons';
+import { BillingService, daysLeft } from '../../services/billing.service';
+
+import { SupportService } from '../../services/support.service';
+import { isAdmin } from '../../services/admin.service';
+import { I18n, TPipe } from '../../i18n/i18n.service';
 
 @Component({
   selector: 'app-tab4',
   standalone: true,
-  imports: [CommonModule, IonicModule],
+  imports: [CommonModule, IonicModule, TPipe],
   templateUrl: './tab4.page.html',
   styleUrls: ['./tab4.page.scss'],
 })
@@ -20,15 +25,19 @@ export class Tab4Page implements OnInit, OnDestroy {
   email = '';
   profile: any = {};
   aiPlanInfo: any = {};
+  admin = false;
 
   private animalEmojis = ['🐶','🐱','🐭','🐹','🐰','🦊','🐻','🐼','🐨','🐯','🦁','🐷','🐵'];
 
   constructor(
     private auth: AuthService, 
     private router: Router,
-    private userProfileService: UserProfileService 
+    private userProfileService: UserProfileService,
+    readonly billing: BillingService,
+    readonly support: SupportService,
+    private i18n: I18n
   ) {
-    addIcons({ settingsOutline, chevronForward, personOutline, statsChartOutline, chatbubbleEllipsesOutline });
+    addIcons({ settingsOutline, chevronForward, personOutline, statsChartOutline, chatbubbleEllipsesOutline, bookmarkOutline, sparklesOutline, linkOutline, helpBuoyOutline, gridOutline });
   }
 
   private profileUpdatedHandler = (ev: any) => {
@@ -49,6 +58,34 @@ export class Tab4Page implements OnInit, OnDestroy {
     this.pickAvatar();
     this.loadProfile();
     this.loadAIPlanInfo();
+    this.billing.refresh().subscribe({ error: () => undefined });
+    this.support.refreshUnread().subscribe({ error: () => undefined });
+    this.auth.identity().subscribe({ next: a => (this.admin = isAdmin(a)), error: () => undefined });
+  }
+
+  /** Where the plan stands, at a glance: beta, trial days, active, or an upgrade prompt. */
+  get proStatus(): string {
+    const s = this.billing.status();
+    if (!s) return '';
+    if (!s.enforced) return this.i18n.t('pro.row.beta');
+    if (s.status === 'TRIAL') return this.i18n.t('pro.row.trial', { n: daysLeft(s.trialEndsAt) });
+    return this.i18n.t(s.pro ? 'pro.row.active' : 'pro.row.free');
+  }
+
+  goToSupport() {
+    this.router.navigate(['/support']);
+  }
+
+  goToAdmin() {
+    this.router.navigate(['/admin']);
+  }
+
+  goToConnect() {
+    this.router.navigate(['/connect']);
+  }
+
+  goToPro() {
+    this.router.navigate(['/pro']);
   }
 
   private loadAIPlanInfo() {
@@ -118,8 +155,12 @@ export class Tab4Page implements OnInit, OnDestroy {
     return h % modulo;
   }
 
-  goToAssistant() {
-    this.router.navigateByUrl('/assistant');
+  goToCoach() {
+    this.router.navigateByUrl('/coach');
+  }
+
+  goToCoachNotes() {
+    this.router.navigateByUrl('/coach/notes');
   }
 
   goToProgress() {

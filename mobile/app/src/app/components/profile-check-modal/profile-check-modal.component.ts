@@ -2,7 +2,7 @@ import { Component, Input, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ModalController, IonContent, IonButton, IonIcon, IonText } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
-import { ALLERGY_DISCLAIMER, HEALTH_DISCLAIMER } from '../../services/dietary';
+import { TPipe } from '../../i18n/i18n.service';
 import { alertCircleOutline, checkmarkCircleOutline, createOutline } from 'ionicons/icons';
 
 @Component({
@@ -10,7 +10,7 @@ import { alertCircleOutline, checkmarkCircleOutline, createOutline } from 'ionic
   templateUrl: './profile-check-modal.component.html',
   styleUrls: ['./profile-check-modal.component.scss'],
   standalone: true,
-  imports: [CommonModule, IonContent, IonButton, IonIcon, IonText]
+  imports: [CommonModule, IonContent, IonButton, IonIcon, IonText, TPipe]
 })
 export class ProfileCheckModalComponent implements OnInit {
   @Input() mode: 'missing' | 'confirm' = 'missing';
@@ -18,8 +18,6 @@ export class ProfileCheckModalComponent implements OnInit {
   @Input() missingFields: string[] = [];
   
   @Input() summary: string = '';
-
-  disclaimer = `${HEALTH_DISCLAIMER} ${ALLERGY_DISCLAIMER}`;
 
   constructor(private modalCtrl: ModalController) {
     addIcons({ alertCircleOutline, checkmarkCircleOutline, createOutline });

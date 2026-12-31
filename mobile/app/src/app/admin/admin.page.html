@@ -1,0 +1,58 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-buttons slot="start"><ion-back-button defaultHref="/tabs/tab4" color="dark" text=""></ion-back-button></ion-buttons>
+    <ion-title>{{ 'admin.title' | t }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<div class="console" [class.reading]="view === 'inbox' && current">
+  <nav>
+    <button type="button" [class.on]="view === 'inbox'" (click)="show('inbox')">{{ 'admin.inbox' | t }}<b *ngIf="waiting as n">{{ n }}</b></button>
+    <button type="button" [class.on]="view === 'numbers'" (click)="show('numbers')">{{ 'admin.numbers' | t }}</button>
+  </nav>
+  <p class="error" *ngIf="error" role="alert">{{ error }}</p>
+
+  <div class="desk" *ngIf="view === 'inbox'">
+    <aside>
+      <div class="filter">
+        <button type="button" [class.on]="!closed" (click)="showClosed(false)">{{ 'admin.open' | t }}</button>
+        <button type="button" [class.on]="closed" (click)="showClosed(true)">{{ 'admin.closed' | t }}</button>
+      </div>
+      <p class="empty" *ngIf="inbox?.length === 0">{{ (closed ? 'admin.noClosed' : 'admin.noOpen') | t }}</p>
+      <button type="button" class="item" *ngFor="let i of inbox" [class.on]="current?.thread?.id === i.id" (click)="open(i)">
+        <span class="top"><span class="who"><i *ngIf="i.online" [attr.aria-label]="'admin.online' | t"></i>{{ i.login }}</span><time>{{ ago(i.lastMessageAt) }}</time></span>
+        <span class="bottom"><span class="preview" [class.new]="i.unread">{{ i.preview }}</span><b *ngIf="i.unread">{{ i.unread }}</b><em *ngIf="!i.unread && i.waiting">{{ 'admin.waiting' | t }}</em></span>
+      </button>
+    </aside>
+
+    <main *ngIf="current as c; else none">
+      <header>
+        <button type="button" class="back" (click)="current = null" [attr.aria-label]="'admin.inbox' | t">‹</button>
+        <div>
+          <strong>{{ c.thread.login }}</strong>
+          <small>{{ (c.thread.online ? 'admin.online' : 'admin.away') | t }}<ng-container *ngIf="c.client"> · {{ c.client }}</ng-container><ng-container *ngIf="c.subscription"> · {{ c.subscription }}</ng-container><ng-container *ngIf="c.joinedAt"> · {{ 'admin.joined' | t: { d: c.joinedAt.slice(0, 10) } }}</ng-container></small>
+        </div>
+        <button type="button" class="ghost" (click)="setClosed(!c.thread.closed)">{{ (c.thread.closed ? 'admin.reopen' : 'admin.close') | t }}</button>
+      </header>
+      <div class="scroll"><app-support-thread [messages]="c.messages" [staffSide]="true"></app-support-thread></div>
+      <div class="templates">
+        <button type="button" *ngFor="let k of templates" (click)="use(k)">{{ 'admin.tpl.' + k | t }}</button>
+      </div>
+      <app-composer [busy]="sending" [enterSends]="true" [placeholder]="'admin.reply' | t" (sent)="reply($event)"></app-composer>
+    </main>
+    <ng-template #none><p class="pick">{{ 'admin.pick' | t }}</p></ng-template>
+  </div>
+
+  <div class="numbers" *ngIf="view === 'numbers'">
+    <dl *ngIf="overview">
+      <div *ngFor="let n of numbers"><dt>{{ 'admin.n.' + n | t }}</dt><dd>{{ overview[n] }}</dd></div>
+    </dl>
+    <h2>{{ 'admin.ai' | t }}</h2>
+    <p class="empty" *ngIf="ai.length === 0">{{ 'admin.aiNone' | t }}</p>
+    <div class="ai" *ngFor="let r of ai">
+      <span>{{ 'admin.f.' + r.feature | t }}</span>
+      <span class="bar"><i [style.width.%]="(r.good ?? 0) * 100"></i></span>
+      <strong>{{ (r.good ?? 0) * 100 | number: '1.0-0' }}%</strong><small>{{ 'admin.rated' | t: { n: r.rated } }}</small>
+    </div>
+  </div>
+</div>

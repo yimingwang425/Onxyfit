@@ -1,0 +1,232 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/tab1" color="dark"></ion-back-button>
+    </ion-buttons>
+    <ion-title>{{ 'fl.title' | t }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="page">
+
+    <!-- eaten against the plan's targets -->
+    <section class="summary" *ngIf="day">
+      <div class="summary-row">
+        <span class="summary-label">{{ 'fl.kcal' | t }}</span>
+        <span class="summary-value">
+          <strong>{{ day.eaten.kcal | number }}</strong>
+          <ng-container *ngIf="day.target"> / {{ day.target.kcal | number }}</ng-container> kcal
+        </span>
+      </div>
+      <app-arc *ngIf="day.target" [value]="percent(day.eaten.kcal, day.target.kcal)"></app-arc>
+      <div class="summary-row">
+        <span class="summary-label">{{ 'fl.protein' | t }}</span>
+        <span class="summary-value">
+          <strong>{{ day.eaten.proteinG | number: '1.0-0' }}</strong>
+          <ng-container *ngIf="day.target"> / {{ day.target.proteinG | number: '1.0-0' }}</ng-container> g
+        </span>
+      </div>
+      <app-arc *ngIf="day.target" [value]="percent(day.eaten.proteinG, day.target.proteinG)"></app-arc>
+      <p class="summary-note" *ngIf="!day.target">{{ 'fl.noTarget' | t }}</p>
+    </section>
+    <div class="center" *ngIf="loadingDay"><ion-spinner name="dots"></ion-spinner></div>
+    <p class="muted center-text" *ngIf="dayFailed">{{ 'fl.dayFailed' | t }} <button type="button" class="link" (click)="loadDay()">{{ 'common.retry' | t }}</button></p>
+
+    <!-- which meal -->
+    <div class="slots" role="radiogroup" [attr.aria-label]="'fl.meal' | t">
+      <button type="button" *ngFor="let s of slots" role="radio" [attr.aria-checked]="slot === s.value"
+              [class.active]="slot === s.value" (click)="slot = s.value">{{ 'slot.' + s.value | t }}</button>
+    </div>
+
+    <!-- one tap: the planned meal -->
+    <button type="button" class="planned" *ngIf="(alreadyLoggedPlanned || entriesOf(slot).length === 0) ? plannedForSlot : null as p" [disabled]="loggingPlanned || alreadyLoggedPlanned" (click)="logPlanned()">
+      <ion-icon name="calendar-outline"></ion-icon>
+      <span>
+        <strong>{{ (alreadyLoggedPlanned ? 'fl.loggedPlanned' : 'fl.atePlanned') | t }}</strong>
+        <small>{{ p | mealName }} · {{ p.calories }} kcal</small>
+      </span>
+      <ion-icon name="checkmark-outline" class="tick" *ngIf="alreadyLoggedPlanned"></ion-icon>
+    </button>
+    <button type="button" class="link skip" *ngIf="plannedForSlot && !alreadyLoggedPlanned && !skippedSlot && entriesOf(slot).length === 0"
+            [disabled]="loggingPlanned" (click)="skip()">{{ 'fl.skipped' | t }}</button>
+
+    <!-- or a photo, or a few words -->
+    <div class="add-row" *ngIf="!draft && !reading">
+      <button type="button" class="add" (click)="pickPhoto()">
+        <ion-icon name="camera-outline"></ion-icon><span>{{ 'fl.photo' | t }}</span>
+      </button>
+      <button type="button" class="add" [class.active]="describing" (click)="describing = !describing; error = null">
+        <ion-icon name="create-outline"></ion-icon><span>{{ 'fl.describe' | t }}</span>
+      </button>
+      <button type="button" class="add" [routerLink]="['/order']" [queryParams]="{ slot: slot }">
+        <ion-icon name="receipt-outline"></ion-icon><span>{{ 'fl.order' | t }}</span>
+      </button>
+    </div>
+    <input #photoInput type="file" accept="image/*" capture="environment" hidden (change)="onPhoto($event)" />
+
+    <!-- meals logged before: no photo and no model -->
+    <section class="usual" *ngIf="usualForSlot.length && !draft && !reading && !describing">
+      <h2>{{ 'fl.usual' | t }}</h2>
+      <button type="button" *ngFor="let m of usualForSlot" (click)="pickUsual(m)">
+        <span class="usual-title">{{ m.title }}</span>
+        <small>{{ m.kcal | number }} kcal · P {{ m.proteinG | number: '1.0-0' }} g</small>
+      </button>
+    </section>
+
+    <div class="describe" *ngIf="describing && !draft && !reading">
+      <textarea [(ngModel)]="text" maxlength="300" rows="2"
+                [placeholder]="'fl.placeholder' | t"></textarea>
+      <div class="describe-foot">
+        <small>{{ 'fl.amounts' | t }}</small>
+        <button type="button" class="primary" [disabled]="!text.trim()" (click)="readText()">{{ 'fl.read' | t }}</button>
+      </div>
+    </div>
+
+    <div class="reading" *ngIf="reading">
+      <img *ngIf="preview" [src]="preview" [alt]="'fl.yourPhoto' | t" />
+      <div><ion-spinner name="dots"></ion-spinner><p>{{ (draftSource === 'PHOTO' ? 'fl.readingPhoto' : 'fl.readingText') | t }}</p></div>
+    </div>
+
+    <p class="error" *ngIf="error" role="alert">{{ error }}</p>
+    <p class="done" *ngIf="done" role="status">{{ done }}</p>
+
+    <!-- plan repair: the rest of today, rescaled so the day still lands near its target -->
+    <section class="repair" *ngIf="repair as r" aria-live="polite">
+      <ng-container *ngIf="!repaired">
+        <div class="repair-head">
+          <ion-icon name="swap-vertical-outline"></ion-icon>
+          <div>
+            <strong>{{ 'fl.repairTitle' | t }}</strong>
+            <small *ngIf="r.day.plannedKcal && r.day.targetKcal">
+              {{ 'fl.repairAsPlanned' | t: { planned: (r.day.plannedKcal | number) ?? '', target: (r.day.targetKcal | number) ?? '' } }}
+            </small>
+          </div>
+        </div>
+        <div class="repair-line" *ngFor="let s of repairSlots">
+          <span>{{ 'slot.' + s | t }} · {{ r.meals[s] | mealName }}</span>
+          <span class="repair-kcal">{{ r.meals[s]!.before | number }} → <strong>{{ r.meals[s]!.calories | number }}</strong> kcal</span>
+        </div>
+        <p class="repair-note" *ngIf="r.status === 'partial'">
+          {{ 'fl.repairPartial' | t: { kcal: (r.day.adjustedKcal | number) ?? '' } }}
+        </p>
+        <p class="repair-note muted" *ngIf="r.assumedEaten.length">
+          {{ 'fl.assumed' | t: { slots: slotList(r.assumedEaten) } }}
+        </p>
+        <div class="draft-actions">
+          <button type="button" class="secondary" (click)="dismissRepair()">{{ 'fl.leave' | t }}</button>
+          <button type="button" class="primary" [disabled]="repairBusy" (click)="applyRepair()">{{ (repairBusy ? 'fl.adjusting' : 'fl.adjust') | t }}</button>
+        </div>
+      </ng-container>
+      <div class="repair-done" *ngIf="repaired">
+        <span><ion-icon name="checkmark-outline"></ion-icon> {{ 'fl.adjusted' | t }}</span>
+        <button type="button" class="link" [disabled]="repairBusy" (click)="undoRepair()">{{ 'coach.undo' | t }}</button>
+      </div>
+    </section>
+
+    <!-- log by exception: in the evening, the rest of the plan in one tap -->
+    <button type="button" class="planned rest" *ngIf="offerRest && !draft && !reading" [disabled]="loggingRest" (click)="logRest()">
+      <ion-icon name="checkmark-outline"></ion-icon>
+      <span>
+        <strong>{{ 'fl.restPlanned' | t }}</strong>
+        <small>{{ (unloggedPlanned.length === 1 ? 'fl.restOne' : 'fl.restMany') | t: { n: unloggedPlanned.length } }}</small>
+      </span>
+    </button>
+
+    <!-- the draft: check it, change any weight, then save -->
+    <section class="draft" *ngIf="draft">
+      <div class="draft-head">
+        <img *ngIf="preview" [src]="preview" [alt]="'fl.yourPhoto' | t" />
+        <div class="draft-total" *ngIf="draft.isFood">
+          <span class="kcal">{{ draftSource === 'PHOTO' ? '≈ ' : '' }}{{ totals.kcal | number }} kcal<span class="ai-tag" *ngIf="draftSource !== 'USUAL'">{{ 'ai.tag' | t }}</span></span>
+          <span class="range" *ngIf="range as r">{{ 'fl.likely' | t: { low: (r.low | number) ?? '', high: (r.high | number) ?? '' } }}</span>
+          <span class="macros">P {{ totals.proteinG | number: '1.0-0' }} g · C {{ totals.carbG | number: '1.0-0' }} g · F {{ totals.fatG | number: '1.0-0' }} g</span>
+        </div>
+        <button type="button" class="icon" [attr.aria-label]="'fl.discard' | t" (click)="discard()"><ion-icon name="close-outline"></ion-icon></button>
+      </div>
+
+      <p class="not-food" *ngIf="!draft.isFood">{{ draft.note || ('fl.notFood' | t) }}</p>
+      <p class="hint" *ngIf="draft.isFood && draftSource === 'PHOTO'">
+        {{ 'fl.photoHint' | t }}
+      </p>
+      <p class="hint" *ngIf="draft.isFood && draft.note">{{ draft.note }}</p>
+
+      <div class="item" *ngFor="let item of items; let i = index">
+        <div class="item-main">
+          <span class="item-name">{{ item.name }}</span>
+          <span class="badge" *ngIf="item.source === 'estimate'" [title]="'fl.estimatedHint' | t">{{ 'fl.estimated' | t }}</span>
+          <span class="badge unsure" *ngIf="item.confidence === 'low'">{{ 'fl.unsure' | t }}</span>
+          <span class="item-kcal">{{ item.kcal }} kcal · P {{ item.proteinG | number: '1.0-0' }} g</span>
+        </div>
+        <p class="personal" *ngIf="offered(item) as f">
+          {{ 'fl.swapBefore' | t }}
+          <button type="button" class="link" (click)="swap(i, f)">{{ 'fl.swapAgain' | t: { name: f.name } }}</button>
+        </p>
+        <p class="personal" *ngIf="item.original as o">
+          {{ 'fl.readAs' | t: { name: o.name } }}
+          <button type="button" class="link" (click)="undoSwap(i)">{{ 'fl.undoSwap' | t }}</button>
+        </p>
+        <p class="personal" *ngIf="item.assumed">{{ 'fl.assumed100' | t }}</p>
+        <p class="personal" *ngIf="personal(item)">
+          {{ 'fl.personal' | t }}
+          <button type="button" class="link" (click)="setGrams(i, item.modelGrams!)">{{ 'fl.usePhoto' | t: { g: item.modelGrams! } }}</button>
+        </p>
+        <div class="item-grams" *ngIf="item.grams !== null">
+          <button type="button" [attr.aria-label]="'fl.half' | t" (click)="scale(i, 0.5)">½</button>
+          <input type="number" inputmode="decimal" min="1" max="2000" [ngModel]="item.grams"
+                 (ngModelChange)="setGrams(i, $event)" [attr.aria-label]="'fl.gramsOf' | t: { name: item.name }" />
+          <span class="unit">g</span>
+          <button type="button" [attr.aria-label]="'fl.more' | t" (click)="scale(i, 1.5)">×1.5</button>
+          <button type="button" [attr.aria-label]="'fp.change' | t: { name: item.name }" (click)="picking = i">{{ 'fl.change' | t }}</button>
+          <button type="button" class="icon" [attr.aria-label]="'fl.removeItem' | t: { name: item.name }" (click)="removeItem(i)">
+            <ion-icon name="trash-outline"></ion-icon>
+          </button>
+        </div>
+      </div>
+
+      <button type="button" class="add-food" *ngIf="draft.isFood && canAdd" (click)="picking = 'add'">{{ 'fl.addFood' | t }}</button>
+
+      <div class="draft-actions">
+        <button type="button" class="secondary" (click)="discard()">{{ (draft.isFood ? 'fl.discard' : 'common.ok') | t }}</button>
+        <button type="button" class="primary" *ngIf="draft.isFood" [disabled]="saving || items.length === 0" (click)="save()">
+          {{ saving ? ('fl.saving' | t) : ('fl.saveTo' | t: { slot: ('slot.' + slot | t) }) }}
+        </button>
+      </div>
+    </section>
+
+    <!-- today's log -->
+    <section class="log" *ngIf="day && day.entries.length > 0">
+      <h2>{{ 'eat.today' | t }}</h2>
+      <ng-container *ngFor="let s of slots">
+        <div class="log-group" *ngIf="entriesOf(s.value).length > 0">
+          <h3>{{ 'slot.' + s.value | t }}</h3>
+          <ng-container *ngTemplateOutlet="entryList; context: { $implicit: entriesOf(s.value) }"></ng-container>
+        </div>
+      </ng-container>
+      <div class="log-group" *ngIf="unslotted.length > 0">
+        <h3>{{ 'fl.other' | t }}</h3>
+        <ng-container *ngTemplateOutlet="entryList; context: { $implicit: unslotted }"></ng-container>
+      </div>
+    </section>
+    <p class="muted center-text" *ngIf="day && day.entries.length === 0 && !draft">
+      {{ 'fl.nothing' | t }}
+    </p>
+    <p class="muted center-text small">{{ 'fl.tellCoach' | t }}</p>
+  </div>
+</ion-content>
+
+<app-food-picker *ngIf="picking !== null" [item]="pickingItem" [image]="pickingItem ? photo : null" [others]="pickingOthers"
+                 (picked)="onPicked($event)" (closed)="picking = null"></app-food-picker>
+
+<ng-template #entryList let-entries>
+  <div class="entry" *ngFor="let e of entries">
+    <ion-icon [name]="icon(e)" class="entry-icon"></ion-icon>
+    <div class="entry-body">
+      <span class="entry-title">{{ e.title }}</span>
+      <small>{{ e.kcal | number }} kcal · P {{ e.proteinG | number: '1.0-0' }} g</small>
+    </div>
+    <button type="button" class="icon" [disabled]="deleting === e.id" [attr.aria-label]="'fl.deleteEntry' | t: { name: e.title }" (click)="remove(e)">
+      <ion-icon name="trash-outline"></ion-icon>
+    </button>
+  </div>
+</ng-template>

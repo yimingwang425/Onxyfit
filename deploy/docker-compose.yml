@@ -1,0 +1,93 @@
+# The whole of OnyxFit on one server: website, backend, model gateway, database, daily backups.
+# docs/deployment-cn.md says how to use it.
+name: onyxfit
+
+x-logs: &logs
+  driver: json-file
+  options: { max-size: 10m, max-file: '5' }
+
+services:
+  web:
+    build:
+      context: ..
+      dockerfile: deploy/web.Dockerfile
+    restart: unless-stopped
+    ports: ['80:80', '443:443']
+    environment:
+      SITE: ${SITE:?the address of the website, such as example.com}
+      API: ${API:?the address of the backend, such as api.example.com}
+    volumes: [caddy:/data]
+    depends_on: [backend]
+    logging: *logs
+
+  backend:
+    build: ../backend
+    restart: unless-stopped
+    environment:
+      PORT: 8080
+      DATABASE_URL: jdbc:postgresql://db:5432/onyxfit
+      DATABASE_USERNAME: onyxfit
+      DATABASE_PASSWORD: ${DATABASE_PASSWORD:?}
+      SECRET: ${SECRET:?}
+      ML_SERVICE_URL: http://ml:5000
+      ML_SERVICE_TOKEN: ${ML_SERVICE_TOKEN:?}
+      RESEND_API_KEY: ${RESEND_API_KEY:?}
+      MAIL_USERNAME: ${MAIL_USERNAME:-unused}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-unused}
+      MAIL_FROM: ${MAIL_FROM:-OnyxFit <system@onyx-fit.app>}
+      ADMIN_LOGINS: ${ADMIN_LOGINS:-}
+      SUPPORT_EMAIL: ${SUPPORT_EMAIL:-}
+      APP_BASE_URL: https://${SITE}
+      PUBLIC_API_URL: https://${API}
+      JHIPSTER_CORS_ALLOWEDORIGINS: https://${SITE},https://www.${SITE},capacitor://localhost,https://localhost
+    depends_on:
+      db: { condition: service_healthy }
+      ml: { condition: service_started }
+    logging: *logs
+
+  ml:
+    build:
+      context: ../ml-service
+      dockerfile: ../deploy/ml.Dockerfile
+    restart: unless-stopped
+    environment:
+      LLM_API_KEY: ${LLM_API_KEY:?}
+      ML_SERVICE_TOKEN: ${ML_SERVICE_TOKEN:?}
+    logging: *logs
+
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: onyxfit
+      POSTGRES_USER: onyxfit
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD:?}
+    volumes: [db:/var/lib/postgresql/data]
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U onyxfit']
+      interval: 5s
+      retries: 20
+    logging: *logs
+
+  # a copy of the database every night, kept for 14 days in deploy/backups. Copy them off the server as well.
+  backup:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment: { PGPASSWORD: '${DATABASE_PASSWORD:?}' }
+    volumes: ['./backups:/backups']
+    entrypoint: ['sh', '-c']
+    command:
+      - |
+        umask 077
+        while true; do
+          f=/backups/onyxfit-$$(date +%F).dump
+          pg_dump -h db -U onyxfit -Fc onyxfit > $$f.part && mv $$f.part $$f && find /backups -name '*.dump' -mtime +14 -delete
+          sleep 86400
+        done
+    depends_on:
+      db: { condition: service_healthy }
+    logging: *logs
+
+volumes:
+  caddy:
+  db:

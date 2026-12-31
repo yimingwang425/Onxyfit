@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <!--
+        Customer support: one conversation per user. The unread counts are kept on it so the inbox and
+        the badges need no counting. Deleted with the account, and a year after its last message.
+    -->
+    <changeSet id="20261224000000-1" author="onyxfit">
+        <createTable tableName="support_thread">
+            <column name="id" type="bigint"><constraints primaryKey="true" nullable="false"/></column>
+            <column name="user_id" type="bigint"><constraints nullable="false" unique="true" uniqueConstraintName="ux_support_thread__user_id"/></column>
+            <column name="closed" type="boolean" defaultValueBoolean="false"><constraints nullable="false"/></column>
+            <column name="user_unread" type="integer" defaultValueNumeric="0"><constraints nullable="false"/></column>
+            <column name="staff_unread" type="integer" defaultValueNumeric="0"><constraints nullable="false"/></column>
+            <column name="last_from_staff" type="boolean" defaultValueBoolean="false"><constraints nullable="false"/></column>
+            <column name="preview" type="varchar(120)"/>
+            <column name="client" type="varchar(80)"/>
+            <column name="last_message_at" type="${datetimeType}"><constraints nullable="false"/></column>
+            <column name="user_seen_at" type="${datetimeType}"/>
+        </createTable>
+        <addForeignKeyConstraint baseColumnNames="user_id" baseTableName="support_thread" constraintName="fk_support_thread__user_id"
+                                 referencedColumnNames="id" referencedTableName="jhi_user" onDelete="CASCADE"/>
+        <createTable tableName="support_message">
+            <column name="id" type="bigint"><constraints primaryKey="true" nullable="false"/></column>
+            <column name="thread_id" type="bigint"><constraints nullable="false"/></column>
+            <column name="from_staff" type="boolean"><constraints nullable="false"/></column>
+            <column name="content" type="varchar(2000)"><constraints nullable="false"/></column>
+            <column name="created_at" type="${datetimeType}"><constraints nullable="false"/></column>
+        </createTable>
+        <addForeignKeyConstraint baseColumnNames="thread_id" baseTableName="support_message" constraintName="fk_support_message__thread_id"
+                                 referencedColumnNames="id" referencedTableName="support_thread" onDelete="CASCADE"/>
+        <createIndex indexName="ix_support_message__thread_id" tableName="support_message"><column name="thread_id"/></createIndex>
+    </changeSet>
+</databaseChangeLog>

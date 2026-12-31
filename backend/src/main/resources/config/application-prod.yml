@@ -39,6 +39,9 @@ spring:
     hikari:
       poolName: Hikari
       auto-commit: false
+      # Neon sleeps, and stops counting hours, only when nobody holds or renews a connection
+      minimum-idle: 0
+      idle-timeout: 60000
   # Replace by 'prod, faker' to add the faker context and have sample data loaded in production
   liquibase:
     contexts: prod
@@ -109,14 +112,15 @@ jhipster:
         token-validity-in-seconds: 86400
         token-validity-in-seconds-for-remember-me: 2592000
   cors:
-    allowed-origins: "https://onyxfit-pwa.vercel.app,https://onyx-fit.app,https://www.onyx-fit.app"
+    # the last two are the installed apps: iOS and Android
+    allowed-origins: "https://onyxfit-pwa.vercel.app,https://onyx-fit.app,https://www.onyx-fit.app,capacitor://localhost,https://localhost"
     allowed-methods: "GET,POST,PUT,PATCH,DELETE,OPTIONS"
     allowed-headers: "Authorization,Content-Type,Accept"
     exposed-headers: "Authorization,Link,X-Total-Count"
     allow-credentials: true
     max-age: 1800
   mail: # specific JHipster mail property, for standard properties see MailProperties
-    base-url: http://my-server-url-to-change # Modify according to your server's URL
+    base-url: ${APP_BASE_URL:https://onyx-fit.app} # the app's address, for links in emails
   logging:
     use-json-format: false # By default, logs are not in Json format
     logstash: # Forward logs to logstash over a socket, used by LoggingConfiguration
@@ -135,7 +139,8 @@ jhipster:
 
 # application:
 app:
+  public-api-url: ${PUBLIC_API_URL:https://api.onyx-fit.app}
   ml-service:
-    url: https://onyxfit-ml.onrender.com
+    url: ${ML_SERVICE_URL:https://onyxfit-ml.onrender.com}
     # Shared secret sent to the ML service; must match ML_SERVICE_TOKEN on that service
     token: ${ML_SERVICE_TOKEN:}

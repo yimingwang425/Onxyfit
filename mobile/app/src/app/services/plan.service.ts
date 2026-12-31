@@ -47,9 +47,8 @@ export interface AIPlan {
   weekStartDate?: string;
   details?: PlanDetails;
   /** What happened last week and what it changed, written by the server. */
-  weeklyReport?: string;
   /** After a request that tried to generate meals: 'ok', or why there are none. */
-  mealStatus?: 'ok' | 'llm_unavailable' | 'invalid_response' | 'restrictions';
+  mealStatus?: 'ok' | 'llm_unavailable' | 'invalid_response' | 'restrictions' | 'consent';
 }
 
 const PLAN_KEY = 'current_ai_plan';
@@ -175,7 +174,7 @@ export class PlanService {
     localStorage.setItem(REGENERATE_KEY, '1');
   }
 
-  /** Take a plan the server just returned (for example after the assistant changed it) as the current one. */
+  /** Take a plan the server just returned (for example after the coach changed it) as the current one. */
   adopt(plan: AIPlan): void {
     this.store(plan);
   }

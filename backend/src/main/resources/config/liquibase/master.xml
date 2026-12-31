@@ -29,5 +29,23 @@
     <include file="config/liquibase/changelog/20261007000000_added_purpose_attempts_OtpRecord.xml" relativeToChangelogFile="false"/>
     <include file="config/liquibase/changelog/20261007010000_added_dietary_restrictions_UserProfile.xml" relativeToChangelogFile="false"/>
     <include file="config/liquibase/changelog/20261007020000_added_plan_details_and_cooking_effort.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20261211000000_added_entity_AiFeedback.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20261214000000_added_coach.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20261215000000_added_food_log.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20261216000000_added_training.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20261217000000_added_form_feedback.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20261218000000_added_waist.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20261219000000_added_day_override.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20261221000000_added_subscription.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20261222000000_added_agent_token.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20261223000000_added_safety.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20261224000000_added_support.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20261224010000_disabled_default_accounts.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20261225000000_added_privacy_consent.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20261226000000_added_weekly_review.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20261227000000_added_review_reminder.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20261229000000_added_squad.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20261230000000_added_squad_arrival.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20261231000000_squad_past.xml" relativeToChangelogFile="false"/>
     <!-- jhipster-needle-liquibase-add-incremental-changelog - JHipster will add incremental liquibase changelogs here -->
 </databaseChangeLog>

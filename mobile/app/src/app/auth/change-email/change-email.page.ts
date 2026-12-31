@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { I18n, TPipe } from '../../i18n/i18n.service';
 import {
   IonHeader, IonToolbar, IonTitle, IonContent, IonItem, IonLabel,
   IonInput, IonButton, IonText, IonSpinner,
@@ -16,7 +17,7 @@ import { lastValueFrom } from 'rxjs';
 @Component({
   selector: 'app-change-email',
   standalone: true,
-  imports: [
+  imports: [TPipe, 
     IonHeader, IonToolbar, IonTitle, IonContent, IonItem, IonLabel,
     IonInput, IonButton, IonText, IonSpinner, CommonModule, ReactiveFormsModule,
     IonBackButton,
@@ -26,6 +27,7 @@ import { lastValueFrom } from 'rxjs';
   styleUrls: ['../auth-shared.scss']
 })
 export class ChangeEmailPage {
+  readonly i18n = inject(I18n);
   step: 1 | 2 = 1;
   loading = false;
   error = '';
@@ -66,7 +68,7 @@ export class ChangeEmailPage {
       this.step = 2;
       this.startResendCountdown(res.expiresIn ?? 300);
     } catch (e: any) {
-      this.error = e?.error?.error ?? e?.message ?? 'Failed to send OTP';
+      this.error = (this.i18n.lang() === 'en' && (e?.error?.error ?? e?.message)) || this.i18n.t('auth.sendFailed');
     } finally { this.loading = false; }
   }
 
@@ -95,11 +97,11 @@ export class ChangeEmailPage {
       }
 
       const alert = await this.alertCtrl.create({
-        header: 'Email Changed',
-        message: `Your email has been updated to ${newEmail}. Please log in again with your new email.`,
+        header: this.i18n.t('ce.changed'),
+        message: this.i18n.t('ce.changedMsg', { email: newEmail }),
         backdropDismiss: false,
         buttons: [{
-          text: 'OK',
+          text: this.i18n.t('common.ok'),
           handler: () => {
             this.auth.logout();
           }
@@ -108,7 +110,7 @@ export class ChangeEmailPage {
       await alert.present();
 
     } catch (e: any) {
-      this.error = e?.error?.error ?? e?.message ?? 'Failed to verify OTP';
+      this.error = (this.i18n.lang() === 'en' && (e?.error?.error ?? e?.message)) || this.i18n.t('auth.verifyFailed');
     } finally {
       this.loading = false;
     }
@@ -116,7 +118,7 @@ export class ChangeEmailPage {
 
   resend() {
     const email = this.formOtp.value.newEmail || this.formEmail.value.newEmail;
-    if (!email) { this.error = 'No email to resend to'; return; }
+    if (!email) { this.error = this.i18n.t('auth.noEmail'); return; }
     this.sendOtp();
   }
 

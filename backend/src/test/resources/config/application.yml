@@ -94,6 +94,13 @@ app:
   ml-service:
     url: http://localhost:5001
     token: test-token
+  billing:
+    enforced: true
+    trial-days: 7
+    free-coach-messages-per-day: 3
+    free-menu-reads-per-day: 1
+    revenuecat-webhook-auth: Bearer test-webhook-secret
+    accept-sandbox: false
 management:
   health:
     mail:

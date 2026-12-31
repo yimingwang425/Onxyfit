@@ -84,6 +84,73 @@ public class UserProfile implements Serializable {
     @Column(name = "food_dislikes", length = 500)
     private String foodDislikes;
 
+    /** Training days a week, 2-6; null until set up. */
+    @Min(2)
+    @Max(6)
+    @Column(name = "training_days")
+    private Integer trainingDays;
+
+    /** How long a session may take, in minutes; null until set up. */
+    @Min(15)
+    @Max(120)
+    @Column(name = "session_minutes")
+    private Integer sessionMinutes;
+
+    /** Comma-separated equipment codes from the exercise library; empty for bodyweight only, null until set up. */
+    @Size(max = 200)
+    @Column(name = "equipment", length = 200)
+    private String equipment;
+
+    /** 1 new to training, 2 trains regularly, 3 experienced; null until set up. */
+    @Min(1)
+    @Max(3)
+    @Column(name = "experience")
+    private Integer experience;
+
+    /** Comma-separated joints that hurt (knee, lower_back, shoulder, wrist, elbow). */
+    @Size(max = 100)
+    @Column(name = "injuries", length = 100)
+    private String injuries;
+
+    /** Exercises the user replaced, as a JSON object from the replaced exercise's id to its replacement's. */
+    @Size(max = 2000)
+    @Column(name = "exercise_swaps", length = 2000)
+    private String exerciseSwaps;
+
+    /** How the user sets up each exercise (seat height, grip...), as JSON: {"lat_pulldown": {"seat": "4"}}. */
+    @Column(name = "exercise_settings", length = 4000)
+    private String exerciseSettings;
+
+    /** kg or lb, for loads; null means kg. */
+    @Size(max = 8)
+    @Column(name = "unit_system", length = 8)
+    private String unitSystem;
+
+    /** The plan must not cut calories (pregnancy or an eating disorder history; which one is not stored). */
+    @Column(name = "care_mode")
+    private Boolean careMode;
+
+    /** When the user read the health notice; null if never. */
+    @Column(name = "health_notice_at")
+    private Instant healthNoticeAt;
+
+    /** When the user agreed to us using their body and health data, and to which version of the privacy policy. */
+    @Column(name = "health_consent_at")
+    private Instant healthConsentAt;
+
+    @Size(max = 20)
+    @Column(name = "privacy_version", length = 20)
+    private String privacyVersion;
+
+    /** When the user agreed to their data being sent to the AI model provider; null if not, or withdrawn. */
+    @Column(name = "ai_consent_at")
+    private Instant aiConsentAt;
+
+    /** The app's language (en, zh), for content written on the server; null means English. */
+    @Size(max = 8)
+    @Column(name = "locale", length = 8)
+    private String locale;
+
     @OneToOne(fetch = FetchType.LAZY, optional = false)
     @NotNull
     @JoinColumn(unique = true)
@@ -102,6 +169,46 @@ public class UserProfile implements Serializable {
 
     public void setId(Long id) {
         this.id = id;
+    }
+
+    public Boolean getCareMode() {
+        return this.careMode;
+    }
+
+    public void setCareMode(Boolean careMode) {
+        this.careMode = careMode;
+    }
+
+    public Instant getHealthNoticeAt() {
+        return this.healthNoticeAt;
+    }
+
+    public void setHealthNoticeAt(Instant healthNoticeAt) {
+        this.healthNoticeAt = healthNoticeAt;
+    }
+
+    public Instant getHealthConsentAt() {
+        return this.healthConsentAt;
+    }
+
+    public void setHealthConsentAt(Instant healthConsentAt) {
+        this.healthConsentAt = healthConsentAt;
+    }
+
+    public String getPrivacyVersion() {
+        return this.privacyVersion;
+    }
+
+    public void setPrivacyVersion(String privacyVersion) {
+        this.privacyVersion = privacyVersion;
+    }
+
+    public Instant getAiConsentAt() {
+        return this.aiConsentAt;
+    }
+
+    public void setAiConsentAt(Instant aiConsentAt) {
+        this.aiConsentAt = aiConsentAt;
     }
 
     public Integer getAge() {
@@ -243,6 +350,78 @@ public class UserProfile implements Serializable {
 
     public void setFoodDislikes(String foodDislikes) {
         this.foodDislikes = foodDislikes;
+    }
+
+    public Integer getTrainingDays() {
+        return trainingDays;
+    }
+
+    public void setTrainingDays(Integer trainingDays) {
+        this.trainingDays = trainingDays;
+    }
+
+    public Integer getSessionMinutes() {
+        return sessionMinutes;
+    }
+
+    public void setSessionMinutes(Integer sessionMinutes) {
+        this.sessionMinutes = sessionMinutes;
+    }
+
+    public String getEquipment() {
+        return equipment;
+    }
+
+    public void setEquipment(String equipment) {
+        this.equipment = equipment;
+    }
+
+    public Integer getExperience() {
+        return experience;
+    }
+
+    public void setExperience(Integer experience) {
+        this.experience = experience;
+    }
+
+    public String getInjuries() {
+        return injuries;
+    }
+
+    public void setInjuries(String injuries) {
+        this.injuries = injuries;
+    }
+
+    public String getExerciseSwaps() {
+        return exerciseSwaps;
+    }
+
+    public void setExerciseSwaps(String exerciseSwaps) {
+        this.exerciseSwaps = exerciseSwaps;
+    }
+
+    public String getExerciseSettings() {
+        return exerciseSettings;
+    }
+
+    public void setExerciseSettings(String exerciseSettings) {
+        this.exerciseSettings = exerciseSettings;
+    }
+
+    public String getUnitSystem() {
+        return unitSystem;
+    }
+
+    public void setUnitSystem(String unitSystem) {
+        this.unitSystem = unitSystem;
+    }
+
+    public String getLocale() {
+        return locale;
+    }
+
+    public void setLocale(String locale) {
+        this.locale = locale;
     }
 
     // jhipster-needle-entity-add-getters-setters - JHipster will add getters and setters here

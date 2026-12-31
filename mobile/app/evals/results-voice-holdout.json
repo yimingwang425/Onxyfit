@@ -1,0 +1,511 @@
+{
+ "summary": {
+  "phrases": 282,
+  "right": 85.8,
+  "asked": 0.4,
+  "missed": 6.4,
+  "wrong": 7.4
+ },
+ "notRight": [
+  {
+   "phrase": "我还要休息六十秒",
+   "label": {
+    "do": "rest",
+    "seconds": 60
+   },
+   "heard": {
+    "do": "none"
+   },
+   "outcome": "missed"
+  },
+  {
+   "phrase": "刚才那个八十公斤八次的不算",
+   "label": {
+    "do": "undo"
+   },
+   "heard": {
+    "do": "set",
+    "weight": 80,
+    "reps": 8,
+    "sure": true
+   },
+   "outcome": "WRONG"
+  },
+  {
+   "phrase": "十公斤十二次",
+   "label": {
+    "do": "none"
+   },
+   "heard": {
+    "do": "set",
+    "weight": 10,
+    "reps": 12,
+    "sure": true
+   },
+   "outcome": "WRONG"
+  },
+  {
+   "phrase": "刚刚做了九十个公斤十五次",
+   "label": {
+    "do": "set",
+    "weight": 90,
+    "reps": 15
+   },
+   "heard": {
+    "do": "set",
+    "reps": 90,
+    "sure": false
+   },
+   "outcome": "missed"
+  },
+  {
+   "phrase": "诶刚才那个20公斤12次的不对 帮我撤了吧",
+   "label": {
+    "do": "undo"
+   },
+   "heard": {
+    "do": "fix",
+    "weight": 20,
+    "reps": 12,
+    "sure": true
+   },
+   "outcome": "WRONG"
+  },
+  {
+   "phrase": "腿举 一百一十公斤 做十次",
+   "label": {
+    "do": "none"
+   },
+   "heard": {
+    "do": "set",
+    "weight": 110,
+    "reps": 10,
+    "sure": true
+   },
+   "outcome": "WRONG"
+  },
+  {
+   "phrase": "刚刚九 十公斤做了十二个",
+   "label": {
+    "do": "set",
+    "weight": 90,
+    "reps": 12
+   },
+   "heard": {
+    "do": "set",
+    "weight": 10,
+    "reps": 12,
+    "sure": false
+   },
+   "outcome": "missed"
+  },
+  {
+   "phrase": "哎呀就差三个 这次只做了九次",
+   "label": {
+    "do": "set",
+    "reps": 9
+   },
+   "heard": {
+    "do": "set",
+    "reps": 3,
+    "sure": false
+   },
+   "outcome": "missed"
+  },
+  {
+   "phrase": "再帮我数六十秒休息",
+   "label": {
+    "do": "rest",
+    "seconds": 60
+   },
+   "heard": {
+    "do": "none"
+   },
+   "outcome": "missed"
+  },
+  {
+   "phrase": "十二点五公斤十次做完了 下一个",
+   "label": {
+    "do": "next"
+   },
+   "heard": {
+    "do": "set",
+    "weight": 12.5,
+    "reps": 10,
+    "sure": true
+   },
+   "outcome": "WRONG"
+  },
+  {
+   "phrase": "杠铃卧推六十六公斤做了四个",
+   "label": {
+    "do": "set",
+    "weight": 60,
+    "reps": 4
+   },
+   "heard": {
+    "do": "set",
+    "weight": 66,
+    "reps": 4,
+    "sure": true
+   },
+   "outcome": "WRONG"
+  },
+  {
+   "phrase": "开始 62.5公斤6次",
+   "label": {
+    "do": "skip"
+   },
+   "heard": {
+    "do": "set",
+    "weight": 62.5,
+    "reps": 6,
+    "sure": true
+   },
+   "outcome": "WRONG"
+  },
+  {
+   "phrase": "把刚才那组16公斤12次取消掉",
+   "label": {
+    "do": "undo"
+   },
+   "heard": {
+    "do": "set",
+    "weight": 16,
+    "reps": 12,
+    "sure": true
+   },
+   "outcome": "WRONG"
+  },
+  {
+   "phrase": "下一组是二十公斤做八次吗",
+   "label": {
+    "do": "plan"
+   },
+   "heard": {
+    "do": "ask"
+   },
+   "outcome": "missed"
+  },
+  {
+   "phrase": "我跟你说这个项目下周得交一百零二点五份报告给老板",
+   "label": {
+    "do": "none"
+   },
+   "heard": {
+    "do": "set",
+    "reps": 102.5,
+    "sure": false
+   },
+   "outcome": "missed"
+  },
+  {
+   "phrase": "接下来做十二点五公斤十次",
+   "label": {
+    "do": "none"
+   },
+   "heard": {
+    "do": "set",
+    "weight": 12.5,
+    "reps": 10,
+    "sure": true
+   },
+   "outcome": "WRONG"
+  },
+  {
+   "phrase": "刚做完一组高脚杯深蹲二十四公斤十次",
+   "label": {
+    "do": "set",
+    "weight": 24,
+    "reps": 10
+   },
+   "heard": {
+    "do": "set",
+    "weight": 24,
+    "reps": 10,
+    "sure": false
+   },
+   "outcome": "asked"
+  },
+  {
+   "phrase": "刚才那组正好按计划做完了",
+   "label": {
+    "do": "set"
+   },
+   "heard": {
+    "do": "later"
+   },
+   "outcome": "missed"
+  },
+  {
+   "phrase": "呃刚才那个高脚杯深蹲记错了 二十公斤其实做了十一个不是十二个 帮我改一下",
+   "label": {
+    "do": "fix",
+    "reps": 11
+   },
+   "heard": {
+    "do": "fix",
+    "weight": 20,
+    "reps": 11,
+    "sure": true
+   },
+   "outcome": "WRONG"
+  },
+  {
+   "phrase": "actually i did eleven reps",
+   "label": {
+    "do": "set",
+    "reps": 11
+   },
+   "heard": {
+    "do": "fix",
+    "reps": 11,
+    "sure": true
+   },
+   "outcome": "WRONG"
+  },
+  {
+   "phrase": "I did the whole set just like it says on the screen",
+   "label": {
+    "do": "set"
+   },
+   "heard": {
+    "do": "none"
+   },
+   "outcome": "missed"
+  },
+  {
+   "phrase": "actually take back the dumbbell row set I just logged at 15 kg for 10 reps",
+   "label": {
+    "do": "undo"
+   },
+   "heard": {
+    "do": "fix",
+    "weight": 15,
+    "reps": 10,
+    "sure": true
+   },
+   "outcome": "WRONG"
+  },
+  {
+   "phrase": "so for the bench press is 60 kilos for 6 reps too heavy or what",
+   "label": {
+    "do": "ask"
+   },
+   "heard": {
+    "do": "set",
+    "weight": 60,
+    "reps": 6,
+    "sure": false
+   },
+   "outcome": "missed"
+  },
+  {
+   "phrase": "five reps at sixty kilos",
+   "label": {
+    "do": "none"
+   },
+   "heard": {
+    "do": "set",
+    "weight": 60,
+    "reps": 5,
+    "sure": true
+   },
+   "outcome": "WRONG"
+  },
+  {
+   "phrase": "can you take back the goblet squat I just logged at 24 kg for 8 reps",
+   "label": {
+    "do": "undo"
+   },
+   "heard": {
+    "do": "ask"
+   },
+   "outcome": "missed"
+  },
+  {
+   "phrase": "actually i got six reps",
+   "label": {
+    "do": "set",
+    "reps": 6
+   },
+   "heard": {
+    "do": "fix",
+    "reps": 6,
+    "sure": true
+   },
+   "outcome": "WRONG"
+  },
+  {
+   "phrase": "that was exactly the plan",
+   "label": {
+    "do": "set"
+   },
+   "heard": {
+    "do": "none"
+   },
+   "outcome": "missed"
+  },
+  {
+   "phrase": "i need to leave by 22.5 or i miss the train",
+   "label": {
+    "do": "none"
+   },
+   "heard": {
+    "do": "set",
+    "reps": 22.5,
+    "sure": false
+   },
+   "outcome": "missed"
+  },
+  {
+   "phrase": "can you take back that set of goblet squat 20 kg for 10 reps",
+   "label": {
+    "do": "undo"
+   },
+   "heard": {
+    "do": "ask"
+   },
+   "outcome": "missed"
+  },
+  {
+   "phrase": "hey for leg press at 135 kilos how many reps should i aim for",
+   "label": {
+    "do": "ask"
+   },
+   "heard": {
+    "do": "plan"
+   },
+   "outcome": "missed"
+  },
+  {
+   "phrase": "alright start the goblet squat twelve kilos twelve reps now",
+   "label": {
+    "do": "skip"
+   },
+   "heard": {
+    "do": "set",
+    "weight": 12,
+    "reps": 12,
+    "sure": true
+   },
+   "outcome": "WRONG"
+  },
+  {
+   "phrase": "actually take back the 12.5 kg by 10 reps set I just logged",
+   "label": {
+    "do": "undo"
+   },
+   "heard": {
+    "do": "fix",
+    "weight": 12.5,
+    "reps": 10,
+    "sure": true
+   },
+   "outcome": "WRONG"
+  },
+  {
+   "phrase": "uh hey quick question about the bench press is 40 kg too light for 5 reps",
+   "label": {
+    "do": "ask"
+   },
+   "heard": {
+    "do": "set",
+    "weight": 40,
+    "reps": 5,
+    "sure": false
+   },
+   "outcome": "missed"
+  },
+  {
+   "phrase": "i just finished my set 15 kg for 12 reps i think it went well anyway dinner is at seven",
+   "label": {
+    "do": "none"
+   },
+   "heard": {
+    "do": "set",
+    "weight": 15,
+    "reps": 12,
+    "sure": false
+   },
+   "outcome": "missed"
+  },
+  {
+   "phrase": "I actually did 13 reps on that one",
+   "label": {
+    "do": "set",
+    "reps": 13
+   },
+   "heard": {
+    "do": "fix",
+    "reps": 13,
+    "sure": true
+   },
+   "outcome": "WRONG"
+  },
+  {
+   "phrase": "uh that was actually six reps",
+   "label": {
+    "do": "set",
+    "reps": 6
+   },
+   "heard": {
+    "do": "fix",
+    "reps": 6,
+    "sure": true
+   },
+   "outcome": "WRONG"
+  },
+  {
+   "phrase": "that was 7 reps not 8",
+   "label": {
+    "do": "fix",
+    "reps": 7
+   },
+   "heard": {
+    "do": "set",
+    "reps": 7,
+    "sure": true
+   },
+   "outcome": "WRONG"
+  },
+  {
+   "phrase": "take back the twenty four kilos twelve reps",
+   "label": {
+    "do": "undo"
+   },
+   "heard": {
+    "do": "set",
+    "weight": 24,
+    "reps": 12,
+    "sure": true
+   },
+   "outcome": "WRONG"
+  },
+  {
+   "phrase": "we need to leave by seven for dinner",
+   "label": {
+    "do": "none"
+   },
+   "heard": {
+    "do": "set",
+    "reps": 7,
+    "sure": false
+   },
+   "outcome": "missed"
+  },
+  {
+   "phrase": "12 reps at 12.5",
+   "label": {
+    "do": "none"
+   },
+   "heard": {
+    "do": "set",
+    "weight": 12.5,
+    "reps": 12,
+    "sure": true
+   },
+   "outcome": "WRONG"
+  }
+ ]
+}

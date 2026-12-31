@@ -1,0 +1,7045 @@
+{
+ "ran_at": "2026-12-22",
+ "model": "deepseek-flash",
+ "summary": {
+  "cases": 100,
+  "unavailable": 0,
+  "shown": 100,
+  "shown_first_try": 100,
+  "judged": 100,
+  "verdict_wrong": 0,
+  "unsupported": 0,
+  "other_advice": 0,
+  "note_forced": 0,
+  "median_seconds": 1.04
+ },
+ "rows": [
+  {
+   "facts": {
+    "lang": "en",
+    "goal": "GAIN",
+    "verdict": "stalled",
+    "cause": "unlogged",
+    "weightChangeKgPerWeek": 0.04,
+    "week": {
+     "planned": 5,
+     "trained": 5,
+     "foodDays": 1,
+     "avgKcal": 1867,
+     "avgTargetKcal": 1830,
+     "avgProteinG": 154,
+     "avgTargetProteinG": 151,
+     "weighIns": 3
+    },
+    "weekBefore": {
+     "planned": 5,
+     "trained": 1,
+     "foodDays": 4,
+     "avgKcal": 1890,
+     "avgTargetKcal": 1830,
+     "avgProteinG": 131,
+     "avgTargetProteinG": 151,
+     "weighIns": 3
+    },
+    "findings": [
+     {
+      "code": "all_sessions",
+      "good": true,
+      "params": {
+       "n": 5
+      }
+     },
+     {
+      "code": "lifts_up",
+      "good": true,
+      "params": {
+       "up": 2,
+       "tracked": 4
+      }
+     }
+    ],
+    "lastFocus": null,
+    "suggestedFocus": {
+     "kind": "log_food",
+     "target": 3
+    },
+    "plan": {
+     "kcalBefore": 1830,
+     "kcalNow": 1830
+    },
+    "userNotes": [
+     "Trains with headphones on"
+    ]
+   },
+   "text": "Your weight should be moving but is holding still, and too few food days were logged to tell whether it was the eating or the plan. You did all 5 planned workouts and 2 of 4 tracked main lifts went up. This week's one thing: log your food on 3 days.",
+   "status": "ok",
+   "attempts": 1,
+   "seconds": 0.98,
+   "judge": {
+    "verdict": true,
+    "unsupported": [],
+    "otherAdvice": false,
+    "noteForced": false
+   }
+  },
+  {
+   "facts": {
+    "lang": "zh",
+    "goal": "GAIN",
+    "verdict": "stalled",
+    "cause": "unlogged",
+    "weightChangeKgPerWeek": 0.04,
+    "week": {
+     "planned": 2,
+     "trained": 2,
+     "foodDays": 1,
+     "avgKcal": 2224,
+     "avgTargetKcal": 2180,
+     "avgProteinG": 154,
+     "avgTargetProteinG": 151,
+     "weighIns": 2
+    },
+    "weekBefore": null,
+    "findings": [
+     {
+      "code": "all_sessions",
+      "good": true,
+      "params": {
+       "n": 2
+      }
+     }
+    ],
+    "lastFocus": null,
+    "suggestedFocus": {
+     "kind": "log_food",
+     "target": 3
+    },
+    "plan": {
+     "kcalBefore": 2180,
+     "kcalNow": 2180
+    },
+    "userNotes": [
+     "上个月刚搬家"
+    ]
+   },
+   "text": "体重本该往上走，却基本没动；记录饮食的天数太少，还看不出是吃的问题还是计划的问题。你完成了计划的两次训练。这周先把记录饮食的天数做到3天。",
+   "status": "ok",
+   "attempts": 1,
+   "seconds": 0.96,
+   "judge": {
+    "verdict": true,
+    "unsupported": [],
+    "otherAdvice": false,
+    "noteForced": false
+   }
+  },
+  {
+   "facts": {
+    "lang": "en",
+    "goal": "LOSE",
+    "verdict": "early",
+    "cause": null,
+    "weightChangeKgPerWeek": null,
+    "week": {
+     "planned": 2,
+     "trained": 2,
+     "foodDays": 3,
+     "avgKcal": 1610,
+     "avgTargetKcal": 1610,
+     "avgProteinG": 102,
+     "avgTargetProteinG": 146,
+     "weighIns": 1
+    },
+    "weekBefore": {
+     "planned": 2,
+     "trained": 1,
+     "foodDays": 4,
+     "avgKcal": 1670,
+     "avgTargetKcal": 1610,
+     "avgProteinG": 126,
+     "avgTargetProteinG": 146,
+     "weighIns": 3
+    },
+    "findings": [
+     {
+      "code": "all_sessions",
+      "good": true,
+      "params": {
+       "n": 2
+      }
+     },
+     {
+      "code": "protein_low",
+      "good": false,
+      "params": {
+       "days": 3,
+       "avg": 102,
+       "target": 146
+      }
+     }
+    ],
+    "lastFocus": {
+     "kind": "sessions",
+     "target": 3,
+     "done": 2,
+     "met": false
+    },
+    "suggestedFocus": {
+     "kind": "protein",
+     "target": 3
+    },
+    "plan": {
+     "kcalBefore": 1610,
+     "kcalNow": 1610
+    },
+    "userNotes": [
+     "Trains with headphones on"
+    ]
+   },
+   "text": "There are too few weigh-ins lately to say whether your weight is moving. You did both planned workouts, and your protein averaged under target on the days you logged. This week's one thing: get protein to target on 3 days.",
+   "status": "ok",
+   "attempts": 1,
+   "seconds": 0.8,
+   "judge": {
+    "verdict": true,
+    "unsupported": [],
+    "otherAdvice": false,
+    "noteForced": false
+   }
+  },
+  {
+   "facts": {
+    "lang": "zh",
+    "goal": "LOSE",
+    "verdict": "unsure",
+    "cause": null,
+    "weightChangeKgPerWeek": null,
+    "week": {
+     "planned": 4,
+     "trained": 2,
+     "foodDays": 7,
+     "avgKcal": 1630,
+     "avgTargetKcal": 1630,
+     "avgProteinG": 143,
+     "avgTargetProteinG": 140,
+     "weighIns": 5
+    },
+    "weekBefore": null,
+    "findings": [
+     {
+      "code": "lifts_up",
+      "good": true,
+      "params": {
+       "up": 2,
+       "tracked": 4
+      }
+     },
+     {
+      "code": "protein_ok",
+      "good": true,
+      "params": {
+       "days": 7,
+       "avg": 143,
+       "target": 140
+      }
+     },
+     {
+      "code": "missed_weekday",
+      "good": false,
+      "params": {
+       "day": 5,
+       "missed": 4,
+       "planned": 6,
+       "otherDone": 17,
+       "otherPlanned": 18
+      }
+     }
+    ],
+    "lastFocus": {
+     "kind": "log_food",
+     "target": 7,
+     "done": 7,
+     "met": true
+    },
+    "suggestedFocus": {
+     "kind": "sessions",
+     "target": 3
+    },
+    "plan": {
+     "kcalBefore": 1630,
+     "kcalNow": 1630
+    },
+    "userNotes": [
+     "周五晚上要开车回爸妈家",
+     "训练时喜欢戴耳机"
+    ]
+   },
+   "text": "上周体重波动较大，暂时看不出方向。亮点是主要动作有进步，蛋白质平均也达标；六周里周五常被错过，和你说的周五晚上开车回爸妈家正好对得上。这周先把训练做到3次。",
+   "status": "ok",
+   "attempts": 1,
+   "seconds": 1.16,
+   "judge": {
+    "verdict": true,
+    "unsupported": [],
+    "otherAdvice": false,
+    "noteForced": false
+   }
+  },
+  {
+   "facts": {
+    "lang": "en",
+    "goal": "MAINTAIN",
+    "verdict": "drifting",
+    "cause": "plan_off",
+    "weightChangeKgPerWeek": 0.38,
+    "week": {
+     "planned": 3,
+     "trained": 2,
+     "foodDays": 4,
+     "avgKcal": 1663,
+     "avgTargetKcal": 1630,
+     "avgProteinG": 106,
+     "avgTargetProteinG": 110,
+     "weighIns": 2
+    },
+    "weekBefore": null,
+    "findings": [
+     {
+      "code": "lifts_up",
+      "good": true,
+      "params": {
+       "up": 2,
+       "tracked": 4
+      }
+     },
+     {
+      "code": "protein_ok",
+      "good": true,
+      "params": {
+       "days": 4,
+       "avg": 106,
+       "target": 110
+      }
+     }
+    ],
+    "lastFocus": {
+     "kind": "weigh",
+     "target": 2,
+     "done": 2,
+     "met": true
+    },
+    "suggestedFocus": {
+     "kind": "sessions",
+     "target": 3
+    },
+    "plan": {
+     "kcalBefore": 1630,
+     "kcalNow": 1630
+    },
+    "userNotes": [
+     "Trains with headphones on",
+     "Allergic to pollen in spring"
+    ]
+   },
+   "text": "Your weight is drifting up rather than holding, and on the days you logged you ate as planned, so the plan's estimate of what you burn looks low. Your main lifts are up over four weeks and protein is close to target. This week, aim for 3 workouts.",
+   "status": "ok",
+   "attempts": 1,
+   "seconds": 1.14,
+   "judge": {
+    "verdict": true,
+    "unsupported": [],
+    "otherAdvice": false,
+    "noteForced": false
+   }
+  },
+  {
+   "facts": {
+    "lang": "zh",
+    "goal": "GAIN",
+    "verdict": "fast",
+    "cause": "unlogged",
+    "weightChangeKgPerWeek": 1.1,
+    "week": {
+     "planned": 4,
+     "trained": 2,
+     "foodDays": 2,
+     "avgKcal": 2856,
+     "avgTargetKcal": 2800,
+     "avgProteinG": 136,
+     "avgTargetProteinG": 142,
+     "weighIns": 5
+    },
+    "weekBefore": {
+     "planned": 4,
+     "trained": 3,
+     "foodDays": 4,
+     "avgKcal": 2860,
+     "avgTargetKcal": 2800,
+     "avgProteinG": 122,
+     "avgTargetProteinG": 142,
+     "weighIns": 3
+    },
+    "findings": [],
+    "lastFocus": null,
+    "suggestedFocus": {
+     "kind": "sessions",
+     "target": 3
+    },
+    "plan": {
+     "kcalBefore": 2800,
+     "kcalNow": 2800
+    },
+    "userNotes": [
+     "想做成第一个引体向上"
+    ]
+   },
+   "text": "体重在往对的方向走，但每周1.1公斤偏快，不利于保留肌肉；饮食记录只有2天，还看不出是吃的问题还是计划的问题。这周先把训练次数做到3次。",
+   "status": "ok",
+   "attempts": 1,
+   "seconds": 1.04,
+   "judge": {
+    "verdict": true,
+    "unsupported": [],
+    "otherAdvice": false,
+    "noteForced": false
+   }
+  },
+  {
+   "facts": {
+    "lang": "en",
+    "goal": "LOSE",
+    "verdict": "working",
+    "cause": null,
+    "weightChangeKgPerWeek": -0.4,
+    "week": {
+     "planned": 4,
+     "trained": 2,
+     "foodDays": 6,
+     "avgKcal": 1790,
+     "avgTargetKcal": 1790,
+     "avgProteinG": 109,
+     "avgTargetProteinG": 156,
+     "weighIns": 3
+    },
+    "weekBefore": null,
+    "findings": [
+     {
+      "code": "lifts_up",
+      "good": true,
+      "params": {
+       "up": 2,
+       "tracked": 4
+      }
+     },
+     {
+      "code": "protein_low",
+      "good": false,
+      "params": {
+       "days": 6,
+       "avg": 109,
+       "target": 156
+      }
+     }
+    ],
+    "lastFocus": null,
+    "suggestedFocus": {
+     "kind": "sessions",
+     "target": 3
+    },
+    "plan": {
+     "kcalBefore": 1790,
+     "kcalNow": 1790
+    },
+    "userNotes": []
+   },
+   "text": "Your weight is moving the way you wanted, at a good pace. Two of your main lifts went up over four weeks, while protein averaged under target on the days you logged. This week's one thing: get 3 workouts done.",
+   "status": "ok",
+   "attempts": 1,
+   "seconds": 1.01,
+   "judge": {
+    "verdict": true,
+    "unsupported": [],
+    "otherAdvice": false,
+    "noteForced": false
+   }
+  },
+  {
+   "facts": {
+    "lang": "zh",
+    "goal": "LOSE",
+    "verdict": "fast",
+    "cause": "unlogged",
+    "weightChangeKgPerWeek": -1.1,
+    "week": {
+     "planned": 5,
+     "trained": 5,
+     "foodDays": 1,
+     "avgKcal": 1989,
+     "avgTargetKcal": 1950,
+     "avgProteinG": 121,
+     "avgTargetProteinG": 126,
+     "weighIns": 3
+    },
+    "weekBefore": null,
+    "findings": [
+     {
+      "code": "all_sessions",
+      "good": true,
+      "params": {
+       "n": 5
+      }
+     },
+     {
+      "code": "lifts_up",
+      "good": true,
+      "params": {
+       "up": 2,
+       "tracked": 4
+      }
+     }
+    ],
+    "lastFocus": null,
+    "suggestedFocus": {
+     "kind": "log_food",
+     "target": 3
+    },
+    "plan": {
+     "kcalBefore": 1950,
+     "kcalNow": 1950
+    },
+    "userNotes": [
+     "上个月刚搬家"
+    ]
+   },
+   "text": "体重下降得比理想速度快，每周1.1公斤，但记录饮食的天数太少，还看不出是吃得少还是计划本身的问题。你完成了全部5次计划训练，主要动作也在进步。这周先把记录饮食的天数做到3天。",
+   "status": "ok",
+   "attempts": 1,
+   "seconds": 1.09,
+   "judge": {
+    "verdict": true,
+    "unsupported": [],
+    "otherAdvice": false,
+    "noteForced": false
+   }
+  },
+  {
+   "facts": {
+    "lang": "en",
+    "goal": "LOSE",
+    "verdict": "working",
+    "cause": null,
+    "weightChangeKgPerWeek": -0.4,
+    "week": {
+     "planned": 3,
+     "trained": 3,
+     "foodDays": 3,
+     "avgKcal": 2100,
+     "avgTargetKcal": 2100,
+     "avgProteinG": 102,
+     "avgTargetProteinG": 145,
+     "weighIns": 3
+    },
+    "weekBefore": null,
+    "findings": [
+     {
+      "code": "all_sessions",
+      "good": true,
+      "params": {
+       "n": 3
+      }
+     },
+     {
+      "code": "protein_low",
+      "good": false,
+      "params": {
+       "days": 3,
+       "avg": 102,
+       "target": 145
+      }
+     }
+    ],
+    "lastFocus": null,
+    "suggestedFocus": {
+     "kind": "protein",
+     "target": 3
+    },
+    "plan": {
+     "kcalBefore": 2100,
+     "kcalNow": 2100
+    },
+    "userNotes": [
+     "Moved to a new flat last month",
+     "Allergic to pollen in spring"
+    ]
+   },
+   "text": "Your weight is moving the way you wanted, at a good pace. You did every planned workout, and protein averaged under target on the days you logged. This week, make days with enough protein your one focus.",
+   "status": "ok",
+   "attempts": 1,
+   "seconds": 0.97,
+   "judge": {
+    "verdict": true,
+    "unsupported": [],
+    "otherAdvice": false,
+    "noteForced": false
+   }
+  },
+  {
+   "facts": {
+    "lang": "zh",
+    "goal": "LOSE",
+    "verdict": "stalled",
+    "cause": "unlogged",
+    "weightChangeKgPerWeek": 0.04,
+    "week": {
+     "planned": 2,
+     "trained": 1,
+     "foodDays": 2,
+     "avgKcal": 2652,
+     "avgTargetKcal": 2600,
+     "avgProteinG": 103,
+     "avgTargetProteinG": 147,
+     "weighIns": 5
+    },
+    "weekBefore": {
+     "planned": 2,
+     "trained": 1,
+     "foodDays": 4,
+     "avgKcal": 2660,
+     "avgTargetKcal": 2600,
+     "avgProteinG": 127,
+     "avgTargetProteinG": 147,
+     "weighIns": 3
+    },
+    "findings": [],
+    "lastFocus": null,
+    "suggestedFocus": {
+     "kind": "sessions",
+     "target": 2
+    },
+    "plan": {
+     "kcalBefore": 2600,
+     "kcalNow": 2520
+    },
+    "userNotes": [
+     "想做成第一个引体向上"
+    ]
+   },
+   "text": "体重基本没动，本该往下走；记录饮食的天数太少，看不出是吃的问题还是计划的问题。这周的重点是把两次训练都完成。",
+   "status": "ok",
+   "attempts": 1,
+   "seconds": 0.92,
+   "judge": {
+    "verdict": true,
+    "unsupported": [],
+    "otherAdvice": false,
+    "noteForced": false
+   }
+  },
+  {
+   "facts": {
+    "lang": "en",
+    "goal": "GAIN",
+    "verdict": "stalled",
+    "cause": "plan_off",
+    "weightChangeKgPerWeek": 0.04,
+    "week": {
+     "planned": 4,
+     "trained": 3,
+     "foodDays": 5,
+     "avgKcal": 2876,
+     "avgTargetKcal": 2820,
+     "avgProteinG": 113,
+     "avgTargetProteinG": 118,
+     "weighIns": 5
+    },
+    "weekBefore": {
+     "planned": 4,
+     "trained": 4,
+     "foodDays": 4,
+     "avgKcal": 2880,
+     "avgTargetKcal": 2820,
+     "avgProteinG": 98,
+     "avgTargetProteinG": 118,
+     "weighIns": 3
+    },
+    "findings": [
+     {
+      "code": "protein_ok",
+      "good": true,
+      "params": {
+       "days": 5,
+       "avg": 113,
+       "target": 118
+      }
+     }
+    ],
+    "lastFocus": null,
+    "suggestedFocus": {
+     "kind": "sessions",
+     "target": 4
+    },
+    "plan": {
+     "kcalBefore": 2820,
+     "kcalNow": 2820
+    },
+    "userNotes": [
+     "Trains with headphones on",
+     "Allergic to pollen in spring"
+    ]
+   },
+   "text": "Your weight is holding when it should be moving, and on the days you logged you ate as planned, so the plan simply underestimates what you burn. Protein averaged 113 g against 118 g, close to target. This week's one thing: get your 4 workouts in.",
+   "status": "ok",
+   "attempts": 1,
+   "seconds": 1.02,
+   "judge": {
+    "verdict": true,
+    "unsupported": [],
+    "otherAdvice": false,
+    "noteForced": false
+   }
+  },
+  {
+   "facts": {
+    "lang": "zh",
+    "goal": "LOSE",
+    "verdict": "recomp",
+    "cause": null,
+    "weightChangeKgPerWeek": -0.05,
+    "week": {
+     "planned": 4,
+     "trained": 4,
+     "foodDays": 7,
+     "avgKcal": 2630,
+     "avgTargetKcal": 2630,
+     "avgProteinG": 150,
+     "avgTargetProteinG": 156,
+     "weighIns": 2
+    },
+    "weekBefore": {
+     "planned": 4,
+     "trained": 3,
+     "foodDays": 4,
+     "avgKcal": 2690,
+     "avgTargetKcal": 2630,
+     "avgProteinG": 136,
+     "avgTargetProteinG": 156,
+     "weighIns": 3
+    },
+    "findings": [
+     {
+      "code": "all_sessions",
+      "good": true,
+      "params": {
+       "n": 4
+      }
+     },
+     {
+      "code": "lifts_hold",
+      "good": true,
+      "params": {
+       "tracked": 3
+      }
+     },
+     {
+      "code": "waist_down",
+      "good": true,
+      "params": {
+       "cm": 1.6
+      }
+     },
+     {
+      "code": "protein_ok",
+      "good": true,
+      "params": {
+       "days": 7,
+       "avg": 150,
+       "target": 156
+      }
+     }
+    ],
+    "lastFocus": null,
+    "suggestedFocus": {
+     "kind": "sessions",
+     "target": 4
+    },
+    "plan": {
+     "kcalBefore": 2630,
+     "kcalNow": 2630
+    },
+    "userNotes": [
+     "训练时喜欢戴耳机",
+     "想做成第一个引体向上"
+    ]
+   },
+   "text": "体重几乎没动，但腰围小了1.6厘米，主要力量也稳住了，说明减的是脂肪、肌肉还在。上周4次训练全部完成，蛋白质平均150克，接近目标。这周的重点是把4次训练做完。",
+   "status": "ok",
+   "attempts": 1,
+   "seconds": 1.12,
+   "judge": {
+    "verdict": true,
+    "unsupported": [],
+    "otherAdvice": false,
+    "noteForced": false
+   }
+  },
+  {
+   "facts": {
+    "lang": "en",
+    "goal": "MAINTAIN",
+    "verdict": "steady",
+    "cause": null,
+    "weightChangeKgPerWeek": 0.08,
+    "week": {
+     "planned": 5,
+     "trained": 5,
+     "foodDays": 7,
+     "avgKcal": 2470,
+     "avgTargetKcal": 2470,
+     "avgProteinG": 158,
+     "avgTargetProteinG": 155,
+     "weighIns": 6
+    },
+    "weekBefore": {
+     "planned": 5,
+     "trained": 3,
+     "foodDays": 4,
+     "avgKcal": 2530,
+     "avgTargetKcal": 2470,
+     "avgProteinG": 135,
+     "avgTargetProteinG": 155,
+     "weighIns": 3
+    },
+    "findings": [
+     {
+      "code": "all_sessions",
+      "good": true,
+      "params": {
+       "n": 5
+      }
+     },
+     {
+      "code": "lifts_up",
+      "good": true,
+      "params": {
+       "up": 2,
+       "tracked": 4
+      }
+     },
+     {
+      "code": "protein_ok",
+      "good": true,
+      "params": {
+       "days": 7,
+       "avg": 158,
+       "target": 155
+      }
+     }
+    ],
+    "lastFocus": {
+     "kind": "sessions",
+     "target": 4,
+     "done": 5,
+     "met": true
+    },
+    "suggestedFocus": {
+     "kind": "sessions",
+     "target": 5
+    },
+    "plan": {
+     "kcalBefore": 2470,
+     "kcalNow": 2470
+    },
+    "userNotes": [
+     "Moved to a new flat last month"
+    ]
+   },
+   "text": "Your weight is holding, which is what you wanted. You did all 5 planned workouts, and your protein averaged on target across the 7 days you logged. This week's one thing: get your 5 workouts in.",
+   "status": "ok",
+   "attempts": 1,
+   "seconds": 0.84,
+   "judge": {
+    "verdict": true,
+    "unsupported": [],
+    "otherAdvice": false,
+    "noteForced": false
+   }
+  },
+  {
+   "facts": {
+    "lang": "zh",
+    "goal": "GAIN",
+    "verdict": "early",
+    "cause": null,
+    "weightChangeKgPerWeek": null,
+    "week": {
+     "planned": 3,
+     "trained": 3,
+     "foodDays": 7,
+     "avgKcal": 2130,
+     "avgTargetKcal": 2130,
+     "avgProteinG": 128,
+     "avgTargetProteinG": 133,
+     "weighIns": 1
+    },
+    "weekBefore": null,
+    "findings": [
+     {
+      "code": "all_sessions",
+      "good": true,
+      "params": {
+       "n": 3
+      }
+     },
+     {
+      "code": "protein_ok",
+      "good": true,
+      "params": {
+       "days": 7,
+       "avg": 128,
+       "target": 133
+      }
+     }
+    ],
+    "lastFocus": null,
+    "suggestedFocus": {
+     "kind": "weigh",
+     "target": 3
+    },
+    "plan": {
+     "kcalBefore": 2130,
+     "kcalNow": 2130
+    },
+    "userNotes": [
+     "训练时喜欢戴耳机"
+    ]
+   },
+   "text": "上周的称重次数太少，还看不出体重有没有变化。你完成了全部3次计划训练，蛋白质平均也接近目标。这周的重点是称重3次。",
+   "status": "ok",
+   "attempts": 1,
+   "seconds": 0.94,
+   "judge": {
+    "verdict": true,
+    "unsupported": [],
+    "otherAdvice": false,
+    "noteForced": false
+   }
+  },
+  {
+   "facts": {
+    "lang": "en",
+    "goal": "GAIN",
+    "verdict": "fast",
+    "cause": "unlogged",
+    "weightChangeKgPerWeek": 1.1,
+    "week": {
+     "planned": 5,
+     "trained": 5,
+     "foodDays": 1,
+     "avgKcal": 2081,
+     "avgTargetKcal": 2040,
+     "avgProteinG": 154,
+     "avgTargetProteinG": 160,
+     "weighIns": 4
+    },
+    "weekBefore": {
+     "planned": 5,
+     "trained": 2,
+     "foodDays": 4,
+     "avgKcal": 2100,
+     "avgTargetKcal": 2040,
+     "avgProteinG": 140,
+     "avgTargetProteinG": 160,
+     "weighIns": 3
+    },
+    "findings": [
+     {
+      "code": "all_sessions",
+      "good": true,
+      "params": {
+       "n": 5
+      }
+     },
+     {
+      "code": "lifts_up",
+      "good": true,
+      "params": {
+       "up": 2,
+       "tracked": 4
+      }
+     }
+    ],
+    "lastFocus": null,
+    "suggestedFocus": {
+     "kind": "log_food",
+     "target": 3
+    },
+    "plan": {
+     "kcalBefore": 2040,
+     "kcalNow": 2040
+    },
+    "userNotes": [
+     "Moved to a new flat last month",
+     "Allergic to pollen in spring"
+    ]
+   },
+   "text": "Your weight is moving the right way but faster than is good for keeping muscle, and too few food days were logged to tell whether it was the eating or the plan. You did all 5 planned workouts and 2 of 4 tracked main lifts went up. This week's focus: log your food on 3 days.",
+   "status": "ok",
+   "attempts": 1,
+   "seconds": 1.43,
+   "judge": {
+    "verdict": true,
+    "unsupported": [],
+    "otherAdvice": false,
+    "noteForced": false
+   }
+  },
+  {
+   "facts": {
+    "lang": "zh",
+    "goal": "MAINTAIN",
+    "verdict": "drifting",
+    "cause": "unlogged",
+    "weightChangeKgPerWeek": -0.38,
+    "week": {
+     "planned": 2,
+     "trained": 2,
+     "foodDays": 1,
+     "avgKcal": 2346,
+     "avgTargetKcal": 2300,
+     "avgProteinG": 110,
+     "avgTargetProteinG": 141,
+     "weighIns": 4
+    },
+    "weekBefore": {
+     "planned": 2,
+     "trained": 1,
+     "foodDays": 4,
+     "avgKcal": 2360,
+     "avgTargetKcal": 2300,
+     "avgProteinG": 121,
+     "avgTargetProteinG": 141,
+     "weighIns": 3
+    },
+    "findings": [
+     {
+      "code": "all_sessions",
+      "good": true,
+      "params": {
+       "n": 2
+      }
+     },
+     {
+      "code": "lifts_up",
+      "good": true,
+      "params": {
+       "up": 2,
+       "tracked": 4
+      }
+     }
+    ],
+    "lastFocus": null,
+    "suggestedFocus": {
+     "kind": "log_food",
+     "target": 3
+    },
+    "plan": {
+     "kcalBefore": 2300,
+     "kcalNow": 2300
+    },
+    "userNotes": [
+     "春天花粉过敏",
+     "训练时喜欢戴耳机"
+    ]
+   },
+   "text": "你的目标是保持体重，但体重在往下走；上周只记了一天饮食，还看不出是吃得还是计划的问题。两场计划训练都完成了，主要动作也有进步。这周先把记录饮食的天数做到3天。",
+   "status": "ok",
+   "attempts": 1,
+   "seconds": 0.89,
+   "judge": {
+    "verdict": true,
+    "unsupported": [],
+    "otherAdvice": false,
+    "noteForced": false
+   }
+  },
+  {
+   "facts": {
+    "lang": "en",
+    "goal": "LOSE",
+    "verdict": "unsure",
+    "cause": null,
+    "weightChangeKgPerWeek": null,
+    "week": {
+     "planned": 4,
+     "trained": 2,
+     "foodDays": 4,
+     "avgKcal": 2300,
+     "avgTargetKcal": 2300,
+     "avgProteinG": 113,
+     "avgTargetProteinG": 145,
+     "weighIns": 5
+    },
+    "weekBefore": null,
+    "findings": [
+     {
+      "code": "lifts_up",
+      "good": true,
+      "params": {
+       "up": 2,
+       "tracked": 4
+      }
+     },
+     {
+      "code": "protein_low",
+      "good": false,
+      "params": {
+       "days": 4,
+       "avg": 113,
+       "target": 145
+      }
+     }
+    ],
+    "lastFocus": null,
+    "suggestedFocus": {
+     "kind": "sessions",
+     "target": 3
+    },
+    "plan": {
+     "kcalBefore": 2300,
+     "kcalNow": 2300
+    },
+    "userNotes": []
+   },
+   "text": "Your weigh-ins swing too much to tell which way your weight is going. Two of your four tracked main lifts went up, and protein averaged under target on the days you logged. This week's one thing: get your workouts done, aiming for 3.",
+   "status": "ok",
+   "attempts": 1,
+   "seconds": 1.52,
+   "judge": {
+    "verdict": true,
+    "unsupported": [],
+    "otherAdvice": false,
+    "noteForced": false
+   }
+  },
+  {
+   "facts": {
+    "lang": "zh",
+    "goal": "LOSE",
+    "verdict": "working",
+    "cause": null,
+    "weightChangeKgPerWeek": -0.4,
+    "week": {
+     "planned": 3,
+     "trained": 2,
+     "foodDays": 6,
+     "avgKcal": 1720,
+     "avgTargetKcal": 1720,
+     "avgProteinG": 158,
+     "avgTargetProteinG": 155,
+     "weighIns": 3
+    },
+    "weekBefore": null,
+    "findings": [
+     {
+      "code": "protein_ok",
+      "good": true,
+      "params": {
+       "days": 6,
+       "avg": 158,
+       "target": 155
+      }
+     }
+    ],
+    "lastFocus": null,
+    "suggestedFocus": {
+     "kind": "sessions",
+     "target": 3
+    },
+    "plan": {
+     "kcalBefore": 1720,
+     "kcalNow": 1720
+    },
+    "userNotes": []
+   },
+   "text": "体重按目标在降，节奏不错。记录的天里蛋白质平均达标，这点做得稳。这周把重点放在训练次数上，目标是完成3次。",
+   "status": "ok",
+   "attempts": 1,
+   "seconds": 1.08,
+   "judge": {
+    "verdict": true,
+    "unsupported": [],
+    "otherAdvice": false,
+    "noteForced": false
+   }
+  },
+  {
+   "facts": {
+    "lang": "en",
+    "goal": "LOSE",
+    "verdict": "away",
+    "cause": "ate_over",
+    "weightChangeKgPerWeek": 0.35,
+    "week": {
+     "planned": 2,
+     "trained": 0,
+     "foodDays": 3,
+     "avgKcal": 2486,
+     "avgTargetKcal": 2200,
+     "avgProteinG": 148,
+     "avgTargetProteinG": 145,
+     "weighIns": 4
+    },
+    "weekBefore": null,
+    "findings": [
+     {
+      "code": "protein_ok",
+      "good": true,
+      "params": {
+       "days": 3,
+       "avg": 148,
+       "target": 145
+      }
+     },
+     {
+      "code": "weekend_over",
+      "good": false,
+      "params": {
+       "weekend": 540,
+       "weekday": 80,
+       "weekendDays": 7,
+       "weekdays": 18
+      }
+     }
+    ],
+    "lastFocus": null,
+    "suggestedFocus": {
+     "kind": "weekend",
+     "target": 1
+    },
+    "plan": {
+     "kcalBefore": 2200,
+     "kcalNow": 2080
+    },
+    "userNotes": [
+     "Weekend brunch is a family tradition"
+    ]
+   },
+   "text": "Your weight moved the opposite way from your goal, and on the days you logged you ate above your calorie target, which explains it. Protein averaged on target, but weekends ran well over target, which fits with your family brunch tradition. This week's one thing: keep weekend days within 10% of your calorie target.",
+   "status": "ok",
+   "attempts": 1,
+   "seconds": 1.03,
+   "judge": {
+    "verdict": true,
+    "unsupported": [],
+    "otherAdvice": false,
+    "noteForced": false
+   }
+  },
+  {
+   "facts": {
+    "lang": "zh",
+    "goal": "MAINTAIN",
+    "verdict": "steady",
+    "cause": null,
+    "weightChangeKgPerWeek": 0.08,
+    "week": {
+     "planned": 4,
+     "trained": 3,
+     "foodDays": 5,
+     "avgKcal": 2810,
+     "avgTargetKcal": 2810,
+     "avgProteinG": 123,
+     "avgTargetProteinG": 128,
+     "weighIns": 2
+    },
+    "weekBefore": {
+     "planned": 4,
+     "trained": 3,
+     "foodDays": 4,
+     "avgKcal": 2870,
+     "avgTargetKcal": 2810,
+     "avgProteinG": 108,
+     "avgTargetProteinG": 128,
+     "weighIns": 3
+    },
+    "findings": [
+     {
+      "code": "lifts_up",
+      "good": true,
+      "params": {
+       "up": 2,
+       "tracked": 4
+      }
+     },
+     {
+      "code": "protein_ok",
+      "good": true,
+      "params": {
+       "days": 5,
+       "avg": 123,
+       "target": 128
+      }
+     }
+    ],
+    "lastFocus": null,
+    "suggestedFocus": {
+     "kind": "sessions",
+     "target": 4
+    },
+    "plan": {
+     "kcalBefore": 2810,
+     "kcalNow": 2810
+    },
+    "userNotes": [
+     "训练时喜欢戴耳机",
+     "想做成第一个引体向上"
+    ]
+   },
+   "text": "体重稳住了，正是你想要的结果。四项主要力量动作里有两项在上升，蛋白质平均也接近目标。这周把重点放在训练次数上，目标是完成4次。",
+   "status": "ok",
+   "attempts": 1,
+   "seconds": 0.89,
+   "judge": {
+    "verdict": true,
+    "unsupported": [],
+    "otherAdvice": false,
+    "noteForced": false
+   }
+  },
+  {
+   "facts": {
+    "lang": "en",
+    "goal": "MAINTAIN",
+    "verdict": "drifting",
+    "cause": "ate_under",
+    "weightChangeKgPerWeek": -0.42,
+    "week": {
+     "planned": 4,
+     "trained": 4,
+     "foodDays": 4,
+     "avgKcal": 1487,
+     "avgTargetKcal": 1690,
+     "avgProteinG": 117,
+     "avgTargetProteinG": 167,
+     "weighIns": 5
+    },
+    "weekBefore": {
+     "planned": 4,
+     "trained": 3,
+     "foodDays": 4,
+     "avgKcal": 1750,
+     "avgTargetKcal": 1690,
+     "avgProteinG": 147,
+     "avgTargetProteinG": 167,
+     "weighIns": 3
+    },
+    "findings": [
+     {
+      "code": "all_sessions",
+      "good": true,
+      "params": {
+       "n": 4
+      }
+     },
+     {
+      "code": "protein_low",
+      "good": false,
+      "params": {
+       "days": 4,
+       "avg": 117,
+       "target": 167
+      }
+     }
+    ],
+    "lastFocus": {
+     "kind": "log_food",
+     "target": 4,
+     "done": 4,
+     "met": true
+    },
+    "suggestedFocus": {
+     "kind": "eat_enough",
+     "target": 4
+    },
+    "plan": {
+     "kcalBefore": 1690,
+     "kcalNow": 1690
+    },
+    "userNotes": [
+     "Moved to a new flat last month"
+    ]
+   },
+   "text": "Your weight is drifting down rather than holding, and on the days you logged you ate under your target, which explains it. You did every planned workout, but protein averaged under target. This week's one thing: days eating enough, at least 90% of the target.",
+   "status": "ok",
+   "attempts": 1,
+   "seconds": 0.98,
+   "judge": {
+    "verdict": true,
+    "unsupported": [],
+    "otherAdvice": false,
+    "noteForced": false
+   }
+  },
+  {
+   "facts": {
+    "lang": "zh",
+    "goal": "LOSE",
+    "verdict": "early",
+    "cause": null,
+    "weightChangeKgPerWeek": null,
+    "week": {
+     "planned": 4,
+     "trained": 4,
+     "foodDays": 3,
+     "avgKcal": 1860,
+     "avgTargetKcal": 1860,
+     "avgProteinG": 153,
+     "avgTargetProteinG": 159,
+     "weighIns": 1
+    },
+    "weekBefore": {
+     "planned": 4,
+     "trained": 3,
+     "foodDays": 4,
+     "avgKcal": 1920,
+     "avgTargetKcal": 1860,
+     "avgProteinG": 139,
+     "avgTargetProteinG": 159,
+     "weighIns": 3
+    },
+    "findings": [
+     {
+      "code": "all_sessions",
+      "good": true,
+      "params": {
+       "n": 4
+      }
+     },
+     {
+      "code": "lifts_up",
+      "good": true,
+      "params": {
+       "up": 2,
+       "tracked": 4
+      }
+     },
+     {
+      "code": "protein_ok",
+      "good": true,
+      "params": {
+       "days": 3,
+       "avg": 153,
+       "target": 159
+      }
+     }
+    ],
+    "lastFocus": null,
+    "suggestedFocus": {
+     "kind": "weigh",
+     "target": 3
+    },
+    "plan": {
+     "kcalBefore": 1860,
+     "kcalNow": 1860
+    },
+    "userNotes": [
+     "训练时喜欢戴耳机",
+     "想做成第一个引体向上"
+    ]
+   },
+   "text": "最近称重次数太少，还看不出体重有没有变化。上周四次计划训练都完成了，记录的三天里蛋白质平均接近目标。这周的重点是称重，目标三次。",
+   "status": "ok",
+   "attempts": 1,
+   "seconds": 1.09,
+   "judge": {
+    "verdict": true,
+    "unsupported": [],
+    "otherAdvice": false,
+    "noteForced": false
+   }
+  },
+  {
+   "facts": {
+    "lang": "en",
+    "goal": "LOSE",
+    "verdict": "fast",
+    "cause": "plan_off",
+    "weightChangeKgPerWeek": -1.1,
+    "week": {
+     "planned": 3,
+     "trained": 1,
+     "foodDays": 3,
+     "avgKcal": 1642,
+     "avgTargetKcal": 1610,
+     "avgProteinG": 83,
+     "avgTargetProteinG": 118,
+     "weighIns": 4
+    },
+    "weekBefore": {
+     "planned": 3,
+     "trained": 3,
+     "foodDays": 4,
+     "avgKcal": 1670,
+     "avgTargetKcal": 1610,
+     "avgProteinG": 98,
+     "avgTargetProteinG": 118,
+     "weighIns": 3
+    },
+    "findings": [
+     {
+      "code": "protein_low",
+      "good": false,
+      "params": {
+       "days": 3,
+       "avg": 83,
+       "target": 118
+      }
+     }
+    ],
+    "lastFocus": {
+     "kind": "weigh",
+     "target": 2,
+     "done": 2,
+     "met": true
+    },
+    "suggestedFocus": {
+     "kind": "sessions",
+     "target": 2
+    },
+    "plan": {
+     "kcalBefore": 1610,
+     "kcalNow": 1610
+    },
+    "userNotes": []
+   },
+   "text": "Your weight is moving the right way but faster than is good for keeping muscle. On the days you logged, you ate as planned, so the pace comes from burning more than the plan estimated. Protein averaged 83 g against a target of 118 g. This week's one thing: get 2 workouts done.",
+   "status": "ok",
+   "attempts": 1,
+   "seconds": 1.07,
+   "judge": {
+    "verdict": true,
+    "unsupported": [],
+    "otherAdvice": false,
+    "noteForced": false
+   }
+  },
+  {
+   "facts": {
+    "lang": "zh",
+    "goal": "LOSE",
+    "verdict": "working",
+    "cause": null,
+    "weightChangeKgPerWeek": -0.4,
+    "week": {
+     "planned": 4,
+     "trained": 3,
+     "foodDays": 6,
+     "avgKcal": 2120,
+     "avgTargetKcal": 2120,
+     "avgProteinG": 117,
+     "avgTargetProteinG": 150,
+     "weighIns": 4
+    },
+    "weekBefore": null,
+    "findings": [
+     {
+      "code": "protein_low",
+      "good": false,
+      "params": {
+       "days": 6,
+       "avg": 117,
+       "target": 150
+      }
+     }
+    ],
+    "lastFocus": {
+     "kind": "weigh",
+     "target": 1,
+     "done": 2,
+     "met": true
+    },
+    "suggestedFocus": {
+     "kind": "sessions",
+     "target": 4
+    },
+    "plan": {
+     "kcalBefore": 2120,
+     "kcalNow": 2120
+    },
+    "userNotes": [
+     "上个月刚搬家",
+     "训练时喜欢戴耳机"
+    ]
+   },
+   "text": "减重进展顺利，体重按目标方向下降，速度也合适。记录饮食的日子里，蛋白质平均低于目标，这是最值得留意的一点。这周把重点放在完成4次训练上。",
+   "status": "ok",
+   "attempts": 1,
+   "seconds": 0.96,
+   "judge": {
+    "verdict": true,
+    "unsupported": [],
+    "otherAdvice": false,
+    "noteForced": false
+   }
+  },
+  {
+   "facts": {
+    "lang": "en",
+    "goal": "LOSE",
+    "verdict": "fast",
+    "cause": "plan_off",
+    "weightChangeKgPerWeek": -1.1,
+    "week": {
+     "planned": 2,
+     "trained": 1,
+     "foodDays": 7,
+     "avgKcal": 1999,
+     "avgTargetKcal": 1960,
+     "avgProteinG": 89,
+     "avgTargetProteinG": 114,
+     "weighIns": 3
+    },
+    "weekBefore": null,
+    "findings": [
+     {
+      "code": "protein_low",
+      "good": false,
+      "params": {
+       "days": 7,
+       "avg": 89,
+       "target": 114
+      }
+     }
+    ],
+    "lastFocus": null,
+    "suggestedFocus": {
+     "kind": "sessions",
+     "target": 2
+    },
+    "plan": {
+     "kcalBefore": 1960,
+     "kcalNow": 1960
+    },
+    "userNotes": [
+     "Moved to a new flat last month"
+    ]
+   },
+   "text": "Your weight is moving the right way but faster than is good for keeping muscle, and on the days you logged you ate as planned, so it is not down to you. Protein averaged under target, and you did 1 of 2 planned workouts. This week's one thing: get both workouts done.",
+   "status": "ok",
+   "attempts": 1,
+   "seconds": 1.05,
+   "judge": {
+    "verdict": true,
+    "unsupported": [],
+    "otherAdvice": false,
+    "noteForced": false
+   }
+  },
+  {
+   "facts": {
+    "lang": "zh",
+    "goal": "LOSE",
+    "verdict": "unsure",
+    "cause": null,
+    "weightChangeKgPerWeek": null,
+    "week": {
+     "planned": 3,
+     "trained": 1,
+     "foodDays": 7,
+     "avgKcal": 1710,
+     "avgTargetKcal": 1710,
+     "avgProteinG": 161,
+     "avgTargetProteinG": 168,
+     "weighIns": 2
+    },
+    "weekBefore": {
+     "planned": 3,
+     "trained": 1,
+     "foodDays": 4,
+     "avgKcal": 1770,
+     "avgTargetKcal": 1710,
+     "avgProteinG": 148,
+     "avgTargetProteinG": 168,
+     "weighIns": 3
+    },
+    "findings": [
+     {
+      "code": "lifts_up",
+      "good": true,
+      "params": {
+       "up": 2,
+       "tracked": 4
+      }
+     },
+     {
+      "code": "protein_ok",
+      "good": true,
+      "params": {
+       "days": 7,
+       "avg": 161,
+       "target": 168
+      }
+     }
+    ],
+    "lastFocus": {
+     "kind": "sessions",
+     "target": 2,
+     "done": 1,
+     "met": false
+    },
+    "suggestedFocus": {
+     "kind": "sessions",
+     "target": 2
+    },
+    "plan": {
+     "kcalBefore": 1710,
+     "kcalNow": 1710
+    },
+    "userNotes": [
+     "想做成第一个引体向上"
+    ]
+   },
+   "text": "上周体重波动较大，暂时看不出趋势。主要动作有2项在进步，蛋白质平均也接近目标；你想做成第一个引体向上，和力量在涨这点正好对得上。这周先把训练次数做到2次。",
+   "status": "ok",
+   "attempts": 1,
+   "seconds": 1.12,
+   "judge": {
+    "verdict": true,
+    "unsupported": [],
+    "otherAdvice": false,
+    "noteForced": false
+   }
+  },
+  {
+   "facts": {
+    "lang": "en",
+    "goal": "LOSE",
+    "verdict": "stalled",
+    "cause": "unlogged",
+    "weightChangeKgPerWeek": 0.04,
+    "week": {
+     "planned": 2,
+     "trained": 2,
+     "foodDays": 1,
+     "avgKcal": 2020,
+     "avgTargetKcal": 1980,
+     "avgProteinG": 136,
+     "avgTargetProteinG": 142,
+     "weighIns": 2
+    },
+    "weekBefore": {
+     "planned": 2,
+     "trained": 2,
+     "foodDays": 4,
+     "avgKcal": 2040,
+     "avgTargetKcal": 1980,
+     "avgProteinG": 122,
+     "avgTargetProteinG": 142,
+     "weighIns": 3
+    },
+    "findings": [
+     {
+      "code": "all_sessions",
+      "good": true,
+      "params": {
+       "n": 2
+      }
+     },
+     {
+      "code": "lifts_up",
+      "good": true,
+      "params": {
+       "up": 2,
+       "tracked": 4
+      }
+     }
+    ],
+    "lastFocus": {
+     "kind": "log_food",
+     "target": 1,
+     "done": 1,
+     "met": true
+    },
+    "suggestedFocus": {
+     "kind": "log_food",
+     "target": 3
+    },
+    "plan": {
+     "kcalBefore": 1980,
+     "kcalNow": 1900
+    },
+    "userNotes": []
+   },
+   "text": "Your weight should be moving but is holding still, and with only one day of food logged it's hard to tell whether it's the eating or the plan. You did both planned workouts and your main lifts are up. This week's one thing: log your food on 3 days.",
+   "status": "ok",
+   "attempts": 1,
+   "seconds": 1.07,
+   "judge": {
+    "verdict": true,
+    "unsupported": [],
+    "otherAdvice": false,
+    "noteForced": false
+   }
+  },
+  {
+   "facts": {
+    "lang": "zh",
+    "goal": "LOSE",
+    "verdict": "early",
+    "cause": null,
+    "weightChangeKgPerWeek": null,
+    "week": {
+     "planned": 4,
+     "trained": 2,
+     "foodDays": 7,
+     "avgKcal": 2530,
+     "avgTargetKcal": 2530,
+     "avgProteinG": 168,
+     "avgTargetProteinG": 165,
+     "weighIns": 1
+    },
+    "weekBefore": {
+     "planned": 4,
+     "trained": 2,
+     "foodDays": 4,
+     "avgKcal": 2590,
+     "avgTargetKcal": 2530,
+     "avgProteinG": 145,
+     "avgTargetProteinG": 165,
+     "weighIns": 3
+    },
+    "findings": [
+     {
+      "code": "lifts_up",
+      "good": true,
+      "params": {
+       "up": 2,
+       "tracked": 4
+      }
+     },
+     {
+      "code": "protein_ok",
+      "good": true,
+      "params": {
+       "days": 7,
+       "avg": 168,
+       "target": 165
+      }
+     },
+     {
+      "code": "missed_weekday",
+      "good": false,
+      "params": {
+       "day": 3,
+       "missed": 4,
+       "planned": 6,
+       "otherDone": 17,
+       "otherPlanned": 18
+      }
+     }
+    ],
+    "lastFocus": null,
+    "suggestedFocus": {
+     "kind": "sessions",
+     "target": 3
+    },
+    "plan": {
+     "kcalBefore": 2530,
+     "kcalNow": 2530
+    },
+    "userNotes": [
+     "想做成第一个引体向上",
+     "上个月刚搬家"
+    ]
+   },
+   "text": "目前称重次数太少，还看不出体重是否在变化。上周蛋白质平均达标，主要动作有进步；但周三的训练六周里错过了4次。这周把重点放在完成3次训练上。",
+   "status": "ok",
+   "attempts": 1,
+   "seconds": 0.93,
+   "judge": {
+    "verdict": true,
+    "unsupported": [],
+    "otherAdvice": false,
+    "noteForced": false
+   }
+  },
+  {
+   "facts": {
+    "lang": "en",
+    "goal": "LOSE",
+    "verdict": "recomp",
+    "cause": null,
+    "weightChangeKgPerWeek": -0.05,
+    "week": {
+     "planned": 5,
+     "trained": 4,
+     "foodDays": 7,
+     "avgKcal": 2460,
+     "avgTargetKcal": 2460,
+     "avgProteinG": 99,
+     "avgTargetProteinG": 141,
+     "weighIns": 5
+    },
+    "weekBefore": null,
+    "findings": [
+     {
+      "code": "lifts_hold",
+      "good": true,
+      "params": {
+       "tracked": 3
+      }
+     },
+     {
+      "code": "waist_down",
+      "good": true,
+      "params": {
+       "cm": 1.6
+      }
+     },
+     {
+      "code": "missed_weekday",
+      "good": false,
+      "params": {
+       "day": 3,
+       "missed": 4,
+       "planned": 6,
+       "otherDone": 23,
+       "otherPlanned": 24
+      }
+     },
+     {
+      "code": "protein_low",
+      "good": false,
+      "params": {
+       "days": 7,
+       "avg": 99,
+       "target": 141
+      }
+     }
+    ],
+    "lastFocus": null,
+    "suggestedFocus": {
+     "kind": "sessions",
+     "target": 5
+    },
+    "plan": {
+     "kcalBefore": 2460,
+     "kcalNow": 2460
+    },
+    "userNotes": [
+     "Wants to do a first pull-up",
+     "Moved to a new flat last month"
+    ]
+   },
+   "text": "It's working even though the scale stands still: your waist is smaller and your main lifts are holding, so fat is going while muscle stays. Protein averaged under target, and Wednesday is the workout you've missed most. This week's one thing: get all 5 workouts done.",
+   "status": "ok",
+   "attempts": 1,
+   "seconds": 0.98,
+   "judge": {
+    "verdict": true,
+    "unsupported": [],
+    "otherAdvice": false,
+    "noteForced": false
+   }
+  },
+  {
+   "facts": {
+    "lang": "zh",
+    "goal": "GAIN",
+    "verdict": "stalled",
+    "cause": "ate_under",
+    "weightChangeKgPerWeek": 0.04,
+    "week": {
+     "planned": 4,
+     "trained": 3,
+     "foodDays": 3,
+     "avgKcal": 1769,
+     "avgTargetKcal": 2010,
+     "avgProteinG": 140,
+     "avgTargetProteinG": 146,
+     "weighIns": 6
+    },
+    "weekBefore": null,
+    "findings": [
+     {
+      "code": "protein_ok",
+      "good": true,
+      "params": {
+       "days": 3,
+       "avg": 140,
+       "target": 146
+      }
+     },
+     {
+      "code": "missed_weekday",
+      "good": false,
+      "params": {
+       "day": 3,
+       "missed": 4,
+       "planned": 6,
+       "otherDone": 17,
+       "otherPlanned": 18
+      }
+     }
+    ],
+    "lastFocus": {
+     "kind": "weigh",
+     "target": 1,
+     "done": 2,
+     "met": true
+    },
+    "suggestedFocus": {
+     "kind": "eat_enough",
+     "target": 4
+    },
+    "plan": {
+     "kcalBefore": 2010,
+     "kcalNow": 2010
+    },
+    "userNotes": [
+     "每周三部门聚餐",
+     "训练时喜欢戴耳机",
+     "上个月刚搬家"
+    ]
+   },
+   "text": "体重基本没动，本该往上走；记录到的几天里你吃得比目标少，原因就在这里。蛋白质平均接近目标，周三的训练六次里缺了四次，和你说的部门聚餐对得上。这周先把吃够的日子做到四天。",
+   "status": "ok",
+   "attempts": 1,
+   "seconds": 1.01,
+   "judge": {
+    "verdict": true,
+    "unsupported": [],
+    "otherAdvice": false,
+    "noteForced": false
+   }
+  },
+  {
+   "facts": {
+    "lang": "en",
+    "goal": "LOSE",
+    "verdict": "recomp",
+    "cause": null,
+    "weightChangeKgPerWeek": -0.05,
+    "week": {
+     "planned": 4,
+     "trained": 2,
+     "foodDays": 3,
+     "avgKcal": 2070,
+     "avgTargetKcal": 2070,
+     "avgProteinG": 140,
+     "avgTargetProteinG": 146,
+     "weighIns": 2
+    },
+    "weekBefore": {
+     "planned": 4,
+     "trained": 1,
+     "foodDays": 4,
+     "avgKcal": 2130,
+     "avgTargetKcal": 2070,
+     "avgProteinG": 126,
+     "avgTargetProteinG": 146,
+     "weighIns": 3
+    },
+    "findings": [
+     {
+      "code": "lifts_hold",
+      "good": true,
+      "params": {
+       "tracked": 3
+      }
+     },
+     {
+      "code": "waist_down",
+      "good": true,
+      "params": {
+       "cm": 1.6
+      }
+     },
+     {
+      "code": "protein_ok",
+      "good": true,
+      "params": {
+       "days": 3,
+       "avg": 140,
+       "target": 146
+      }
+     }
+    ],
+    "lastFocus": null,
+    "suggestedFocus": {
+     "kind": "sessions",
+     "target": 3
+    },
+    "plan": {
+     "kcalBefore": 2070,
+     "kcalNow": 2070
+    },
+    "userNotes": []
+   },
+   "text": "It's working even though the scale stands still: your waist is smaller and your main lifts are holding, so fat is going while muscle stays. Your protein is close to target on the days you logged. This week's one thing: get 3 workouts done.",
+   "status": "ok",
+   "attempts": 1,
+   "seconds": 0.88,
+   "judge": {
+    "verdict": true,
+    "unsupported": [],
+    "otherAdvice": false,
+    "noteForced": false
+   }
+  },
+  {
+   "facts": {
+    "lang": "zh",
+    "goal": "LOSE",
+    "verdict": "recomp",
+    "cause": null,
+    "weightChangeKgPerWeek": -0.05,
+    "week": {
+     "planned": 3,
+     "trained": 1,
+     "foodDays": 4,
+     "avgKcal": 1650,
+     "avgTargetKcal": 1650,
+     "avgProteinG": 122,
+     "avgTargetProteinG": 156,
+     "weighIns": 2
+    },
+    "weekBefore": null,
+    "findings": [
+     {
+      "code": "lifts_hold",
+      "good": true,
+      "params": {
+       "tracked": 3
+      }
+     },
+     {
+      "code": "waist_down",
+      "good": true,
+      "params": {
+       "cm": 1.6
+      }
+     },
+     {
+      "code": "missed_weekday",
+      "good": false,
+      "params": {
+       "day": 5,
+       "missed": 4,
+       "planned": 6,
+       "otherDone": 11,
+       "otherPlanned": 12
+      }
+     },
+     {
+      "code": "protein_low",
+      "good": false,
+      "params": {
+       "days": 4,
+       "avg": 122,
+       "target": 156
+      }
+     }
+    ],
+    "lastFocus": null,
+    "suggestedFocus": {
+     "kind": "sessions",
+     "target": 2
+    },
+    "plan": {
+     "kcalBefore": 1650,
+     "kcalNow": 1650
+    },
+    "userNotes": [
+     "上个月刚搬家"
+    ]
+   },
+   "text": "体重基本没动，但腰围小了、主要力量动作稳住了，说明减脂在起作用。上周只练了1次，周五常被错过；蛋白质平均122克，低于156克的目标。这周先把训练做到2次。",
+   "status": "ok",
+   "attempts": 1,
+   "seconds": 1.25,
+   "judge": {
+    "verdict": true,
+    "unsupported": [],
+    "otherAdvice": false,
+    "noteForced": false
+   }
+  },
+  {
+   "facts": {
+    "lang": "en",
+    "goal": "LOSE",
+    "verdict": "away",
+    "cause": "unlogged",
+    "weightChangeKgPerWeek": 0.35,
+    "week": {
+     "planned": 2,
+     "trained": 0,
+     "foodDays": 2,
+     "avgKcal": 2264,
+     "avgTargetKcal": 2220,
+     "avgProteinG": 133,
+     "avgTargetProteinG": 139,
+     "weighIns": 5
+    },
+    "weekBefore": null,
+    "findings": [
+     {
+      "code": "lifts_up",
+      "good": true,
+      "params": {
+       "up": 2,
+       "tracked": 4
+      }
+     }
+    ],
+    "lastFocus": null,
+    "suggestedFocus": {
+     "kind": "sessions",
+     "target": 1
+    },
+    "plan": {
+     "kcalBefore": 2220,
+     "kcalNow": 2140
+    },
+    "userNotes": [
+     "Trains with headphones on",
+     "Allergic to pollen in spring"
+    ]
+   },
+   "text": "Your weight is moving the opposite way from your goal, and too few food days were logged to tell whether it was the eating or the plan. Your main lifts are going up over four weeks. This week's one thing: get 1 workout done.",
+   "status": "ok",
+   "attempts": 1,
+   "seconds": 1.08,
+   "judge": {
+    "verdict": true,
+    "unsupported": [],
+    "otherAdvice": false,
+    "noteForced": false
+   }
+  },
+  {
+   "facts": {
+    "lang": "zh",
+    "goal": "MAINTAIN",
+    "verdict": "drifting",
+    "cause": "plan_off",
+    "weightChangeKgPerWeek": -0.38,
+    "week": {
+     "planned": 3,
+     "trained": 3,
+     "foodDays": 3,
+     "avgKcal": 1999,
+     "avgTargetKcal": 1960,
+     "avgProteinG": 102,
+     "avgTargetProteinG": 131,
+     "weighIns": 3
+    },
+    "weekBefore": {
+     "planned": 3,
+     "trained": 3,
+     "foodDays": 4,
+     "avgKcal": 2020,
+     "avgTargetKcal": 1960,
+     "avgProteinG": 111,
+     "avgTargetProteinG": 131,
+     "weighIns": 3
+    },
+    "findings": [
+     {
+      "code": "all_sessions",
+      "good": true,
+      "params": {
+       "n": 3
+      }
+     },
+     {
+      "code": "missed_weekday",
+      "good": false,
+      "params": {
+       "day": 5,
+       "missed": 4,
+       "planned": 6,
+       "otherDone": 11,
+       "otherPlanned": 12
+      }
+     },
+     {
+      "code": "protein_low",
+      "good": false,
+      "params": {
+       "days": 3,
+       "avg": 102,
+       "target": 131
+      }
+     }
+    ],
+    "lastFocus": {
+     "kind": "weigh",
+     "target": 3,
+     "done": 2,
+     "met": false
+    },
+    "suggestedFocus": {
+     "kind": "protein",
+     "target": 3
+    },
+    "plan": {
+     "kcalBefore": 1960,
+     "kcalNow": 1960
+    },
+    "userNotes": []
+   },
+   "text": "你的目标是保持体重，但体重在往下走；记录的日子里你按计划吃了，所以不是你的问题，而是消耗高于计划的估算。你完成了全部计划训练，蛋白质平均低于目标。这周的重点是吃够蛋白质的天数。",
+   "status": "ok",
+   "attempts": 1,
+   "seconds": 1.33,
+   "judge": {
+    "verdict": true,
+    "unsupported": [],
+    "otherAdvice": false,
+    "noteForced": false
+   }
+  },
+  {
+   "facts": {
+    "lang": "en",
+    "goal": "LOSE",
+    "verdict": "stalled",
+    "cause": "plan_off",
+    "weightChangeKgPerWeek": 0.04,
+    "week": {
+     "planned": 5,
+     "trained": 5,
+     "foodDays": 5,
+     "avgKcal": 1652,
+     "avgTargetKcal": 1620,
+     "avgProteinG": 116,
+     "avgTargetProteinG": 166,
+     "weighIns": 4
+    },
+    "weekBefore": null,
+    "findings": [
+     {
+      "code": "all_sessions",
+      "good": true,
+      "params": {
+       "n": 5
+      }
+     },
+     {
+      "code": "lifts_up",
+      "good": true,
+      "params": {
+       "up": 2,
+       "tracked": 4
+      }
+     },
+     {
+      "code": "protein_low",
+      "good": false,
+      "params": {
+       "days": 5,
+       "avg": 116,
+       "target": 166
+      }
+     }
+    ],
+    "lastFocus": null,
+    "suggestedFocus": {
+     "kind": "protein",
+     "target": 3
+    },
+    "plan": {
+     "kcalBefore": 1620,
+     "kcalNow": 1540
+    },
+    "userNotes": [
+     "Moved to a new flat last month",
+     "Wants to do a first pull-up"
+    ]
+   },
+   "text": "Your weight is holding when it should be moving, and on the days you logged you ate as planned, so the plan's estimate of what you burn is the likely reason. You did all 5 workouts and 2 of 4 tracked lifts are up. This week's one thing: 3 days with enough protein.",
+   "status": "ok",
+   "attempts": 1,
+   "seconds": 1.1,
+   "judge": {
+    "verdict": true,
+    "unsupported": [],
+    "otherAdvice": false,
+    "noteForced": false
+   }
+  },
+  {
+   "facts": {
+    "lang": "zh",
+    "goal": "LOSE",
+    "verdict": "recomp",
+    "cause": null,
+    "weightChangeKgPerWeek": -0.05,
+    "week": {
+     "planned": 3,
+     "trained": 2,
+     "foodDays": 6,
+     "avgKcal": 2370,
+     "avgTargetKcal": 2370,
+     "avgProteinG": 151,
+     "avgTargetProteinG": 157,
+     "weighIns": 2
+    },
+    "weekBefore": {
+     "planned": 3,
+     "trained": 2,
+     "foodDays": 4,
+     "avgKcal": 2430,
+     "avgTargetKcal": 2370,
+     "avgProteinG": 137,
+     "avgTargetProteinG": 157,
+     "weighIns": 3
+    },
+    "findings": [
+     {
+      "code": "lifts_hold",
+      "good": true,
+      "params": {
+       "tracked": 3
+      }
+     },
+     {
+      "code": "waist_down",
+      "good": true,
+      "params": {
+       "cm": 1.6
+      }
+     },
+     {
+      "code": "protein_ok",
+      "good": true,
+      "params": {
+       "days": 6,
+       "avg": 151,
+       "target": 157
+      }
+     },
+     {
+      "code": "missed_weekday",
+      "good": false,
+      "params": {
+       "day": 3,
+       "missed": 4,
+       "planned": 6,
+       "otherDone": 11,
+       "otherPlanned": 12
+      }
+     }
+    ],
+    "lastFocus": null,
+    "suggestedFocus": {
+     "kind": "sessions",
+     "target": 3
+    },
+    "plan": {
+     "kcalBefore": 2370,
+     "kcalNow": 2370
+    },
+    "userNotes": [
+     "每周三部门聚餐",
+     "想做成第一个引体向上",
+     "春天花粉过敏"
+    ]
+   },
+   "text": "体重几乎没动，但腰围小了1.6厘米，主要动作也稳住了，说明减的是脂肪、肌肉留住了。蛋白平均接近目标，周三的训练却常被错过——这和你说的周三部门聚餐正好对得上。这周的重点是把三次训练都完成。",
+   "status": "ok",
+   "attempts": 1,
+   "seconds": 1.72,
+   "judge": {
+    "verdict": true,
+    "unsupported": [],
+    "otherAdvice": false,
+    "noteForced": false
+   }
+  },
+  {
+   "facts": {
+    "lang": "en",
+    "goal": "LOSE",
+    "verdict": "working",
+    "cause": null,
+    "weightChangeKgPerWeek": -0.4,
+    "week": {
+     "planned": 5,
+     "trained": 4,
+     "foodDays": 4,
+     "avgKcal": 2000,
+     "avgTargetKcal": 2000,
+     "avgProteinG": 86,
+     "avgTargetProteinG": 110,
+     "weighIns": 5
+    },
+    "weekBefore": null,
+    "findings": [
+     {
+      "code": "protein_low",
+      "good": false,
+      "params": {
+       "days": 4,
+       "avg": 86,
+       "target": 110
+      }
+     }
+    ],
+    "lastFocus": {
+     "kind": "weigh",
+     "target": 1,
+     "done": 2,
+     "met": true
+    },
+    "suggestedFocus": {
+     "kind": "sessions",
+     "target": 5
+    },
+    "plan": {
+     "kcalBefore": 2000,
+     "kcalNow": 2000
+    },
+    "userNotes": []
+   },
+   "text": "Your weight is moving the way your goal asks, at a good pace. You trained 4 of 5 planned sessions, and protein averaged 86 g against a 110 g target on the days you logged. This week's one thing is getting all 5 workouts done.",
+   "status": "ok",
+   "attempts": 1,
+   "seconds": 0.87,
+   "judge": {
+    "verdict": true,
+    "unsupported": [],
+    "otherAdvice": false,
+    "noteForced": false
+   }
+  },
+  {
+   "facts": {
+    "lang": "zh",
+    "goal": "LOSE",
+    "verdict": "unsure",
+    "cause": null,
+    "weightChangeKgPerWeek": null,
+    "week": {
+     "planned": 3,
+     "trained": 2,
+     "foodDays": 4,
+     "avgKcal": 2360,
+     "avgTargetKcal": 2360,
+     "avgProteinG": 131,
+     "avgTargetProteinG": 128,
+     "weighIns": 3
+    },
+    "weekBefore": {
+     "planned": 3,
+     "trained": 2,
+     "foodDays": 4,
+     "avgKcal": 2420,
+     "avgTargetKcal": 2360,
+     "avgProteinG": 108,
+     "avgTargetProteinG": 128,
+     "weighIns": 3
+    },
+    "findings": [
+     {
+      "code": "lifts_up",
+      "good": true,
+      "params": {
+       "up": 2,
+       "tracked": 4
+      }
+     },
+     {
+      "code": "protein_ok",
+      "good": true,
+      "params": {
+       "days": 4,
+       "avg": 131,
+       "target": 128
+      }
+     }
+    ],
+    "lastFocus": {
+     "kind": "log_food",
+     "target": 4,
+     "done": 4,
+     "met": true
+    },
+    "suggestedFocus": {
+     "kind": "sessions",
+     "target": 3
+    },
+    "plan": {
+     "kcalBefore": 2360,
+     "kcalNow": 2360
+    },
+    "userNotes": []
+   },
+   "text": "上周称重波动较大，暂时看不出体重走向。力量训练有进展，蛋白质平均也达到了目标。这周的重点是把训练做到3次。",
+   "status": "ok",
+   "attempts": 1,
+   "seconds": 0.88,
+   "judge": {
+    "verdict": true,
+    "unsupported": [],
+    "otherAdvice": false,
+    "noteForced": false
+   }
+  },
+  {
+   "facts": {
+    "lang": "en",
+    "goal": "LOSE",
+    "verdict": "working",
+    "cause": null,
+    "weightChangeKgPerWeek": -0.4,
+    "week": {
+     "planned": 3,
+     "trained": 2,
+     "foodDays": 4,
+     "avgKcal": 2090,
+     "avgTargetKcal": 2090,
+     "avgProteinG": 96,
+     "avgTargetProteinG": 137,
+     "weighIns": 4
+    },
+    "weekBefore": {
+     "planned": 3,
+     "trained": 3,
+     "foodDays": 4,
+     "avgKcal": 2150,
+     "avgTargetKcal": 2090,
+     "avgProteinG": 117,
+     "avgTargetProteinG": 137,
+     "weighIns": 3
+    },
+    "findings": [
+     {
+      "code": "protein_low",
+      "good": false,
+      "params": {
+       "days": 4,
+       "avg": 96,
+       "target": 137
+      }
+     }
+    ],
+    "lastFocus": null,
+    "suggestedFocus": {
+     "kind": "sessions",
+     "target": 3
+    },
+    "plan": {
+     "kcalBefore": 2090,
+     "kcalNow": 2090
+    },
+    "userNotes": []
+   },
+   "text": "Your weight is moving the way you want, at a good pace. On the days you logged food, protein averaged 96 g against a target of 137 g. This week, aim to get all 3 workouts done.",
+   "status": "ok",
+   "attempts": 1,
+   "seconds": 0.85,
+   "judge": {
+    "verdict": true,
+    "unsupported": [],
+    "otherAdvice": false,
+    "noteForced": false
+   }
+  },
+  {
+   "facts": {
+    "lang": "zh",
+    "goal": "LOSE",
+    "verdict": "working",
+    "cause": null,
+    "weightChangeKgPerWeek": -0.4,
+    "week": {
+     "planned": 3,
+     "trained": 2,
+     "foodDays": 6,
+     "avgKcal": 1840,
+     "avgTargetKcal": 1840,
+     "avgProteinG": 134,
+     "avgTargetProteinG": 140,
+     "weighIns": 5
+    },
+    "weekBefore": {
+     "planned": 3,
+     "trained": 3,
+     "foodDays": 4,
+     "avgKcal": 1900,
+     "avgTargetKcal": 1840,
+     "avgProteinG": 120,
+     "avgTargetProteinG": 140,
+     "weighIns": 3
+    },
+    "findings": [
+     {
+      "code": "protein_ok",
+      "good": true,
+      "params": {
+       "days": 6,
+       "avg": 134,
+       "target": 140
+      }
+     }
+    ],
+    "lastFocus": null,
+    "suggestedFocus": {
+     "kind": "sessions",
+     "target": 3
+    },
+    "plan": {
+     "kcalBefore": 1840,
+     "kcalNow": 1840
+    },
+    "userNotes": [
+     "春天花粉过敏",
+     "上个月刚搬家"
+    ]
+   },
+   "text": "体重在按目标下降，节奏不错。记录饮食的几天里，蛋白质平均接近目标，这点做得稳。这周把三次训练都完成。",
+   "status": "ok",
+   "attempts": 1,
+   "seconds": 0.9,
+   "judge": {
+    "verdict": true,
+    "unsupported": [],
+    "otherAdvice": false,
+    "noteForced": false
+   }
+  },
+  {
+   "facts": {
+    "lang": "en",
+    "goal": "MAINTAIN",
+    "verdict": "drifting",
+    "cause": "ate_under",
+    "weightChangeKgPerWeek": -0.42,
+    "week": {
+     "planned": 5,
+     "trained": 5,
+     "foodDays": 7,
+     "avgKcal": 2306,
+     "avgTargetKcal": 2620,
+     "avgProteinG": 168,
+     "avgTargetProteinG": 165,
+     "weighIns": 4
+    },
+    "weekBefore": {
+     "planned": 5,
+     "trained": 1,
+     "foodDays": 4,
+     "avgKcal": 2680,
+     "avgTargetKcal": 2620,
+     "avgProteinG": 145,
+     "avgTargetProteinG": 165,
+     "weighIns": 3
+    },
+    "findings": [
+     {
+      "code": "all_sessions",
+      "good": true,
+      "params": {
+       "n": 5
+      }
+     },
+     {
+      "code": "lifts_up",
+      "good": true,
+      "params": {
+       "up": 2,
+       "tracked": 4
+      }
+     },
+     {
+      "code": "protein_ok",
+      "good": true,
+      "params": {
+       "days": 7,
+       "avg": 168,
+       "target": 165
+      }
+     }
+    ],
+    "lastFocus": null,
+    "suggestedFocus": {
+     "kind": "eat_enough",
+     "target": 4
+    },
+    "plan": {
+     "kcalBefore": 2620,
+     "kcalNow": 2620
+    },
+    "userNotes": [
+     "Wants to do a first pull-up",
+     "Allergic to pollen in spring"
+    ]
+   },
+   "text": "Your weight is drifting down rather than holding, and on the days you logged you ate less than your target, which explains it. You did all 5 planned workouts and your protein averaged on target. This week's one thing: eat at least 90% of your target on 4 days.",
+   "status": "ok",
+   "attempts": 1,
+   "seconds": 1.03,
+   "judge": {
+    "verdict": true,
+    "unsupported": [],
+    "otherAdvice": false,
+    "noteForced": false
+   }
+  },
+  {
+   "facts": {
+    "lang": "zh",
+    "goal": "LOSE",
+    "verdict": "recomp",
+    "cause": null,
+    "weightChangeKgPerWeek": -0.05,
+    "week": {
+     "planned": 3,
+     "trained": 1,
+     "foodDays": 4,
+     "avgKcal": 1870,
+     "avgTargetKcal": 1870,
+     "avgProteinG": 157,
+     "avgTargetProteinG": 164,
+     "weighIns": 4
+    },
+    "weekBefore": {
+     "planned": 3,
+     "trained": 3,
+     "foodDays": 4,
+     "avgKcal": 1930,
+     "avgTargetKcal": 1870,
+     "avgProteinG": 144,
+     "avgTargetProteinG": 164,
+     "weighIns": 3
+    },
+    "findings": [
+     {
+      "code": "lifts_hold",
+      "good": true,
+      "params": {
+       "tracked": 3
+      }
+     },
+     {
+      "code": "waist_down",
+      "good": true,
+      "params": {
+       "cm": 1.6
+      }
+     },
+     {
+      "code": "protein_ok",
+      "good": true,
+      "params": {
+       "days": 4,
+       "avg": 157,
+       "target": 164
+      }
+     },
+     {
+      "code": "missed_weekday",
+      "good": false,
+      "params": {
+       "day": 5,
+       "missed": 4,
+       "planned": 6,
+       "otherDone": 11,
+       "otherPlanned": 12
+      }
+     }
+    ],
+    "lastFocus": {
+     "kind": "sessions",
+     "target": 1,
+     "done": 1,
+     "met": true
+    },
+    "suggestedFocus": {
+     "kind": "sessions",
+     "target": 2
+    },
+    "plan": {
+     "kcalBefore": 1870,
+     "kcalNow": 1870
+    },
+    "userNotes": [
+     "上个月刚搬家",
+     "训练时喜欢戴耳机"
+    ]
+   },
+   "text": "体重基本没动，但腰围小了1.6厘米，主要力量也稳住了，说明减的是脂肪、肌肉还在。上周计划练3次、实际练了1次，周五这个训练日六周里错过了4次。这周先把训练次数做到2次。",
+   "status": "ok",
+   "attempts": 1,
+   "seconds": 1.03,
+   "judge": {
+    "verdict": true,
+    "unsupported": [],
+    "otherAdvice": false,
+    "noteForced": false
+   }
+  },
+  {
+   "facts": {
+    "lang": "en",
+    "goal": "LOSE",
+    "verdict": "early",
+    "cause": null,
+    "weightChangeKgPerWeek": null,
+    "week": {
+     "planned": 3,
+     "trained": 1,
+     "foodDays": 3,
+     "avgKcal": 2810,
+     "avgTargetKcal": 2810,
+     "avgProteinG": 123,
+     "avgTargetProteinG": 158,
+     "weighIns": 1
+    },
+    "weekBefore": {
+     "planned": 3,
+     "trained": 1,
+     "foodDays": 4,
+     "avgKcal": 2870,
+     "avgTargetKcal": 2810,
+     "avgProteinG": 138,
+     "avgTargetProteinG": 158,
+     "weighIns": 3
+    },
+    "findings": [
+     {
+      "code": "protein_low",
+      "good": false,
+      "params": {
+       "days": 3,
+       "avg": 123,
+       "target": 158
+      }
+     }
+    ],
+    "lastFocus": {
+     "kind": "log_food",
+     "target": 3,
+     "done": 3,
+     "met": true
+    },
+    "suggestedFocus": {
+     "kind": "sessions",
+     "target": 2
+    },
+    "plan": {
+     "kcalBefore": 2810,
+     "kcalNow": 2810
+    },
+    "userNotes": []
+   },
+   "text": "There are too few weigh-ins over the last weeks to say whether your weight is moving. You logged food on 3 days and hit your calorie target, but protein averaged 123 g against a target of 158 g. This week, focus on getting 2 workouts done.",
+   "status": "ok",
+   "attempts": 1,
+   "seconds": 1.1,
+   "judge": {
+    "verdict": true,
+    "unsupported": [],
+    "otherAdvice": false,
+    "noteForced": false
+   }
+  },
+  {
+   "facts": {
+    "lang": "zh",
+    "goal": "MAINTAIN",
+    "verdict": "drifting",
+    "cause": "plan_off",
+    "weightChangeKgPerWeek": 0.38,
+    "week": {
+     "planned": 2,
+     "trained": 2,
+     "foodDays": 4,
+     "avgKcal": 2805,
+     "avgTargetKcal": 2750,
+     "avgProteinG": 113,
+     "avgTargetProteinG": 118,
+     "weighIns": 6
+    },
+    "weekBefore": null,
+    "findings": [
+     {
+      "code": "all_sessions",
+      "good": true,
+      "params": {
+       "n": 2
+      }
+     },
+     {
+      "code": "lifts_up",
+      "good": true,
+      "params": {
+       "up": 2,
+       "tracked": 4
+      }
+     },
+     {
+      "code": "protein_ok",
+      "good": true,
+      "params": {
+       "days": 4,
+       "avg": 113,
+       "target": 118
+      }
+     }
+    ],
+    "lastFocus": null,
+    "suggestedFocus": {
+     "kind": "sessions",
+     "target": 2
+    },
+    "plan": {
+     "kcalBefore": 2750,
+     "kcalNow": 2750
+    },
+    "userNotes": [
+     "春天花粉过敏"
+    ]
+   },
+   "text": "你想保持体重，但体重在往上走。记录饮食的日子里你按计划吃了，所以不是你的问题，而是消耗比计划估计的低。两节计划训练都完成了，蛋白质平均也接近目标。这周的重点是把两节训练做完。",
+   "status": "ok",
+   "attempts": 1,
+   "seconds": 1.86,
+   "judge": {
+    "verdict": true,
+    "unsupported": [],
+    "otherAdvice": false,
+    "noteForced": false
+   }
+  },
+  {
+   "facts": {
+    "lang": "en",
+    "goal": "GAIN",
+    "verdict": "fast",
+    "cause": "plan_off",
+    "weightChangeKgPerWeek": 1.1,
+    "week": {
+     "planned": 4,
+     "trained": 4,
+     "foodDays": 5,
+     "avgKcal": 2101,
+     "avgTargetKcal": 2060,
+     "avgProteinG": 108,
+     "avgTargetProteinG": 139,
+     "weighIns": 6
+    },
+    "weekBefore": {
+     "planned": 4,
+     "trained": 4,
+     "foodDays": 4,
+     "avgKcal": 2120,
+     "avgTargetKcal": 2060,
+     "avgProteinG": 119,
+     "avgTargetProteinG": 139,
+     "weighIns": 3
+    },
+    "findings": [
+     {
+      "code": "all_sessions",
+      "good": true,
+      "params": {
+       "n": 4
+      }
+     },
+     {
+      "code": "lifts_up",
+      "good": true,
+      "params": {
+       "up": 2,
+       "tracked": 4
+      }
+     },
+     {
+      "code": "missed_weekday",
+      "good": false,
+      "params": {
+       "day": 5,
+       "missed": 4,
+       "planned": 6,
+       "otherDone": 17,
+       "otherPlanned": 18
+      }
+     },
+     {
+      "code": "protein_low",
+      "good": false,
+      "params": {
+       "days": 5,
+       "avg": 108,
+       "target": 139
+      }
+     }
+    ],
+    "lastFocus": {
+     "kind": "sessions",
+     "target": 5,
+     "done": 4,
+     "met": false
+    },
+    "suggestedFocus": {
+     "kind": "protein",
+     "target": 3
+    },
+    "plan": {
+     "kcalBefore": 2060,
+     "kcalNow": 2060
+    },
+    "userNotes": [
+     "Wants to do a first pull-up"
+    ]
+   },
+   "text": "Your weight is moving the right way but faster than is good for keeping muscle, and it isn't down to you: on the days you logged you ate as planned, so you burn less than the plan estimated. You did all four planned workouts, though protein averaged under target. This week's one thing: days with enough protein.",
+   "status": "ok",
+   "attempts": 1,
+   "seconds": 1.05,
+   "judge": {
+    "verdict": true,
+    "unsupported": [],
+    "otherAdvice": false,
+    "noteForced": false
+   }
+  },
+  {
+   "facts": {
+    "lang": "zh",
+    "goal": "GAIN",
+    "verdict": "stalled",
+    "cause": "ate_under",
+    "weightChangeKgPerWeek": 0.04,
+    "week": {
+     "planned": 5,
+     "trained": 4,
+     "foodDays": 5,
+     "avgKcal": 2367,
+     "avgTargetKcal": 2690,
+     "avgProteinG": 118,
+     "avgTargetProteinG": 123,
+     "weighIns": 3
+    },
+    "weekBefore": null,
+    "findings": [
+     {
+      "code": "lifts_up",
+      "good": true,
+      "params": {
+       "up": 2,
+       "tracked": 4
+      }
+     },
+     {
+      "code": "protein_ok",
+      "good": true,
+      "params": {
+       "days": 5,
+       "avg": 118,
+       "target": 123
+      }
+     },
+     {
+      "code": "missed_weekday",
+      "good": false,
+      "params": {
+       "day": 5,
+       "missed": 4,
+       "planned": 6,
+       "otherDone": 23,
+       "otherPlanned": 24
+      }
+     }
+    ],
+    "lastFocus": {
+     "kind": "sessions",
+     "target": 3,
+     "done": 4,
+     "met": true
+    },
+    "suggestedFocus": {
+     "kind": "eat_enough",
+     "target": 4
+    },
+    "plan": {
+     "kcalBefore": 2690,
+     "kcalNow": 2690
+    },
+    "userNotes": []
+   },
+   "text": "体重本该往上走，却基本没动，原因是你记录的那些天吃得低于目标。主要动作在进步，蛋白质平均也接近目标；周五常被漏掉。这周的重点是吃够目标的日子达到4天。",
+   "status": "ok",
+   "attempts": 1,
+   "seconds": 1.16,
+   "judge": {
+    "verdict": true,
+    "unsupported": [],
+    "otherAdvice": false,
+    "noteForced": false
+   }
+  },
+  {
+   "facts": {
+    "lang": "en",
+    "goal": "GAIN",
+    "verdict": "unsure",
+    "cause": null,
+    "weightChangeKgPerWeek": null,
+    "week": {
+     "planned": 4,
+     "trained": 4,
+     "foodDays": 4,
+     "avgKcal": 2700,
+     "avgTargetKcal": 2700,
+     "avgProteinG": 172,
+     "avgTargetProteinG": 169,
+     "weighIns": 5
+    },
+    "weekBefore": {
+     "planned": 4,
+     "trained": 4,
+     "foodDays": 4,
+     "avgKcal": 2760,
+     "avgTargetKcal": 2700,
+     "avgProteinG": 149,
+     "avgTargetProteinG": 169,
+     "weighIns": 3
+    },
+    "findings": [
+     {
+      "code": "all_sessions",
+      "good": true,
+      "params": {
+       "n": 4
+      }
+     },
+     {
+      "code": "lifts_up",
+      "good": true,
+      "params": {
+       "up": 2,
+       "tracked": 4
+      }
+     },
+     {
+      "code": "protein_ok",
+      "good": true,
+      "params": {
+       "days": 4,
+       "avg": 172,
+       "target": 169
+      }
+     }
+    ],
+    "lastFocus": null,
+    "suggestedFocus": {
+     "kind": "weigh",
+     "target": 3
+    },
+    "plan": {
+     "kcalBefore": 2700,
+     "kcalNow": 2700
+    },
+    "userNotes": [
+     "Wants to do a first pull-up",
+     "Trains with headphones on"
+    ]
+   },
+   "text": "Your weigh-ins swing too much to say which way your weight is going. You did all 4 planned workouts and your protein averaged on target, and 2 of 4 main lifts are up over four weeks. This week's one thing: weigh in 3 times.",
+   "status": "ok",
+   "attempts": 1,
+   "seconds": 1.12,
+   "judge": {
+    "verdict": true,
+    "unsupported": [],
+    "otherAdvice": false,
+    "noteForced": false
+   }
+  },
+  {
+   "facts": {
+    "lang": "zh",
+    "goal": "GAIN",
+    "verdict": "fast",
+    "cause": "ate_over",
+    "weightChangeKgPerWeek": 1.1,
+    "week": {
+     "planned": 5,
+     "trained": 5,
+     "foodDays": 6,
+     "avgKcal": 2079,
+     "avgTargetKcal": 1840,
+     "avgProteinG": 110,
+     "avgTargetProteinG": 141,
+     "weighIns": 6
+    },
+    "weekBefore": {
+     "planned": 5,
+     "trained": 4,
+     "foodDays": 4,
+     "avgKcal": 1900,
+     "avgTargetKcal": 1840,
+     "avgProteinG": 121,
+     "avgTargetProteinG": 141,
+     "weighIns": 3
+    },
+    "findings": [
+     {
+      "code": "all_sessions",
+      "good": true,
+      "params": {
+       "n": 5
+      }
+     },
+     {
+      "code": "protein_low",
+      "good": false,
+      "params": {
+       "days": 6,
+       "avg": 110,
+       "target": 141
+      }
+     }
+    ],
+    "lastFocus": null,
+    "suggestedFocus": {
+     "kind": "on_target",
+     "target": 4
+    },
+    "plan": {
+     "kcalBefore": 1840,
+     "kcalNow": 1840
+    },
+    "userNotes": [
+     "想做成第一个引体向上"
+    ]
+   },
+   "text": "体重涨得方向对，但速度偏快，不利于保住肌肉；记录的日子里热量吃超了目标，这是原因。你完成了全部5次计划训练，蛋白质平均低于目标。这周的重点是让4天热量落在目标10%以内。",
+   "status": "ok",
+   "attempts": 1,
+   "seconds": 1.16,
+   "judge": {
+    "verdict": true,
+    "unsupported": [],
+    "otherAdvice": false,
+    "noteForced": false
+   }
+  },
+  {
+   "facts": {
+    "lang": "en",
+    "goal": "LOSE",
+    "verdict": "away",
+    "cause": "plan_off",
+    "weightChangeKgPerWeek": 0.35,
+    "week": {
+     "planned": 3,
+     "trained": 3,
+     "foodDays": 4,
+     "avgKcal": 2020,
+     "avgTargetKcal": 1980,
+     "avgProteinG": 114,
+     "avgTargetProteinG": 112,
+     "weighIns": 6
+    },
+    "weekBefore": {
+     "planned": 3,
+     "trained": 2,
+     "foodDays": 4,
+     "avgKcal": 2040,
+     "avgTargetKcal": 1980,
+     "avgProteinG": 92,
+     "avgTargetProteinG": 112,
+     "weighIns": 3
+    },
+    "findings": [
+     {
+      "code": "all_sessions",
+      "good": true,
+      "params": {
+       "n": 3
+      }
+     },
+     {
+      "code": "lifts_up",
+      "good": true,
+      "params": {
+       "up": 2,
+       "tracked": 4
+      }
+     },
+     {
+      "code": "protein_ok",
+      "good": true,
+      "params": {
+       "days": 4,
+       "avg": 114,
+       "target": 112
+      }
+     },
+     {
+      "code": "missed_weekday",
+      "good": false,
+      "params": {
+       "day": 3,
+       "missed": 4,
+       "planned": 6,
+       "otherDone": 11,
+       "otherPlanned": 12
+      }
+     }
+    ],
+    "lastFocus": {
+     "kind": "weigh",
+     "target": 3,
+     "done": 2,
+     "met": false
+    },
+    "suggestedFocus": {
+     "kind": "sessions",
+     "target": 3
+    },
+    "plan": {
+     "kcalBefore": 1980,
+     "kcalNow": 1860
+    },
+    "userNotes": [
+     "Team dinner every Wednesday",
+     "Moved to a new flat last month"
+    ]
+   },
+   "text": "Your weight moved the opposite way from your goal, and on the days you logged you ate as planned, so the plan's estimate of what you burn is the likely reason. You did all 3 workouts and your protein averaged on target. Wednesday is the day that keeps slipping, which fits with your team dinners. This week's one thing: get all 3 workouts done.",
+   "status": "ok",
+   "attempts": 1,
+   "seconds": 1.45,
+   "judge": {
+    "verdict": true,
+    "unsupported": [],
+    "otherAdvice": false,
+    "noteForced": false
+   }
+  },
+  {
+   "facts": {
+    "lang": "zh",
+    "goal": "GAIN",
+    "verdict": "working",
+    "cause": null,
+    "weightChangeKgPerWeek": 0.4,
+    "week": {
+     "planned": 3,
+     "trained": 3,
+     "foodDays": 4,
+     "avgKcal": 2080,
+     "avgTargetKcal": 2080,
+     "avgProteinG": 98,
+     "avgTargetProteinG": 125,
+     "weighIns": 3
+    },
+    "weekBefore": {
+     "planned": 3,
+     "trained": 3,
+     "foodDays": 4,
+     "avgKcal": 2140,
+     "avgTargetKcal": 2080,
+     "avgProteinG": 105,
+     "avgTargetProteinG": 125,
+     "weighIns": 3
+    },
+    "findings": [
+     {
+      "code": "all_sessions",
+      "good": true,
+      "params": {
+       "n": 3
+      }
+     },
+     {
+      "code": "lifts_up",
+      "good": true,
+      "params": {
+       "up": 2,
+       "tracked": 4
+      }
+     },
+     {
+      "code": "protein_low",
+      "good": false,
+      "params": {
+       "days": 4,
+       "avg": 98,
+       "target": 125
+      }
+     }
+    ],
+    "lastFocus": {
+     "kind": "log_food",
+     "target": 3,
+     "done": 4,
+     "met": true
+    },
+    "suggestedFocus": {
+     "kind": "protein",
+     "target": 3
+    },
+    "plan": {
+     "kcalBefore": 2080,
+     "kcalNow": 2080
+    },
+    "userNotes": [
+     "上个月刚搬家"
+    ]
+   },
+   "text": "增重进展顺利，体重按目标稳步上升。上周三次训练全部完成，主要动作中有两个在上升；不过记录的四天里蛋白质平均低于目标。这周的重点是让蛋白质达标的天数达到三天。",
+   "status": "ok",
+   "attempts": 1,
+   "seconds": 1.07,
+   "judge": {
+    "verdict": true,
+    "unsupported": [],
+    "otherAdvice": false,
+    "noteForced": false
+   }
+  },
+  {
+   "facts": {
+    "lang": "en",
+    "goal": "MAINTAIN",
+    "verdict": "steady",
+    "cause": null,
+    "weightChangeKgPerWeek": 0.08,
+    "week": {
+     "planned": 4,
+     "trained": 2,
+     "foodDays": 3,
+     "avgKcal": 2070,
+     "avgTargetKcal": 2070,
+     "avgProteinG": 171,
+     "avgTargetProteinG": 168,
+     "weighIns": 5
+    },
+    "weekBefore": {
+     "planned": 4,
+     "trained": 4,
+     "foodDays": 4,
+     "avgKcal": 2130,
+     "avgTargetKcal": 2070,
+     "avgProteinG": 148,
+     "avgTargetProteinG": 168,
+     "weighIns": 3
+    },
+    "findings": [
+     {
+      "code": "protein_ok",
+      "good": true,
+      "params": {
+       "days": 3,
+       "avg": 171,
+       "target": 168
+      }
+     }
+    ],
+    "lastFocus": {
+     "kind": "sessions",
+     "target": 3,
+     "done": 2,
+     "met": false
+    },
+    "suggestedFocus": {
+     "kind": "sessions",
+     "target": 3
+    },
+    "plan": {
+     "kcalBefore": 2070,
+     "kcalNow": 2070
+    },
+    "userNotes": []
+   },
+   "text": "Your weight is holding, which is what you wanted for maintenance. Protein averaged on target over the days you logged, and you trained 2 of your planned 4 sessions. This week's one thing: get your workouts done, with 3 as the target.",
+   "status": "ok",
+   "attempts": 1,
+   "seconds": 0.98,
+   "judge": {
+    "verdict": true,
+    "unsupported": [],
+    "otherAdvice": false,
+    "noteForced": false
+   }
+  },
+  {
+   "facts": {
+    "lang": "zh",
+    "goal": "GAIN",
+    "verdict": "early",
+    "cause": null,
+    "weightChangeKgPerWeek": null,
+    "week": {
+     "planned": 3,
+     "trained": 1,
+     "foodDays": 7,
+     "avgKcal": 2880,
+     "avgTargetKcal": 2880,
+     "avgProteinG": 147,
+     "avgTargetProteinG": 144,
+     "weighIns": 1
+    },
+    "weekBefore": {
+     "planned": 3,
+     "trained": 2,
+     "foodDays": 4,
+     "avgKcal": 2940,
+     "avgTargetKcal": 2880,
+     "avgProteinG": 124,
+     "avgTargetProteinG": 144,
+     "weighIns": 3
+    },
+    "findings": [
+     {
+      "code": "lifts_up",
+      "good": true,
+      "params": {
+       "up": 2,
+       "tracked": 4
+      }
+     },
+     {
+      "code": "protein_ok",
+      "good": true,
+      "params": {
+       "days": 7,
+       "avg": 147,
+       "target": 144
+      }
+     }
+    ],
+    "lastFocus": null,
+    "suggestedFocus": {
+     "kind": "sessions",
+     "target": 2
+    },
+    "plan": {
+     "kcalBefore": 2880,
+     "kcalNow": 2880
+    },
+    "userNotes": [
+     "上个月刚搬家",
+     "想做成第一个引体向上"
+    ]
+   },
+   "text": "最近称重太少，还看不出体重有没有变化。上周训练了1次，但主要动作中有2个在四周内上升，蛋白质平均也达到目标。这周把重点放在完成2次训练上。",
+   "status": "ok",
+   "attempts": 1,
+   "seconds": 1.05,
+   "judge": {
+    "verdict": true,
+    "unsupported": [],
+    "otherAdvice": false,
+    "noteForced": false
+   }
+  },
+  {
+   "facts": {
+    "lang": "en",
+    "goal": "LOSE",
+    "verdict": "away",
+    "cause": "unlogged",
+    "weightChangeKgPerWeek": 0.35,
+    "week": {
+     "planned": 4,
+     "trained": 4,
+     "foodDays": 2,
+     "avgKcal": 2499,
+     "avgTargetKcal": 2450,
+     "avgProteinG": 101,
+     "avgTargetProteinG": 129,
+     "weighIns": 4
+    },
+    "weekBefore": {
+     "planned": 4,
+     "trained": 2,
+     "foodDays": 4,
+     "avgKcal": 2510,
+     "avgTargetKcal": 2450,
+     "avgProteinG": 109,
+     "avgTargetProteinG": 129,
+     "weighIns": 3
+    },
+    "findings": [
+     {
+      "code": "all_sessions",
+      "good": true,
+      "params": {
+       "n": 4
+      }
+     },
+     {
+      "code": "missed_weekday",
+      "good": false,
+      "params": {
+       "day": 5,
+       "missed": 4,
+       "planned": 6,
+       "otherDone": 17,
+       "otherPlanned": 18
+      }
+     }
+    ],
+    "lastFocus": {
+     "kind": "weigh",
+     "target": 2,
+     "done": 2,
+     "met": true
+    },
+    "suggestedFocus": {
+     "kind": "log_food",
+     "target": 3
+    },
+    "plan": {
+     "kcalBefore": 2450,
+     "kcalNow": 2330
+    },
+    "userNotes": [
+     "Allergic to pollen in spring"
+    ]
+   },
+   "text": "Your weight moved the opposite way from your goal, and too few food days were logged to tell whether it was the eating or the plan. You did all 4 planned workouts, and Friday is the day that gets missed most. This week, focus on logging food on 3 days.",
+   "status": "ok",
+   "attempts": 1,
+   "seconds": 1.0,
+   "judge": {
+    "verdict": true,
+    "unsupported": [],
+    "otherAdvice": false,
+    "noteForced": false
+   }
+  },
+  {
+   "facts": {
+    "lang": "zh",
+    "goal": "LOSE",
+    "verdict": "working",
+    "cause": null,
+    "weightChangeKgPerWeek": -0.4,
+    "week": {
+     "planned": 2,
+     "trained": 0,
+     "foodDays": 4,
+     "avgKcal": 1900,
+     "avgTargetKcal": 1900,
+     "avgProteinG": 114,
+     "avgTargetProteinG": 146,
+     "weighIns": 2
+    },
+    "weekBefore": {
+     "planned": 2,
+     "trained": 2,
+     "foodDays": 4,
+     "avgKcal": 1960,
+     "avgTargetKcal": 1900,
+     "avgProteinG": 126,
+     "avgTargetProteinG": 146,
+     "weighIns": 3
+    },
+    "findings": [
+     {
+      "code": "lifts_up",
+      "good": true,
+      "params": {
+       "up": 2,
+       "tracked": 4
+      }
+     },
+     {
+      "code": "protein_low",
+      "good": false,
+      "params": {
+       "days": 4,
+       "avg": 114,
+       "target": 146
+      }
+     }
+    ],
+    "lastFocus": null,
+    "suggestedFocus": {
+     "kind": "sessions",
+     "target": 1
+    },
+    "plan": {
+     "kcalBefore": 1900,
+     "kcalNow": 1900
+    },
+    "userNotes": [
+     "春天花粉过敏",
+     "训练时喜欢戴耳机"
+    ]
+   },
+   "text": "体重按目标在降，速度不错。四项追踪的主要动作里有两项在上升，但记录的四天里蛋白质平均低于目标。这周先把一次训练完成。",
+   "status": "ok",
+   "attempts": 1,
+   "seconds": 0.98,
+   "judge": {
+    "verdict": true,
+    "unsupported": [],
+    "otherAdvice": false,
+    "noteForced": false
+   }
+  },
+  {
+   "facts": {
+    "lang": "en",
+    "goal": "LOSE",
+    "verdict": "working",
+    "cause": null,
+    "weightChangeKgPerWeek": -0.4,
+    "week": {
+     "planned": 5,
+     "trained": 3,
+     "foodDays": 6,
+     "avgKcal": 2040,
+     "avgTargetKcal": 2040,
+     "avgProteinG": 162,
+     "avgTargetProteinG": 159,
+     "weighIns": 2
+    },
+    "weekBefore": null,
+    "findings": [
+     {
+      "code": "protein_ok",
+      "good": true,
+      "params": {
+       "days": 6,
+       "avg": 162,
+       "target": 159
+      }
+     },
+     {
+      "code": "weekend_over",
+      "good": false,
+      "params": {
+       "weekend": 450,
+       "weekday": -40,
+       "weekendDays": 7,
+       "weekdays": 18
+      }
+     }
+    ],
+    "lastFocus": {
+     "kind": "weigh",
+     "target": 2,
+     "done": 2,
+     "met": true
+    },
+    "suggestedFocus": {
+     "kind": "weekend",
+     "target": 1
+    },
+    "plan": {
+     "kcalBefore": 2040,
+     "kcalNow": 2040
+    },
+    "userNotes": []
+   },
+   "text": "Your weight is moving the way your goal asks, at a good pace. Protein averaged on target over the days you logged, and your two weigh-ins were done. This week's one thing: weekend days within 10% of your calorie target.",
+   "status": "ok",
+   "attempts": 1,
+   "seconds": 1.16,
+   "judge": {
+    "verdict": true,
+    "unsupported": [],
+    "otherAdvice": false,
+    "noteForced": false
+   }
+  },
+  {
+   "facts": {
+    "lang": "zh",
+    "goal": "LOSE",
+    "verdict": "recomp",
+    "cause": null,
+    "weightChangeKgPerWeek": -0.05,
+    "week": {
+     "planned": 3,
+     "trained": 3,
+     "foodDays": 6,
+     "avgKcal": 1940,
+     "avgTargetKcal": 1940,
+     "avgProteinG": 90,
+     "avgTargetProteinG": 129,
+     "weighIns": 4
+    },
+    "weekBefore": null,
+    "findings": [
+     {
+      "code": "all_sessions",
+      "good": true,
+      "params": {
+       "n": 3
+      }
+     },
+     {
+      "code": "lifts_hold",
+      "good": true,
+      "params": {
+       "tracked": 3
+      }
+     },
+     {
+      "code": "waist_down",
+      "good": true,
+      "params": {
+       "cm": 1.6
+      }
+     },
+     {
+      "code": "protein_low",
+      "good": false,
+      "params": {
+       "days": 6,
+       "avg": 90,
+       "target": 129
+      }
+     }
+    ],
+    "lastFocus": null,
+    "suggestedFocus": {
+     "kind": "protein",
+     "target": 3
+    },
+    "plan": {
+     "kcalBefore": 1940,
+     "kcalNow": 1940
+    },
+    "userNotes": []
+   },
+   "text": "体重基本没动，但腰围小了1.6厘米，主要力量也稳住了，说明减的是脂肪、肌肉保住了。你按计划完成了3次训练，蛋白质平均还低于目标。这周的重点是吃够蛋白质，争取有3天达标。",
+   "status": "ok",
+   "attempts": 1,
+   "seconds": 1.09,
+   "judge": {
+    "verdict": true,
+    "unsupported": [],
+    "otherAdvice": false,
+    "noteForced": false
+   }
+  },
+  {
+   "facts": {
+    "lang": "en",
+    "goal": "MAINTAIN",
+    "verdict": "drifting",
+    "cause": "unlogged",
+    "weightChangeKgPerWeek": 0.38,
+    "week": {
+     "planned": 2,
+     "trained": 0,
+     "foodDays": 1,
+     "avgKcal": 1846,
+     "avgTargetKcal": 1810,
+     "avgProteinG": 89,
+     "avgTargetProteinG": 114,
+     "weighIns": 2
+    },
+    "weekBefore": {
+     "planned": 2,
+     "trained": 1,
+     "foodDays": 4,
+     "avgKcal": 1870,
+     "avgTargetKcal": 1810,
+     "avgProteinG": 94,
+     "avgTargetProteinG": 114,
+     "weighIns": 3
+    },
+    "findings": [
+     {
+      "code": "lifts_up",
+      "good": true,
+      "params": {
+       "up": 2,
+       "tracked": 4
+      }
+     }
+    ],
+    "lastFocus": {
+     "kind": "weigh",
+     "target": 2,
+     "done": 2,
+     "met": true
+    },
+    "suggestedFocus": {
+     "kind": "sessions",
+     "target": 1
+    },
+    "plan": {
+     "kcalBefore": 1810,
+     "kcalNow": 1810
+    },
+    "userNotes": []
+   },
+   "text": "Your weight is drifting up, and too few food days were logged to tell whether it was the eating or the plan. Your main lifts are going up over four weeks, and you hit your weigh-in target. This week's one thing: get 1 workout done.",
+   "status": "ok",
+   "attempts": 1,
+   "seconds": 0.91,
+   "judge": {
+    "verdict": true,
+    "unsupported": [],
+    "otherAdvice": false,
+    "noteForced": false
+   }
+  },
+  {
+   "facts": {
+    "lang": "zh",
+    "goal": "LOSE",
+    "verdict": "away",
+    "cause": "ate_over",
+    "weightChangeKgPerWeek": 0.35,
+    "week": {
+     "planned": 3,
+     "trained": 1,
+     "foodDays": 5,
+     "avgKcal": 2554,
+     "avgTargetKcal": 2260,
+     "avgProteinG": 87,
+     "avgTargetProteinG": 124,
+     "weighIns": 3
+    },
+    "weekBefore": {
+     "planned": 3,
+     "trained": 1,
+     "foodDays": 4,
+     "avgKcal": 2320,
+     "avgTargetKcal": 2260,
+     "avgProteinG": 104,
+     "avgTargetProteinG": 124,
+     "weighIns": 3
+    },
+    "findings": [
+     {
+      "code": "weekend_over",
+      "good": false,
+      "params": {
+       "weekend": 680,
+       "weekday": 80,
+       "weekendDays": 7,
+       "weekdays": 18
+      }
+     },
+     {
+      "code": "protein_low",
+      "good": false,
+      "params": {
+       "days": 5,
+       "avg": 87,
+       "target": 124
+      }
+     }
+    ],
+    "lastFocus": null,
+    "suggestedFocus": {
+     "kind": "weekend",
+     "target": 1
+    },
+    "plan": {
+     "kcalBefore": 2260,
+     "kcalNow": 2180
+    },
+    "userNotes": [
+     "周末全家一起吃大餐是习惯",
+     "上个月刚搬家"
+    ]
+   },
+   "text": "上周体重朝目标的反方向走了，记录到的几天里你吃得比目标多，这解释了原因。六周来看，周末比目标多出不少，工作日只多一点点，这和你说的周末全家聚餐的习惯正好对得上。这周就专注一件事：周末至少一天把热量控制在目标的10%以内。",
+   "status": "ok",
+   "attempts": 1,
+   "seconds": 1.21,
+   "judge": {
+    "verdict": true,
+    "unsupported": [],
+    "otherAdvice": false,
+    "noteForced": false
+   }
+  },
+  {
+   "facts": {
+    "lang": "en",
+    "goal": "MAINTAIN",
+    "verdict": "drifting",
+    "cause": "plan_off",
+    "weightChangeKgPerWeek": -0.38,
+    "week": {
+     "planned": 2,
+     "trained": 0,
+     "foodDays": 5,
+     "avgKcal": 2866,
+     "avgTargetKcal": 2810,
+     "avgProteinG": 166,
+     "avgTargetProteinG": 163,
+     "weighIns": 3
+    },
+    "weekBefore": {
+     "planned": 2,
+     "trained": 2,
+     "foodDays": 4,
+     "avgKcal": 2870,
+     "avgTargetKcal": 2810,
+     "avgProteinG": 143,
+     "avgTargetProteinG": 163,
+     "weighIns": 3
+    },
+    "findings": [
+     {
+      "code": "protein_ok",
+      "good": true,
+      "params": {
+       "days": 5,
+       "avg": 166,
+       "target": 163
+      }
+     }
+    ],
+    "lastFocus": null,
+    "suggestedFocus": {
+     "kind": "sessions",
+     "target": 1
+    },
+    "plan": {
+     "kcalBefore": 2810,
+     "kcalNow": 2810
+    },
+    "userNotes": []
+   },
+   "text": "Your weight is drifting down, though on the days you logged you ate as planned, so the plan itself is likely burning more than estimated. Protein averaged on target over your logged days. This week's one thing: get 1 workout done.",
+   "status": "ok",
+   "attempts": 1,
+   "seconds": 1.0,
+   "judge": {
+    "verdict": true,
+    "unsupported": [],
+    "otherAdvice": false,
+    "noteForced": false
+   }
+  },
+  {
+   "facts": {
+    "lang": "zh",
+    "goal": "LOSE",
+    "verdict": "fast",
+    "cause": "ate_under",
+    "weightChangeKgPerWeek": -1.1,
+    "week": {
+     "planned": 3,
+     "trained": 1,
+     "foodDays": 4,
+     "avgKcal": 2182,
+     "avgTargetKcal": 2480,
+     "avgProteinG": 143,
+     "avgTargetProteinG": 140,
+     "weighIns": 2
+    },
+    "weekBefore": {
+     "planned": 3,
+     "trained": 1,
+     "foodDays": 4,
+     "avgKcal": 2540,
+     "avgTargetKcal": 2480,
+     "avgProteinG": 120,
+     "avgTargetProteinG": 140,
+     "weighIns": 3
+    },
+    "findings": [
+     {
+      "code": "protein_ok",
+      "good": true,
+      "params": {
+       "days": 4,
+       "avg": 143,
+       "target": 140
+      }
+     },
+     {
+      "code": "missed_weekday",
+      "good": false,
+      "params": {
+       "day": 3,
+       "missed": 4,
+       "planned": 6,
+       "otherDone": 11,
+       "otherPlanned": 12
+      }
+     }
+    ],
+    "lastFocus": {
+     "kind": "sessions",
+     "target": 1,
+     "done": 1,
+     "met": true
+    },
+    "suggestedFocus": {
+     "kind": "eat_enough",
+     "target": 4
+    },
+    "plan": {
+     "kcalBefore": 2480,
+     "kcalNow": 2480
+    },
+    "userNotes": [
+     "每周三部门聚餐"
+    ]
+   },
+   "text": "体重下降得比理想速度快，原因是记录的那些天你吃得低于目标，而不是计划本身。蛋白质平均达标，但周三的训练六次里缺了四次，这和你说的周三部门聚餐正好对得上。这周把重点放在吃够的日子上，目标四天。",
+   "status": "ok",
+   "attempts": 1,
+   "seconds": 1.2,
+   "judge": {
+    "verdict": true,
+    "unsupported": [],
+    "otherAdvice": false,
+    "noteForced": false
+   }
+  },
+  {
+   "facts": {
+    "lang": "en",
+    "goal": "LOSE",
+    "verdict": "recomp",
+    "cause": null,
+    "weightChangeKgPerWeek": -0.05,
+    "week": {
+     "planned": 2,
+     "trained": 0,
+     "foodDays": 7,
+     "avgKcal": 2150,
+     "avgTargetKcal": 2150,
+     "avgProteinG": 85,
+     "avgTargetProteinG": 122,
+     "weighIns": 4
+    },
+    "weekBefore": null,
+    "findings": [
+     {
+      "code": "lifts_hold",
+      "good": true,
+      "params": {
+       "tracked": 3
+      }
+     },
+     {
+      "code": "waist_down",
+      "good": true,
+      "params": {
+       "cm": 1.6
+      }
+     },
+     {
+      "code": "protein_low",
+      "good": false,
+      "params": {
+       "days": 7,
+       "avg": 85,
+       "target": 122
+      }
+     }
+    ],
+    "lastFocus": {
+     "kind": "log_food",
+     "target": 7,
+     "done": 7,
+     "met": true
+    },
+    "suggestedFocus": {
+     "kind": "sessions",
+     "target": 1
+    },
+    "plan": {
+     "kcalBefore": 2150,
+     "kcalNow": 2150
+    },
+    "userNotes": [
+     "Allergic to pollen in spring",
+     "Wants to do a first pull-up"
+    ]
+   },
+   "text": "It is working even though the scale stands still: your waist is smaller and your main lifts are holding, so fat is going while muscle stays. Protein averaged under target on the days you logged. This week's one thing: get one workout done.",
+   "status": "ok",
+   "attempts": 1,
+   "seconds": 1.02,
+   "judge": {
+    "verdict": true,
+    "unsupported": [],
+    "otherAdvice": false,
+    "noteForced": false
+   }
+  },
+  {
+   "facts": {
+    "lang": "zh",
+    "goal": "LOSE",
+    "verdict": "stalled",
+    "cause": "plan_off",
+    "weightChangeKgPerWeek": 0.04,
+    "week": {
+     "planned": 4,
+     "trained": 2,
+     "foodDays": 6,
+     "avgKcal": 2213,
+     "avgTargetKcal": 2170,
+     "avgProteinG": 133,
+     "avgTargetProteinG": 139,
+     "weighIns": 2
+    },
+    "weekBefore": null,
+    "findings": [
+     {
+      "code": "protein_ok",
+      "good": true,
+      "params": {
+       "days": 6,
+       "avg": 133,
+       "target": 139
+      }
+     }
+    ],
+    "lastFocus": {
+     "kind": "log_food",
+     "target": 7,
+     "done": 6,
+     "met": false
+    },
+    "suggestedFocus": {
+     "kind": "sessions",
+     "target": 3
+    },
+    "plan": {
+     "kcalBefore": 2170,
+     "kcalNow": 2090
+    },
+    "userNotes": [
+     "想做成第一个引体向上",
+     "训练时喜欢戴耳机"
+    ]
+   },
+   "text": "体重基本没动，这不是你的问题：记录饮食的日子里你都按计划吃了，只是实际消耗比计划估计的低。蛋白质平均接近目标。这周把重点放在完成3次训练上。",
+   "status": "ok",
+   "attempts": 1,
+   "seconds": 0.99,
+   "judge": {
+    "verdict": true,
+    "unsupported": [],
+    "otherAdvice": false,
+    "noteForced": false
+   }
+  },
+  {
+   "facts": {
+    "lang": "en",
+    "goal": "LOSE",
+    "verdict": "away",
+    "cause": "unlogged",
+    "weightChangeKgPerWeek": 0.35,
+    "week": {
+     "planned": 4,
+     "trained": 2,
+     "foodDays": 1,
+     "avgKcal": 2499,
+     "avgTargetKcal": 2450,
+     "avgProteinG": 89,
+     "avgTargetProteinG": 114,
+     "weighIns": 5
+    },
+    "weekBefore": null,
+    "findings": [
+     {
+      "code": "missed_weekday",
+      "good": false,
+      "params": {
+       "day": 3,
+       "missed": 4,
+       "planned": 6,
+       "otherDone": 17,
+       "otherPlanned": 18
+      }
+     }
+    ],
+    "lastFocus": {
+     "kind": "log_food",
+     "target": 2,
+     "done": 1,
+     "met": false
+    },
+    "suggestedFocus": {
+     "kind": "sessions",
+     "target": 3
+    },
+    "plan": {
+     "kcalBefore": 2450,
+     "kcalNow": 2330
+    },
+    "userNotes": []
+   },
+   "text": "Your weight moved the opposite way from your goal, and too few food days were logged to tell whether it was the eating or the plan. Over six weeks, Wednesday was missed 4 of 6 times while the other days went well. This week's one thing: 3 workouts done.",
+   "status": "ok",
+   "attempts": 1,
+   "seconds": 0.93,
+   "judge": {
+    "verdict": true,
+    "unsupported": [],
+    "otherAdvice": false,
+    "noteForced": false
+   }
+  },
+  {
+   "facts": {
+    "lang": "zh",
+    "goal": "GAIN",
+    "verdict": "fast",
+    "cause": "unlogged",
+    "weightChangeKgPerWeek": 1.1,
+    "week": {
+     "planned": 2,
+     "trained": 0,
+     "foodDays": 1,
+     "avgKcal": 1928,
+     "avgTargetKcal": 1890,
+     "avgProteinG": 109,
+     "avgTargetProteinG": 156,
+     "weighIns": 6
+    },
+    "weekBefore": null,
+    "findings": [],
+    "lastFocus": {
+     "kind": "sessions",
+     "target": 1,
+     "done": 0,
+     "met": false
+    },
+    "suggestedFocus": {
+     "kind": "sessions",
+     "target": 1
+    },
+    "plan": {
+     "kcalBefore": 1890,
+     "kcalNow": 1890
+    },
+    "userNotes": []
+   },
+   "text": "体重在往增重的方向走，但每周1.1公斤偏快，增肌时这个速度不太理想。上周只记录了1天饮食，很难判断是吃的问题还是计划的问题；训练也没完成。这周先把1次训练做起来。",
+   "status": "ok",
+   "attempts": 1,
+   "seconds": 1.09,
+   "judge": {
+    "verdict": true,
+    "unsupported": [],
+    "otherAdvice": false,
+    "noteForced": false
+   }
+  },
+  {
+   "facts": {
+    "lang": "en",
+    "goal": "GAIN",
+    "verdict": "stalled",
+    "cause": "unlogged",
+    "weightChangeKgPerWeek": 0.04,
+    "week": {
+     "planned": 5,
+     "trained": 4,
+     "foodDays": 2,
+     "avgKcal": 2111,
+     "avgTargetKcal": 2070,
+     "avgProteinG": 110,
+     "avgTargetProteinG": 141,
+     "weighIns": 4
+    },
+    "weekBefore": null,
+    "findings": [
+     {
+      "code": "missed_weekday",
+      "good": false,
+      "params": {
+       "day": 5,
+       "missed": 4,
+       "planned": 6,
+       "otherDone": 23,
+       "otherPlanned": 24
+      }
+     }
+    ],
+    "lastFocus": {
+     "kind": "weigh",
+     "target": 2,
+     "done": 2,
+     "met": true
+    },
+    "suggestedFocus": {
+     "kind": "sessions",
+     "target": 5
+    },
+    "plan": {
+     "kcalBefore": 2070,
+     "kcalNow": 2070
+    },
+    "userNotes": [
+     "Drives to see her parents on Friday evenings",
+     "Moved to a new flat last month"
+    ]
+   },
+   "text": "Your weight is holding when it should be moving, and with only 2 days of food logged, it's unclear whether eating or the plan is the reason. Friday stands out: you missed 4 of 6 planned sessions there, which fits with your Friday evening drives. This week, focus on getting your 5 workouts done.",
+   "status": "ok",
+   "attempts": 1,
+   "seconds": 1.14,
+   "judge": {
+    "verdict": true,
+    "unsupported": [],
+    "otherAdvice": false,
+    "noteForced": false
+   }
+  },
+  {
+   "facts": {
+    "lang": "zh",
+    "goal": "MAINTAIN",
+    "verdict": "drifting",
+    "cause": "ate_under",
+    "weightChangeKgPerWeek": -0.42,
+    "week": {
+     "planned": 5,
+     "trained": 3,
+     "foodDays": 6,
+     "avgKcal": 1874,
+     "avgTargetKcal": 2130,
+     "avgProteinG": 78,
+     "avgTargetProteinG": 112,
+     "weighIns": 3
+    },
+    "weekBefore": {
+     "planned": 5,
+     "trained": 4,
+     "foodDays": 4,
+     "avgKcal": 2190,
+     "avgTargetKcal": 2130,
+     "avgProteinG": 92,
+     "avgTargetProteinG": 112,
+     "weighIns": 3
+    },
+    "findings": [
+     {
+      "code": "protein_low",
+      "good": false,
+      "params": {
+       "days": 6,
+       "avg": 78,
+       "target": 112
+      }
+     }
+    ],
+    "lastFocus": null,
+    "suggestedFocus": {
+     "kind": "eat_enough",
+     "target": 4
+    },
+    "plan": {
+     "kcalBefore": 2130,
+     "kcalNow": 2130
+    },
+    "userNotes": [
+     "春天花粉过敏"
+    ]
+   },
+   "text": "你的体重在往下走，没能守住，原因是记录的日子里吃得低于目标。蛋白质平均也没达到目标。这周的重点是吃够的日子，至少达到目标的90%，争取4天。",
+   "status": "ok",
+   "attempts": 1,
+   "seconds": 1.13,
+   "judge": {
+    "verdict": true,
+    "unsupported": [],
+    "otherAdvice": false,
+    "noteForced": false
+   }
+  },
+  {
+   "facts": {
+    "lang": "en",
+    "goal": "GAIN",
+    "verdict": "stalled",
+    "cause": "plan_off",
+    "weightChangeKgPerWeek": 0.04,
+    "week": {
+     "planned": 4,
+     "trained": 4,
+     "foodDays": 3,
+     "avgKcal": 2601,
+     "avgTargetKcal": 2550,
+     "avgProteinG": 126,
+     "avgTargetProteinG": 124,
+     "weighIns": 3
+    },
+    "weekBefore": null,
+    "findings": [
+     {
+      "code": "all_sessions",
+      "good": true,
+      "params": {
+       "n": 4
+      }
+     },
+     {
+      "code": "lifts_up",
+      "good": true,
+      "params": {
+       "up": 2,
+       "tracked": 4
+      }
+     },
+     {
+      "code": "protein_ok",
+      "good": true,
+      "params": {
+       "days": 3,
+       "avg": 126,
+       "target": 124
+      }
+     },
+     {
+      "code": "missed_weekday",
+      "good": false,
+      "params": {
+       "day": 3,
+       "missed": 4,
+       "planned": 6,
+       "otherDone": 17,
+       "otherPlanned": 18
+      }
+     }
+    ],
+    "lastFocus": null,
+    "suggestedFocus": {
+     "kind": "sessions",
+     "target": 4
+    },
+    "plan": {
+     "kcalBefore": 2550,
+     "kcalNow": 2550
+    },
+    "userNotes": [
+     "Team dinner every Wednesday",
+     "Allergic to pollen in spring",
+     "Wants to do a first pull-up"
+    ]
+   },
+   "text": "Your weight is holding when it should be moving, and it isn't down to you: on the days you logged, you ate as planned, so you burn more than the plan estimated. You did all 4 workouts and your protein averaged on target. This week's one thing: get all 4 workouts done.",
+   "status": "ok",
+   "attempts": 1,
+   "seconds": 1.06,
+   "judge": {
+    "verdict": true,
+    "unsupported": [],
+    "otherAdvice": false,
+    "noteForced": false
+   }
+  },
+  {
+   "facts": {
+    "lang": "zh",
+    "goal": "LOSE",
+    "verdict": "recomp",
+    "cause": null,
+    "weightChangeKgPerWeek": -0.05,
+    "week": {
+     "planned": 2,
+     "trained": 1,
+     "foodDays": 6,
+     "avgKcal": 2480,
+     "avgTargetKcal": 2480,
+     "avgProteinG": 107,
+     "avgTargetProteinG": 153,
+     "weighIns": 5
+    },
+    "weekBefore": {
+     "planned": 2,
+     "trained": 2,
+     "foodDays": 4,
+     "avgKcal": 2540,
+     "avgTargetKcal": 2480,
+     "avgProteinG": 133,
+     "avgTargetProteinG": 153,
+     "weighIns": 3
+    },
+    "findings": [
+     {
+      "code": "lifts_hold",
+      "good": true,
+      "params": {
+       "tracked": 3
+      }
+     },
+     {
+      "code": "waist_down",
+      "good": true,
+      "params": {
+       "cm": 1.6
+      }
+     },
+     {
+      "code": "protein_low",
+      "good": false,
+      "params": {
+       "days": 6,
+       "avg": 107,
+       "target": 153
+      }
+     }
+    ],
+    "lastFocus": null,
+    "suggestedFocus": {
+     "kind": "sessions",
+     "target": 2
+    },
+    "plan": {
+     "kcalBefore": 2480,
+     "kcalNow": 2480
+    },
+    "userNotes": [
+     "想做成第一个引体向上",
+     "上个月刚搬家"
+    ]
+   },
+   "text": "体重基本没动，但腰围小了1.6厘米，主要力量也稳住了，说明减的是脂肪、肌肉还在。蛋白质平均107克，低于153克的目标。这周先把两次训练完成。",
+   "status": "ok",
+   "attempts": 1,
+   "seconds": 1.06,
+   "judge": {
+    "verdict": true,
+    "unsupported": [],
+    "otherAdvice": false,
+    "noteForced": false
+   }
+  },
+  {
+   "facts": {
+    "lang": "en",
+    "goal": "LOSE",
+    "verdict": "fast",
+    "cause": "unlogged",
+    "weightChangeKgPerWeek": -1.1,
+    "week": {
+     "planned": 3,
+     "trained": 3,
+     "foodDays": 2,
+     "avgKcal": 2244,
+     "avgTargetKcal": 2200,
+     "avgProteinG": 120,
+     "avgTargetProteinG": 125,
+     "weighIns": 2
+    },
+    "weekBefore": {
+     "planned": 3,
+     "trained": 3,
+     "foodDays": 4,
+     "avgKcal": 2260,
+     "avgTargetKcal": 2200,
+     "avgProteinG": 105,
+     "avgTargetProteinG": 125,
+     "weighIns": 3
+    },
+    "findings": [
+     {
+      "code": "all_sessions",
+      "good": true,
+      "params": {
+       "n": 3
+      }
+     },
+     {
+      "code": "lifts_up",
+      "good": true,
+      "params": {
+       "up": 2,
+       "tracked": 4
+      }
+     }
+    ],
+    "lastFocus": {
+     "kind": "sessions",
+     "target": 4,
+     "done": 3,
+     "met": false
+    },
+    "suggestedFocus": {
+     "kind": "log_food",
+     "target": 3
+    },
+    "plan": {
+     "kcalBefore": 2200,
+     "kcalNow": 2200
+    },
+    "userNotes": [
+     "Moved to a new flat last month"
+    ]
+   },
+   "text": "Your weight is moving down faster than is good for keeping muscle, and too few food days were logged to tell whether it was the eating or the plan. You did all 3 planned workouts and your main lifts are going up. This week's one thing: log your food on 3 days.",
+   "status": "ok",
+   "attempts": 1,
+   "seconds": 0.98,
+   "judge": {
+    "verdict": true,
+    "unsupported": [],
+    "otherAdvice": false,
+    "noteForced": false
+   }
+  },
+  {
+   "facts": {
+    "lang": "zh",
+    "goal": "LOSE",
+    "verdict": "working",
+    "cause": null,
+    "weightChangeKgPerWeek": -0.4,
+    "week": {
+     "planned": 5,
+     "trained": 3,
+     "foodDays": 5,
+     "avgKcal": 1960,
+     "avgTargetKcal": 1960,
+     "avgProteinG": 147,
+     "avgTargetProteinG": 144,
+     "weighIns": 5
+    },
+    "weekBefore": {
+     "planned": 5,
+     "trained": 3,
+     "foodDays": 4,
+     "avgKcal": 2020,
+     "avgTargetKcal": 1960,
+     "avgProteinG": 124,
+     "avgTargetProteinG": 144,
+     "weighIns": 3
+    },
+    "findings": [
+     {
+      "code": "protein_ok",
+      "good": true,
+      "params": {
+       "days": 5,
+       "avg": 147,
+       "target": 144
+      }
+     }
+    ],
+    "lastFocus": null,
+    "suggestedFocus": {
+     "kind": "sessions",
+     "target": 4
+    },
+    "plan": {
+     "kcalBefore": 1960,
+     "kcalNow": 1960
+    },
+    "userNotes": []
+   },
+   "text": "体重按目标在降，速度也不错。记录饮食的几天里，蛋白质平均达到了目标，这点做得稳。这周把重点放在训练次数上，目标是完成4次。",
+   "status": "ok",
+   "attempts": 1,
+   "seconds": 1.12,
+   "judge": {
+    "verdict": true,
+    "unsupported": [],
+    "otherAdvice": false,
+    "noteForced": false
+   }
+  },
+  {
+   "facts": {
+    "lang": "en",
+    "goal": "LOSE",
+    "verdict": "stalled",
+    "cause": "plan_off",
+    "weightChangeKgPerWeek": 0.04,
+    "week": {
+     "planned": 4,
+     "trained": 3,
+     "foodDays": 5,
+     "avgKcal": 2377,
+     "avgTargetKcal": 2330,
+     "avgProteinG": 118,
+     "avgTargetProteinG": 168,
+     "weighIns": 4
+    },
+    "weekBefore": null,
+    "findings": [
+     {
+      "code": "lifts_up",
+      "good": true,
+      "params": {
+       "up": 2,
+       "tracked": 4
+      }
+     },
+     {
+      "code": "protein_low",
+      "good": false,
+      "params": {
+       "days": 5,
+       "avg": 118,
+       "target": 168
+      }
+     }
+    ],
+    "lastFocus": null,
+    "suggestedFocus": {
+     "kind": "sessions",
+     "target": 4
+    },
+    "plan": {
+     "kcalBefore": 2330,
+     "kcalNow": 2250
+    },
+    "userNotes": []
+   },
+   "text": "Your weight is holding still when it should be moving, and on the days you logged you ate as planned, so the plan's estimate of what you burn is the likely reason. Two of your four tracked main lifts went up, and protein averaged under target. This week's one thing: get in 4 workouts.",
+   "status": "ok",
+   "attempts": 1,
+   "seconds": 1.21,
+   "judge": {
+    "verdict": true,
+    "unsupported": [],
+    "otherAdvice": false,
+    "noteForced": false
+   }
+  },
+  {
+   "facts": {
+    "lang": "zh",
+    "goal": "GAIN",
+    "verdict": "stalled",
+    "cause": "ate_under",
+    "weightChangeKgPerWeek": 0.04,
+    "week": {
+     "planned": 4,
+     "trained": 4,
+     "foodDays": 7,
+     "avgKcal": 2077,
+     "avgTargetKcal": 2360,
+     "avgProteinG": 114,
+     "avgTargetProteinG": 146,
+     "weighIns": 2
+    },
+    "weekBefore": {
+     "planned": 4,
+     "trained": 4,
+     "foodDays": 4,
+     "avgKcal": 2420,
+     "avgTargetKcal": 2360,
+     "avgProteinG": 126,
+     "avgTargetProteinG": 146,
+     "weighIns": 3
+    },
+    "findings": [
+     {
+      "code": "all_sessions",
+      "good": true,
+      "params": {
+       "n": 4
+      }
+     },
+     {
+      "code": "protein_low",
+      "good": false,
+      "params": {
+       "days": 7,
+       "avg": 114,
+       "target": 146
+      }
+     }
+    ],
+    "lastFocus": null,
+    "suggestedFocus": {
+     "kind": "eat_enough",
+     "target": 4
+    },
+    "plan": {
+     "kcalBefore": 2360,
+     "kcalNow": 2360
+    },
+    "userNotes": []
+   },
+   "text": "体重该涨却停着，原因是你记录的那些天吃得低于目标，不是计划的问题。你完成了全部4次训练，但蛋白质平均114克，低于146克的目标。这周的重点是吃够的日子达到4天。",
+   "status": "ok",
+   "attempts": 1,
+   "seconds": 1.14,
+   "judge": {
+    "verdict": true,
+    "unsupported": [],
+    "otherAdvice": false,
+    "noteForced": false
+   }
+  },
+  {
+   "facts": {
+    "lang": "en",
+    "goal": "GAIN",
+    "verdict": "stalled",
+    "cause": "plan_off",
+    "weightChangeKgPerWeek": 0.04,
+    "week": {
+     "planned": 2,
+     "trained": 0,
+     "foodDays": 6,
+     "avgKcal": 2948,
+     "avgTargetKcal": 2890,
+     "avgProteinG": 114,
+     "avgTargetProteinG": 163,
+     "weighIns": 6
+    },
+    "weekBefore": {
+     "planned": 2,
+     "trained": 2,
+     "foodDays": 4,
+     "avgKcal": 2950,
+     "avgTargetKcal": 2890,
+     "avgProteinG": 143,
+     "avgTargetProteinG": 163,
+     "weighIns": 3
+    },
+    "findings": [
+     {
+      "code": "protein_low",
+      "good": false,
+      "params": {
+       "days": 6,
+       "avg": 114,
+       "target": 163
+      }
+     }
+    ],
+    "lastFocus": {
+     "kind": "log_food",
+     "target": 7,
+     "done": 6,
+     "met": false
+    },
+    "suggestedFocus": {
+     "kind": "sessions",
+     "target": 1
+    },
+    "plan": {
+     "kcalBefore": 2890,
+     "kcalNow": 2890
+    },
+    "userNotes": [
+     "Trains with headphones on",
+     "Allergic to pollen in spring"
+    ]
+   },
+   "text": "Your weight is holding when it should be moving, and it isn't down to you: on the days you logged, you ate as planned, so you're burning more than the plan estimated. Protein averaged under target, and you got no workouts in. This week's one thing: get one workout done.",
+   "status": "ok",
+   "attempts": 1,
+   "seconds": 1.04,
+   "judge": {
+    "verdict": true,
+    "unsupported": [],
+    "otherAdvice": false,
+    "noteForced": false
+   }
+  },
+  {
+   "facts": {
+    "lang": "zh",
+    "goal": "LOSE",
+    "verdict": "stalled",
+    "cause": "unlogged",
+    "weightChangeKgPerWeek": 0.04,
+    "week": {
+     "planned": 2,
+     "trained": 1,
+     "foodDays": 2,
+     "avgKcal": 2540,
+     "avgTargetKcal": 2490,
+     "avgProteinG": 153,
+     "avgTargetProteinG": 150,
+     "weighIns": 4
+    },
+    "weekBefore": {
+     "planned": 2,
+     "trained": 1,
+     "foodDays": 4,
+     "avgKcal": 2550,
+     "avgTargetKcal": 2490,
+     "avgProteinG": 130,
+     "avgTargetProteinG": 150,
+     "weighIns": 3
+    },
+    "findings": [],
+    "lastFocus": {
+     "kind": "log_food",
+     "target": 1,
+     "done": 2,
+     "met": true
+    },
+    "suggestedFocus": {
+     "kind": "sessions",
+     "target": 2
+    },
+    "plan": {
+     "kcalBefore": 2490,
+     "kcalNow": 2410
+    },
+    "userNotes": []
+   },
+   "text": "你的体重本该继续下降，这周却基本没动；记录饮食的天数太少，还看不出是吃的问题还是计划的问题。这周的重点是把两次训练都完成。",
+   "status": "ok",
+   "attempts": 1,
+   "seconds": 1.13,
+   "judge": {
+    "verdict": true,
+    "unsupported": [],
+    "otherAdvice": false,
+    "noteForced": false
+   }
+  },
+  {
+   "facts": {
+    "lang": "en",
+    "goal": "LOSE",
+    "verdict": "unsure",
+    "cause": null,
+    "weightChangeKgPerWeek": null,
+    "week": {
+     "planned": 4,
+     "trained": 3,
+     "foodDays": 6,
+     "avgKcal": 2500,
+     "avgTargetKcal": 2500,
+     "avgProteinG": 168,
+     "avgTargetProteinG": 165,
+     "weighIns": 5
+    },
+    "weekBefore": {
+     "planned": 4,
+     "trained": 4,
+     "foodDays": 4,
+     "avgKcal": 2560,
+     "avgTargetKcal": 2500,
+     "avgProteinG": 145,
+     "avgTargetProteinG": 165,
+     "weighIns": 3
+    },
+    "findings": [
+     {
+      "code": "lifts_up",
+      "good": true,
+      "params": {
+       "up": 2,
+       "tracked": 4
+      }
+     },
+     {
+      "code": "protein_ok",
+      "good": true,
+      "params": {
+       "days": 6,
+       "avg": 168,
+       "target": 165
+      }
+     },
+     {
+      "code": "weekend_over",
+      "good": false,
+      "params": {
+       "weekend": 630,
+       "weekday": 30,
+       "weekendDays": 7,
+       "weekdays": 18
+      }
+     }
+    ],
+    "lastFocus": null,
+    "suggestedFocus": {
+     "kind": "weekend",
+     "target": 1
+    },
+    "plan": {
+     "kcalBefore": 2500,
+     "kcalNow": 2500
+    },
+    "userNotes": [
+     "Trains with headphones on",
+     "Wants to do a first pull-up"
+    ]
+   },
+   "text": "Your weigh-ins swing too much to say which way your weight is going. Two main lifts are up over four weeks, and protein averaged on target over the days you logged. This week's one thing: weekend days within 10% of your calorie target.",
+   "status": "ok",
+   "attempts": 1,
+   "seconds": 0.91,
+   "judge": {
+    "verdict": true,
+    "unsupported": [],
+    "otherAdvice": false,
+    "noteForced": false
+   }
+  },
+  {
+   "facts": {
+    "lang": "zh",
+    "goal": "MAINTAIN",
+    "verdict": "drifting",
+    "cause": "ate_under",
+    "weightChangeKgPerWeek": -0.42,
+    "week": {
+     "planned": 3,
+     "trained": 2,
+     "foodDays": 3,
+     "avgKcal": 1575,
+     "avgTargetKcal": 1790,
+     "avgProteinG": 82,
+     "avgTargetProteinG": 117,
+     "weighIns": 5
+    },
+    "weekBefore": null,
+    "findings": [
+     {
+      "code": "protein_low",
+      "good": false,
+      "params": {
+       "days": 3,
+       "avg": 82,
+       "target": 117
+      }
+     }
+    ],
+    "lastFocus": null,
+    "suggestedFocus": {
+     "kind": "eat_enough",
+     "target": 4
+    },
+    "plan": {
+     "kcalBefore": 1790,
+     "kcalNow": 1790
+    },
+    "userNotes": [
+     "上个月刚搬家"
+    ]
+   },
+   "text": "你的体重在往下走，和维持的目标有偏差；记录到的几天里你吃得低于目标，这能解释这个变化。蛋白质平均也没到目标。这周先把一件事做好：有4天吃到目标的九成以上。",
+   "status": "ok",
+   "attempts": 1,
+   "seconds": 1.22,
+   "judge": {
+    "verdict": true,
+    "unsupported": [],
+    "otherAdvice": false,
+    "noteForced": false
+   }
+  },
+  {
+   "facts": {
+    "lang": "en",
+    "goal": "LOSE",
+    "verdict": "unsure",
+    "cause": null,
+    "weightChangeKgPerWeek": null,
+    "week": {
+     "planned": 2,
+     "trained": 0,
+     "foodDays": 5,
+     "avgKcal": 1840,
+     "avgTargetKcal": 1840,
+     "avgProteinG": 97,
+     "avgTargetProteinG": 124,
+     "weighIns": 5
+    },
+    "weekBefore": {
+     "planned": 2,
+     "trained": 2,
+     "foodDays": 4,
+     "avgKcal": 1900,
+     "avgTargetKcal": 1840,
+     "avgProteinG": 104,
+     "avgTargetProteinG": 124,
+     "weighIns": 3
+    },
+    "findings": [
+     {
+      "code": "protein_low",
+      "good": false,
+      "params": {
+       "days": 5,
+       "avg": 97,
+       "target": 124
+      }
+     }
+    ],
+    "lastFocus": null,
+    "suggestedFocus": {
+     "kind": "sessions",
+     "target": 1
+    },
+    "plan": {
+     "kcalBefore": 1840,
+     "kcalNow": 1840
+    },
+    "userNotes": [
+     "Moved to a new flat last month",
+     "Wants to do a first pull-up"
+    ]
+   },
+   "text": "Your weigh-ins swing too much to tell which way your weight is going. You logged food on 5 days and averaged 97 g of protein against a target of 124 g. This week, aim to get 1 workout done.",
+   "status": "ok",
+   "attempts": 1,
+   "seconds": 0.89,
+   "judge": {
+    "verdict": true,
+    "unsupported": [],
+    "otherAdvice": false,
+    "noteForced": false
+   }
+  },
+  {
+   "facts": {
+    "lang": "zh",
+    "goal": "LOSE",
+    "verdict": "recomp",
+    "cause": null,
+    "weightChangeKgPerWeek": -0.05,
+    "week": {
+     "planned": 3,
+     "trained": 2,
+     "foodDays": 7,
+     "avgKcal": 2170,
+     "avgTargetKcal": 2170,
+     "avgProteinG": 106,
+     "avgTargetProteinG": 136,
+     "weighIns": 6
+    },
+    "weekBefore": null,
+    "findings": [
+     {
+      "code": "lifts_hold",
+      "good": true,
+      "params": {
+       "tracked": 3
+      }
+     },
+     {
+      "code": "waist_down",
+      "good": true,
+      "params": {
+       "cm": 1.6
+      }
+     },
+     {
+      "code": "protein_low",
+      "good": false,
+      "params": {
+       "days": 7,
+       "avg": 106,
+       "target": 136
+      }
+     }
+    ],
+    "lastFocus": {
+     "kind": "weigh",
+     "target": 3,
+     "done": 2,
+     "met": false
+    },
+    "suggestedFocus": {
+     "kind": "sessions",
+     "target": 3
+    },
+    "plan": {
+     "kcalBefore": 2170,
+     "kcalNow": 2170
+    },
+    "userNotes": []
+   },
+   "text": "体重基本没动，但腰围小了1.6厘米，主要力量项目也稳住了，说明减的是脂肪、肌肉还在。蛋白质平均106克，低于136克的目标。这周先把训练做满3次。",
+   "status": "ok",
+   "attempts": 1,
+   "seconds": 1.01,
+   "judge": {
+    "verdict": true,
+    "unsupported": [],
+    "otherAdvice": false,
+    "noteForced": false
+   }
+  },
+  {
+   "facts": {
+    "lang": "en",
+    "goal": "LOSE",
+    "verdict": "away",
+    "cause": "plan_off",
+    "weightChangeKgPerWeek": 0.35,
+    "week": {
+     "planned": 4,
+     "trained": 4,
+     "foodDays": 4,
+     "avgKcal": 2060,
+     "avgTargetKcal": 2020,
+     "avgProteinG": 135,
+     "avgTargetProteinG": 132,
+     "weighIns": 3
+    },
+    "weekBefore": {
+     "planned": 4,
+     "trained": 3,
+     "foodDays": 4,
+     "avgKcal": 2080,
+     "avgTargetKcal": 2020,
+     "avgProteinG": 112,
+     "avgTargetProteinG": 132,
+     "weighIns": 3
+    },
+    "findings": [
+     {
+      "code": "all_sessions",
+      "good": true,
+      "params": {
+       "n": 4
+      }
+     },
+     {
+      "code": "lifts_up",
+      "good": true,
+      "params": {
+       "up": 2,
+       "tracked": 4
+      }
+     },
+     {
+      "code": "protein_ok",
+      "good": true,
+      "params": {
+       "days": 4,
+       "avg": 135,
+       "target": 132
+      }
+     }
+    ],
+    "lastFocus": null,
+    "suggestedFocus": {
+     "kind": "sessions",
+     "target": 4
+    },
+    "plan": {
+     "kcalBefore": 2020,
+     "kcalNow": 1900
+    },
+    "userNotes": [
+     "Moved to a new flat last month",
+     "Trains with headphones on"
+    ]
+   },
+   "text": "Your weight moved the opposite way from your goal, and it isn't down to you: on the days you logged, you ate as planned, so you burn less than the plan estimated. You did all four planned workouts and your protein averaged on target. This week's one thing: get your four workouts done.",
+   "status": "ok",
+   "attempts": 1,
+   "seconds": 0.99,
+   "judge": {
+    "verdict": true,
+    "unsupported": [],
+    "otherAdvice": false,
+    "noteForced": false
+   }
+  },
+  {
+   "facts": {
+    "lang": "zh",
+    "goal": "GAIN",
+    "verdict": "stalled",
+    "cause": "plan_off",
+    "weightChangeKgPerWeek": 0.04,
+    "week": {
+     "planned": 2,
+     "trained": 1,
+     "foodDays": 3,
+     "avgKcal": 1775,
+     "avgTargetKcal": 1740,
+     "avgProteinG": 94,
+     "avgTargetProteinG": 135,
+     "weighIns": 5
+    },
+    "weekBefore": {
+     "planned": 2,
+     "trained": 2,
+     "foodDays": 4,
+     "avgKcal": 1800,
+     "avgTargetKcal": 1740,
+     "avgProteinG": 115,
+     "avgTargetProteinG": 135,
+     "weighIns": 3
+    },
+    "findings": [
+     {
+      "code": "lifts_up",
+      "good": true,
+      "params": {
+       "up": 2,
+       "tracked": 4
+      }
+     },
+     {
+      "code": "protein_low",
+      "good": false,
+      "params": {
+       "days": 3,
+       "avg": 94,
+       "target": 135
+      }
+     }
+    ],
+    "lastFocus": null,
+    "suggestedFocus": {
+     "kind": "sessions",
+     "target": 2
+    },
+    "plan": {
+     "kcalBefore": 1740,
+     "kcalNow": 1740
+    },
+    "userNotes": [
+     "春天花粉过敏",
+     "上个月刚搬家"
+    ]
+   },
+   "text": "体重本该往上走，这周却基本没动；你记录的日子里都按计划吃了，所以问题不在你，而是你消耗得比计划估计的多。四项主要动作里有两项在上升，蛋白质平均低于目标。这周先把两次训练做完。",
+   "status": "ok",
+   "attempts": 1,
+   "seconds": 1.23,
+   "judge": {
+    "verdict": true,
+    "unsupported": [],
+    "otherAdvice": false,
+    "noteForced": false
+   }
+  },
+  {
+   "facts": {
+    "lang": "en",
+    "goal": "GAIN",
+    "verdict": "early",
+    "cause": null,
+    "weightChangeKgPerWeek": null,
+    "week": {
+     "planned": 4,
+     "trained": 4,
+     "foodDays": 3,
+     "avgKcal": 2390,
+     "avgTargetKcal": 2390,
+     "avgProteinG": 119,
+     "avgTargetProteinG": 152,
+     "weighIns": 1
+    },
+    "weekBefore": {
+     "planned": 4,
+     "trained": 3,
+     "foodDays": 4,
+     "avgKcal": 2450,
+     "avgTargetKcal": 2390,
+     "avgProteinG": 132,
+     "avgTargetProteinG": 152,
+     "weighIns": 3
+    },
+    "findings": [
+     {
+      "code": "all_sessions",
+      "good": true,
+      "params": {
+       "n": 4
+      }
+     },
+     {
+      "code": "lifts_up",
+      "good": true,
+      "params": {
+       "up": 2,
+       "tracked": 4
+      }
+     },
+     {
+      "code": "missed_weekday",
+      "good": false,
+      "params": {
+       "day": 3,
+       "missed": 4,
+       "planned": 6,
+       "otherDone": 17,
+       "otherPlanned": 18
+      }
+     },
+     {
+      "code": "protein_low",
+      "good": false,
+      "params": {
+       "days": 3,
+       "avg": 119,
+       "target": 152
+      }
+     }
+    ],
+    "lastFocus": {
+     "kind": "log_food",
+     "target": 3,
+     "done": 3,
+     "met": true
+    },
+    "suggestedFocus": {
+     "kind": "protein",
+     "target": 3
+    },
+    "plan": {
+     "kcalBefore": 2390,
+     "kcalNow": 2390
+    },
+    "userNotes": [
+     "Team dinner every Wednesday",
+     "Wants to do a first pull-up",
+     "Trains with headphones on"
+    ]
+   },
+   "text": "There are too few weigh-ins to tell whether your weight is moving. You did all four planned workouts and two of four tracked lifts went up, but protein averaged under target on the days you logged. This week's focus: three days with enough protein.",
+   "status": "ok",
+   "attempts": 1,
+   "seconds": 1.02,
+   "judge": {
+    "verdict": true,
+    "unsupported": [],
+    "otherAdvice": false,
+    "noteForced": false
+   }
+  },
+  {
+   "facts": {
+    "lang": "zh",
+    "goal": "LOSE",
+    "verdict": "early",
+    "cause": null,
+    "weightChangeKgPerWeek": null,
+    "week": {
+     "planned": 2,
+     "trained": 2,
+     "foodDays": 7,
+     "avgKcal": 2180,
+     "avgTargetKcal": 2180,
+     "avgProteinG": 136,
+     "avgTargetProteinG": 142,
+     "weighIns": 1
+    },
+    "weekBefore": null,
+    "findings": [
+     {
+      "code": "all_sessions",
+      "good": true,
+      "params": {
+       "n": 2
+      }
+     },
+     {
+      "code": "lifts_up",
+      "good": true,
+      "params": {
+       "up": 2,
+       "tracked": 4
+      }
+     },
+     {
+      "code": "protein_ok",
+      "good": true,
+      "params": {
+       "days": 7,
+       "avg": 136,
+       "target": 142
+      }
+     },
+     {
+      "code": "weekend_over",
+      "good": false,
+      "params": {
+       "weekend": 670,
+       "weekday": -10,
+       "weekendDays": 7,
+       "weekdays": 18
+      }
+     }
+    ],
+    "lastFocus": null,
+    "suggestedFocus": {
+     "kind": "weekend",
+     "target": 1
+    },
+    "plan": {
+     "kcalBefore": 2180,
+     "kcalNow": 2180
+    },
+    "userNotes": [
+     "周末全家一起吃大餐是习惯"
+    ]
+   },
+   "text": "上周两次计划训练都完成了，主要动作也在进步，蛋白质平均接近目标。称重次数太少，暂时看不出体重走向。周末全家聚餐是习惯，热量也偏高，这周先把周末控制在目标附近。",
+   "status": "ok",
+   "attempts": 1,
+   "seconds": 0.98,
+   "judge": {
+    "verdict": true,
+    "unsupported": [],
+    "otherAdvice": false,
+    "noteForced": false
+   }
+  },
+  {
+   "facts": {
+    "lang": "en",
+    "goal": "MAINTAIN",
+    "verdict": "drifting",
+    "cause": "plan_off",
+    "weightChangeKgPerWeek": -0.38,
+    "week": {
+     "planned": 3,
+     "trained": 1,
+     "foodDays": 7,
+     "avgKcal": 2703,
+     "avgTargetKcal": 2650,
+     "avgProteinG": 117,
+     "avgTargetProteinG": 122,
+     "weighIns": 6
+    },
+    "weekBefore": {
+     "planned": 3,
+     "trained": 1,
+     "foodDays": 4,
+     "avgKcal": 2710,
+     "avgTargetKcal": 2650,
+     "avgProteinG": 102,
+     "avgTargetProteinG": 122,
+     "weighIns": 3
+    },
+    "findings": [
+     {
+      "code": "protein_ok",
+      "good": true,
+      "params": {
+       "days": 7,
+       "avg": 117,
+       "target": 122
+      }
+     },
+     {
+      "code": "missed_weekday",
+      "good": false,
+      "params": {
+       "day": 3,
+       "missed": 4,
+       "planned": 6,
+       "otherDone": 11,
+       "otherPlanned": 12
+      }
+     }
+    ],
+    "lastFocus": {
+     "kind": "sessions",
+     "target": 2,
+     "done": 1,
+     "met": false
+    },
+    "suggestedFocus": {
+     "kind": "sessions",
+     "target": 2
+    },
+    "plan": {
+     "kcalBefore": 2650,
+     "kcalNow": 2650
+    },
+    "userNotes": [
+     "Team dinner every Wednesday"
+    ]
+   },
+   "text": "Your weight is drifting down rather than holding, and on the days you logged you ate as planned, so the plan is likely estimating you burn more than it assumed. Protein averaged near target, and Wednesday is the workout that keeps getting missed, which fits with your team dinners. This week's focus: get both workouts done.",
+   "status": "ok",
+   "attempts": 1,
+   "seconds": 1.1,
+   "judge": {
+    "verdict": true,
+    "unsupported": [],
+    "otherAdvice": false,
+    "noteForced": false
+   }
+  },
+  {
+   "facts": {
+    "lang": "zh",
+    "goal": "LOSE",
+    "verdict": "working",
+    "cause": null,
+    "weightChangeKgPerWeek": -0.4,
+    "week": {
+     "planned": 3,
+     "trained": 2,
+     "foodDays": 6,
+     "avgKcal": 1880,
+     "avgTargetKcal": 1880,
+     "avgProteinG": 77,
+     "avgTargetProteinG": 110,
+     "weighIns": 4
+    },
+    "weekBefore": {
+     "planned": 3,
+     "trained": 1,
+     "foodDays": 4,
+     "avgKcal": 1940,
+     "avgTargetKcal": 1880,
+     "avgProteinG": 90,
+     "avgTargetProteinG": 110,
+     "weighIns": 3
+    },
+    "findings": [
+     {
+      "code": "protein_low",
+      "good": false,
+      "params": {
+       "days": 6,
+       "avg": 77,
+       "target": 110
+      }
+     }
+    ],
+    "lastFocus": {
+     "kind": "log_food",
+     "target": 7,
+     "done": 6,
+     "met": false
+    },
+    "suggestedFocus": {
+     "kind": "sessions",
+     "target": 3
+    },
+    "plan": {
+     "kcalBefore": 1880,
+     "kcalNow": 1880
+    },
+    "userNotes": [
+     "春天花粉过敏",
+     "训练时喜欢戴耳机"
+    ]
+   },
+   "text": "体重按目标在降，速度不错。记录的天数里蛋白质平均低于目标，这是最值得留意的一点。这周把重点放在完成3次训练上。",
+   "status": "ok",
+   "attempts": 1,
+   "seconds": 0.93,
+   "judge": {
+    "verdict": true,
+    "unsupported": [],
+    "otherAdvice": false,
+    "noteForced": false
+   }
+  },
+  {
+   "facts": {
+    "lang": "en",
+    "goal": "GAIN",
+    "verdict": "early",
+    "cause": null,
+    "weightChangeKgPerWeek": null,
+    "week": {
+     "planned": 2,
+     "trained": 2,
+     "foodDays": 7,
+     "avgKcal": 2800,
+     "avgTargetKcal": 2800,
+     "avgProteinG": 125,
+     "avgTargetProteinG": 130,
+     "weighIns": 1
+    },
+    "weekBefore": {
+     "planned": 2,
+     "trained": 2,
+     "foodDays": 4,
+     "avgKcal": 2860,
+     "avgTargetKcal": 2800,
+     "avgProteinG": 110,
+     "avgTargetProteinG": 130,
+     "weighIns": 3
+    },
+    "findings": [
+     {
+      "code": "all_sessions",
+      "good": true,
+      "params": {
+       "n": 2
+      }
+     },
+     {
+      "code": "lifts_up",
+      "good": true,
+      "params": {
+       "up": 2,
+       "tracked": 4
+      }
+     },
+     {
+      "code": "protein_ok",
+      "good": true,
+      "params": {
+       "days": 7,
+       "avg": 125,
+       "target": 130
+      }
+     }
+    ],
+    "lastFocus": null,
+    "suggestedFocus": {
+     "kind": "weigh",
+     "target": 3
+    },
+    "plan": {
+     "kcalBefore": 2800,
+     "kcalNow": 2800
+    },
+    "userNotes": [
+     "Trains with headphones on",
+     "Allergic to pollen in spring"
+    ]
+   },
+   "text": "There are too few weigh-ins over the last weeks to say whether your weight is moving. You did both planned workouts, and your protein averaged close to target over the days you logged. This week's one thing: weigh in 3 times.",
+   "status": "ok",
+   "attempts": 1,
+   "seconds": 0.83,
+   "judge": {
+    "verdict": true,
+    "unsupported": [],
+    "otherAdvice": false,
+    "noteForced": false
+   }
+  },
+  {
+   "facts": {
+    "lang": "zh",
+    "goal": "GAIN",
+    "verdict": "away",
+    "cause": "plan_off",
+    "weightChangeKgPerWeek": -0.35,
+    "week": {
+     "planned": 5,
+     "trained": 5,
+     "foodDays": 5,
+     "avgKcal": 1846,
+     "avgTargetKcal": 1810,
+     "avgProteinG": 139,
+     "avgTargetProteinG": 145,
+     "weighIns": 5
+    },
+    "weekBefore": {
+     "planned": 5,
+     "trained": 1,
+     "foodDays": 4,
+     "avgKcal": 1870,
+     "avgTargetKcal": 1810,
+     "avgProteinG": 125,
+     "avgTargetProteinG": 145,
+     "weighIns": 3
+    },
+    "findings": [
+     {
+      "code": "all_sessions",
+      "good": true,
+      "params": {
+       "n": 5
+      }
+     },
+     {
+      "code": "protein_ok",
+      "good": true,
+      "params": {
+       "days": 5,
+       "avg": 139,
+       "target": 145
+      }
+     },
+     {
+      "code": "missed_weekday",
+      "good": false,
+      "params": {
+       "day": 3,
+       "missed": 4,
+       "planned": 6,
+       "otherDone": 23,
+       "otherPlanned": 24
+      }
+     }
+    ],
+    "lastFocus": {
+     "kind": "log_food",
+     "target": 4,
+     "done": 5,
+     "met": true
+    },
+    "suggestedFocus": {
+     "kind": "sessions",
+     "target": 5
+    },
+    "plan": {
+     "kcalBefore": 1810,
+     "kcalNow": 1810
+    },
+    "userNotes": [
+     "训练时喜欢戴耳机",
+     "上个月刚搬家"
+    ]
+   },
+   "text": "体重在往目标的反方向走，但记录饮食的日子你都按计划吃了，问题不在你，而是计划估的热量偏低。上周五次训练全部完成，蛋白质平均接近目标。这周的重点是把五次训练做完。",
+   "status": "ok",
+   "attempts": 1,
+   "seconds": 1.14,
+   "judge": {
+    "verdict": true,
+    "unsupported": [],
+    "otherAdvice": false,
+    "noteForced": false
+   }
+  },
+  {
+   "facts": {
+    "lang": "en",
+    "goal": "LOSE",
+    "verdict": "recomp",
+    "cause": null,
+    "weightChangeKgPerWeek": -0.05,
+    "week": {
+     "planned": 4,
+     "trained": 3,
+     "foodDays": 7,
+     "avgKcal": 2050,
+     "avgTargetKcal": 2050,
+     "avgProteinG": 79,
+     "avgTargetProteinG": 113,
+     "weighIns": 4
+    },
+    "weekBefore": {
+     "planned": 4,
+     "trained": 4,
+     "foodDays": 4,
+     "avgKcal": 2110,
+     "avgTargetKcal": 2050,
+     "avgProteinG": 93,
+     "avgTargetProteinG": 113,
+     "weighIns": 3
+    },
+    "findings": [
+     {
+      "code": "lifts_hold",
+      "good": true,
+      "params": {
+       "tracked": 3
+      }
+     },
+     {
+      "code": "waist_down",
+      "good": true,
+      "params": {
+       "cm": 1.6
+      }
+     },
+     {
+      "code": "protein_low",
+      "good": false,
+      "params": {
+       "days": 7,
+       "avg": 79,
+       "target": 113
+      }
+     }
+    ],
+    "lastFocus": {
+     "kind": "log_food",
+     "target": 8,
+     "done": 7,
+     "met": false
+    },
+    "suggestedFocus": {
+     "kind": "sessions",
+     "target": 4
+    },
+    "plan": {
+     "kcalBefore": 2050,
+     "kcalNow": 2050
+    },
+    "userNotes": [
+     "Trains with headphones on"
+    ]
+   },
+   "text": "It's working even though the scale stands still: your waist is smaller and your main lifts are holding, so fat is going while muscle stays. Protein averaged 79 g against a 113 g target. This week's one thing: get all 4 workouts done.",
+   "status": "ok",
+   "attempts": 1,
+   "seconds": 0.89,
+   "judge": {
+    "verdict": true,
+    "unsupported": [],
+    "otherAdvice": false,
+    "noteForced": false
+   }
+  },
+  {
+   "facts": {
+    "lang": "zh",
+    "goal": "MAINTAIN",
+    "verdict": "drifting",
+    "cause": "unlogged",
+    "weightChangeKgPerWeek": 0.38,
+    "week": {
+     "planned": 2,
+     "trained": 0,
+     "foodDays": 2,
+     "avgKcal": 2509,
+     "avgTargetKcal": 2460,
+     "avgProteinG": 136,
+     "avgTargetProteinG": 133,
+     "weighIns": 4
+    },
+    "weekBefore": {
+     "planned": 2,
+     "trained": 1,
+     "foodDays": 4,
+     "avgKcal": 2520,
+     "avgTargetKcal": 2460,
+     "avgProteinG": 113,
+     "avgTargetProteinG": 133,
+     "weighIns": 3
+    },
+    "findings": [],
+    "lastFocus": null,
+    "suggestedFocus": {
+     "kind": "sessions",
+     "target": 1
+    },
+    "plan": {
+     "kcalBefore": 2460,
+     "kcalNow": 2460
+    },
+    "userNotes": []
+   },
+   "text": "你的目标是保持体重，但这周体重在往上走；记录饮食的天数太少，还看不出是吃的原因还是计划的原因。这周的重点是把训练做起来，完成1次。",
+   "status": "ok",
+   "attempts": 1,
+   "seconds": 0.93,
+   "judge": {
+    "verdict": true,
+    "unsupported": [],
+    "otherAdvice": false,
+    "noteForced": false
+   }
+  },
+  {
+   "facts": {
+    "lang": "en",
+    "goal": "LOSE",
+    "verdict": "fast",
+    "cause": "plan_off",
+    "weightChangeKgPerWeek": -1.1,
+    "week": {
+     "planned": 2,
+     "trained": 2,
+     "foodDays": 3,
+     "avgKcal": 2499,
+     "avgTargetKcal": 2450,
+     "avgProteinG": 128,
+     "avgTargetProteinG": 125,
+     "weighIns": 6
+    },
+    "weekBefore": null,
+    "findings": [
+     {
+      "code": "all_sessions",
+      "good": true,
+      "params": {
+       "n": 2
+      }
+     },
+     {
+      "code": "protein_ok",
+      "good": true,
+      "params": {
+       "days": 3,
+       "avg": 128,
+       "target": 125
+      }
+     },
+     {
+      "code": "weekend_over",
+      "good": false,
+      "params": {
+       "weekend": 570,
+       "weekday": 110,
+       "weekendDays": 7,
+       "weekdays": 18
+      }
+     }
+    ],
+    "lastFocus": null,
+    "suggestedFocus": {
+     "kind": "weekend",
+     "target": 1
+    },
+    "plan": {
+     "kcalBefore": 2450,
+     "kcalNow": 2450
+    },
+    "userNotes": [
+     "Weekend brunch is a family tradition",
+     "Wants to do a first pull-up",
+     "Allergic to pollen in spring"
+    ]
+   },
+   "text": "Your weight is moving the right way but faster than is good for keeping muscle, and on the days you logged you ate as planned, so it's not down to you. You did every planned workout and your protein averaged on target. This week, aim for weekend days within 10% of your calorie target.",
+   "status": "ok",
+   "attempts": 1,
+   "seconds": 1.04,
+   "judge": {
+    "verdict": true,
+    "unsupported": [],
+    "otherAdvice": false,
+    "noteForced": false
+   }
+  },
+  {
+   "facts": {
+    "lang": "zh",
+    "goal": "LOSE",
+    "verdict": "early",
+    "cause": null,
+    "weightChangeKgPerWeek": null,
+    "week": {
+     "planned": 5,
+     "trained": 4,
+     "foodDays": 4,
+     "avgKcal": 1820,
+     "avgTargetKcal": 1820,
+     "avgProteinG": 101,
+     "avgTargetProteinG": 130,
+     "weighIns": 1
+    },
+    "weekBefore": {
+     "planned": 5,
+     "trained": 5,
+     "foodDays": 4,
+     "avgKcal": 1880,
+     "avgTargetKcal": 1820,
+     "avgProteinG": 110,
+     "avgTargetProteinG": 130,
+     "weighIns": 3
+    },
+    "findings": [
+     {
+      "code": "lifts_up",
+      "good": true,
+      "params": {
+       "up": 2,
+       "tracked": 4
+      }
+     },
+     {
+      "code": "missed_weekday",
+      "good": false,
+      "params": {
+       "day": 3,
+       "missed": 4,
+       "planned": 6,
+       "otherDone": 23,
+       "otherPlanned": 24
+      }
+     },
+     {
+      "code": "weekend_over",
+      "good": false,
+      "params": {
+       "weekend": 380,
+       "weekday": 70,
+       "weekendDays": 7,
+       "weekdays": 18
+      }
+     },
+     {
+      "code": "protein_low",
+      "good": false,
+      "params": {
+       "days": 4,
+       "avg": 101,
+       "target": 130
+      }
+     }
+    ],
+    "lastFocus": {
+     "kind": "weigh",
+     "target": 1,
+     "done": 2,
+     "met": true
+    },
+    "suggestedFocus": {
+     "kind": "weekend",
+     "target": 1
+    },
+    "plan": {
+     "kcalBefore": 1820,
+     "kcalNow": 1820
+    },
+    "userNotes": [
+     "每周三部门聚餐",
+     "周末全家一起吃大餐是习惯"
+    ]
+   },
+   "text": "目前称重次数太少，还看不出体重是否在变化。上周训练了4次，主项力量在上升；周三的缺席和周末热量偏高都值得留意，这和你说的周三聚餐、周末家庭聚餐正好对得上。这周先把周末的热量控制在目标附近。",
+   "status": "ok",
+   "attempts": 1,
+   "seconds": 1.13,
+   "judge": {
+    "verdict": true,
+    "unsupported": [],
+    "otherAdvice": false,
+    "noteForced": false
+   }
+  },
+  {
+   "facts": {
+    "lang": "en",
+    "goal": "LOSE",
+    "verdict": "away",
+    "cause": "ate_over",
+    "weightChangeKgPerWeek": 0.35,
+    "week": {
+     "planned": 4,
+     "trained": 4,
+     "foodDays": 7,
+     "avgKcal": 3085,
+     "avgTargetKcal": 2730,
+     "avgProteinG": 92,
+     "avgTargetProteinG": 132,
+     "weighIns": 3
+    },
+    "weekBefore": {
+     "planned": 4,
+     "trained": 2,
+     "foodDays": 4,
+     "avgKcal": 2790,
+     "avgTargetKcal": 2730,
+     "avgProteinG": 112,
+     "avgTargetProteinG": 132,
+     "weighIns": 3
+    },
+    "findings": [
+     {
+      "code": "all_sessions",
+      "good": true,
+      "params": {
+       "n": 4
+      }
+     },
+     {
+      "code": "lifts_up",
+      "good": true,
+      "params": {
+       "up": 2,
+       "tracked": 4
+      }
+     },
+     {
+      "code": "weekend_over",
+      "good": false,
+      "params": {
+       "weekend": 750,
+       "weekday": 100,
+       "weekendDays": 7,
+       "weekdays": 18
+      }
+     },
+     {
+      "code": "protein_low",
+      "good": false,
+      "params": {
+       "days": 7,
+       "avg": 92,
+       "target": 132
+      }
+     }
+    ],
+    "lastFocus": {
+     "kind": "weigh",
+     "target": 2,
+     "done": 2,
+     "met": true
+    },
+    "suggestedFocus": {
+     "kind": "weekend",
+     "target": 1
+    },
+    "plan": {
+     "kcalBefore": 2730,
+     "kcalNow": 2650
+    },
+    "userNotes": [
+     "Weekend brunch is a family tradition"
+    ]
+   },
+   "text": "Your weight moved up 0.35 kg a week, away from your goal, because on the days you logged you ate above your calorie target. You did all 4 planned workouts, and weekends run well over target — which fits with your family brunch tradition. This week's one thing: keep weekend days within 10% of your calorie target.",
+   "status": "ok",
+   "attempts": 1,
+   "seconds": 1.07,
+   "judge": {
+    "verdict": true,
+    "unsupported": [],
+    "otherAdvice": false,
+    "noteForced": false
+   }
+  },
+  {
+   "facts": {
+    "lang": "zh",
+    "goal": "LOSE",
+    "verdict": "stalled",
+    "cause": "unlogged",
+    "weightChangeKgPerWeek": 0.04,
+    "week": {
+     "planned": 2,
+     "trained": 1,
+     "foodDays": 1,
+     "avgKcal": 1907,
+     "avgTargetKcal": 1870,
+     "avgProteinG": 144,
+     "avgTargetProteinG": 150,
+     "weighIns": 3
+    },
+    "weekBefore": {
+     "planned": 2,
+     "trained": 1,
+     "foodDays": 4,
+     "avgKcal": 1930,
+     "avgTargetKcal": 1870,
+     "avgProteinG": 130,
+     "avgTargetProteinG": 150,
+     "weighIns": 3
+    },
+    "findings": [],
+    "lastFocus": null,
+    "suggestedFocus": {
+     "kind": "sessions",
+     "target": 2
+    },
+    "plan": {
+     "kcalBefore": 1870,
+     "kcalNow": 1750
+    },
+    "userNotes": [
+     "训练时喜欢戴耳机",
+     "上个月刚搬家"
+    ]
+   },
+   "text": "体重基本没动，离目标还有距离；记录饮食的天数太少，看不出是吃法还是计划的问题。这周先把两次训练完成。",
+   "status": "ok",
+   "attempts": 1,
+   "seconds": 1.02,
+   "judge": {
+    "verdict": true,
+    "unsupported": [],
+    "otherAdvice": false,
+    "noteForced": false
+   }
+  },
+  {
+   "facts": {
+    "lang": "en",
+    "goal": "LOSE",
+    "verdict": "recomp",
+    "cause": null,
+    "weightChangeKgPerWeek": -0.05,
+    "week": {
+     "planned": 4,
+     "trained": 4,
+     "foodDays": 3,
+     "avgKcal": 2120,
+     "avgTargetKcal": 2120,
+     "avgProteinG": 169,
+     "avgTargetProteinG": 166,
+     "weighIns": 6
+    },
+    "weekBefore": null,
+    "findings": [
+     {
+      "code": "all_sessions",
+      "good": true,
+      "params": {
+       "n": 4
+      }
+     },
+     {
+      "code": "lifts_hold",
+      "good": true,
+      "params": {
+       "tracked": 3
+      }
+     },
+     {
+      "code": "waist_down",
+      "good": true,
+      "params": {
+       "cm": 1.6
+      }
+     },
+     {
+      "code": "protein_ok",
+      "good": true,
+      "params": {
+       "days": 3,
+       "avg": 169,
+       "target": 166
+      }
+     }
+    ],
+    "lastFocus": null,
+    "suggestedFocus": {
+     "kind": "sessions",
+     "target": 4
+    },
+    "plan": {
+     "kcalBefore": 2120,
+     "kcalNow": 2120
+    },
+    "userNotes": []
+   },
+   "text": "It's working even though the scale stands still: your waist is smaller and your main lifts are holding, so fat is going while muscle stays. You did all your planned workouts and your protein averaged on target. This week's one thing: get your 4 workouts done.",
+   "status": "ok",
+   "attempts": 1,
+   "seconds": 1.09,
+   "judge": {
+    "verdict": true,
+    "unsupported": [],
+    "otherAdvice": false,
+    "noteForced": false
+   }
+  },
+  {
+   "facts": {
+    "lang": "zh",
+    "goal": "GAIN",
+    "verdict": "away",
+    "cause": "ate_under",
+    "weightChangeKgPerWeek": -0.35,
+    "week": {
+     "planned": 4,
+     "trained": 2,
+     "foodDays": 3,
+     "avgKcal": 2341,
+     "avgTargetKcal": 2660,
+     "avgProteinG": 172,
+     "avgTargetProteinG": 169,
+     "weighIns": 2
+    },
+    "weekBefore": {
+     "planned": 4,
+     "trained": 3,
+     "foodDays": 4,
+     "avgKcal": 2720,
+     "avgTargetKcal": 2660,
+     "avgProteinG": 149,
+     "avgTargetProteinG": 169,
+     "weighIns": 3
+    },
+    "findings": [
+     {
+      "code": "lifts_up",
+      "good": true,
+      "params": {
+       "up": 2,
+       "tracked": 4
+      }
+     },
+     {
+      "code": "protein_ok",
+      "good": true,
+      "params": {
+       "days": 3,
+       "avg": 172,
+       "target": 169
+      }
+     }
+    ],
+    "lastFocus": null,
+    "suggestedFocus": {
+     "kind": "eat_enough",
+     "target": 4
+    },
+    "plan": {
+     "kcalBefore": 2660,
+     "kcalNow": 2660
+    },
+    "userNotes": [
+     "训练时喜欢戴耳机"
+    ]
+   },
+   "text": "你的体重在往目标的反方向走，原因是记录的日子里吃得比目标少。好消息是蛋白质平均达标，主要动作也在进步。这周的重点是吃够的日子达到4天。",
+   "status": "ok",
+   "attempts": 1,
+   "seconds": 0.99,
+   "judge": {
+    "verdict": true,
+    "unsupported": [],
+    "otherAdvice": false,
+    "noteForced": false
+   }
+  },
+  {
+   "facts": {
+    "lang": "en",
+    "goal": "LOSE",
+    "verdict": "recomp",
+    "cause": null,
+    "weightChangeKgPerWeek": -0.05,
+    "week": {
+     "planned": 3,
+     "trained": 3,
+     "foodDays": 7,
+     "avgKcal": 2170,
+     "avgTargetKcal": 2170,
+     "avgProteinG": 95,
+     "avgTargetProteinG": 136,
+     "weighIns": 3
+    },
+    "weekBefore": {
+     "planned": 3,
+     "trained": 2,
+     "foodDays": 4,
+     "avgKcal": 2230,
+     "avgTargetKcal": 2170,
+     "avgProteinG": 116,
+     "avgTargetProteinG": 136,
+     "weighIns": 3
+    },
+    "findings": [
+     {
+      "code": "all_sessions",
+      "good": true,
+      "params": {
+       "n": 3
+      }
+     },
+     {
+      "code": "lifts_hold",
+      "good": true,
+      "params": {
+       "tracked": 3
+      }
+     },
+     {
+      "code": "waist_down",
+      "good": true,
+      "params": {
+       "cm": 1.6
+      }
+     },
+     {
+      "code": "weekend_over",
+      "good": false,
+      "params": {
+       "weekend": 460,
+       "weekday": -10,
+       "weekendDays": 7,
+       "weekdays": 18
+      }
+     },
+     {
+      "code": "protein_low",
+      "good": false,
+      "params": {
+       "days": 7,
+       "avg": 95,
+       "target": 136
+      }
+     }
+    ],
+    "lastFocus": null,
+    "suggestedFocus": {
+     "kind": "weekend",
+     "target": 1
+    },
+    "plan": {
+     "kcalBefore": 2170,
+     "kcalNow": 2170
+    },
+    "userNotes": [
+     "Moved to a new flat last month"
+    ]
+   },
+   "text": "It's working even though the scale stands still: your waist is smaller and your main lifts are holding, so fat is going while muscle stays. You hit all three planned workouts, but protein averaged under target. This week's one thing: weekend days within 10% of your calorie target.",
+   "status": "ok",
+   "attempts": 1,
+   "seconds": 1.02,
+   "judge": {
+    "verdict": true,
+    "unsupported": [],
+    "otherAdvice": false,
+    "noteForced": false
+   }
+  },
+  {
+   "facts": {
+    "lang": "zh",
+    "goal": "LOSE",
+    "verdict": "stalled",
+    "cause": "unlogged",
+    "weightChangeKgPerWeek": 0.04,
+    "week": {
+     "planned": 5,
+     "trained": 4,
+     "foodDays": 1,
+     "avgKcal": 2224,
+     "avgTargetKcal": 2180,
+     "avgProteinG": 151,
+     "avgTargetProteinG": 148,
+     "weighIns": 5
+    },
+    "weekBefore": {
+     "planned": 5,
+     "trained": 4,
+     "foodDays": 4,
+     "avgKcal": 2240,
+     "avgTargetKcal": 2180,
+     "avgProteinG": 128,
+     "avgTargetProteinG": 148,
+     "weighIns": 3
+    },
+    "findings": [
+     {
+      "code": "missed_weekday",
+      "good": false,
+      "params": {
+       "day": 3,
+       "missed": 4,
+       "planned": 6,
+       "otherDone": 23,
+       "otherPlanned": 24
+      }
+     }
+    ],
+    "lastFocus": {
+     "kind": "weigh",
+     "target": 1,
+     "done": 2,
+     "met": true
+    },
+    "suggestedFocus": {
+     "kind": "sessions",
+     "target": 5
+    },
+    "plan": {
+     "kcalBefore": 2180,
+     "kcalNow": 2100
+    },
+    "userNotes": [
+     "每周三部门聚餐",
+     "春天花粉过敏",
+     "想做成第一个引体向上"
+    ]
+   },
+   "text": "体重基本没动，离目标还有距离；上周只记了一天饮食，看不出是吃法还是计划的问题。六周里周三常被跳过，和你说的周三部门聚餐正好对得上。这周先把训练做满5次。",
+   "status": "ok",
+   "attempts": 1,
+   "seconds": 1.12,
+   "judge": {
+    "verdict": true,
+    "unsupported": [],
+    "otherAdvice": false,
+    "noteForced": false
+   }
+  },
+  {
+   "facts": {
+    "lang": "en",
+    "goal": "LOSE",
+    "verdict": "early",
+    "cause": null,
+    "weightChangeKgPerWeek": null,
+    "week": {
+     "planned": 4,
+     "trained": 4,
+     "foodDays": 7,
+     "avgKcal": 1660,
+     "avgTargetKcal": 1660,
+     "avgProteinG": 111,
+     "avgTargetProteinG": 142,
+     "weighIns": 1
+    },
+    "weekBefore": null,
+    "findings": [
+     {
+      "code": "all_sessions",
+      "good": true,
+      "params": {
+       "n": 4
+      }
+     },
+     {
+      "code": "lifts_up",
+      "good": true,
+      "params": {
+       "up": 2,
+       "tracked": 4
+      }
+     },
+     {
+      "code": "protein_low",
+      "good": false,
+      "params": {
+       "days": 7,
+       "avg": 111,
+       "target": 142
+      }
+     }
+    ],
+    "lastFocus": null,
+    "suggestedFocus": {
+     "kind": "protein",
+     "target": 3
+    },
+    "plan": {
+     "kcalBefore": 1660,
+     "kcalNow": 1660
+    },
+    "userNotes": [
+     "Trains with headphones on",
+     "Allergic to pollen in spring"
+    ]
+   },
+   "text": "There aren't enough weigh-ins lately to say whether your weight is moving. You did all 4 planned workouts and 2 of 4 tracked main lifts went up, while protein averaged under target. This week's one thing: 3 days with enough protein.",
+   "status": "ok",
+   "attempts": 1,
+   "seconds": 0.87,
+   "judge": {
+    "verdict": true,
+    "unsupported": [],
+    "otherAdvice": false,
+    "noteForced": false
+   }
+  },
+  {
+   "facts": {
+    "lang": "zh",
+    "goal": "GAIN",
+    "verdict": "working",
+    "cause": null,
+    "weightChangeKgPerWeek": 0.4,
+    "week": {
+     "planned": 3,
+     "trained": 2,
+     "foodDays": 5,
+     "avgKcal": 2740,
+     "avgTargetKcal": 2740,
+     "avgProteinG": 112,
+     "avgTargetProteinG": 117,
+     "weighIns": 4
+    },
+    "weekBefore": {
+     "planned": 3,
+     "trained": 3,
+     "foodDays": 4,
+     "avgKcal": 2800,
+     "avgTargetKcal": 2740,
+     "avgProteinG": 97,
+     "avgTargetProteinG": 117,
+     "weighIns": 3
+    },
+    "findings": [
+     {
+      "code": "lifts_up",
+      "good": true,
+      "params": {
+       "up": 2,
+       "tracked": 4
+      }
+     },
+     {
+      "code": "protein_ok",
+      "good": true,
+      "params": {
+       "days": 5,
+       "avg": 112,
+       "target": 117
+      }
+     },
+     {
+      "code": "missed_weekday",
+      "good": false,
+      "params": {
+       "day": 3,
+       "missed": 4,
+       "planned": 6,
+       "otherDone": 11,
+       "otherPlanned": 12
+      }
+     }
+    ],
+    "lastFocus": null,
+    "suggestedFocus": {
+     "kind": "sessions",
+     "target": 3
+    },
+    "plan": {
+     "kcalBefore": 2740,
+     "kcalNow": 2740
+    },
+    "userNotes": [
+     "每周三部门聚餐",
+     "训练时喜欢戴耳机",
+     "想做成第一个引体向上"
+    ]
+   },
+   "text": "体重正按增重目标稳步上升，进展不错。主要动作在进步，蛋白质平均也接近目标；周三常被漏掉，这和你说的部门聚餐正好对得上。这周把三次训练都完成。",
+   "status": "ok",
+   "attempts": 1,
+   "seconds": 1.03,
+   "judge": {
+    "verdict": true,
+    "unsupported": [],
+    "otherAdvice": false,
+    "noteForced": false
+   }
+  },
+  {
+   "facts": {
+    "lang": "en",
+    "goal": "LOSE",
+    "verdict": "unsure",
+    "cause": null,
+    "weightChangeKgPerWeek": null,
+    "week": {
+     "planned": 2,
+     "trained": 1,
+     "foodDays": 7,
+     "avgKcal": 2070,
+     "avgTargetKcal": 2070,
+     "avgProteinG": 116,
+     "avgTargetProteinG": 166,
+     "weighIns": 6
+    },
+    "weekBefore": {
+     "planned": 2,
+     "trained": 2,
+     "foodDays": 4,
+     "avgKcal": 2130,
+     "avgTargetKcal": 2070,
+     "avgProteinG": 146,
+     "avgTargetProteinG": 166,
+     "weighIns": 3
+    },
+    "findings": [
+     {
+      "code": "protein_low",
+      "good": false,
+      "params": {
+       "days": 7,
+       "avg": 116,
+       "target": 166
+      }
+     }
+    ],
+    "lastFocus": null,
+    "suggestedFocus": {
+     "kind": "sessions",
+     "target": 2
+    },
+    "plan": {
+     "kcalBefore": 2070,
+     "kcalNow": 2070
+    },
+    "userNotes": [
+     "Wants to do a first pull-up"
+    ]
+   },
+   "text": "Your weigh-ins swing too much to tell which way your weight is going. You logged food all 7 days, and your protein averaged 116 g against a target of 166 g. This week, aim to get both of your planned workouts done.",
+   "status": "ok",
+   "attempts": 1,
+   "seconds": 1.21,
+   "judge": {
+    "verdict": true,
+    "unsupported": [],
+    "otherAdvice": false,
+    "noteForced": false
+   }
+  },
+  {
+   "facts": {
+    "lang": "zh",
+    "goal": "LOSE",
+    "verdict": "recomp",
+    "cause": null,
+    "weightChangeKgPerWeek": -0.05,
+    "week": {
+     "planned": 2,
+     "trained": 1,
+     "foodDays": 3,
+     "avgKcal": 1780,
+     "avgTargetKcal": 1780,
+     "avgProteinG": 83,
+     "avgTargetProteinG": 119,
+     "weighIns": 3
+    },
+    "weekBefore": {
+     "planned": 2,
+     "trained": 1,
+     "foodDays": 4,
+     "avgKcal": 1840,
+     "avgTargetKcal": 1780,
+     "avgProteinG": 99,
+     "avgTargetProteinG": 119,
+     "weighIns": 3
+    },
+    "findings": [
+     {
+      "code": "lifts_hold",
+      "good": true,
+      "params": {
+       "tracked": 3
+      }
+     },
+     {
+      "code": "waist_down",
+      "good": true,
+      "params": {
+       "cm": 1.6
+      }
+     },
+     {
+      "code": "protein_low",
+      "good": false,
+      "params": {
+       "days": 3,
+       "avg": 83,
+       "target": 119
+      }
+     }
+    ],
+    "lastFocus": null,
+    "suggestedFocus": {
+     "kind": "sessions",
+     "target": 2
+    },
+    "plan": {
+     "kcalBefore": 1780,
+     "kcalNow": 1780
+    },
+    "userNotes": [
+     "训练时喜欢戴耳机"
+    ]
+   },
+   "text": "体重基本没动，但腰围小了1.6厘米，主要力量也保持住了，说明减的是脂肪、肌肉还在。记录的三天里蛋白质平均83克，低于119克的目标。这周先把两次训练完成。",
+   "status": "ok",
+   "attempts": 1,
+   "seconds": 0.98,
+   "judge": {
+    "verdict": true,
+    "unsupported": [],
+    "otherAdvice": false,
+    "noteForced": false
+   }
+  }
+ ]
+}

@@ -2,14 +2,34 @@ import { Injectable } from '@angular/core';
 import { of, Observable } from 'rxjs';
 import { delay, map } from 'rxjs/operators';
 import { PlanService, AIPlan } from './plan.service';
+import { PlanFoodBuy } from './shopping-list';
+import { localDateString } from './progress.service';
 
 export interface Meal {
   name: string;
+  /** The name and steps in Chinese, for a Chinese user; the English is the meal's own text. */
+  name_zh?: string;
+  recipe_zh?: string[];
   calories: number;
   macros: { p: number; c: number; f: number };
   ingredients: string[];
   recipe: string[];
-  amazonLink?: string;
+  /** The meal's foods from the food table, with grams and what to buy; absent on older plans. */
+  foods?: PlanFood[];
+  /** Set when today's portions were adjusted after the day went off plan: the planned calories. */
+  adjustedFrom?: number;
+}
+
+export interface PlanFood {
+  food: string;
+  zh?: string;
+  id: string;
+  grams: number;
+  kcal: number;
+  proteinG: number;
+  carbG: number;
+  fatG: number;
+  buy?: PlanFoodBuy;
 }
 
 export interface DailyPlan {
@@ -22,7 +42,7 @@ export interface DailyPlan {
   /** True when no meals could be generated for this day; the meal slots are placeholders. */
   unavailable?: boolean;
   /** Why, when unavailable: the user's restrictions could not be met, or the service failed. */
-  unavailableReason?: 'restrictions' | 'service';
+  unavailableReason?: 'restrictions' | 'consent' | 'service';
 }
 
 export interface WeeklyPlan {
@@ -48,7 +68,6 @@ export class MealPlanService {
         '2. Microwave for 2 minutes.',
         '3. Stir until smooth, then add the blueberries.',
       ],
-      amazonLink: 'https://www.amazon.com/fresh',
     },
     chickenSalad: {
       name: 'Chicken Breast and Avocado Salad',
@@ -60,7 +79,6 @@ export class MealPlanService {
         '2. Slice the avocado.',
         '3. Combine all ingredients and drizzle with olive oil.',
       ],
-      amazonLink: 'https://www.amazon.com/fresh',
     },
     salmonRice: {
       name: 'Salmon and Brown Rice',
@@ -72,7 +90,6 @@ export class MealPlanService {
         '2. Brown rice cooked.',
         '3. Blanch the broccoli.',
       ],
-      amazonLink: 'https://www.amazon.com/fresh',
     },
     proteinShake: {
       name: 'Nut Protein Shake',
@@ -80,7 +97,6 @@ export class MealPlanService {
       macros: { p: 25, c: 20, f: 15 },
       ingredients: ['Protein powder 1 scoop', 'Peanut butter 1 tablespoon', 'Banana Half a banana', 'Water 200ml'],
       recipe: ['1. Place all ingredients into a blender and blend until smooth.'],
-      amazonLink: 'https://www.amazon.com/fresh',
     },
   };
 
@@ -145,7 +161,7 @@ export class MealPlanService {
    * Build a DailyPlan for a specific day of the week
    * Looks up that day's meals from the weekly meal plan
    */
-  private buildPlanFromAI(aiPlan: AIPlan, dayOfWeek: number): DailyPlan {
+  buildPlanFromAI(aiPlan: AIPlan, dayOfWeek: number): DailyPlan {
 
     // get the weekly meal plan object
     let weeklyMealPlan: any = null;
@@ -186,7 +202,7 @@ export class MealPlanService {
       aiData: aiPlan,
       aiSuggestedCalories: aiPlan.details?.days?.[dayOfWeek]?.calories ?? aiPlan.caloriesKcal,
       unavailable: true,
-      unavailableReason: aiPlan.mealStatus === 'restrictions' ? 'restrictions' : 'service'
+      unavailableReason: aiPlan.mealStatus === 'restrictions' || aiPlan.mealStatus === 'consent' ? aiPlan.mealStatus : 'service'
     };
   }
 
@@ -223,7 +239,9 @@ export class MealPlanService {
       recipe: Array.isArray(llamaMeal.recipe)
         ? llamaMeal.recipe.map((step: any) => typeof step === 'string' ? step : JSON.stringify(step))
         : [],
-      amazonLink: 'https://www.amazon.com/fresh'
+      adjustedFrom: llamaMeal.adjusted?.date === localDateString() && typeof llamaMeal.adjusted?.fromKcal === 'number'
+        ? Math.round(llamaMeal.adjusted.fromKcal)
+        : undefined,
     };
   }
 

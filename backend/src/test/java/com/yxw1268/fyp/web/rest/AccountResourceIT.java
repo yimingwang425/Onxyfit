@@ -134,6 +134,7 @@ class AccountResourceIT {
     @Transactional
     void testRegisterValid() throws Exception {
         ManagedUserVM validUser = new ManagedUserVM();
+        validUser.setTermsVersion("1");
         validUser.setLogin("test-register-valid@example.com");
         validUser.setPassword("password");
         validUser.setFirstName("Alice");
@@ -158,6 +159,7 @@ class AccountResourceIT {
     @Transactional
     void testRegisterInvalidLogin() throws Exception {
         ManagedUserVM invalidUser = new ManagedUserVM();
+        invalidUser.setTermsVersion("1");
         invalidUser.setLogin("funky-log(n"); // <-- invalid
         invalidUser.setPassword("password");
         invalidUser.setFirstName("Funky");
@@ -205,6 +207,7 @@ class AccountResourceIT {
         boolean activated
     ) {
         ManagedUserVM invalidUser = new ManagedUserVM();
+        invalidUser.setTermsVersion("1");
         invalidUser.setLogin(login);
         invalidUser.setPassword(password);
         invalidUser.setFirstName(firstName);
@@ -222,6 +225,7 @@ class AccountResourceIT {
     void testRegisterExistingEmailIsRejected() throws Exception {
         String email = "test-register-existing@example.com";
         ManagedUserVM first = new ManagedUserVM();
+        first.setTermsVersion("1");
         first.setLogin(email);
         first.setEmail(email);
         first.setPassword("password");
@@ -233,6 +237,7 @@ class AccountResourceIT {
 
         // Someone verifies the same address again and tries to register over the existing account
         ManagedUserVM second = new ManagedUserVM();
+        second.setTermsVersion("1");
         second.setLogin("TEST-register-existing@example.com");
         second.setEmail("TEST-register-existing@example.com");
         second.setPassword("another-password");
@@ -253,6 +258,7 @@ class AccountResourceIT {
     @Transactional
     void testRegisterAdminIsIgnored() throws Exception {
         ManagedUserVM validUser = new ManagedUserVM();
+        validUser.setTermsVersion("1");
         validUser.setLogin("badguy@example.com");
         validUser.setPassword("password");
         validUser.setFirstName("Bad");

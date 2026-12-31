@@ -1,6 +1,7 @@
+import { APP_VERSION } from '../../version';
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterModule, Router } from '@angular/router';
+import { RouterModule, Router, RouterLink } from '@angular/router';
 import {
   IonHeader,
   IonToolbar,
@@ -20,12 +21,14 @@ import { chevronForward } from 'ionicons/icons';
 import { AuthService } from '../../services/auth';
 import { PasswordResetService } from '../../services/password-reset';
 import { AlertController } from '@ionic/angular';
-import { ALLERGY_DISCLAIMER, HEALTH_DISCLAIMER } from '../../services/dietary';
+import { ReviewReminderComponent } from '../../review/review-reminder.component';
+import { I18n, LangSetting, TPipe } from '../../i18n/i18n.service';
 
 @Component({
   selector: 'app-settings',
   standalone: true,
   imports: [
+    RouterLink,
     CommonModule, 
     RouterModule,
     IonHeader,
@@ -39,33 +42,44 @@ import { ALLERGY_DISCLAIMER, HEALTH_DISCLAIMER } from '../../services/dietary';
     IonButton,
     IonButtons,
     IonBackButton,
-    IonIcon
+    IonIcon,
+    TPipe,
+    ReviewReminderComponent
   ],
   templateUrl: './settings.page.html',
   styleUrls: ['./settings.page.scss']
 })
 export class SettingsPage {
+  readonly version = APP_VERSION;
   
   constructor(
     private router: Router,
     private auth: AuthService,
     private passwordResetService: PasswordResetService,
-    private alertCtrl: AlertController
+    private alertCtrl: AlertController,
+    private i18n: I18n
   ) {
     addIcons({ chevronForward });
   }
 
-  async showHealthDisclaimer() {
-    const alert = await this.alertCtrl.create({
-      header: 'Health disclaimer',
-      message: `${HEALTH_DISCLAIMER}\n\n${ALLERGY_DISCLAIMER}`,
-      buttons: ['OK']
-    });
-    await alert.present();
+  languageLabel(): string {
+    const labels: Record<LangSetting, string> = { system: 'settings.langSystem', en: 'settings.langEn', zh: 'settings.langZh' };
+    return this.i18n.t(labels[this.i18n.setting()]);
   }
 
-  goToNotifications() {
-    this.router.navigate(['/auth/notification']).catch(()=>{});
+  /** The app follows the phone's language unless the user picks one here. */
+  async chooseLanguage() {
+    const current = this.i18n.setting();
+    const option = (value: LangSetting, key: string) => ({ type: 'radio' as const, label: this.i18n.t(key), value, checked: current === value });
+    const alert = await this.alertCtrl.create({
+      header: this.i18n.t('settings.language'),
+      inputs: [option('system', 'settings.langSystem'), option('en', 'settings.langEn'), option('zh', 'settings.langZh')],
+      buttons: [
+        { text: this.i18n.t('common.cancel'), role: 'cancel' },
+        { text: this.i18n.t('common.ok'), handler: (value: LangSetting) => this.i18n.set(value) },
+      ],
+    });
+    await alert.present();
   }
 
   changeEmail() {

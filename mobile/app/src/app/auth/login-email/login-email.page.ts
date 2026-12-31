@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { I18n, TPipe } from '../../i18n/i18n.service';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, Validators, FormGroup } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -14,13 +15,14 @@ import { lastValueFrom } from 'rxjs';
   selector: 'app-login-email',
   templateUrl: './login-email.page.html',
   standalone: true,
-  imports: [IonText, IonSpinner,
+  imports: [TPipe, IonText, IonSpinner,
     CommonModule, ReactiveFormsModule, IonHeader, IonToolbar, IonTitle,
     IonContent, IonItem, IonLabel, IonInput, IonButton, IonBackButton, IonButtons
   ],
   styleUrls: ['./login-email.page.scss']
 })
 export class LoginEmailPage {
+  readonly i18n = inject(I18n);
   form: FormGroup;
   loading = false;
   error = '';
@@ -57,7 +59,7 @@ export class LoginEmailPage {
       );
       // 200 = not registered
       this.loading = false;
-      this.error = 'This email is not registered. Please sign up first.';
+      this.error = this.i18n.t('auth.notRegistered');
       return;
     } catch (err: any) {
       // 409 = email exists

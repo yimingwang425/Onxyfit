@@ -21,23 +21,19 @@
   }
 }
 
-.splash-logo {
-  animation: logoEntrance 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-
-  img {
-    width: 220px;
-    height: auto;
-    display: block;
-  }
+.splash-logo img {
+  width: 220px;
+  height: auto;
+  display: block;
+  // written left to right, the way the x runs on into the F
+  animation: write 0.7s cubic-bezier(0.65, 0, 0.35, 1) both;
 }
 
-@keyframes logoEntrance {
-  0% {
-    opacity: 0;
-    transform: scale(0.82);
-  }
-  100% {
-    opacity: 1;
-    transform: scale(1);
-  }
+@keyframes write {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .splash-logo img { animation: none; }
 }

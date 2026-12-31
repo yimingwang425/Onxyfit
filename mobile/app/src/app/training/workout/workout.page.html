@@ -1,0 +1,311 @@
+<ion-content [fullscreen]="true" [scrollY]="!restLeft && !alternatives">
+  <div class="center" *ngIf="loading"><ion-spinner name="crescent"></ion-spinner></div>
+  <div class="center column" *ngIf="error">
+    <p>{{ 'train.loadError' | t }}</p>
+    <button type="button" class="link" (click)="done()">{{ 'wo.leave' | t }}</button>
+  </div>
+
+  <!-- the workout -->
+  <div class="screen" *ngIf="day && current as e">
+    <ng-container *ngIf="!summary">
+      <header class="bar">
+        <button type="button" class="icon" (click)="close()" aria-label="close"><ion-icon name="close"></ion-icon></button>
+        <div class="progress"><span [style.width.%]="totalSets ? (100 * doneSets) / totalSets : 0"></span></div>
+        <button type="button" class="link" [disabled]="finishing || !doneSets" (click)="finish()">{{ 'wo.finish' | t }}</button>
+      </header>
+
+      <div class="body">
+        <div class="ex-nav">
+          <button type="button" class="icon small" [disabled]="index === 0" (click)="go(index - 1)" [attr.aria-label]="'wo.prev' | t"><ion-icon name="chevron-back"></ion-icon></button>
+          <span>{{ 'wo.exerciseOf' | t: { n: index + 1, total: day.exercises.length } }}</span>
+          <button type="button" class="icon small" [disabled]="!nextExercise" (click)="go(index + 1)" [attr.aria-label]="'wo.nextEx' | t"><ion-icon name="chevron-forward"></ion-icon></button>
+        </div>
+
+        <h1>{{ text.name(e.name) }}</h1>
+        <p class="plan">{{ text.plan(e, unit) }}</p>
+        <p class="meta" *ngIf="text.last(e, unit) as last">{{ 'wo.last' | t: { last: last } }}</p>
+        <p class="why" *ngIf="text.reason(e, unit) as why">{{ why }}</p>
+
+        <app-move-demo class="demo" *ngIf="!exerciseDone" [exercise]="e.id" [tempo]="guide?.tempo ?? null" [muscles]="guide?.target ?? []" [compact]="true"></app-move-demo>
+
+        <div class="tools">
+          <button type="button" class="chip" (click)="guide ? (showGuide = true) : (showCues = !showCues)"><ion-icon name="information-circle-outline"></ion-icon>{{ 'wo.guide' | t }}</button>
+          <button type="button" class="chip" *ngIf="guide?.settings?.length" (click)="openSettings()">
+            <ion-icon name="options-outline"></ion-icon>{{ settingsLine || ('st.note' | t) }}
+          </button>
+          <button type="button" class="chip" *ngIf="canCheckForm(e)" (click)="formCheck = true"><ion-icon name="videocam-outline"></ion-icon>{{ 'wo.formCheck' | t }}</button>
+          <button type="button" class="chip" (click)="openSwap()"><ion-icon name="swap-horizontal"></ion-icon>{{ 'wo.swap' | t }}</button>
+        </div>
+        <p class="cues" *ngIf="showCues">{{ text.name(e.cues) }}</p>
+
+        <!-- warm-up: tap each as it is done; nothing is logged -->
+        <div class="warmup" *ngIf="e.warmups?.length && !e.done.length">
+          <span class="eyebrow">{{ 'wo.warmup' | t }}</span>
+          <div class="sets">
+            <button type="button" *ngFor="let w of e.warmups; let i = index" class="set warm" [class.ticked]="warmedUp(e, i)" (click)="tickWarmup(e, i)">
+              <span>{{ load2(w.weightKg) }} × {{ w.reps }}</span>
+              <ion-icon [name]="warmedUp(e, i) ? 'checkmark' : 'ellipse-outline'"></ion-icon>
+            </button>
+          </div>
+          <p class="hint">{{ 'wo.warmupHint' | t }}</p>
+        </div>
+
+        <div class="sets" *ngIf="e.done.length">
+          <button type="button" *ngFor="let s of e.done" class="set" [class.editing]="editing === s.setIndex" (click)="edit(s.setIndex)">
+            <span class="n">{{ s.setIndex + 1 }}</span>
+            <span *ngIf="e.load === 'time'">{{ s.seconds }} {{ 'wo.sec' | t }}</span>
+            <span *ngIf="e.load !== 'time'"><ng-container *ngIf="s.weightKg != null">{{ load2(s.weightKg) }} × </ng-container>{{ s.reps }}</span>
+            <ion-icon [name]="s.feel?.startsWith('pain:') ? 'alert-circle' : 'checkmark'" [class.hurt]="s.feel?.startsWith('pain:')"></ion-icon>
+          </button>
+        </div>
+
+        <!-- entering a set -->
+        <div class="entry" *ngIf="!exerciseDone">
+          <span class="set-of">{{ (editing === null ? 'wo.setOf' : 'wo.setOf') | t: { n: setNumber, total: e.sets } }}</span>
+          <p class="set-cue" *ngIf="setCue"><span>{{ 'wo.setCue' | t }}</span>{{ setCue }}</p>
+          <div class="steppers">
+            <div class="stepper" *ngIf="e.load === 'weight'">
+              <button type="button" (click)="step('weight', -1)" aria-label="-"><ion-icon name="remove"></ion-icon></button>
+              <label>
+                <input type="number" inputmode="decimal" [value]="weight" (change)="weight = +$any($event.target).value" />
+                <small>{{ unit }}{{ e.perHand ? ' · ' + ('train.perHand' | t) : '' }}</small>
+              </label>
+              <button type="button" (click)="step('weight', 1)" aria-label="+"><ion-icon name="add"></ion-icon></button>
+            </div>
+            <div class="stepper" *ngIf="e.load !== 'time'">
+              <button type="button" (click)="step('reps', -1)" aria-label="-"><ion-icon name="remove"></ion-icon></button>
+              <label>
+                <input type="number" inputmode="numeric" [value]="reps" (change)="reps = +$any($event.target).value" />
+                <small>{{ 'wo.reps' | t }}{{ e.perSide ? ' · ' + ('train.perSide' | t) : '' }}</small>
+              </label>
+              <button type="button" (click)="step('reps', 1)" aria-label="+"><ion-icon name="add"></ion-icon></button>
+            </div>
+            <div class="stepper" *ngIf="e.load === 'time'">
+              <button type="button" (click)="step('seconds', -1)" aria-label="-"><ion-icon name="remove"></ion-icon></button>
+              <label>
+                <input type="number" inputmode="numeric" [value]="seconds" (change)="seconds = +$any($event.target).value" />
+                <small>{{ 'wo.sec' | t }}{{ e.perSide ? ' · ' + ('train.perSide' | t) : '' }}</small>
+              </label>
+              <button type="button" (click)="step('seconds', 1)" aria-label="+"><ion-icon name="add"></ion-icon></button>
+            </div>
+          </div>
+          <!-- tempo: paces each rep by voice, buzz and a bar -->
+          <ng-container *ngIf="e.load !== 'time' && guide?.tempo as tempo">
+            <button type="button" class="chip pace" *ngIf="!pacer.running" (click)="pace()">
+              <ion-icon name="pulse-outline"></ion-icon>{{ 'wo.pace' | t: { tempo: tempo.join('-') } }}
+            </button>
+            <div class="pacer" *ngIf="pacer.running">
+              <div class="pacer-top">
+                <strong>{{ pacer.word(pacer.phase()!) }}</strong>
+                <span>{{ 'wo.paceRep' | t: { n: pacer.rep() + 1, total: pacer.target() } }}</span>
+                <button type="button" class="icon small" (click)="pacer.toggleVoice()" [attr.aria-label]="'wo.paceVoice' | t">
+                  <ion-icon [name]="pacer.voice ? 'volume-high-outline' : 'volume-mute-outline'"></ion-icon>
+                </button>
+                <button type="button" class="link" (click)="stopPace()">{{ 'wo.paceStop' | t }}</button>
+              </div>
+              <div class="track" [attr.data-phase]="pacer.phase()">
+                <span *ngFor="let k of [pacer.tick()]" [style.animation-duration.ms]="pacer.phaseMs()"></span>
+              </div>
+            </div>
+          </ng-container>
+        </div>
+
+        <div class="all-done" *ngIf="exerciseDone">
+          <strong><ion-icon name="checkmark"></ion-icon>{{ 'wo.allDone' | t }}</strong>
+          <button type="button" class="link" (click)="addSet()">{{ 'wo.addSet' | t }}</button>
+        </div>
+      </div>
+
+      <footer class="foot">
+        <button type="button" class="talk" *ngIf="canListen" (click)="voice.start()" [attr.aria-label]="'v.speak' | t"><ion-icon name="mic"></ion-icon></button>
+        <button type="button" class="primary" *ngIf="!exerciseDone" [disabled]="saving" (click)="logSet()">{{ 'wo.doneSet' | t }}</button>
+        <button type="button" class="primary" *ngIf="exerciseDone && nextExercise" (click)="go(index + 1)">{{ 'wo.upNext' | t: { name: text.name(nextExercise.name) } }}</button>
+        <button type="button" class="primary" *ngIf="exerciseDone && !nextExercise" [disabled]="finishing" (click)="finish()">{{ 'wo.finish' | t }}</button>
+      </footer>
+    </ng-container>
+
+    <!-- summary -->
+    <div class="summary" *ngIf="summary as s">
+      <div class="badge"><ion-icon name="checkmark"></ion-icon></div>
+      <h1>{{ 'sum.title' | t }}</h1>
+      <p class="plan">{{ 'sum.stats' | t: { sets: s.sets, volume: volume, unit: unit } }}</p>
+
+      <section *ngIf="s.records.length">
+        <h2><ion-icon name="trophy-outline"></ion-icon>{{ 'sum.records' | t }}</h2>
+        <div class="line" *ngFor="let r of s.records">
+          <span>{{ text.name(r.name) }}</span>
+          <strong>{{ load2(r.weightKg) }} {{ unit }} × {{ r.reps }}</strong>
+        </div>
+      </section>
+
+      <section *ngIf="s.levelUps.length">
+        <h2><ion-icon name="trending-up"></ion-icon>{{ 'sum.levelUps' | t }}</h2>
+        <p class="line" *ngFor="let l of s.levelUps">{{ 'sum.levelUp' | t: { from: text.name(l.from), to: text.name(l.to) } }}</p>
+      </section>
+
+      <section *ngIf="s.nextTime.length">
+        <h2>{{ 'sum.next' | t }}</h2>
+        <div class="line" *ngFor="let n of s.nextTime">
+          <span>{{ text.name(n.name) }}</span>
+          <strong>{{ nextTarget(n) }}</strong>
+        </div>
+      </section>
+
+      <button type="button" class="squad" *ngIf="squadTalking" [routerLink]="['/squad/group']">{{ 'sum.squad' | t }}</button>
+
+      <footer class="foot static">
+        <button type="button" class="primary" (click)="done()">{{ 'sum.close' | t }}</button>
+      </footer>
+    </div>
+  </div>
+
+  <!-- rest between sets -->
+  <div class="sheet-backdrop" *ngIf="restLeft > 0">
+    <div class="sheet rest">
+      <span class="eyebrow">{{ 'wo.rest' | t }}</span>
+      <div class="clock">{{ restLabel }}</div>
+      <p class="meta" *ngIf="current as e">
+        <ng-container *ngIf="!exerciseDone">{{ text.name(e.name) }} · {{ 'wo.setOf' | t: { n: setNumber, total: e.sets } }}</ng-container>
+        <ng-container *ngIf="exerciseDone && nextExercise">{{ 'wo.upNext' | t: { name: text.name(nextExercise.name) } }}</ng-container>
+      </p>
+
+      <!-- how did that set feel? optional, one or two taps -->
+      <div class="feedback" *ngIf="feedback">
+        <ng-container *ngIf="feedback === 'ask'">
+          <p class="q">{{ 'fb.ask' | t }}</p>
+          <div class="fb-row">
+            <button type="button" class="chip" (click)="feel('target')">{{ 'fb.target' | t }}</button>
+            <button type="button" class="chip" *ngIf="feltPlaces.length" (click)="feel('elsewhere')">{{ 'fb.elsewhere' | t }}</button>
+            <button type="button" class="chip warn" (click)="feel('pain')">{{ 'fb.pain' | t }}</button>
+          </div>
+        </ng-container>
+        <ng-container *ngIf="feedback === 'elsewhere'">
+          <p class="q">{{ 'fb.where' | t }}</p>
+          <div class="fb-row">
+            <button type="button" class="chip" *ngFor="let p of feltPlaces" (click)="feltAt(p)">{{ 'm.' + p | t }}</button>
+          </div>
+        </ng-container>
+        <ng-container *ngIf="feedback === 'pain'">
+          <p class="q">{{ 'fb.where' | t }}</p>
+          <div class="fb-row">
+            <button type="button" class="chip" *ngFor="let p of painPlaces" (click)="feltAt(p)">{{ 'pain.' + p | t }}</button>
+          </div>
+        </ng-container>
+        <div class="answer" *ngIf="feedback === 'fixed' && feltFix as f">
+          <p class="cause"><span>{{ 'm.' + feedbackPlace | t }} · {{ 'fb.why' | t }}</span>{{ text.name(f.cause) }}</p>
+          <p class="fix"><span>{{ 'fb.next' | t }}</span>{{ text.name(f.fix) }}</p>
+        </div>
+        <div class="answer" *ngIf="feedback === 'hurt'">
+          <p class="cause">{{ 'fb.painNote' | t }}</p>
+          <div class="fb-actions">
+            <button type="button" class="secondary" *ngIf="sparable" (click)="swapSparing()">{{ 'fb.swapSparing' | t: { joint: ('pain.' + feedbackPlace | t) } }}</button>
+            <button type="button" class="secondary" *ngIf="!sparable" (click)="swapSparing()">{{ 'wo.swap' | t }}</button>
+            <button type="button" class="link" *ngIf="sparable && !avoidedJoint" (click)="avoidAlways()">{{ 'fb.avoidAlways' | t: { joint: ('pain.' + feedbackPlace | t) } }}</button>
+            <p class="meta" *ngIf="avoidedJoint">{{ 'fb.avoided' | t: { joint: ('pain.' + feedbackPlace | t) } }}</p>
+          </div>
+        </div>
+        <p class="meta" *ngIf="feedback === 'thanks'">{{ 'fb.thanks' | t }} {{ targetMuscles }}</p>
+      </div>
+
+      <div class="row-buttons" [class.three]="canListen">
+        <button type="button" class="talk" *ngIf="canListen" (click)="voice.start()" [attr.aria-label]="'v.speak' | t"><ion-icon name="mic"></ion-icon></button>
+        <button type="button" class="secondary" (click)="extendRest()">{{ 'wo.plus30' | t }}</button>
+        <button type="button" class="primary" (click)="endRest()">{{ 'wo.skip' | t }}</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- how to do it -->
+  <div class="sheet-backdrop" *ngIf="showGuide && guide as g" (click)="showGuide = false">
+    <div class="sheet guide" (click)="$event.stopPropagation()">
+      <h2>{{ text.name(current?.name) }}</h2>
+      <app-move-demo *ngIf="current" [exercise]="current.id" [tempo]="g.tempo" [muscles]="g.target"></app-move-demo>
+      <section>
+        <h3>{{ 'g.setup' | t }}</h3>
+        <p>{{ text.name(g.setup) }}</p>
+      </section>
+      <section>
+        <h3>{{ 'g.steps' | t }}</h3>
+        <ol><li *ngFor="let step of text.list(g.steps)">{{ step }}</li></ol>
+      </section>
+      <section>
+        <h3>{{ 'g.target' | t }}</h3>
+        <div class="tags"><span *ngFor="let m of g.target">{{ 'm.' + m | t }}</span></div>
+      </section>
+      <section>
+        <h3>{{ 'g.mistakes' | t }}</h3>
+        <div class="mistake" *ngFor="let m of g.mistakes">
+          <p class="bad">{{ text.name(m) }}</p>
+          <p class="good">{{ text.name(m.fix) }}</p>
+        </div>
+      </section>
+      <section class="two">
+        <div>
+          <h3>{{ 'g.breathing' | t }}</h3>
+          <p>{{ text.name(g.breathing) }}</p>
+        </div>
+        <div *ngIf="g.tempo">
+          <h3>{{ 'g.tempo' | t }}</h3>
+          <p>{{ tempoText(g) }}</p>
+        </div>
+      </section>
+      <button type="button" class="secondary wide" (click)="showGuide = false">{{ 'common.ok' | t }}</button>
+    </div>
+  </div>
+
+  <!-- setup notes -->
+  <div class="sheet-backdrop" *ngIf="settingsDraft" (click)="settingsDraft = null">
+    <div class="sheet" (click)="$event.stopPropagation()">
+      <h2>{{ 'st.title' | t }}</h2>
+      <p class="meta">{{ 'st.hint' | t }}</p>
+      <label class="setting" *ngFor="let k of settingKeys()">
+        <span>{{ 'set.' + k | t }}</span>
+        <input type="text" maxlength="24" [value]="settingsDraft[k]" (input)="settingsDraft[k] = $any($event.target).value" [placeholder]="'st.placeholder' | t" />
+      </label>
+      <div class="row-buttons">
+        <button type="button" class="secondary" (click)="settingsDraft = null">{{ 'common.cancel' | t }}</button>
+        <button type="button" class="primary" (click)="saveSettings()">{{ 'st.save' | t }}</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- swap -->
+  <div class="sheet-backdrop" *ngIf="alternatives" (click)="alternatives = null">
+    <div class="sheet" (click)="$event.stopPropagation()">
+      <h2>{{ 'wo.swapTitle' | t }}</h2>
+      <p class="meta">{{ 'wo.swapNote' | t }}</p>
+      <div class="center" *ngIf="swapping"><ion-spinner name="crescent"></ion-spinner></div>
+      <p class="meta" *ngIf="!swapping && !alternatives.length">{{ 'wo.noAlternatives' | t }}</p>
+      <div class="alt-list" *ngIf="!swapping">
+        <button type="button" class="alt" *ngFor="let a of alternatives" (click)="swapTo(a)">
+          <span>{{ text.name(a.name) }}</span>
+          <small *ngIf="a.harder">{{ 'wo.harder' | t }}</small>
+        </button>
+      </div>
+      <button type="button" class="secondary wide" (click)="alternatives = null">{{ 'common.cancel' | t }}</button>
+    </div>
+  </div>
+</ion-content>
+
+<!-- talking to the workout -->
+<app-voice-card
+  *ngIf="voice.open()"
+  [reply]="voice.reply()"
+  [hint]="'v.hint' | t"
+  [speaks]="true"
+  [aloud]="pacer.voice"
+  (started)="voice.listening()"
+  (heard)="voice.hear($event)"
+  (act)="voice.tap($event)"
+  (toggleVoice)="pacer.toggleVoice()"
+  (closed)="voice.close()"
+></app-voice-card>
+
+<!-- camera form check (Beta): counts the set on the phone; the count can fill the reps -->
+<app-form-check
+  *ngIf="formCheck && current as e"
+  [exercise]="e.id"
+  [name]="text.name(e.name)"
+  [tempo]="guide?.tempo ?? null"
+  (done)="formChecked($event)"
+></app-form-check>

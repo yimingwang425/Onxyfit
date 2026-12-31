@@ -91,3 +91,7 @@ ion-content {
     opacity: 1;
   }
 }
+
+.subscription { width: 100%; margin: 0 0 20px; padding: 12px 14px; border-radius: var(--radius-m); background: var(--fill); font-size: var(--fs-subhead); line-height: 1.45; text-align: left; }
+.subscription p { margin: 0 0 6px; font-weight: 600; color: var(--ink); }
+.subscription a { color: var(--ink); }

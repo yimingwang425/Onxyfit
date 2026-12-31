@@ -99,4 +99,23 @@ class AuthenticateControllerIT {
             .andExpect(jsonPath("$.id_token").doesNotExist())
             .andExpect(header().doesNotExist("Authorization"));
     }
+
+    @Test
+    @Transactional
+    void anAccountThatIsSwitchedOffLooksLikeAWrongPassword() throws Exception {
+        User user = new User();
+        user.setLogin("switched-off");
+        user.setEmail("switched-off@example.com");
+        user.setActivated(false);
+        user.setPassword(passwordEncoder.encode("test"));
+        userRepository.saveAndFlush(user);
+
+        LoginVM login = new LoginVM();
+        login.setUsername("switched-off");
+        login.setPassword("test");
+        mockMvc
+            .perform(post("/api/authenticate").contentType(MediaType.APPLICATION_JSON).content(om.writeValueAsBytes(login)))
+            .andExpect(status().isUnauthorized())
+            .andExpect(jsonPath("$.detail").value("Bad credentials"));
+    }
 }

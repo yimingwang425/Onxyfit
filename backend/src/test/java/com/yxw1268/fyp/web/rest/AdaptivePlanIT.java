@@ -1,6 +1,7 @@
 package com.yxw1268.fyp.web.rest;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.within;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
@@ -133,6 +134,7 @@ class AdaptivePlanIT {
             .dietPref(DietPref.BALANCED)
             .metabolicProfile(MetabolicProfile.PROFILE_1)
             .createdAt(Instant.now());
+        profile.setAiConsentAt(java.time.Instant.now());
         profile.setUser(owner);
         return userProfileRepository.saveAndFlush(profile);
     }
@@ -169,13 +171,17 @@ class AdaptivePlanIT {
 
     /** Pretend the user's current plan has been followed for a week. */
     private void ageCurrentPlan(UserProfile profile) {
+        ageCurrentPlan(profile, 7);
+    }
+
+    private void ageCurrentPlan(UserProfile profile, int days) {
         Plan plan = planRepository.findFirstByProfileIdOrderByCreatedAtDesc(profile.getId()).orElseThrow();
-        plan.setCreatedAt(Instant.now().minus(7, ChronoUnit.DAYS));
+        plan.setCreatedAt(Instant.now().minus(days, ChronoUnit.DAYS));
         planRepository.saveAndFlush(plan);
     }
 
     private void mealsAvailable() {
-        when(mlServiceClient.mealPlan(any())).thenReturn(Map.of("weeklyMealPlan", Map.of("0", Map.of("breakfast", Map.of("name", "Oats")))));
+        when(mlServiceClient.mealPlan(any(), any())).thenReturn(Map.of("weeklyMealPlan", Map.of("0", Map.of("breakfast", Map.of("name", "Oats")))));
     }
 
     // ---------------------------------------------------------------- check-ins
@@ -267,7 +273,7 @@ class AdaptivePlanIT {
         assertThat(plan.get("mealPlan").get("0").get("breakfast").get("name").asText()).isEqualTo("Oats");
 
         ArgumentCaptor<Map<String, Object>> sent = ArgumentCaptor.forClass(Map.class);
-        verify(mlServiceClient).mealPlan(sent.capture());
+        verify(mlServiceClient).mealPlan(any(), sent.capture());
         Map<String, Object> request = sent.getValue();
         assertThat(((Map<String, Object>) request.get("restDay")).get("calories")).isEqualTo(sunday.get("calories").asInt());
         assertThat(request.get("trainingFuelKcal")).isEqualTo(monday.get("calories").asInt() - sunday.get("calories").asInt());
@@ -280,7 +286,7 @@ class AdaptivePlanIT {
     void planIsStillCreatedWhenMealsCannotBeGenerated() throws Exception {
         User alice = createUser();
         createProfile(alice, Goal.MAINTAIN);
-        when(mlServiceClient.mealPlan(any())).thenThrow(new IllegalStateException("ML service down"));
+        when(mlServiceClient.mealPlan(any(), any())).thenThrow(new IllegalStateException("ML service down"));
 
         JsonNode plan = generate(alice);
 
@@ -316,7 +322,7 @@ class AdaptivePlanIT {
         mealsAvailable();
 
         int firstCalories = generate(alice).get("caloriesKcal").asInt();
-        ageCurrentPlan(profile);
+        ageCurrentPlan(profile, 21);
         // a 500 kcal deficit should lose about 0.45 kg a week; this user is flat at 80 kg
         for (int daysAgo = 20; daysAgo >= 0; daysAgo -= 2) {
             log(profile, daysAgo, 80.0, false);
@@ -324,16 +330,93 @@ class AdaptivePlanIT {
 
         JsonNode second = generate(alice);
 
-        // the 0.45 kg/week shortfall is worth 500 kcal a day; a quarter of it is corrected this week
-        assertThat(second.get("details").get("calorieAdjustmentKcal").asInt()).isEqualTo(-125);
-        assertThat(second.get("details").get("maintenanceKcal").asInt()).isEqualTo(2615);
-        assertThat(second.get("caloriesKcal").asInt()).isEqualTo(firstCalories - 120);
-        assertThat(second.get("details").get("reasons").toString()).contains("estimated maintenance was lowered by 125 kcal");
+        // flat weight on the targets puts maintenance below the formula. Without a food log that can be
+        // eating more just as well, so the cut stops at 5% of the formula and the user is asked to log
+        int cut = second.get("details").get("calorieAdjustmentKcal").asInt();
+        assertThat(cut).isEqualTo(-137);
+        assertThat(second.get("caloriesKcal").asInt()).isEqualTo(firstCalories - 140);
+        assertThat(second.get("details").get("reasons").toString()).contains("real maintenance at about").contains("lowered by 137 kcal").contains("log your food");
+        // what was learned is kept for the plans to come
+        assertThat(second.get("details").get("learned").get("maintenanceKcal").asInt()).isLessThan(second.get("details").get("maintenanceKcal").asInt());
 
         // the correction is remembered: with nothing new to learn, a third plan keeps it
         JsonNode third = generate(alice);
-        assertThat(third.get("details").get("calorieAdjustmentKcal").asInt()).isEqualTo(-125);
-        assertThat(third.get("caloriesKcal").asInt()).isEqualTo(firstCalories - 120);
+        assertThat(third.get("details").get("calorieAdjustmentKcal").asInt()).isEqualTo(cut);
+        assertThat(third.get("caloriesKcal").asInt()).isEqualTo(firstCalories - 140);
+    }
+
+    @Test
+    void trendShowsTheTrueWeightTheMeasuredMaintenanceAndTheWaist() throws Exception {
+        User alice = createUser();
+        UserProfile profile = createProfile(alice, Goal.LOSE);
+        mealsAvailable();
+        generate(alice);
+        ageCurrentPlan(profile, 28);
+
+        // nothing yet: no trend, and how many weigh-ins it takes
+        mockMvc
+            .perform(get("/api/progress-logs/trend").with(as(alice)))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.trendKg").doesNotExist())
+            .andExpect(jsonPath("$.weighInsNeeded").value(6))
+            .andExpect(jsonPath("$.points.length()").value(0));
+
+        // flat at 80 kg with half a kilo of water either way, and a waist going down
+        for (int daysAgo = 27; daysAgo >= 1; daysAgo -= 2) {
+            log(profile, daysAgo, daysAgo % 4 == 1 ? 80.5 : 79.5, false);
+        }
+        checkIn(alice, Map.of("waistCm", 90.0, "logDate", TODAY.toString()));
+        ProgressLog earlier = new ProgressLog().logDate(TODAY.minusDays(21)).completedWorkout(false).createdAt(Instant.now());
+        earlier.setWaistCm(BigDecimal.valueOf(91.8));
+        earlier.setProfile(profile);
+        progressLogRepository.saveAndFlush(earlier);
+
+        JsonNode trend = om.readTree(
+            mockMvc.perform(get("/api/progress-logs/trend?today=" + TODAY).with(as(alice))).andExpect(status().isOk()).andReturn().getResponse().getContentAsString()
+        );
+        assertThat(trend.get("trendReady").asBoolean()).isTrue();
+        assertThat(trend.get("trendKg").asDouble()).isBetween(79.6, 80.4);
+        assertThat(trend.get("weeklyChangeKg").asDouble()).isBetween(-0.2, 0.2);
+        // the trend line is steadier than the scale
+        double minTrend = Double.MAX_VALUE;
+        double maxTrend = -Double.MAX_VALUE;
+        for (JsonNode p : trend.get("points")) {
+            minTrend = Math.min(minTrend, p.get("trendKg").asDouble());
+            maxTrend = Math.max(maxTrend, p.get("trendKg").asDouble());
+        }
+        assertThat(maxTrend - minTrend).isLessThan(0.6);
+        // a flat weight on a 500 kcal deficit target says maintenance is near the target, read from the plan
+        assertThat(trend.get("expenditureFromFood").asBoolean()).isFalse();
+        assertThat(trend.get("formulaKcal").asInt()).isPositive();
+        assertThat(trend.get("waist").size()).isEqualTo(2);
+        assertThat(trend.get("waistChangeCm").asDouble()).isCloseTo(-2.4, within(0.1));
+    }
+
+    @Test
+    void waistIsCheckedLikeWeight() throws Exception {
+        User alice = createUser();
+        createProfile(alice, Goal.LOSE);
+        JsonNode log = checkIn(alice, Map.of("waistCm", 84.26));
+        assertThat(log.get("waistCm").asDouble()).isEqualTo(84.3);
+        mockMvc
+            .perform(
+                put("/api/progress-logs/today").contentType(MediaType.APPLICATION_JSON).content("{\"waistCm\":12}").with(as(alice))
+            )
+            .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void eachNewPlanRemembersTheTargetsBeforeIt() throws Exception {
+        User alice = createUser();
+        UserProfile profile = createProfile(alice, Goal.LOSE);
+        mealsAvailable();
+        generate(alice);
+        ageCurrentPlan(profile);
+        JsonNode second = generate(alice);
+        JsonNode history = second.get("details").get("targetHistory");
+        assertThat(history.size()).isEqualTo(1);
+        assertThat(history.get(0).get("from").asText()).isEqualTo(TODAY.minusDays(7).toString());
+        assertThat(history.get(0).get("calories").size()).isEqualTo(7);
     }
 
     @Test
@@ -531,7 +614,7 @@ class AdaptivePlanIT {
         // the first plan has nothing to report on
         assertThat(generate(alice).hasNonNull("weeklyReport")).isFalse();
 
-        ageCurrentPlan(profile);
+        ageCurrentPlan(profile, 21);
         for (int daysAgo = 20; daysAgo >= 0; daysAgo -= 2) {
             log(profile, daysAgo, 80.0, daysAgo == 2 || daysAgo == 4 || daysAgo == 6);
         }
@@ -540,8 +623,8 @@ class AdaptivePlanIT {
         assertThat(report)
             .contains("Last week you completed 3 of 4 planned workouts.")
             .contains("Your weight is holding steady.")
-            .contains("estimated maintenance was lowered by 125 kcal")
-            .contains("This week: about 2120 kcal a day and 4 workouts.");
+            .contains("the estimate used was lowered by 137 kcal")
+            .contains("This week: about 2100 kcal a day and 4 workouts.");
 
         // regenerating mid-week keeps the report rather than writing a misleading new one
         assertThat(generate(alice).get("weeklyReport").asText()).isEqualTo(report);
@@ -566,7 +649,7 @@ class AdaptivePlanIT {
     void mealsCanBeGeneratedLaterWithoutTouchingThePlan() throws Exception {
         User alice = createUser();
         createProfile(alice, Goal.LOSE);
-        when(mlServiceClient.mealPlan(any())).thenReturn(new HashMap<>(Map.of("status", "invalid_response")));
+        when(mlServiceClient.mealPlan(any(), any())).thenReturn(new HashMap<>(Map.of("status", "invalid_response")));
 
         JsonNode first = generate(alice);
         assertThat(first.get("mealStatus").asText()).isEqualTo("invalid_response");
@@ -592,7 +675,7 @@ class AdaptivePlanIT {
         mealsAvailable();
         generate(alice);
 
-        when(mlServiceClient.mealPlan(any())).thenThrow(new IllegalStateException("down"));
+        when(mlServiceClient.mealPlan(any(), any())).thenThrow(new IllegalStateException("down"));
         mockMvc
             .perform(post("/api/plans/current/meals").with(as(alice)))
             .andExpect(status().isOk())
@@ -633,7 +716,7 @@ class AdaptivePlanIT {
         planService.regenerateWeekly(userProfileRepository.findOneByUserLogin(away.getLogin()).orElseThrow());
 
         // 2 calls for the first plans, then 1 more: the active user's
-        verify(mlServiceClient, times(3)).mealPlan(any());
+        verify(mlServiceClient, times(3)).mealPlan(any(), any());
         Plan activePlan = planRepository.findFirstByProfileIdOrderByCreatedAtDesc(activeProfile.getId()).orElseThrow();
         Plan awayPlan = planRepository.findFirstByProfileIdOrderByCreatedAtDesc(awayProfile.getId()).orElseThrow();
         assertThat(activePlan.getMealPlanJson()).isNotNull();

@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { I18n, TPipe } from '../../i18n/i18n.service';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -23,7 +24,7 @@ import { PasswordResetService } from '../../services/password-reset';
   selector: 'app-password-reset-verify',
   templateUrl: './password-reset-verify.page.html',
   standalone: true,
-  imports: [
+  imports: [TPipe, 
     CommonModule,
     FormsModule,
     IonHeader,
@@ -43,6 +44,7 @@ import { PasswordResetService } from '../../services/password-reset';
   styleUrls: ['./password-reset-verify.page.scss']
 })
 export class PasswordResetVerifyPage {
+  readonly i18n = inject(I18n);
   otp: string = '';
   isLoading = false;
   errorMessage: string | null = null;
@@ -61,7 +63,7 @@ export class PasswordResetVerifyPage {
 
   verifyOtp() {
     if (!this.otp || this.otp.length < 6) {
-      this.errorMessage = 'Please enter the 6-digit verification code';
+      this.errorMessage = this.i18n.t('auth.code6Required');
       return;
     }
     this.isLoading = true;
@@ -76,7 +78,7 @@ export class PasswordResetVerifyPage {
       },
       error: (err) => {
         this.isLoading = false;
-        this.errorMessage = 'Verification failed. Please try again.';
+        this.errorMessage = this.i18n.t('auth.verifyFailed');
       },
     });
   }

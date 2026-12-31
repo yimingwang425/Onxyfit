@@ -1,12 +1,17 @@
 package com.yxw1268.fyp.web.rest;
 
 import com.yxw1268.fyp.domain.User;
+import com.yxw1268.fyp.repository.AiFeedbackRepository;
 import com.yxw1268.fyp.repository.UserRepository;
 import com.yxw1268.fyp.repository.UserProfileRepository;
 import com.yxw1268.fyp.repository.PlanRepository;
 import com.yxw1268.fyp.repository.ProgressLogRepository;
 import com.yxw1268.fyp.repository.OtpRecordRepository;
 import com.yxw1268.fyp.security.SecurityUtils;
+import com.yxw1268.fyp.service.FoodLogService;
+import com.yxw1268.fyp.service.TrainingService;
+import com.yxw1268.fyp.service.WeekReviewService;
+import com.yxw1268.fyp.service.coach.CoachService;
 import com.yxw1268.fyp.service.MailService;
 import com.yxw1268.fyp.service.MlServiceWarmUp;
 import com.yxw1268.fyp.service.OtpService;
@@ -54,6 +59,13 @@ public class AccountResource {
     private final OtpRecordRepository otpRecordRepository;
     private final OtpService otpService;
     private final MlServiceWarmUp mlServiceWarmUp;
+    private final AiFeedbackRepository aiFeedbackRepository;
+    private final CoachService coachService;
+
+    private final FoodLogService foodLogService;
+    private final TrainingService trainingService;
+
+    private final WeekReviewService weekReviewService;
 
     public AccountResource(
         UserRepository userRepository,
@@ -64,7 +76,12 @@ public class AccountResource {
         ProgressLogRepository progressLogRepository,
         OtpRecordRepository otpRecordRepository,
         OtpService otpService,
-        MlServiceWarmUp mlServiceWarmUp
+        MlServiceWarmUp mlServiceWarmUp,
+        AiFeedbackRepository aiFeedbackRepository,
+        CoachService coachService,
+        FoodLogService foodLogService,
+        TrainingService trainingService,
+        WeekReviewService weekReviewService
     ) {
         this.userRepository = userRepository;
         this.userService = userService;
@@ -75,6 +92,11 @@ public class AccountResource {
         this.otpRecordRepository = otpRecordRepository;
         this.otpService = otpService;
         this.mlServiceWarmUp = mlServiceWarmUp;
+        this.aiFeedbackRepository = aiFeedbackRepository;
+        this.coachService = coachService;
+        this.foodLogService = foodLogService;
+        this.trainingService = trainingService;
+        this.weekReviewService = weekReviewService;
     }
 
     /**
@@ -86,6 +108,9 @@ public class AccountResource {
         if (isPasswordLengthInvalid(managedUserVM.getPassword())) {
             throw new InvalidPasswordException();
         }
+        if (StringUtils.isBlank(managedUserVM.getTermsVersion())) {
+            throw new BadRequestAlertException("Agree to the terms of use first", "userManagement", "termsnotaccepted");
+        }
         // The login is the email address, and that address must have just been verified by OTP.
         String email = OtpService.normalizeEmail(managedUserVM.getEmail());
         if (!email.equals(OtpService.normalizeEmail(managedUserVM.getLogin()))) {
@@ -94,7 +119,7 @@ public class AccountResource {
         if (!otpService.isTokenValid(email, Purpose.REGISTER_TOKEN, managedUserVM.getTempToken())) {
             throw new BadRequestAlertException("Email address has not been verified", "userManagement", "emailnotverified");
         }
-        userService.registerUser(managedUserVM, managedUserVM.getPassword());
+        userService.registerUser(managedUserVM, managedUserVM.getPassword(), managedUserVM.getTermsVersion());
         otpService.consumeToken(email, Purpose.REGISTER_TOKEN, managedUserVM.getTempToken());
         // the new user is about to try the app, so get the ML service out of sleep now
         mlServiceWarmUp.wakeUp();
@@ -171,7 +196,7 @@ public class AccountResource {
 
     /**
      * {@code DELETE /account} : delete the current user's account and all associated data.
-     * Deletion sequence：ProgressLog → Plan → UserProfile → OtpRecord → User
+     * Deletion sequence: AiFeedback → coach → FoodLog → WorkoutSet → WeeklyReview → ProgressLog → Plan → UserProfile → OtpRecord → User
      */
     @DeleteMapping("/account")
     @Transactional
@@ -179,10 +204,15 @@ public class AccountResource {
         String userLogin = SecurityUtils.getCurrentUserLogin()
             .orElseThrow(() -> new AccountResourceException("Current user login not found"));
 
-        LOG.info("User {} requested account deletion", userLogin);
+        LOG.info("Account deletion requested");
 
         userProfileRepository.findOneByUserLogin(userLogin).ifPresent(profile -> {
             Long profileId = profile.getId();
+            aiFeedbackRepository.deleteAllByProfileId(profileId);
+            coachService.deleteAllOf(profileId);
+            foodLogService.deleteAllOf(profileId);
+            trainingService.deleteAllOf(profileId);
+            weekReviewService.deleteAllOf(profileId);
             progressLogRepository.deleteAllByProfileId(profileId);
             planRepository.deleteAllByProfileId(profileId);
             userProfileRepository.delete(profile);
@@ -196,7 +226,7 @@ public class AccountResource {
 
         userService.deleteUser(userLogin);
 
-        LOG.info("Account {} and all associated data deleted successfully", userLogin);
+        LOG.info("Account and all associated data deleted");
     }
 
     private static boolean isPasswordLengthInvalid(String password) {

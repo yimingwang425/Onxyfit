@@ -33,7 +33,7 @@ const ease = (u: number) => { const v = Math.min(1, Math.max(0, u)); return v * 
   standalone: true,
   template: `
     <div #air class="air">
-      <img #logo src="assets/img/onyxfit-logo.svg" alt="OnyxFit" />
+      <img #logo src="assets/img/onyxfit-logo.svg" alt="OnyxFit" (load)="place()" (error)="place()" />
       <svg #stage aria-hidden="true"></svg>
     </div>
     <button #touch type="button" tabindex="-1" aria-hidden="true" (click)="poke()"></button>
@@ -54,7 +54,7 @@ export class SquadGreeterComponent implements AfterViewInit, OnDestroy {
   private readonly zone = inject(NgZone);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly air = viewChild.required<ElementRef<HTMLElement>>('air');
-  private readonly logo = viewChild.required<ElementRef<HTMLElement>>('logo');
+  private readonly logo = viewChild.required<ElementRef<HTMLImageElement>>('logo');
   private readonly stage = viewChild.required<ElementRef<SVGElement>>('stage');
   private readonly touch = viewChild.required<ElementRef<HTMLElement>>('touch');
   private readonly calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -91,10 +91,11 @@ export class SquadGreeterComponent implements AfterViewInit, OnDestroy {
     this.play(this.plan.poked);
   }
 
-  private place() {
+  protected place() {
     const w = this.host.clientWidth, floor = this.host.clientHeight, screen = window.innerHeight, { logo, from, land } = this.plan;
     cancelAnimationFrame(this.frame);
-    if (!w || !floor) return;
+    // on a slow connection the logo comes later, and there is nothing to hang from before that
+    if (!w || !floor || !this.logo().nativeElement.complete) return;
     const left = Math.min(w - WIDTH - 12, Math.max(12, w * logo.x - WIDTH / 2)), top = screen * logo.y;
     this.middle = [left + WIDTH / 2, top + HEIGHT / 2];
     this.way = [w / 2 - this.middle[0], screen / 2 - this.middle[1]];

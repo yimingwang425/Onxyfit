@@ -62,7 +62,7 @@ Angular 20 + Ionic      Spring Boot        Flask
 
 ## 4. 现在到哪了
 
-功能都做完了，**这次改造还没有部署到线上**。都在分支 `claude/laughing-planck-l1afp1` 上，还没有合并到默认分支。
+功能都做完了，**2026-12-31 合并到 `main` 并上线**（合并提交 `bcf3e30`，整体撤回用 `git revert -m 1 bcf3e30`；数据库另有上线前一天的 Neon 快照）。后端是 https://api.onyx-fit.app 。登录后的完整流程还没有在线上走过，清单在 [deployment.md](deployment.md) 第 2 节。
 
 | 模块 | 状态 |
 |---|---|
@@ -75,7 +75,12 @@ Angular 20 + Ionic      Spring Boot        Flask
 
 ## 5. 还差什么
 
-**部署时**：照 [deployment.md](deployment.md) 的顺序。合并到 `main` 会让三个平台自动更新，所以先备份、先配变量，再合并。
+**刚上线，还要做**
+- [ ] 用新账号和老账号在 `/app` 各走一遍；确认 Render 也更新到了新版。
+- [ ] 确认 Railway 的 Serverless 已关；一切正常后删掉 Render 上的 `GROQ_API_KEY`。
+- [ ] 没换过的话，换掉 Neon 密码和 Gmail 应用专用密码（早期代码里写过，历史已清理）。
+
+**以后每次更新**：合并到 `main` 会让三个平台自动更新。改动数据库结构时先在 Neon 建快照，新变量先配好，再合并。
 
 **公开推广前**
 - [ ] 协议和隐私政策补上运营者信息，请律师审。

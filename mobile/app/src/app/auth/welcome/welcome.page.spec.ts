@@ -14,4 +14,9 @@ describe('WelcomePage', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('leads to signing up and signing in', () => {
+    const links = Array.from(fixture.nativeElement.querySelectorAll('a') as NodeListOf<HTMLAnchorElement>).map(a => a.getAttribute('href'));
+    expect(links).toEqual(['/auth/register-email', '/auth/login-email', '/terms', '/privacy']);
+  });
 });

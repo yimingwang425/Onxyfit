@@ -16,7 +16,7 @@ describe('the app on the web', () => {
   afterEach(() => { environment.production = before; tryWholeApp(false); });
 
   it('keeps only what somebody may need without a phone', () => {
-    for (const path of ['/privacy', '/terms', '/account', '/admin', '/auth/login-email', '/auth/login-password?x=1', '/auth/password-reset-verify', '/auth/delete-account', '/reminder-off/abc']) expect(onTheWeb(path)).withContext(path).toBe('here');
+    for (const path of ['/privacy', '/terms', '/data', '/account', '/admin', '/auth/login-email', '/auth/login-password?x=1', '/auth/password-reset-verify', '/auth/delete-account', '/reminder-off/abc']) expect(onTheWeb(path)).withContext(path).toBe('here');
     for (const path of ['/', '/auth/welcome', '/auth/register-email']) expect(onTheWeb(path)).withContext(path).toBe('product');
     for (const path of ['/tabs/tab1', '/workout', '/squad/group', '/onboarding', '/privacy/x']) expect(onTheWeb(path)).withContext(path).toBe('account');
   });

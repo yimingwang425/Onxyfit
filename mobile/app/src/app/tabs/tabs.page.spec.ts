@@ -25,4 +25,9 @@ describe('TabsPage', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('has the squad in the middle, with training and food on either side', () => {
+    const tabs = Array.from(fixture.nativeElement.querySelectorAll('ion-tab-button') as NodeListOf<HTMLElement>).map(b => b.getAttribute('tab'));
+    expect(tabs).toEqual(['tab1', 'tab3', 'squad', 'tab2', 'progress']);
+  });
 });

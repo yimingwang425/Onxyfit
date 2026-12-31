@@ -11,7 +11,7 @@ const TRY_KEY = 'web_app';
  * web), turning off the reminder email, and the console. /app opens the whole app in this browser, to try a release
  * before it is on a phone. It hides nothing: whoever finds it gets what they would get by installing the app.
  */
-const ON_THE_WEB = /^\/(privacy|terms|account|admin|app|reminder-off\/.+|auth\/(login-email|login-password|password-reset-.+|delete-account))$/;
+const ON_THE_WEB = /^\/(privacy|terms|data|account|admin|app|reminder-off\/.+|auth\/(login-email|login-password|password-reset-.+|delete-account))$/;
 
 export function inPhoneApp(): boolean {
   return Capacitor.isNativePlatform();

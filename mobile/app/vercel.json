@@ -3,7 +3,7 @@
   "outputDirectory": "www",
   "rewrites": [
     {
-      "source": "/(privacy|terms|account|admin|app)",
+      "source": "/(privacy|terms|data|account|admin|app)",
       "destination": "/app.html"
     },
     {

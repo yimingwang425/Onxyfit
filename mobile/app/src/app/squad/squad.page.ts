@@ -7,7 +7,7 @@ import { IonContent, IonSpinner } from '@ionic/angular/standalone';
 import { Observable } from 'rxjs';
 import { I18n, TPipe } from '../i18n/i18n.service';
 import { MeButtonComponent } from '../components/me-button/me-button.component';
-import { AiConsentComponent } from '../safety/ai-consent.component';
+import { DataConsentComponent } from '../safety/data-consent.component';
 import { SafetyService } from '../services/safety.service';
 import { MAX_PARTNERS, PARTNER_IDS, PartnerId, Squad, SquadService, SquadThread } from '../services/squad.service';
 import { INTRO } from './cast';
@@ -27,7 +27,7 @@ const POLL_MS = 6000;
 @Component({
   selector: 'app-squad',
   standalone: true,
-  imports: [NgTemplateOutlet, FormsModule, RouterLink, TPipe, IonContent, IonSpinner, MeButtonComponent, AiConsentComponent, SquadArriveComponent, SquadFaceComponent, SquadSceneComponent, KeepIconComponent],
+  imports: [NgTemplateOutlet, FormsModule, RouterLink, TPipe, IonContent, IonSpinner, MeButtonComponent, DataConsentComponent, SquadArriveComponent, SquadFaceComponent, SquadSceneComponent, KeepIconComponent],
   templateUrl: 'squad.page.html',
   styleUrls: ['squad.page.scss'],
 })

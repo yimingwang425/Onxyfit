@@ -1,24 +1,8 @@
-<ion-content [fullscreen]="true">
-  <div class="safe-area-wrapper">
-    <img class="logo" src="assets/img/onyxfit-logo.svg" alt="OnyxFit" />
-
-    <div class="bottom-container">
-      <div class="hero-text">
-        <h1>{{ 'wel.l1' | t }}<br>{{ 'wel.l2' | t }}<br>{{ 'wel.l3' | t }}</h1>
-        <p>{{ 'wel.sub' | t }}</p>
-      </div>
-
-      <div class="actions">
-        <ion-button expand="block" class="btn-primary" [routerLink]="['/auth/register-email']">
-          {{ 'wel.start' | t }}
-        </ion-button>
-        
-        <ion-button expand="block" fill="clear" class="btn-secondary" [routerLink]="['/auth/login-email']">
-          {{ 'wel.have' | t }}
-        </ion-button>
-        <p class="policy-link"><a [routerLink]="['/terms']">{{ 'legal.terms' | t }}</a> · <a [routerLink]="['/privacy']">{{ 'legal.privacy' | t }}</a></p>
-      </div>
-    </div>
-
+<ion-content [fullscreen]="true" [scrollY]="false">
+  <div class="screen">
+    <app-squad-greeter (hit)="press()"></app-squad-greeter>
+    <a #start class="primary" [routerLink]="['/auth/register-email']">{{ 'wel.start' | t }}</a>
+    <a class="second" [routerLink]="['/auth/login-email']">{{ 'wel.have' | t }}</a>
+    <small><a [routerLink]="['/terms']">{{ 'legal.terms' | t }}</a> · <a [routerLink]="['/privacy']">{{ 'legal.privacy' | t }}</a></small>
   </div>
 </ion-content>

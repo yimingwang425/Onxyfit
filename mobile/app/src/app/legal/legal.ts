@@ -5,8 +5,8 @@
 export const PRIVACY_VERSION = 'draft-1';
 export const TERMS_VERSION = 'draft-1';
 
-export type LegalDoc = 'privacy' | 'terms';
-export const LEGAL_VERSIONS: Record<LegalDoc, string> = { privacy: PRIVACY_VERSION, terms: TERMS_VERSION };
+export type LegalDoc = 'privacy' | 'terms' | 'data';
+export const LEGAL_VERSIONS: Record<LegalDoc, string> = { privacy: PRIVACY_VERSION, terms: TERMS_VERSION, data: PRIVACY_VERSION };
 
 type Text = string | { en: string; zh: string };
 

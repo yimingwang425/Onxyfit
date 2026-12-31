@@ -27,6 +27,7 @@ import { eyeOutline, eyeOffOutline } from 'ionicons/icons';
 import { NavController, LoadingController, AlertController } from '@ionic/angular';
 
 import { PasswordResetService } from '../../services/password-reset'; 
+import { forgetCleared } from '../../services/safety.service';
 import { UserProfileService } from '../../services/user-profile';
 
 @Component({
@@ -111,8 +112,8 @@ export class LoginPasswordPage implements OnInit {
     };
 
     this.auth.login(credentials).subscribe({
-      next: (response: any) => {
-        this.loading = false;
+      next: () => {
+        forgetCleared();
         localStorage.setItem('registered_email', this.email as string);
         this.auth.tempLoginEmail = null; 
         // without a profile yet (registered but never set up), set it up first
@@ -120,9 +121,9 @@ export class LoginPasswordPage implements OnInit {
           next: (data: any) => {
             const hasProfile = Array.isArray(data) && data.length > 0;
             if (hasProfile) this.profiles.syncLocale();
-            this.navCtrl.navigateRoot(hasProfile ? '/tabs/tab1' : '/onboarding', { replaceUrl: true });
+            void this.open(hasProfile ? '/tabs/tab1' : '/onboarding');
           },
-          error: () => this.navCtrl.navigateRoot('/tabs/tab1', { replaceUrl: true }),
+          error: () => void this.open('/tabs/tab1'),
         });
       },
       error: (err: any) => {
@@ -135,6 +136,15 @@ export class LoginPasswordPage implements OnInit {
         console.error('Login failed:', err);
       }
     });
+  }
+
+  /** The button keeps turning until the page is there: what they have to agree to may have to be looked up first. */
+  private async open(path: string) {
+    try {
+      await this.navCtrl.navigateRoot(path, { replaceUrl: true });
+    } finally {
+      this.loading = false;
+    }
   }
 
   changeEmail() {

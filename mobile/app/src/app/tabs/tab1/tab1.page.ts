@@ -28,7 +28,6 @@ import { MealPlanService } from '../../services/meal-plan';
 import { TrainingService } from '../../services/training.service';
 import { ArcComponent } from '../../components/arc/arc.component';
 import { MoveDemoComponent } from '../../training/demo/move-demo.component';
-import { Safety, SafetyService, cleared } from '../../services/safety.service';
 import { ReviewService, ReviewView } from '../../services/review.service';
 import { ReviewText } from '../../review/review-text';
 import { I18n, TPipe } from '../../i18n/i18n.service';
@@ -114,7 +113,6 @@ export class Tab1Page {
     private foodLog: FoodLogService,
     private meals: MealPlanService,
     private training: TrainingService,
-    private safety: SafetyService,
     private i18n: I18n,
     private router: Router,
     private reviews: ReviewService,
@@ -149,13 +147,6 @@ export class Tab1Page {
     this.weekDayToday = now.getDay();
     this.showCoachIntro = !localStorage.getItem('coach_intro_seen');
 
-    // who has not read the health notice, or not agreed to the current terms and privacy policy, does so now
-    const check = (s: Safety | null) => {
-      if (s && !cleared(s)) this.router.navigate(['/safety']);
-    };
-    const known = this.safety.state();
-    if (known) check(known);
-    else this.safety.load().subscribe({ next: check, error: () => {} });
     this.loadWeightFromProfile();
     this.loadPlanAndCheckIns();
     this.loadNudge();

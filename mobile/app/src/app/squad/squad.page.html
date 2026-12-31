@@ -45,7 +45,7 @@
         </select>
       </label>
       @if (needsConsent()) {
-        <app-ai-consent [agreed]="agreed" (agreedChange)="agreed = $event"></app-ai-consent>
+        <app-data-consent [agreed]="agreed" (agreedChange)="agreed = $event"></app-data-consent>
       }
       <p class="fine">{{ 'sq.rules' | t }}</p>
       @if (error()) {

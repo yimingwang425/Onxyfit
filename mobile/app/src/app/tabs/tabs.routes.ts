@@ -1,12 +1,13 @@
 import { Routes } from '@angular/router';
 import { TabsPage } from './tabs.page';
+import { agreedGuard } from '../guards/agreed.guard';
 import { AuthGuard } from '../guards/auth.guard';
 
 export const routes: Routes = [
   {
     path: 'tabs',
     component: TabsPage,
-    canActivate: [AuthGuard],
+    canActivate: [AuthGuard, agreedGuard],
     children: [
       {
         path: 'tab1',

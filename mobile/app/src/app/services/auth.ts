@@ -4,6 +4,7 @@ import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { environment } from '../../environments/environment';
 import { turnOffPhoneReminder } from '../review/phone-reminder';
+import { forgetCleared } from './safety.service';
 
 const TOKEN_KEY = 'authenticationToken';
 
@@ -73,6 +74,7 @@ export class AuthService {
       this.userIdentity = null;
       this.tempLoginEmail = null;
 
+      forgetCleared();
       localStorage.removeItem('user_profile');
       localStorage.removeItem('registered_email');
       localStorage.removeItem('user_avatar');

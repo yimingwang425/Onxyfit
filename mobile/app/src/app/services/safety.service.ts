@@ -35,6 +35,15 @@ export function cleared(s: Safety): boolean {
   return !!s.noticeAt && s.privacyVersion === PRIVACY_VERSION && s.termsVersion === TERMS_VERSION;
 }
 
+const CLEARED = 'agreed', NOW = `${PRIVACY_VERSION}/${TERMS_VERSION}`;
+/** Whoever is signed in on this phone had cleared everything the last time we heard. Signing out forgets it. */
+export function knownCleared(): boolean {
+  return localStorage.getItem(CLEARED) === NOW;
+}
+export function forgetCleared(): void {
+  localStorage.removeItem(CLEARED);
+}
+
 /**
  * Raised when the server turns something down because the user has not agreed to AI processing. Kept
  * apart from SafetyService so the HTTP interceptor can use it without depending on HttpClient.
@@ -53,10 +62,16 @@ export class SafetyService {
   constructor(private http: HttpClient) {}
 
   load(): Observable<Safety | null> {
-    return this.http.get<Safety | null>(this.endpoint).pipe(tap(s => this.state.set(s)));
+    return this.http.get<Safety | null>(this.endpoint).pipe(tap(s => this.keep(s)));
   }
 
   update(change: { care?: boolean; aiConsent?: boolean; healthConsent?: string; terms?: string }): Observable<Safety> {
-    return this.http.put<Safety>(this.endpoint, change).pipe(tap(s => this.state.set(s)));
+    return this.http.put<Safety>(this.endpoint, change).pipe(tap(s => this.keep(s)));
+  }
+
+  private keep(s: Safety | null) {
+    this.state.set(s);
+    if (s && cleared(s)) localStorage.setItem(CLEARED, NOW);
+    else forgetCleared();
   }
 }

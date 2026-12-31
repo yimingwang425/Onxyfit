@@ -142,3 +142,6 @@ input {
   // solid, as what scrolls behind it would show through
   &:disabled { background: #b0b0b0; }
 }
+.second:disabled {
+  opacity: 0.4;
+}

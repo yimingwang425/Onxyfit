@@ -1,80 +1,15 @@
-ion-content {
-  --background: #ffffff;
-}
-
-.safe-area-wrapper {
+.screen {
+  display: flex;
+  flex-direction: column;
+  max-width: 480px;
   height: 100%;
-  display: flex;
-  flex-direction: column;
-  
-  justify-content: space-between; 
-  
-  padding-top: calc(var(--ion-safe-area-top) + 20px); 
-  padding-bottom: calc(var(--ion-safe-area-bottom) + 30px);
-  
-  padding-left: 32px;
-  padding-right: 32px;
-
-  text-align: left;
+  margin: 0 auto;
+  padding: 0 28px calc(var(--ion-safe-area-bottom) + 20px);
 }
-
-.logo {
-  align-self: flex-start;
-  width: 132px;
-}
-
-.bottom-container {
-  display: flex;
-  flex-direction: column;
-  gap: 40px; 
-}
-
-.hero-text {
-  text-align: left;
-}
-
-.hero-text h1 {
-  font-family: var(--ion-font-family);
-  font-size: 3.2rem;
-  font-weight: 800;
-  line-height: 1.05;
-  color: #000;
-  margin: 0 0 16px 0;
-  letter-spacing: -0.03em;
-  text-align: left;
-}
-
-.hero-text p {
-  font-size: 1.1rem;
-  color: #666;
-  line-height: 1.5;
-  max-width: 300px;
-  text-align: left;
-}
-
-.actions {
-  display: flex;
-  flex-direction: column;
-}
-
-.btn-primary {
-  --background: #000000;
-  --color: #ffffff;
-  --border-radius: 16px;
-  --padding-top: 18px;
-  --padding-bottom: 18px;
-  font-weight: 700;
-  font-size: 1.1rem;
-  height: 56px;
-  margin-bottom: 12px;
-  --box-shadow: 0 10px 20px rgba(0,0,0,0.15);
-}
-
-.btn-secondary {
-  --color: #000000;
-  font-weight: 600;
-  text-transform: none;
-}
-
-.policy-link { align-self: center; margin: 8px 0 0; font-size: var(--fs-footnote); color: var(--ink-2); }
-.policy-link a { color: inherit; }
+// the whole width of the screen, down to the top edge of the button; in front of it, as an arm may hang down over it
+app-squad-greeter { z-index: 1; flex: 1; min-height: 0; margin: 0 -28px; }
+.primary, .second { display: flex; align-items: center; justify-content: center; flex: none; font-size: 17px; text-decoration: none; }
+.primary { height: 56px; border-radius: 16px; background: var(--ink); color: var(--bg); font-weight: 700; transform-origin: bottom; }
+.second { height: 48px; margin-top: 4px; color: var(--ink); font-weight: 600; }
+small { align-self: center; margin-top: 4px; font-size: var(--fs-footnote); color: var(--ink-2); }
+small a { color: inherit; }

@@ -11,7 +11,8 @@ export interface Step {
   who: string; do: string; to?: string; obj?: string; how?: string; hold?: number; times?: number; text?: string;
   face?: Face; fx?: Fx; together?: boolean;
 }
-export interface Scene { cast: CharacterId[]; steps: Step[]; board?: string }
+/** ledge: something high up to hang from (under) and to stand on (top), x to the side of where they will land, for pages that have one, such as the first screen. */
+export interface Scene { cast: CharacterId[]; steps: Step[]; board?: string; ledge?: { x: number; under: number; top: number } }
 
 type Hand = V3 | string;
 type Patch = Partial<Omit<Pose, 'handL' | 'handR'>> & { hl?: Hand; hr?: Hand };
@@ -185,6 +186,11 @@ export class Clip {
   private length = 0;
   private rate = 1;
   readonly missing: string[] = [];
+  /** When something comes down on the floor, in seconds as played: a landing, a finger, a foot that taps. */
+  hits: number[] = [];
+  /** When somebody leaves the ledge, in seconds as played. */
+  left = 0;
+  private ledge = { x: 0, under: 0, top: 0 };
   private actors: Actor[] = [];
   private things: Record<string, Thing> = {};
   private spots: Record<string, { x: number; z: number; flip: number; mover?: PropKey[] }> = {};
@@ -204,17 +210,18 @@ export class Clip {
     this.build(scene, 1);
     // a slow character with a lot to do would go on for ever: the same scene, with less time taken over each step
     if (this.length > COMFORTABLE * MAX_RATE) this.build(scene, clamp(COMFORTABLE * MAX_RATE / this.length, .45, 1));
-    this.rate = clamp(this.length / COMFORTABLE, 1, MAX_RATE); this.duration = this.length / this.rate;
+    this.rate = clamp(this.length / COMFORTABLE, 1, MAX_RATE); this.duration = this.length / this.rate; this.hits = this.hits.map(t => t / this.rate); this.left /= this.rate;
     this.frame();
   }
 
   private build(scene: Scene, pace: number): void {
-    this.things = {}; this.spots = {}; this.insets = []; this.board = []; this.signs = {}; this.cutAt = Infinity; this.sled = undefined; this.lifted = []; this.clockGone = Infinity; this.missing.length = 0;
+    this.things = {}; this.spots = {}; this.insets = []; this.board = []; this.signs = {}; this.cutAt = Infinity; this.sled = undefined; this.lifted = []; this.clockGone = Infinity; this.missing.length = 0; this.hits = []; this.left = 0;
     const look = (c: CharacterId): Look => ({ ...LOOKS[c], tempo: LOOKS[c].tempo * pace });
     const seen = scene.steps.flatMap(s => [s.who, s.to]).filter((n): n is string => !!n && PARTNERS.includes(n));
     const cast = scene.cast.filter(c => seen.includes(c)).concat(seen.filter(c => !scene.cast.includes(c as CharacterId)).filter((c, i, l) => l.indexOf(c) === i) as CharacterId[]);
     const shown = cast.length ? cast : scene.cast.slice(0, 1);
     this.actors = shown.map((c, i) => new Actor(c, shown.length === 1 ? 0 : shown.length === 2 ? (i ? 66 : -66) : (i - 1) * 92, look(c)));
+    this.ledge = scene.ledge ?? { x: 0, under: 0, top: 0 };
     if (scene.board !== undefined) { this.furnish('board'); this.board.push({ t0: 0, t1: 1e9, v: scene.board }); }
     let start = .25, end = .25;
     for (const said of scene.steps) {
@@ -442,8 +449,8 @@ export class Clip {
   // ---------------------------------------------------------------- what people do
 
   private perform(a: Actor, s: Step): void {
-    if (s.how === 'already') { // that is how the picture opens
-      const t = a.t, first = !a.segs.length; this.perform(a, { ...s, how: undefined }); if (first) { a.segs = []; a.t = t + .35; } return;
+    if (s.how?.startsWith('already')) { // that is how the picture opens; after a space, the how itself: "already front"
+      const t = a.t, first = !a.segs.length; this.perform(a, { ...s, how: s.how.slice(8) || undefined }); if (first) { a.segs = []; a.t = t + .35; } return;
     }
     if (s.obj === 'sign' && s.text) this.signs['sign'] = s.text;
     const how = s.how ?? '', slow = how === 'slow' ? 1.8 : how === 'fast' ? .6 : 1, big = (how === 'big' ? 1.35 : how === 'small' ? .55 : 1) * a.look.size, times = clamp(s.times ?? 0, 0, 8);
@@ -494,7 +501,7 @@ export class Clip {
         }
         if (w && a.pose.y > 4 && !top) this.descend(a, w.x); // on to another place
         const y0 = a.pose.y, gap = w && !y0 ? w.x - a.pose.x : 0, far = Math.abs(gap) > w?.reach! + 14 ? gap - Math.sign(gap) * w!.reach : 0; face(); const x0 = a.pose.x, n = times || 1;
-        for (let i = 0; i < n; i++) a.to(.22, { hip: 50, back: 6, pitch: 16, hl: 'behind', hr: 'behind' }).to(.22, { x: x0 + far * (i + .5) / n, y: y0 + 34 * big, hip: 74, pitch: 0, back: 0, footL: [12, 10, -6], footR: [-12, 10, -6], hl: 'upout', hr: 'upout' }, { ease: 0 }).to(.2, { x: x0 + far * (i + 1) / n, y: y0, hip: 54, footL: [12, 4, 0], footR: [-12, 4, 0], hl: 'out', hr: 'out' }, { ease: 0 }); back(.25); break; }
+        for (let i = 0; i < n; i++) a.to(.22, { hip: 50, back: 6, pitch: 16, hl: 'behind', hr: 'behind' }).to(.22, { x: x0 + far * (i + .5) / n, y: y0 + 34 * big, hip: 74, pitch: 0, back: 0, footL: [12, 10, -6], footR: [-12, 10, -6], hl: 'upout', hr: 'upout' }, { ease: 0 }).to(.2, { x: x0 + far * (i + 1) / n, y: y0, hip: 54, footL: [12, 4, 0], footR: [-12, 4, 0], hl: 'out', hr: 'out' }, { ease: 0 }), this.hits.push(a.t); back(.25); break; }
       case 'lift_foot': up(); a.to(.35 * slow, { footL: [11, 40 * big, 22], hl: 'out', hr: 'out', side: -4 }, { ease: 0 }).act(clamp(s.hold ?? 1, .6, 4), (_u, t, p) => { p.side += Math.sin(t * 7) * 3; p.handL[1] += Math.sin(t * 7) * 6; p.handR[1] -= Math.sin(t * 7) * 6; }); s.hold = 0; a.to(.25, { footL: [...STAND.footL], side: 0 }); back(.2); break;
       case 'climb': { // up on a box, stool, bench or scale
         const on = target ?? obj ?? 'box', set = SET[on]; if (!set) break; up();
@@ -504,6 +511,34 @@ export class Clip {
       case 'step_back': { face(); const d = Math.sin(a.pose.yaw * DEG); a.to(.5 * slow, { x: a.pose.x - (Math.abs(d) > .3 ? Math.sign(d) * 26 : 0), z: a.pose.z - (Math.abs(d) > .3 ? 0 : 16) }, { ease: 0, extra: shuffle }); break; }
       case 'jog': { up(); if (target) this.go(a, target, how); const on = target && SET[target]?.top; if (on) a.turnTo((this.spots[target!].flip) * 90).to(.25, { y: on }); a.act(clamp(s.hold ?? 2, 1, 4), (u, t, p) => { const f = t * (how === 'fast' ? 15 : how === 'slow' || how === 'tired' ? 7 : 11), k = Math.min(1, Math.sin(Math.PI * u) * 5); p.footL = [9, 4 + Math.max(0, -Math.sin(f)) * 16 * k, Math.cos(f) * 22 * k]; p.footR = [-9, 4 + Math.max(0, Math.sin(f)) * 16 * k, -Math.cos(f) * 22 * k]; p.pitch += 10 * k; p.hip -= 4 * k; p.y += Math.abs(Math.sin(f)) * 5 * k; p.handL[1] += 22 * k; p.handR[1] += 22 * k; p.handL[2] -= Math.cos(f) * 20 * k; p.handR[2] += Math.cos(f) * 20 * k; }); s.hold = 0; break; }
       case 'stomp': { const w = this.where(prop ?? target, a); if (w && (prop || target !== 'user')) { this.walk(a, w.x - Math.sign(w.x - a.pose.x || 1) * 24, clamp(w.z, -8, 24)); a.turnTo(Math.sign(w.x - a.pose.x || 1) * 80); } for (let i = 0; i < (times || 1); i++) a.to(.2, { footR: [-9, 32, 20], hip: 73 }).to(.1, { footR: [-9, prop ? 4 + PROPS[prop].foot : 4, 24] }, { raw: true }); a.fx.push({ t0: a.t, t1: a.t + .4, v: 'impact' }); a.wait(.4).to(.25, { footR: [-10, 4, 0] }); break; }
+      // ---- high up, where the scene has a ledge
+      case 'hang': a.pose.x = this.ledge.x; a.pose.y = this.ledge.under - 172 * a.look.height; a.posture = 'stand'; a.to(.05, { hl: [21, 176, 4], hr: [21, 176, 4], pitch: 0, headPitch: 6, footL: [7, 4, -5], footR: [-7, 6, -8], heel: 1, hip: 74 }, { raw: true }); break;
+      case 'perch': a.pose.x = this.ledge.x; a.pose.y = this.ledge.top; if (target) a.turnTo(target === 'right' ? 90 : -90); if (how === 'flat') { a.pose.yaw = 90; a.to(.05, { ...POSTURES['prone'](a), y: this.ledge.top - 4, headPitch: -8, hl: [20, 74, 26], hr: [20, 96, 24] }, { raw: true }); a.posture = 'prone'; } break;
+      case 'swing': a.act(.62 * (times || 2), (_u, t, p) => { const k = Math.sin(t * Math.PI * 2 / .62); p.footL[0] += k * 26; p.footR[0] += k * 26; p.side -= k * 9; p.headRoll += k * 8; }); break;
+      case 'slip': a.act(.75, (u, _t, p) => { p.x += 34 * u * u; }); a.pose.x += 34; break;
+      case 'pull_up': { // the hands stay where they are
+        const y = a.pose.y, h = 30, up = { hl: [21, 176 - h, 6] as V3, hr: [21, 176 - h, 6] as V3 }, down = { hl: [21, 176, 4] as V3, hr: [21, 176, 4] as V3 };
+        a.to(.6, { y: y + h * a.look.height, ...up, headPitch: -8, footL: [7, 10, -14], footR: [-7, 12, -18] }, { raw: true, ease: 0 }).wait(.15).to(1.1, { y, ...down, headPitch: 6, footL: [7, 4, -5], footR: [-7, 6, -8] }, { raw: true, ease: 0 }); break; }
+      case 'drop': { // off the ledge and down; how: dive, spin, flat, or as they are
+        const y0 = a.pose.y, x0 = a.pose.x, hop = how === 'dive' ? 34 : how === 'spin' ? 12 : 0, d = how === 'dive' ? .85 : clamp(Math.sqrt(y0) / 21, .35, .75), flat = how === 'flat', k = a.look.height;
+        if (how === 'dive') a.to(.22, { hip: 54, back: 8, pitch: 20, hl: 'behind', hr: 'behind' }, { raw: true });
+        this.left = a.t;
+        const way: Patch = how === 'dive' ? { hl: [10, 178, 12], hr: [10, 178, 12], hip: 74, back: 0, pitch: 0, headPitch: 14, footL: [6, 4, -4], footR: [-6, 4, -4], heel: 1 } : how === 'spin' ? { hl: 'upout', hr: 'upout', yaw: a.pose.yaw + 360, footL: [22, 14, -4], footR: [-22, 14, -4], headPitch: 0 } : flat ? { headPitch: -20 } : { footL: [8, 6, 0], footR: [-8, 6, 0], heel: .6 };
+        a.to(d, { y: 0, x: 0, ...way }, { raw: true, ease: 0 });
+        const seg = a.segs[a.segs.length - 1];
+        seg.extra = (u, _t, p) => {
+          p.y = y0 * (1 - u * u) + hop * 4 * u * (1 - u); p.x = mix(x0, 0, how ? u : Math.min(1, u * 1.8)); // somebody who just steps off has to get clear first
+          if (how !== 'dive') return;
+          // over once, about the middle of the body: head first, and round on to the feet
+          const turn = clamp((u - .04) / .72, 0, 1) * 360, t = turn * DEG, f = Math.abs(Math.sin(t)), tuck = Math.sin(clamp((u - .3) / .5, 0, 1) * Math.PI);
+          p.tilt = turn; p.y += (62 - 62 * (1 - f) * Math.cos(t)) * k - 11 * f; p.x -= 62 * (1 - f) * Math.sin(t) * k * Math.sin(p.yaw * DEG);
+          p.footL[1] += tuck * 30; p.footR[1] += tuck * 30; p.footL[2] += tuck * 16; p.footR[2] += tuck * 16; p.pitch += tuck * 30; p.handL = [mix(p.handL[0], 12, tuck), mix(p.handL[1], 52, tuck), mix(p.handL[2], 24, tuck)]; p.handR = [mix(p.handR[0], -12, tuck), mix(p.handR[1], 52, tuck), mix(p.handR[2], 24, tuck)];
+        };
+        a.pose.yaw = ((a.pose.yaw + 540) % 360) - 180; this.hits.push(a.t);
+        if (flat) { a.act(.4, (u, _t, p) => { p.y += Math.sin(Math.PI * u) * 9; }).to(.3, { headPitch: -4 }); this.hits.push(a.t - .3); break; }
+        const soft = how === 'soft', held = !how; // whoever keeps their arms crossed only bends the knees
+        a.to(soft ? .3 : .1, { hip: held ? 60 : 44, back: held ? 4 : 13, pitch: held ? 6 : 30, headPitch: held ? 0 : -14, footL: [11, 4, 0], footR: [-11, 4, 0], heel: 0, ...(held ? {} : how === 'spin' ? { hl: 'out', hr: 'out' } : { hl: 'fwd', hr: 'fwd' }) }, { raw: true, ease: 0 }).wait(.12);
+        a.to(.3, { ...a.rest(true), ...a.feet(), back: 0, ...(held ? {} : { hl: 'side', hr: 'side' }) }, { raw: true }); break; }
       // ---- how the body rests
       case 'stand': case 'get_up': if (s.do === 'stand' && target && UPON.includes(target) && a.pose.y < 4) { this.perform(a, { ...s, do: 'climb' }); break; } // stands on it, not beside it
         this.posture(a, 'stand', (s.do === 'get_up' ? .7 : .5) * slow); face(); break;
@@ -516,7 +551,7 @@ export class Clip {
         const on = [target, obj].find(n => n === 'bench'); up();
         if (on) { const w = this.where(on, a)!; this.walk(a, w.x, w.z + 8); a.turnTo(90); this.posture(a, 'lie', .6 * slow, { y: 34, footL: [13, 32, -34], footR: [-13, 32, -34] }); }
         else this.posture(a, how === 'face_down' || s.how === 'front' ? 'prone' : 'lie', .7 * slow, how === 'big' ? { footL: [48, 12, 0], footR: [-48, 12, 0], hl: [74, 134, 0], hr: [74, 134, 0], headYaw: 0 } : {});
-        break; }
+        this.hits.push(a.t); break; }
       case 'crouch': up(); if (target) this.go(a, target, how, !!this.where(target, a)?.reach); this.posture(a, 'crouch', .45 * slow, prop && PROPS[prop] ? {} : {}); break;
       case 'attention': up(); a.turnTo(target && target !== 'user' ? this.facing(a, target) : 0, .25); a.to(.18, { heel: 1, hip: 76, pitch: -4, headPitch: -4, side: 0, headRoll: 0, back: 0, footL: [5, 4, 0], footR: [-5, 4, 0], ...this.free(a) }, { raw: true }).to(.09, { heel: 0, hip: 73 }, { raw: true }); a.fx.push({ t0: a.t, t1: a.t + .3, v: 'shake' }); a.wait(clamp(s.hold ?? .9, .5, 4)); s.hold = 0; break;
       case 'curl_up': if (a.posture !== 'sit') this.posture(a, 'sit', .4); a.to(.4 * slow, { hip: 13, back: 4, pitch: 44, side: 0, headPitch: 34, headRoll: 0, footL: [8, 5, 24], footR: [-8, 5, 24], knees: 0, hl: [5, 34, 38], hr: [5, 34, 38] }).wait(clamp(s.hold ?? .9, .5, 4)); s.hold = 0; break;
@@ -582,7 +617,12 @@ export class Clip {
       case 'conduct': face(); a.to(.25, { hr: [36, 112, 22], ...(a.holding.L || a.holding.both ? {} : { hl: 'behind' }) }).act(.62 * (times || 4) * (how === 'slow' ? 1.4 : 1), (_u, t, p) => { const w = t * Math.PI * 2 / (how === 'slow' ? 1.74 : 1.24); p.handR[0] += Math.sin(w) * 15; p.handR[1] += Math.abs(Math.cos(w)) * 20 - 10; p.headPitch += Math.abs(Math.cos(w)) * 6; }); back(); break;
       case 'wave': face(); a.to(.25, { hr: [38, 116, 14] }).act(1.1, (_u, t, p) => { p.handR[0] += Math.sin(t * 13) * 11; }); back(); break;
       case 'beckon': face(); a.to(.25, { hr: 'fwdup' }).act(1, (_u, t, p) => { p.handR[1] += Math.sin(t * 12) * 9; p.handR[2] -= Math.max(0, Math.sin(t * 12)) * 10; }); back(); break;
-      case 'point': if (target === 'self') { a.turnTo(0).to(.25, { hr: [9, 104, 17], headPitch: 8 }).to(.12, { hr: [9, 104, 21] }).to(.12, { hr: [9, 104, 17] }).wait(.8); break; } { const w = this.where(target, a), user = !target || target === 'user', dx = w ? w.x - a.pose.x : 0; if (target === 'board') { a.turnTo(a.pose.x > 0 ? -30 : 30).to(.25, { ...(a.pose.x > 0 ? { hr: [46, 128, 4] } : { hl: [46, 128, 4] }), headYaw: a.pose.x > 0 ? -30 : 30, headPitch: -16 }); } else { if (!user) a.turnTo(clamp(Math.sign(dx) * 62, -62, 62)); else a.turnTo(0); a.to(.22, { hr: how === 'up' ? 'up' : target === 'floor' || (target && PROPS[target]) ? 'low' : 'point' }); } a.wait(.8); break; }
+      case 'point': if (how === 'down') { // at what they are standing on; to the right with the other hand
+          const d = target === 'right' ? 1 : -1, up: V3 = [36, 34, 30], down: V3 = [38, 24, 32], arm = (h: Hand): Patch => d > 0 ? { hl: h } : { hr: h }, stands = a.posture === 'stand';
+          if (!stands) a.to(.3, { hr: 'low', headPitch: 24 }); else a.turnTo(0).to(.3, { ...arm(up), pitch: 12, side: -8 * d, headPitch: 20, headYaw: 26 * d });
+          for (let i = 0; i < (times || 2); i++) { a.to(.14, stands ? arm(down) : { hr: [12, 0, 44] }); this.hits.push(a.t); a.to(.16, stands ? arm(up) : { hr: 'low' }); }
+          a.wait(.5).to(.2, { headYaw: 0, headPitch: -2 }).wait(.7); back(); break; }
+        if (target === 'self') { a.turnTo(0).to(.25, { hr: [9, 104, 17], headPitch: 8 }).to(.12, { hr: [9, 104, 21] }).to(.12, { hr: [9, 104, 17] }).wait(.8); break; } { const w = this.where(target, a), user = !target || target === 'user', dx = w ? w.x - a.pose.x : 0; if (target === 'board') { a.turnTo(a.pose.x > 0 ? -30 : 30).to(.25, { ...(a.pose.x > 0 ? { hr: [46, 128, 4] } : { hl: [46, 128, 4] }), headYaw: a.pose.x > 0 ? -30 : 30, headPitch: -16 }); } else { if (!user) a.turnTo(clamp(Math.sign(dx) * 62, -62, 62)); else a.turnTo(0); a.to(.22, { hr: how === 'up' ? 'up' : target === 'floor' || (target && PROPS[target]) ? 'low' : 'point' }); } a.wait(.8); break; }
       case 'cross_arms': face(); a.to(.3, { hl: 'cross', hr: 'cross', pitch: a.look.slump * .7 - 2 }).wait(.5); break;
       case 'hands_on_hips': face(); a.to(.3, { hl: 'hip', hr: 'hip', pitch: -3 }).wait(.5); break;
       case 'hands_behind': face(); a.to(.35, { hl: 'behind', hr: 'behind', pitch: -2 }).wait(.5); break;
@@ -612,7 +652,7 @@ export class Clip {
       case 'reach': { // as far as the arm goes, and it is not enough
         const it = target ?? prop, w = this.where(it, a), lying = Math.abs(a.pose.tilt) > 45; if (w && it !== 'user' && !lying) { const d = Math.sign(w.x - a.pose.x) || 1; if (a.posture === 'stand' && Math.abs(w.x - a.pose.x) > 120) this.walk(a, w.x - d * 96, a.pose.z); a.turnTo(a.look.manner && a.posture === 'sit' ? 52 * d : Math.abs(w.x - a.pose.x) < 6 ? 0 : 80 * d); } else if (!lying) face();
         const high = how === 'up' || it === 'clock'; a.to(.5 * slow, high ? { hr: 'up', heel: a.posture === 'stand' ? 1 : a.pose.heel, headPitch: -22, side: 8 } : lying ? (w && (w.x - a.pose.x) * Math.sin(a.pose.yaw * DEG) * -Math.sign(a.pose.tilt) > 0 ? { pitch: 22, headPitch: 14, hr: [6, 52, 46] } : { hr: [14, 172, 14] }) : { hr: [2, a.pose.hip + 30, 66], pitch: a.pose.pitch + 26, headPitch: -10 }).act(clamp(s.hold ?? 1.2, .8, 4), (_u, t, p) => { const k = Math.sin(t * 9) * 4; p.handR[1] += k * .5; p.handR[2] += k; }); s.hold = 0; a.to(.4, { ...a.rest(), heel: 0, headPitch: 12, ...this.free(a) }); break; }
-      case 'tap_foot': if (!['stand', 'seat', 'sit'].includes(a.posture)) up(); a.act(clamp(s.hold ?? (times ? times * .4 : 1.6), .8, 4), (_u, t, p) => { const k = Math.max(0, Math.sin(t * (how === 'slow' ? 9 : 15))); p.footR[1] += k * 9; p.footR[2] += 3; }); s.hold = 0; break;
+      case 'tap_foot': if (!['stand', 'seat', 'sit'].includes(a.posture)) up(); if (how !== 'slow') for (let i = 1; i < (times || 4) * 2; i += 2) this.hits.push(a.t + i * Math.PI / 15); a.act(clamp(s.hold ?? (times ? times * .4 : 1.6), .8, 4), (_u, t, p) => { const k = Math.max(0, Math.sin(t * (how === 'slow' ? 9 : 15))); p.footR[1] += k * 9; p.footR[2] += 3; }); s.hold = 0; break;
       case 'rest_head': { const w = target && target !== 'user' ? this.where(target, a) : null; if (w) { if (a.posture === 'stand') this.go(a, target); const d = Math.sign(w.x - a.pose.x) || 1; const behind = a.posture !== 'stand' && Math.sin(a.pose.yaw * DEG) * d < -.5; if (a.posture === 'stand') a.turnTo(20 * d); a.to(.6 * slow, behind ? { headPitch: -20, pitch: a.pose.pitch - 6, headRoll: 0 } : { side: d * 12, headRoll: d * 16, headPitch: 10 }, { ease: 0 }); } else a.to(.45 * slow, { hr: 'cheek', headRoll: -20, headPitch: 12, pitch: a.pose.pitch + 8 }, { ease: 0 }); a.wait(clamp(s.hold ?? 1, .6, 4)); s.hold = 0; break; }
       case 'look_under': { const it = target ?? obj ?? 'mat'; up(); this.go(a, it); const w = this.where(it, a)!, d = Math.sign(w.x - a.pose.x) || 1; if (it === 'mat') this.walk(a, w.x - 56, 12); a.turnTo(it === 'mat' ? 62 : 72 * d); this.posture(a, 'allfours', .45 * slow, { hip: 40, pitch: 78, headPitch: -8, hr: it === 'mat' ? [2, 8, 42] : [17, 6, 14] });
         if (it === 'mat') { this.lifted.push({ t0: a.t, t1: a.t + 1.6, v: 1 }); a.to(.35, { hr: [2, 34, 44] }, { raw: true }).wait(.3).to(.35, { headRoll: 16, headPitch: 14 }).wait(.6).to(.3, { hr: 'floor', headRoll: 0 }, { raw: true }); } else a.to(.35, { pitch: 98, headPitch: 6, headRoll: 18 }).wait(1.1).to(.3, { pitch: 80, headRoll: 0 }); break; }
@@ -870,7 +910,17 @@ export class Clip {
 
   /** One frame, as the inside of an <svg> of the given size. Pass Infinity for the last picture. */
   render(time: number, W = 390, H = 290): string {
-    const T = Math.min(Math.max(0, time * this.rate), this.length), scale = Math.min(W / (this.box[1] - this.box[0]), H / this.tall), cx = (this.box[0] + this.box[1]) / 2, floorY = H - 34 * scale - (H - this.tall * scale) * .32;
+    const T = this.moment(time), scale = Math.min(W / (this.box[1] - this.box[0]), H / this.tall), cx = (this.box[0] + this.box[1]) / 2, floorY = H - 34 * scale - (H - this.tall * scale) * .32;
+    const inset = this.insets.filter(i => T >= i.t0 && T < i.t1).pop();
+    return `<g transform="translate(${W / 2} ${floorY.toFixed(1)}) scale(${scale.toFixed(3)}) translate(${(-cx).toFixed(1)} 0)"><path d="M-900 -14H900" stroke="#d6d6d6" stroke-width="2"/>${this.drawn(T)}</g>${inset ? this.card(inset, T, W, H) : ''}`;
+  }
+
+  /** The same moment without a floor or a camera, for pages where they stand on something else. The floor is at y = 0. */
+  figures(time: number): string { return this.drawn(this.moment(time)); }
+
+  private moment(time: number): number { return Math.min(Math.max(0, time * this.rate), this.length); }
+
+  private drawn(T: number): string {
     const parts: Part[] = [], put = (q: V3, inner: string, z = q[2], rot = 0, k = 1) => { const [x, y] = project(q); parts.push({ z, svg: `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})${rot ? ` rotate(${rot.toFixed(1)})` : ''}${k !== 1 ? ` scale(${k})` : ''}">${inner}</g>` }); };
     const text = at(this.board, T) ?? '';
     for (const [n, s] of Object.entries(this.spots)) {
@@ -903,8 +953,7 @@ export class Clip {
       put(q.pos, q.key.spin ? `<g transform="scale(${Math.cos(T * 15).toFixed(2)} 1)">${art}</g>` : art + paper, q.key.by ? base + (behind ? -14 : (q.pos[2] - base) * .5 + 8) : q.pos[2] < -40 ? -50 : q.pos[2] - (q.pos[1] > 90 ? 30 : 0), q.rot, 1.12);
     }
     parts.sort((p, q) => p.z - q.z);
-    const inset = this.insets.filter(i => T >= i.t0 && T < i.t1).pop();
-    return `<g transform="translate(${W / 2} ${floorY.toFixed(1)}) scale(${scale.toFixed(3)}) translate(${(-cx).toFixed(1)} 0)"><path d="M-900 -14H900" stroke="#d6d6d6" stroke-width="2"/>${this.spots['mirror'] ? this.mirrorClip() : ''}${parts.map(p => p.svg).join('')}${marks}</g>${inset ? this.card(inset, T, W, H) : ''}`;
+    return `${this.spots['mirror'] ? this.mirrorClip() : ''}${parts.map(p => p.svg).join('')}${marks}`;
   }
 
   private mirrorClip(): string { const s = this.spots['mirror'], x = s.x; return `<clipPath id="glass"><path transform="translate(${x} ${(s.z * .3).toFixed(1)}) scale(${s.flip} 1)" d="M-14 2L16-10V-173L-14-159z"/></clipPath>`; }

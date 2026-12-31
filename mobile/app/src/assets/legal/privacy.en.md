@@ -86,7 +86,7 @@ AI can be wrong, and we label what it writes. Your plan is calculated automatica
 |---|---|
 | Your account, plan, records and subscription | Our contract with you |
 | The Sunday reminder email | Your consent; turn it off any time in the app or from the email |
-| Handling health information | Your explicit consent, asked for separately where you enter your body data |
+| Handling health information | Your explicit consent, asked for before we use it |
 | Sending data to the AI model | Your explicit consent |
 | Security, preventing abuse, fixing problems | Legitimate interests |
 | Web statistics | Legitimate interests |

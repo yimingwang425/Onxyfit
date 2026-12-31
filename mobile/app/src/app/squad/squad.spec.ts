@@ -8,6 +8,8 @@ import { PARTNER_IDS, PartnerId, Squad, SquadChat, SquadMessage, SquadService } 
 import { environment } from '../../environments/environment';
 import { SquadArriveComponent } from './arrive.component';
 import { INTRO } from './cast';
+import { GREET } from './greet';
+import { whoGreets } from './greeter.component';
 import { FAST_MS, SLOW_MS, SquadChatPage } from './chat.page';
 import { helpLines } from './help-card.component';
 import { SquadNoteComponent } from './note.component';
@@ -387,6 +389,40 @@ describe('Squad', () => {
         const shirt = parts.findIndex(q => q.includes(`<polygon`) && q.includes(LOOKS[k].top)), legs = parts.map((q, i) => /^<polyline[^>]*stroke="#fff"[^>]*linejoin/.test(q) ? i : -1).filter(i => i >= 0);
         expect(legs.length).withContext(k).toBe(2);
         for (const i of legs) expect(i).withContext(`${k} ${yaw}`).toBeLessThan(shirt);
+      }
+    });
+  });
+
+  describe('on the first screen', () => {
+    it('is somebody else every time', () => {
+      for (const last of PARTNER_IDS) for (const r of [0, 0.3, 0.6, 0.99]) expect(whoGreets(() => r, last)).not.toBe(last);
+      expect(new Set([0, 0.2, 0.4, 0.6, 0.8].map(r => whoGreets(() => r, null))).size).toBe(5);
+      localStorage.removeItem('greeted_by');
+    });
+
+    it('can play every part, and each begins where the last one ended', () => {
+      type Inside = { actors: { pose: typeof STAND; sample(t: number): typeof STAND }[]; length: number };
+      for (const who of PARTNER_IDS) {
+        const { enter, idle, poked } = GREET[who], ledge = { x: 40, under: 300, top: 345 }, clip = (steps: Step[]) => new Clip({ cast: [who], steps, ledge });
+        const start = clip(enter), parts = [start, clip(idle), clip(poked)], inside = (c: Clip) => c as unknown as Inside;
+        // up at the logo to begin with, down on the button within a few seconds
+        expect(inside(start).actors[0].sample(0).y).withContext(who).toBeGreaterThan(100);
+        expect(inside(start).actors[0].pose.y).withContext(who).toBe(0);
+        expect(start.hits[0]).withContext(who).toBeLessThan(4);
+        expect(start.left).withContext(who).toBeGreaterThan(0);
+        for (const p of parts) {
+          expect(p.problems).withContext(who).toEqual([]);
+          expect(p.figures(p.duration / 2)).withContext(who).not.toMatch(/NaN|undefined/);
+          const end = inside(p).actors[0].pose;
+          for (const next of parts.slice(1)) {
+            const at = inside(next).actors[0].sample(0);
+            for (const k of ['x', 'yaw', 'hip', 'pitch', 'tilt', 'side'] as const) expect(k === 'yaw' ? Math.abs(Math.sin((at.yaw - end.yaw) * Math.PI / 360)) * 100 : Math.abs(at[k] - end[k])).withContext(`${who} ${k}`).toBeLessThan(9);
+            for (const k of ['handL', 'handR', 'footL', 'footR'] as const) expect(Math.hypot(...at[k].map((v, i) => v - end[k][i]))).withContext(`${who} ${k}`).toBeLessThan(14);
+          }
+        }
+        // they show the button: something comes down on it on the way in
+        expect(start.hits.length).withContext(who).toBeGreaterThan(0);
+        expect(Math.max(...start.hits)).withContext(who).toBeLessThan(start.duration);
       }
     });
   });

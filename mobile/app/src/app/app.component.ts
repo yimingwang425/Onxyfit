@@ -16,7 +16,7 @@ const LINKED = ['/support', '/admin', '/review'];
 
 export function startPage(path: string, loggedIn: boolean, whole = true): string {
   if (!whole) return path; // webGuard knows where it leads
-  if (['/privacy', '/terms', '/account'].includes(path) || path.startsWith('/reminder-off/')) return path;
+  if (['/privacy', '/terms', '/data', '/account'].includes(path) || path.startsWith('/reminder-off/')) return path;
   if (!loggedIn) return '/auth/welcome';
   return LINKED.includes(path) ? path : '/tabs/tab1';
 }

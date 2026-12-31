@@ -1,6 +1,7 @@
 import { AdminGuard } from './services/admin.service';
 import { Routes } from '@angular/router';
 import { AuthGuard } from './guards/auth.guard';
+import { agreedGuard } from './guards/agreed.guard';
 import { webGuard } from './guards/web';
 
 const pages: Routes = [
@@ -11,32 +12,32 @@ const pages: Routes = [
   { path: 'app', redirectTo: 'tabs/tab1' },
   {
     path: 'coach',
-    canActivate: [AuthGuard],
+    canActivate: [AuthGuard, agreedGuard],
     loadComponent: () => import('./coach/coach.page').then(m => m.CoachPage)
   },
   {
     path: 'coach/notes',
-    canActivate: [AuthGuard],
+    canActivate: [AuthGuard, agreedGuard],
     loadComponent: () => import('./coach/notes/coach-notes.page').then(m => m.CoachNotesPage)
   },
   {
     path: 'squad/:thread/kept',
-    canActivate: [AuthGuard],
+    canActivate: [AuthGuard, agreedGuard],
     loadComponent: () => import('./squad/kept.page').then(m => m.SquadKeptPage)
   },
   {
     path: 'squad/:thread',
-    canActivate: [AuthGuard],
+    canActivate: [AuthGuard, agreedGuard],
     loadComponent: () => import('./squad/chat.page').then(m => m.SquadChatPage)
   },
   {
     path: 'food',
-    canActivate: [AuthGuard],
+    canActivate: [AuthGuard, agreedGuard],
     loadComponent: () => import('./food/food-log.page').then(m => m.FoodLogPage)
   },
   {
     path: 'order',
-    canActivate: [AuthGuard],
+    canActivate: [AuthGuard, agreedGuard],
     loadComponent: () => import('./order/order.page').then(m => m.OrderPage)
   },
   {
@@ -46,7 +47,7 @@ const pages: Routes = [
   },
   {
     path: 'review',
-    canActivate: [AuthGuard],
+    canActivate: [AuthGuard, agreedGuard],
     loadComponent: () => import('./review/review.page').then(m => m.ReviewPage)
   },
   // from the reminder email, signed in or not
@@ -58,18 +59,23 @@ const pages: Routes = [
   { path: 'auth/setup-name', redirectTo: 'onboarding' },
   {
     path: 'workout',
-    canActivate: [AuthGuard],
+    canActivate: [AuthGuard, agreedGuard],
     loadComponent: () => import('./training/workout/workout.page').then(m => m.WorkoutPage)
   },
   {
     path: 'training/setup',
-    canActivate: [AuthGuard],
+    canActivate: [AuthGuard, agreedGuard],
     loadComponent: () => import('./training/setup/training-setup.page').then(m => m.TrainingSetupPage)
   },
   {
     path: 'safety',
     canActivate: [AuthGuard],
     loadComponent: () => import('./safety/safety.page').then(m => m.SafetyPage)
+  },
+  {
+    path: 'agree',
+    canActivate: [AuthGuard],
+    loadComponent: () => import('./safety/agree.page').then(m => m.AgreePage),
   },
   // open to anyone: the app stores and the sign-up page link to it
   {
@@ -80,6 +86,11 @@ const pages: Routes = [
   {
     path: 'terms',
     data: { doc: 'terms' },
+    loadComponent: () => import('./legal/legal.page').then(m => m.LegalPage)
+  },
+  {
+    path: 'data',
+    data: { doc: 'data' },
     loadComponent: () => import('./legal/legal.page').then(m => m.LegalPage)
   },
   {
@@ -104,7 +115,7 @@ const pages: Routes = [
   },
   {
     path: 'shopping',
-    canActivate: [AuthGuard],
+    canActivate: [AuthGuard, agreedGuard],
     loadComponent: () => import('./shopping/shopping-list.page').then(m => m.ShoppingListPage)
   },
   // the coach's old name, for links and bookmarks from before

@@ -8,7 +8,7 @@ import { I18n, TPipe } from '../i18n/i18n.service';
 import { AuthService } from '../services/auth';
 import { LEGAL_VERSIONS, LegalDoc, fillLegal, isDraft, toHtml } from './legal';
 
-/** The privacy policy or the terms of use, by route. Open to anyone, signed in or not: the stores link to them. */
+/** The privacy policy, the terms of use, or how data is used in plain words, by route. Open to anyone, signed in or not: the stores link to them. */
 @Component({
   selector: 'app-legal',
   standalone: true,

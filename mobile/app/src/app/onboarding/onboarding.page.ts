@@ -1,8 +1,8 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
-import { IonContent, IonIcon, IonSpinner, IonRouterLink } from '@ionic/angular/standalone';
+import { Router } from '@angular/router';
+import { IonContent, IonIcon, IonSpinner } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import { chevronBack } from 'ionicons/icons';
 import { firstValueFrom } from 'rxjs';
@@ -11,9 +11,8 @@ import { AuthService } from '../services/auth';
 import { UserProfileService } from '../services/user-profile';
 import { ALLERGEN_OPTIONS } from '../services/dietary';
 import { ADULT_AGE, HealthFlag, MIN_AGE, SafetyService, WeightLossOff, needsCare } from '../services/safety.service';
-import { ConsentCheckComponent } from '../legal/consent-check.component';
 import { PRIVACY_VERSION } from '../legal/legal';
-import { AiConsentComponent } from '../safety/ai-consent.component';
+import { DataConsentComponent } from '../safety/data-consent.component';
 import { HealthNoticeComponent } from '../safety/health-notice.component';
 import { EQUIPMENT_PRESETS, JOINTS, TrainingService } from '../services/training.service';
 
@@ -33,7 +32,7 @@ const INCH = 2.54;
   templateUrl: 'onboarding.page.html',
   styleUrls: ['onboarding.page.scss'],
   standalone: true,
-  imports: [CommonModule, FormsModule, IonContent, IonIcon, IonSpinner, TPipe, HealthNoticeComponent, AiConsentComponent, ConsentCheckComponent, IonRouterLink, RouterLink],
+  imports: [CommonModule, FormsModule, IonContent, IonIcon, IonSpinner, TPipe, HealthNoticeComponent, DataConsentComponent],
 })
 export class OnboardingPage {
   readonly steps: Step[] = ['goal', 'body', 'health', 'activity', 'training', 'joints', 'food', 'ai'];
@@ -76,9 +75,8 @@ export class OnboardingPage {
   readonly allergens = ALLERGEN_OPTIONS.map(o => o.value);
   dislikes = '';
 
-  /** Agreeing to us using their health data, and to the AI model. Asked apart, and never ticked for them. */
-  healthAgreed = false;
-  aiAgreed = false;
+  /** Agreeing to us using their data, on the last screen and before any of it leaves the phone. Never ticked for them; the button they press says whether with AI. */
+  agreed = false;
 
   saving = false;
   error = '';
@@ -130,7 +128,9 @@ export class OnboardingPage {
       case 'goal':
         return !!this.goal;
       case 'body':
-        return this.bodyValid && this.healthAgreed;
+        return this.bodyValid;
+      case 'ai':
+        return this.agreed;
       case 'activity':
         return !!this.activity;
       default:
@@ -168,7 +168,7 @@ export class OnboardingPage {
 
   /** @param ai the answer on the last screen: whether their data may go to the AI model */
   next(ai = false) {
-    if (!this.canContinue) return;
+    if (!this.canContinue || this.saving) return;
     if (this.current === 'health' && this.weightLossOff && this.goal === 'LOSE') this.goal = 'MAINTAIN';
     if (this.step < this.steps.length - 1) {
       this.step++;

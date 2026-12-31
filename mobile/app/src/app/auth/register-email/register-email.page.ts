@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { I18n, TPipe } from '../../i18n/i18n.service';
 import {
   IonHeader,
@@ -49,14 +49,18 @@ import { environment } from '../../../environments/environment';
   ],
   styleUrls: ['../auth-shared.scss']
 })
-export class RegisterEmailPage {
+export class RegisterEmailPage implements OnInit {
   readonly i18n = inject(I18n);
   form = this.fb.group({
     email: ['', [
       Validators.required, 
       Validators.pattern(/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/)
-    ]]
+    ]],
+    invite: ['']
   });
+
+  /** While the app is only for people we know. */
+  inviteNeeded = false;
 
   /** Old enough, agrees to the terms of use and has read the privacy policy. */
   agreed = false;
@@ -69,6 +73,11 @@ export class RegisterEmailPage {
     private router: Router,
     private http: HttpClient
   ) {}
+
+  ngOnInit() {
+    // if this fails, the server says so when the email is sent in
+    this.reg.inviteNeeded().subscribe({ next: needed => (this.inviteNeeded = needed), error: () => {} });
+  }
 
   async sendOtp() {
     this.error = '';
@@ -108,12 +117,18 @@ export class RegisterEmailPage {
     }
 
     try {
-      const resp = await lastValueFrom(this.reg.sendOtp(email));
+      const resp = await lastValueFrom(this.reg.sendOtp(email, this.form.value.invite?.trim() ?? ''));
       this.loading = false;
       await this.router.navigateByUrl('/auth/register-verify');
     } catch (err: any) {
       console.error('sendOtp error', err);
       this.loading = false;
+      if (err?.status === 403 && err.error?.code === 'invite') {
+        const typed = this.inviteNeeded && !!this.form.value.invite?.trim();
+        this.inviteNeeded = true;
+        this.error = this.i18n.t(typed ? 'auth.inviteWrong' : 'auth.inviteMissing');
+        return;
+      }
       this.error = (this.i18n.lang() === 'en' && (err?.error?.error ?? err?.message)) || this.i18n.t('auth.sendFailed');
     }
   }

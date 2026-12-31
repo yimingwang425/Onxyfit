@@ -22,6 +22,17 @@
             placeholder="name@example.com"
           ></ion-input>
         </ion-item>
+        <ion-item *ngIf="inviteNeeded" class="invite">
+          <ion-input
+            formControlName="invite"
+            type="text"
+            autocomplete="off"
+            autocapitalize="off"
+            [placeholder]="'auth.invite' | t"
+            [attr.aria-label]="'auth.invite' | t"
+          ></ion-input>
+        </ion-item>
+        <p *ngIf="inviteNeeded" class="note">{{ 'auth.inviteNote' | t }}</p>
         <app-consent-check class="agree" [(checked)]="agreed">{{ 'legal.signup1' | t }} <a [routerLink]="['/terms']">{{ 'legal.terms' | t }}</a>{{ 'legal.signup2' | t }} <a [routerLink]="['/privacy']">{{ 'legal.privacy' | t }}</a>{{ 'legal.signup3' | t }}</app-consent-check>
 
         <div *ngIf="form.controls['email']?.invalid && form.controls['email']?.touched" class="error-text">
@@ -40,7 +51,7 @@
     </div>
 
     <div class="button-area">
-      <ion-button expand="block" (click)="sendOtp()" [disabled]="loading || form.invalid || !agreed">{{ 'auth.next' | t }}</ion-button>
+      <ion-button expand="block" (click)="sendOtp()" [disabled]="loading || form.invalid || !agreed || (inviteNeeded && !form.value.invite?.trim())">{{ 'auth.next' | t }}</ion-button>
     </div>
   </div>
 </ion-content>

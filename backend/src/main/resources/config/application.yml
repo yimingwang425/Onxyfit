@@ -232,6 +232,10 @@ app:
   admin:
     # Accounts that are administrators, by login (the address they registered with), separated by commas.
     logins: ${ADMIN_LOGINS:}
+  registration:
+    # While the app is only for people we know: the codes that let somebody register, separated by commas, each of at
+    # least 8 letters or digits. Empty: anybody may.
+    invite-codes: ${INVITE_CODES:}
   support:
     # Told by email when a user writes to support. Empty: nobody is.
     email: ${SUPPORT_EMAIL:}

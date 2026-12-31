@@ -36,6 +36,7 @@ services:
       MAIL_PASSWORD: ${MAIL_PASSWORD:-unused}
       MAIL_FROM: ${MAIL_FROM:-OnyxFit <system@onyx-fit.app>}
       ADMIN_LOGINS: ${ADMIN_LOGINS:-}
+      INVITE_CODES: ${INVITE_CODES:-}
       SUPPORT_EMAIL: ${SUPPORT_EMAIL:-}
       APP_BASE_URL: https://${SITE}
       PUBLIC_API_URL: https://${API}

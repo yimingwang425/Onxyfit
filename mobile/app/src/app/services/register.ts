@@ -23,12 +23,17 @@ export class RegisterService {
 
   setEmail(email: string) { this.email$.next(email); }
 
-  sendOtp(email: string): Observable<any> {
+  /** Whether registering takes an invitation code at the moment. */
+  inviteNeeded(): Observable<boolean> {
+    return this.http.get<{ required: boolean }>(`${this.API_URL}/register/invite`).pipe(map(r => !!r?.required));
+  }
+
+  sendOtp(email: string, invite = ''): Observable<any> {
     this.setEmail(email);
     if (this.useMock) {
       return of({ message: 'otp_sent', expiresIn: 600 }).pipe(delay(700));
     } else {
-      return this.http.post(`${this.API_URL}/register/send-otp`, { email });
+      return this.http.post(`${this.API_URL}/register/send-otp`, { email, invite });
     }
   }
 

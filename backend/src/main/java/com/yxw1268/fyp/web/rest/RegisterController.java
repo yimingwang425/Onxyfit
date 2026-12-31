@@ -1,5 +1,6 @@
 package com.yxw1268.fyp.web.rest;
 
+import com.yxw1268.fyp.service.InviteCodes;
 import com.yxw1268.fyp.service.OtpService;
 import com.yxw1268.fyp.service.OtpService.Purpose;
 import com.yxw1268.fyp.service.OtpService.VerifyResult;
@@ -23,10 +24,18 @@ public class RegisterController {
     private final Logger log = LoggerFactory.getLogger(RegisterController.class);
     private final OtpService otpService;
     private final ResendMailClient mailClient;
+    private final InviteCodes inviteCodes;
 
-    public RegisterController(OtpService otpService, ResendMailClient mailClient) {
+    public RegisterController(OtpService otpService, ResendMailClient mailClient, InviteCodes inviteCodes) {
         this.otpService = otpService;
         this.mailClient = mailClient;
+        this.inviteCodes = inviteCodes;
+    }
+
+    /** Whether the app has to ask for an invitation code. */
+    @GetMapping("/invite")
+    public Map<String, Object> invite() {
+        return Map.of("required", inviteCodes.required());
     }
 
     @PostMapping("/send-otp")
@@ -34,6 +43,10 @@ public class RegisterController {
         String email = OtpService.normalizeEmail(emailVM.getEmail());
         if (!OtpService.isValidEmail(email)) {
             return ResponseEntity.badRequest().body(Map.of("error", "Invalid email address"));
+        }
+        // The only place that has to ask: without the code sent from here nobody gets as far as POST /api/register
+        if (!inviteCodes.admits(emailVM.getInvite())) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("error", "A valid invitation code is needed", "code", "invite"));
         }
         log.debug("REST request to send OTP to email: {}", email);
 
@@ -75,8 +88,11 @@ public class RegisterController {
 
     public static class EmailVM {
         private String email;
+        private String invite;
         public String getEmail() { return email; }
         public void setEmail(String email) { this.email = email; }
+        public String getInvite() { return invite; }
+        public void setInvite(String invite) { this.invite = invite; }
     }
 
     public static class OtpVM {

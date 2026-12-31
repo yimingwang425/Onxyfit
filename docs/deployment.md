@@ -48,6 +48,7 @@ gunicorn app:app --bind 0.0.0.0:$PORT --timeout 150 --threads 16
 | `MAIL_USERNAME` / `MAIL_PASSWORD` | ✅ | Gmail 地址和应用专用密码。后端启动需要这两个变量 |
 | `RESEND_API_KEY` | ✅ | 注册验证码、改密码、客服提醒和周日提醒都由 Resend 发送。**没有它，新用户收不到验证码** |
 | `ADMIN_LOGINS` | | 管理员的登录邮箱，多个用逗号分隔。见下面的“管理后台” |
+| `INVITE_CODES` | | 邀请码，多个用逗号分隔，每个至少 8 位字母或数字，不分大小写。设了以后，没有码的人不能注册，已有账号不受影响；留空就是谁都能注册。换码或作废：改掉它并重新部署。App 提交商店审核时，要给审核员一个能登录的账号 |
 | `SUPPORT_EMAIL` | | 有用户发来客服消息时，提醒邮件发到这里 |
 | `ML_SERVICE_TOKEN` | ✅ | 和 Render 上的一致 |
 | `ML_SERVICE_URL` | | 默认 `https://onyxfit-ml.onrender.com` |

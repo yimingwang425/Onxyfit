@@ -1,0 +1,48 @@
+name: iPhone app
+
+# Shows, without an Apple account, that the app builds for real iPhones, and that it opens on a simulated one.
+# What it builds is not signed, so nobody can install it.
+on:
+  workflow_dispatch:
+  push:
+    branches-ignore: [main]
+    paths: ['mobile/app/**', '.github/workflows/ios.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  iphone:
+    name: ${{ matrix.for }}
+    runs-on: macos-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { for: builds for an iPhone, sdk: iphoneos, destination: 'generic/platform=iOS' }
+          - { for: opens on an iPhone, sdk: iphonesimulator, destination: 'generic/platform=iOS Simulator' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: mobile/app/package-lock.json
+      - name: Build
+        working-directory: mobile/app
+        run: |
+          xcodebuild -version && pod --version
+          npm ci && npx ng build --configuration production && npx cap sync ios
+          cd ios/App
+          xcodebuild -workspace App.xcworkspace -scheme App -configuration Release -sdk ${{ matrix.sdk }} \
+            -destination '${{ matrix.destination }}' -derivedDataPath "$RUNNER_TEMP/build" CODE_SIGNING_ALLOWED=NO -quiet build
+      - name: Open it
+        if: matrix.sdk == 'iphonesimulator'
+        run: bash mobile/app/ios/try-it.sh "$RUNNER_TEMP/build/Build/Products/Release-iphonesimulator/App.app"
+      - uses: actions/upload-artifact@v4
+        if: always() && matrix.sdk == 'iphonesimulator'
+        with:
+          name: onyxfit-iphone-screen-${{ github.run_number }}
+          path: screen*.png
+          retention-days: 30
